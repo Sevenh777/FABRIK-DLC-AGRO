@@ -1,8 +1,16 @@
-# FABRIK Agro · LAB 0.1.135
+# FABRIK Agro · LAB 0.1.136
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.136 — Adubadora líquida FABSE7
+
+Escolha o trator médio no Sandbox ou use o médio comprado na Carreira. O menu indica a distância e a direção dos três implementos. Procure o tanque branco sobre o chassi vermelho, levante o engate e dê ré com os pinos alinhados. A conexão é automática.
+
+Baixe a barra e avance sobre plantas em crescimento. Os 16 bicos acompanham as curvas do tanque e param quando o veículo para, recua ou levanta a barra. Cada planta recebe adubo uma vez por cultivo. Para soltar, alinhe o conjunto, pare e levante a barra. A compra e o consumo de adubo ficam para outra etapa.
+
+[Detalhes e testes da adubadora](ADUBADORA-FABSE7-0.1.136.md)
 
 ## LAB 0.1.135 — Semeadeira de três linhas do FABSE7
 

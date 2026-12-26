@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {implementParts} from './fabse7-parts-001.js?v=001';
+import {implementParts} from './fabse7-parts-001.js?v=002';
 
 export function buildPlow(){
  const root=new T.Group(),deck=new T.Group(),rollers=[];

@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.135 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.136 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01135']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01136']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -686,4 +686,18 @@ try{
  const older=await import(entry.href+'?village-older');
  assert.equal(older.farm.get(saved.farm.plots[0].id).x,Math.round(mx)-1);assert(!older.demolition.objects.has('povoado:capela')&&older.demolition.objects.has('povoado:poco'));
  console.log('Povoado antigo: demolição, reabertura e campo de save anterior preservado.');
+ {
+  storage.clear();location.search='';
+  const game=await import(entry.href+'?fertilizer');await game.startAux('medium');
+  const v=game.campAux.medium,q=v.fab.fertilizer.parked;assert(q);
+  Object.assign(v.pose,{x:q.x,z:q.z+2.25,yaw:0,speed:0});
+  const drive=(n,...keys)=>{for(let i=0;i<n;i++)game.moveAux(1/30,new Set(keys));};
+  drive(100,'down');assert.equal(v.tool,'fertilizer');
+  assert.equal(els.get('fabHitch').textContent,'Soltar adubadora');
+  drive(2);els.get('implement').onclick();drive(30);drive(9,'up');
+  assert(v.fab.fertilizer.mist.visible);game.save();
+  const next=await import(entry.href+'?fertilizer-reload');
+  assert.equal(next.campAux.medium.tool,'fertilizer');assert(next.campAux.medium.down);
+  console.log('Adubadora no Sandbox com ré, aplicação e retomada.');
+ }
 }finally{unlinkSync(entry);}

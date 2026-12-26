@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {implementParts} from './fabse7-parts-001.js?v=001';
+import {implementParts,shell} from './fabse7-parts-001.js?v=002';
 
 // Row coordinates in CAD units, measured from the lower hitch pins.
 export const ROWS=[-50,0,50], DROP=54;
@@ -8,21 +8,6 @@ const red=0xc82c20,coral=0xf34b2c,wine=0x832118,gold=0xffc514,honey=0xe9990c,
 const pi=Math.PI,clamp=T.MathUtils.clamp;
 function group(parent,name,x,y,z){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g;
-}
-// Stacked chamfered sections keep the flat planes of the moulded seed boxes.
-function shell(sections){
- const v=[],faces=[];
- for(const [y,w,d,c] of sections){
-  const a=w/2,b=d/2;
-  for(const [x,z] of [[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]])v.push(x,y,z);
- }
- const last=(sections.length-1)*8;
- for(let k=0;k<last;k+=8)for(let j=0;j<8;j++){
-  const a=k+j,b=k+(j+1)%8;faces.push(a,a+8,b,b,a+8,b+8);
- }
- for(let j=1;j<7;j++)faces.push(0,j,j+1,last,last+j+1,last+j);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));
- g.setIndex(faces);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();return flat;
 }
 export function buildSeeder(){
  const root=new T.Group(),rows=[];

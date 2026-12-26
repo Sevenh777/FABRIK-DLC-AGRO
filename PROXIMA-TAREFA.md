@@ -3,13 +3,14 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.136** · [Adubadora de arrasto FABSE7](ADUBADORA-FABSE7-0.1.136.md) em avaliação na branch `feat/fabse7-adubadora`, baseada em `9edcb54`. Aguardar aprovação para mesclar.
 - **LAB 0.1.135** integra a [semeadeira de três linhas do FABSE7](SEMEADEIRA-FABSE7-0.1.135.md) ao [povoado antigo](POVOADO-ANTIGO-0.1.133.md) (0.1.133) e à [remoção do Éter](REMOCAO-ETER-0.1.134.md) (0.1.134).
 - As demais partes da história do povoado dependem de pedido do proprietário.
-- `fabse7-hitch-001.js` compartilha o engate, as vagas e os saves entre arado e semeadeira. O plantio usa o estoque da Carreira. Modelos em `fabse7-seeder-001.js` e `fabse7-plow-001.js`.
+- `fabse7-hitch-001.js` compartilha o engate, as vagas e os saves entre arado, semeadeira e adubadora. O plantio usa o estoque da Carreira. Modelos em `fabse7-seeder-001.js` e `fabse7-plow-001.js`.
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-O kit do FABSE7 vem antes de 05.2. Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Adubo, pulverização e rega ficam pendentes.
+O kit do FABSE7 vem antes de 05.2. Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. A adubação líquida já funciona. Compra e consumo de adubo, rega e outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
 - Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.

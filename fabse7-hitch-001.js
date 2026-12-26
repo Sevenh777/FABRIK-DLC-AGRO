@@ -1,14 +1,16 @@
+import {buildFertilizer,AXLE,BOOM,NOZZLES} from './fabse7-fertilizer-001.js?v=001';
 import * as T from 'three';
 import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from './auto-hitch-001.js?v=002';
 import {UNIT} from './medium-fabse7-001.js?v=002';
-import {buildPlow} from './fabse7-plow-001.js?v=003';
-import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=001';
+import {buildPlow} from './fabse7-plow-001.js?v=004';
+import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
 
 // CAD dimensions from the two lower eyes. +Z faces the tractor.
 const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;
 const reach=angle=>58+19*Math.cos(angle);
 const models={
  plow:{build:buildPlow,label:'Arado',tip:37,half:76,depth:52,width:80},
+ fertilizer:{build:buildFertilizer,label:'Adubadora',tip:AXLE,half:120,depth:128,width:120},
  seed:{build:buildSeeder,label:'Semeadeira',tip:DROP,half:Math.max(...ROWS),depth:90,width:73}
 };
 export function pinAt(p,angle=HIGH){
@@ -23,6 +25,10 @@ export function covers(pin,x,z,pad=0,id='plow'){
  const a=x-pin.x,b=z-pin.z,c=Math.cos(pin.yaw),s=Math.sin(pin.yaw),m=models[id];
  const u=Math.abs(a*c-b*s),v=-(a*s+b*c);
  if(v< -pad||v>m.depth*unit+pad)return false;
+ if(id==='fertilizer'){
+  if(Math.abs(v-BOOM*unit)<=4*unit+pad)return u<=120*unit+pad;
+  return u<=(v<36*unit-pad?16:v<60*unit-pad?36:47)*unit+pad;
+ }
  if(v<13*unit-pad)return u<=15*unit+pad;
  if(id==='seed'&&v>32*unit+pad){
   const w=(v>59*unit+pad?10:15)*unit+pad;
@@ -31,6 +37,15 @@ export function covers(pin,x,z,pad=0,id='plow'){
  return u<=m.width*unit+pad;
 }
 export function footprint(pin,blocked,id='plow'){
+ if(id==='fertilizer'){
+  for(const z of [15,29,41,54,67,80,93,106,116,BOOM]){
+   const width=z===BOOM?120:z<36?16:z<60?36:47,n=Math.ceil(width/14);
+   for(let i=-n;i<=n;i++){
+    const q=world(pin,i*width/n,-z);if(blocked(q.x,q.z))return true;
+   }
+  }
+  return false;
+ }
  const m=models[id];
  for(let z=15;z<=m.depth+8;z+=11){
   const depth=Math.min(z,m.depth-1);
@@ -62,9 +77,20 @@ function placement(p,free){
 }
 export function createFabHitch(scene,v,saved,{height,free,valid}){
  const tractor=v.visual,auto=createAutoHitch({armed:true});
- const items=Object.entries(models).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
+ const items=['plow','seed','fertilizer'].map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
   cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
- const [plow,seed]=items;
+ const [plow,seed,fertilizer]=items;
+ let bend=0,axle=null;
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ // Project the axle behind the swivel without mutating state during collision probes.
+ function hitchPose(p,angle=tractor.lift.rotation.x){
+  const pin=pinAt(p,angle);
+  if(mounted!==fertilizer)return pin;
+  const pivot=world(pin,0,-16);
+  const diff=axle?wrap(Math.atan2(pivot.x-axle.x,pivot.z-axle.z)-p.yaw):bend;
+  const yaw=p.yaw+T.MathUtils.clamp(diff,-.95,.95);
+  return {...world({...pivot,yaw},0,16),yaw};
+ }
  let mounted=null,cycle=null,lowered=false,searchTime=0;
  function park(item,pin){
   const {root,tip}=item;
@@ -74,11 +100,15 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
   root.rotation.set(Math.atan2(height(end.x,end.z)-height(pin.x,pin.z),tip*unit),pin.yaw,
    Math.atan2(height(b.x,b.z)-height(a.x,a.z),140*unit),'YXZ');
   if(item.deck)item.deck.rotation.x=0;
-  item.animate?.(0,0,true,height,unit);
+  item.animate?.(0,0,item!==fertilizer,height,unit);
  }
  function mount(item){
   const {root}=item;
   tractor.socket.add(root);root.position.set(0,0,0);root.rotation.set(0,0,0);
+  if(item===fertilizer){
+   axle=null;bend=Number.isFinite(saved?.bend)&&!item.parked?T.MathUtils.clamp(saved.bend,-.95,.95):0;
+   if(item.parked)bend=wrap(item.parked.yaw-v.pose.yaw);
+  }
   root.scale.setScalar(1);item.parked=null;mounted=item;v.tool=item.id;tractor.setAttached(true);
  }
  function parkedAt(x,z,pad=0,except=null){
@@ -86,7 +116,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
  }
  function clear(item,pin,delivery=false){
   if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
-  if(delivery&&item===seed){
+  if(delivery&&item!==plow){
    // Preserve the departure lane for the tractor with the plow fitted.
    for(const z of [75,120,165,210,255])for(const x of [-50,0,50]){
     const p=world(v.pose,x,z);
@@ -112,7 +142,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
  }
  for(const item of items)if(item!==mounted&&!item.parked){
   const q=placement(v.pose,p=>clear(item,p,true)&&(!mounted||
-   !footprint(p,(x,z)=>covers(pinAt(v.pose),x,z,.14,mounted.id),item.id)));
+   !footprint(p,(x,z)=>covers(hitchPose(v.pose,v.down?LOW:HIGH),x,z,.14,mounted.id),item.id)));
   if(q)park(item,q);else item.root.visible=false;
  }
  function direction(item){
@@ -125,6 +155,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
  }
  function message(){
   if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
+  if(mounted===fertilizer)return v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
   if(mounted)return mounted.label+(v.down?(v.tool==='seed'?' baixada · avance para semear':' baixado · avance para arar'):(v.tool==='seed'?' levantada':' levantado'));
   if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
   return items.map(direction).join(' • ');
@@ -143,6 +174,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
   if(Math.abs(v.pose.speed??0)>.005)return 'Pare o trator para operar o engate.';
   if(v.down||tractor.lift.rotation.x<HIGH-.01)return 'Levante o engate e aguarde o fim do movimento.';
   const pin=pinAt(v.pose,LOW);
+  if(mounted===fertilizer&&Math.abs(bend)>.10)return 'Alinhe a adubadora antes de soltar.';
   if(!clear(mounted,pin))return 'Sem espaço livre atrás do trator.';
   cycle={item:mounted,pick:false,pin,phase:0};return message();
  }
@@ -177,6 +209,14 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
    return;
   }
   lowered=!cycle&&v.down&&tractor.lift.rotation.x<=LOW+.015;
+  if(mounted===fertilizer){
+   const pin=hitchPose(v.pose),next=world(pin,0,-AXLE);
+   const turn=wrap(pin.yaw-previousYaw+delta-bend);
+   const roll=axle&&travel?((next.x-axle.x)*Math.sin(pin.yaw)+(next.z-axle.z)*Math.cos(pin.yaw)):0;
+   bend=wrap(pin.yaw-v.pose.yaw);axle=next;
+   fertilizer.animate(dt,roll,lowered,height,unit,bend,travel?turn:0);
+   return;
+  }
   if(mounted===seed){
    const turn=travel?Math.atan2(Math.sin(delta),Math.cos(delta)):0;
    seed.animate(dt,travel,lowered,height,unit,turn);return;
@@ -200,8 +240,17 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
    if(result?.needSeeds)break;
   }
  }
+ function spray(){
+  if(mounted!==fertilizer||!fertilizer.mist.visible||!lowered)return [];
+  // The ground end of each fan lies 18 units behind the boom.
+  return NOZZLES.map(x=>{
+   h.set(x,-27,-18);fertilizer.bar.localToWorld(h);
+   return {x:Math.round(h.x),z:Math.round(h.z)};
+  });
+ }
  function snapshot(){
   const state={down:!!mounted&&v.down};
+  if(mounted===fertilizer)state.bend=bend;
   for(const item of items){
    state[item.id]=item.parked?{...item.parked}:null;
    if(item.parked&&auto.held(item.id))state[item.id+'Released']=true;
@@ -209,9 +258,9 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
   return state;
  }
  function attachedAt(x,z,pad=0){
-  return !!mounted&&covers(pinAt(v.pose,tractor.lift.rotation.x),x,z,pad,mounted.id);
+  return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {plow,seed,fertilizer,straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
   get cut(){return mounted?.cut;},get label(){return mounted?.label;},

@@ -55,3 +55,19 @@ export function implementParts(root){
  }
  return {add,box,hub,link,mast,finish};
 }
+
+// Stacked chamfered sections keep the flat planes of the moulded reservoirs.
+export function shell(sections){
+ const v=[],faces=[];
+ for(const [y,w,d,c] of sections){
+  const a=w/2,b=d/2;
+  for(const [x,z] of [[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]])v.push(x,y,z);
+ }
+ const last=(sections.length-1)*8;
+ for(let k=0;k<last;k+=8)for(let j=0;j<8;j++){
+  const a=k+j,b=k+(j+1)%8;faces.push(a,a+8,b,b,a+8,b+8);
+ }
+ for(let j=1;j<7;j++)faces.push(0,j,j+1,last,last+j+1,last+j);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+ g.setIndex(faces);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();return flat;
+}
