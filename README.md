@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.128
+# FABRIK Agro · LAB 0.1.129
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.129 — Trator médio FABSE7
+
+No Sandbox, abra **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na Carreira, use o trator médio adquirido na concessionária. Ele chega com o engate livre. No menu de operação, alterne entre faróis, iluminação de trabalho e luzes desligadas. O giroflex tem comando próprio. O freio e a ré são automáticos. Use **Baixar engate** e **Levantar engate** para testar os braços hidráulicos.
 
 ## Jogar
 
