@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.140 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.141 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -71,6 +71,12 @@ try {
  g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Saia da cabana/,'o marcador leva à porta, não através da parede');
  {
   const m=g.marketView, {x,z}=m.root.position;
+  assert(Math.hypot(x-g.campHome.x,z-g.campHome.z)>19);
+  assert(g.world.publicRoads.mask[g.world.idx(x,104)]);
+  for(let a=0;a<=32;a++)for(const dx of [-1,0,1]){
+   assert(g.pedestrianClear(x+dx,104-a*.25),'acesso pela estrada');
+   assert(!m.blocks(x+dx,104-a*.25,true));
+  }
   Object.assign(g.walk,{x,z:z+1.68,yaw:0,pitch:0});
   for(let i=0;i<38;i++)g.moveWalk(1/30,new Set(['up']));
   assert(g.walk.z<z-1.85&&g.walk.z>z-2.25,'entra até o balcão');
@@ -111,7 +117,7 @@ try {
  els.get('panel').close();
  const site=g.scene.getObjectByName('povoado_antigo').position;for(const name of ['ether_project_office_ruins','eter_sign','eter_lab_entrance'])assert(!g.scene.getObjectByName(name),name);assert(!g.world.protectedCells.has(g.world.idx(89,89)),'terreno da placa liberado');
  assert(g.pedestrianClear(95,103)&&g.pedestrianClear(93,103),'sem parede invisível onde ficava a placa');
- assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[104,101,109,112],'arranjo inicial preservado');
+ assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[118,97,109,112],'mercado afastado, cabana preservada');
  const back={x:g.walk.x,z:g.walk.z};
  move({x:site.x+1.4,z:site.z-6});g.frames(4);assert(els.get('readNote').hidden);
  move({x:site.x+3.5,z:site.z-11.4});g.frames(4);assert(!els.get('readNote').hidden);els.get('readNote').onclick();
@@ -422,6 +428,23 @@ try {
  }
 
 
+ {
+  const key=g.AGRO_SAVE_KEY,prior=JSON.parse(storage.get(key));
+  prior.campSites.market={x:104,z:101};
+  storage.set(key,JSON.stringify(prior));
+  const moved=await import(entry.href+'?cooperativa-estrada');
+  assert.deepEqual(moved.campSites.market,{x:118,z:97});
+  assert.equal(moved.marketView.root.position.z,94);
+  assert.deepEqual(moved.campHome,prior.campHome);
+  moved.save();assert.deepEqual(JSON.parse(storage.get(key)).campSites.market,moved.campSites.market);
+  const plot=prior.farm.plots[0];
+  plot.x=116;plot.z=98;
+  storage.set(key,JSON.stringify(prior));
+  const occupied=await import(entry.href+'?acesso-ocupado');
+  assert.deepEqual(occupied.campSites.market,prior.campSites.market);
+  assert.equal(occupied.farm.get(plot.id).x,116);
+  console.log('Mercado na estrada e preservação da lavoura no acesso antigo.');
+ }
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');

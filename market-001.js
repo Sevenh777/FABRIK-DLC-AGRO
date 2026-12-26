@@ -1,8 +1,14 @@
 import * as T from 'three';
 
-// Local +Z faces the road. Leave the old selling point free for trucks.
+// The point used by the truck and the guide stays in front of the sliding doors.
+export const roadsideMarket={x:118,z:97};
+export function roadside(p){return p.x===roadsideMarket.x&&p.z===roadsideMarket.z;}
 export function marketSite(p,career){
- return {x:p.x+(career?3.6:-.8),z:p.z-(career?1.9:1.65),apron:career?4.78:2.05};
+ if(career&&roadside(p))return {x:p.x,z:p.z-3,apron:2.3,road:9.65};
+ return {x:p.x+(career?3.6:-.8),z:p.z-(career?1.9:1.65),apron:career?4.78:2.26};
+}
+export function driveway(p,x,z,r=0){
+ return !!p.road&&Math.abs(x-p.x)<=3+r&&z>=p.z+p.apron-r&&z<=p.z+p.road+r;
 }
 export function buildMarket(scene,p){
  const root=new T.Group(),detail=new T.Group(),inside=new T.Group();
@@ -39,7 +45,26 @@ export function buildMarket(scene,p){
   for(let i=0;i<4;i++)uv.setXY(i,(X+2+uv.getX(i)*(W-4))/2048,1-(Y+2+(1-uv.getY(i))*(H-4))/1024);
   g.rotateY(angle);g.translate(x,y,z);(layer===inside?interiorBoards:boards).push(g);
  }
- // A shallow apron ends before the road. Keep the old unloading area level.
+ // Gravel access and lighter verges. Keep clear of the deposit east of the drive.
+ if(p.road){
+  const d=p.road-p.apron,z=p.apron+d/2;
+  box(0xb6a07f,0,-.032,z,6,.095,d);
+  for(const s of [-1,1]){
+   box(0xa18a69,s*2.88,.017,z,.24,.006,d);
+   box(0xab9371,s*.75,.017,z,.26,.006,d);
+   for(const u of [p.apron+.42,p.road-.54]){
+    box(cream,2.84*s,.24,u,.098,.48,.098);
+    box(green,2.84*s,.346,u,.102,.132,.102);
+    box(gold,2.84*s,.44,u,.103,.045,.103);
+
+   }
+  }
+  for(let i=0;i<145;i++){
+   const x=2.6*Math.sin(31.1*i),a=z+(d-.16)*.5*Math.cos(8.342*i);
+   box(i%2?0x9f896c:0xcab493,x,.023,a,.048+.019*(i%4),.005,.039,0,i);
+  }
+ }
+ // Level apron.
  const end=p.apron;
  box(0xb6a07f,2,-.032,(end-5.43)/2,11.98,.095,end+5.43);
  layer=detail;
@@ -315,11 +340,13 @@ export function buildMarket(scene,p){
   parent.add(new T.Mesh(geo,signs));
  }
  let opening=0;
- const yard=(x,z,r=0)=>covered(x,z,r)||x>=p.x-3.92-r&&x<=p.x+8+r&&z>=p.z&&z<=p.z+p.apron+r;
+ const yard=(x,z,r=0)=>driveway(p,x,z,r)||covered(x,z,r)||x>=p.x-3.92-r&&x<=p.x+8+r&&z>=p.z&&z<=p.z+p.apron+r;
  const covered=(x,z,r=0)=>x>=p.x-3.95-r&&x<=p.x+8+r&&z>=p.z-8.85-r&&z<=p.z+1.33+r;
  function blocks(x,z,drive=false){
   x-=p.x;z-=p.z;
-  if(x< -4.2||x>5.92||z< -9||z>1.58)return false;
+  if(x< -4.2||x>5.92||z< -9||z>(p.road??1.58))return false;
+  if(z>1.58)return Math.abs(Math.abs(x)-2.84)<.18&&
+   (Math.abs(z-p.apron-.42)<.18||Math.abs(z-p.road+.54)<.18);
   if(drive&&x<3.96&&z> -6.6)return true;
   if(Math.abs(x)<3.94&&z<.16&&z> -6.57){
    if(Math.abs(x)>3.51||z< -4.09||(z>-.2&&Math.abs(x)>.6))return true;
