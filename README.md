@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.128
+# FABRIK Agro · LAB 0.1.129
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
@@ -660,3 +660,10 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - O preço depende das células livres de água, estrada e reserva e da distância do campo inicial. É provisório, até o balanceamento.
 - Andar, dirigir, plantar em campo já demarcado e fazer terraplanagem não mudam. Os lotes também aparecem ao demarcar e ao construir.
 - O Sandbox continua sem lotes. O save da Carreira ganha o campo opcional `lands`; em saves antigos, os lotes com campo, construção logística ou cabana passam a ser do jogador, sem cobrança.
+
+### LAB 0.1.129 — Compra de sementes (05.1)
+- Na Carreira, cada célula semeada gasta uma semente da cultura do campo, à mão ou com trator. Sem sementes, o serviço para no ponto em que está e continua depois da compra.
+- **Mercado Agrícola → Comprar sementes**: sacos de 24 sementes. Trigo R$ 12; milho R$ 24 e canola R$ 20 depois do primeiro trator. Preços provisórios.
+- O baú da cabana dá 48 sementes de trigo. O estoque aparece no Menu → Estoque e na escolha de cultura; o objetivo leva ao mercado quando faltam.
+- Quem ficar sem dinheiro, produtos, grãos e safra recebe um saco da cooperativa, para a Carreira não travar.
+- O Sandbox continua semeando de graça. O save ganha `campaign.seeds`, opcional; saves antigos recebem ao menos 48 sementes de trigo (e de milho e canola, se já houver trator), ou o que faltar para semear os campos atuais.

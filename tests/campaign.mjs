@@ -44,7 +44,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
  assert.equal(g.deliverOrder(),0);assert.equal(g.state().flour,11);
  const reload=createCampaign({...g.state(),flour:14});
  assert.equal(reload.deliverOrder(),144);
- assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0},fleet:{}});
+ assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0},seeds:{wheat:0,corn:0,canola:0},fleet:{}});
  assert.equal(createCampaign(reload.state()).deliverOrder(),0);
  assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
  assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
@@ -52,7 +52,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
 test('guide advances from actual field work, flour and sale rather than UI clicks',()=>{
  let time=0;
  const w={W:10,H:10,idx:(x,z)=>z*10+x,unlocked:()=>true,grid:[],land:[],waterAt:()=>false,getClock:()=>time};
- const f=createAgriculture(w),g=createCampaign();
+ const f=createAgriculture(w),g=createCampaign({seeds:{wheat:48}});
  const {plot:{id}}=f.add({x:2,z:2,width:4,depth:6});
  const step=()=>campaignLesson(f,f.get(id),g.state());
  const work=job=>{for(let z=2;z<8;z++)for(let x=2;x<6;x++)f.work(id,job,x,z,0,1,{hand:true});};

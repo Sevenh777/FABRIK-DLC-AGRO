@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.128 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.129 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -81,6 +81,13 @@ try {
   move(g.campSites.market);g.campaignMarket();click(/Vender farinha/);
  }
  assert.equal(g.campaign.state().cash,384);
+ // As sementes do baú deram para duas safras; a próxima é comprada no balcão.
+ assert.equal(g.campaign.seedStock('wheat'),0);
+ assert.equal(g.farm.work(p.id,'plow',p.x,p.z,0,1,{hand:true}).changed,1);
+ g.campaignMarket();click(/^Comprar sementes$/);assert.equal(els.get('panelTitle').textContent,'Comprar sementes');
+ click(/^1 saco de trigo · R\$ 12$/);assert.equal(g.campaign.state().cash,372);assert.equal(g.campaign.seedStock('wheat'),24);
+ assert.equal(JSON.parse(storage.get(entry.careerKey??[...storage.keys()].find(k=>/career$/.test(k)))).campaign.seeds.wheat,24);
+ g.campaign.receiveBonus(12);
  move(g.campSites.shop);g.campaignShop();click(/Comprar trator/);assert(g.campaign.state().tractor);
  // Real proximity button and collision at the purchased tractor's outline.
  els.get('panel').close();
@@ -175,6 +182,7 @@ try {
  const newId=reload.starterId;
  {
   const g=reload,q=g.farm.get(newId);
+  g.campaign.receiveSeeds(q.crop,100);
   for(const job of ['plow','seed'])for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++)g.farm.work(newId,job,x,z,0,1,{hand:true});
   let extra;for(let z=80;z<120&&!extra;z++)for(let x=80;x<120&&!extra;x++){const r={x,z,width:3,depth:3};if(g.farm.check(r).ok&&[0,1,2].every(d=>g.pedestrianClear(x+d,z+d)))extra=r;}
   assert(extra);mark(g,extra);assert.equal(g.starterId,newId,'objetivo continua na safra em andamento');

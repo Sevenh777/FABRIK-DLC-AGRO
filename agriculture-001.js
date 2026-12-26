@@ -9,7 +9,7 @@ export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
 const no=reason=>({ok:false,reason});
-export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=null,freeform=false}={}){
+export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=null,freeform=false,seeds=null}={}){
  const plots=new Map(),cells=new Uint32Array(world.W*world.H);
  const growing=new Map();
  let nextId=1,bagged=0,bags=Object.freeze({}),nextUpdate=Infinity;
@@ -88,9 +88,13 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    const j=iz*p.width+ix;
    if(p.cover[j]===before)selected.add(j);
   }
+  // Com sementes compradas, cada célula semeada gasta uma. Sem a opção, semear é livre.
+  const seedLeft=tool==='seed'&&seeds?seeds.left(p.crop):Infinity;
+  if(selected.size&&seedLeft<=0)return {...no('Sem sementes de '+CROPS[p.crop].toLowerCase()+'. Compre no Mercado Agrícola.'),needSeeds:true};
   let capacity=hand?MAX_BAGGED-bagged:harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,produced=0,
    remainder=p.portionRemainder??0,cover=p.cover,full=false;
   for(const j of selected){
+   if(done>=seedLeft)break;
    if(tool==='harvest'){
     const total=remainder+(yieldQuarter?yieldQuarter(p,j):4),qty=Math.floor(total/4);
     if(capacity<=0||qty>capacity){full=true;break;}
@@ -100,6 +104,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    done++;
   }
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&(full||capacity<=0)};
+  if(seedLeft<Infinity)seeds.use(p.crop,done);
   if(hand&&tool==='harvest'&&produced){bags=addCount(bags,p.crop,produced);bagged+=produced;}
 
   let plantedAt=p.plantedAt;

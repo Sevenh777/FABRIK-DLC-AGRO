@@ -528,12 +528,14 @@ try{
   ['canola','Canola → Óleo de canola · R$ 11/un.','Colher canola','Prensar canola → Óleo','oil',264]
  ]){
   diverse.locateWalker(pf.x,pf.z);
-  els.get('inspectWalk').onclick();together('Escolher cultura').onclick();together(choice).onclick();els.get('close').onclick();
+  els.get('inspectWalk').onclick();together('Escolher cultura').onclick();diverse.campaign.receiveSeeds(crop,24);els.get('close').onclick();els.get('inspectWalk').onclick();together('Escolher cultura').onclick();
+  together(choice+' · '+diverse.campaign.seedStock(crop)+' sementes').onclick();els.get('close').onclick();
   assert.equal(diverse.farm.get(pf.id).crop,crop);
   useHand('Arar');useHand('Semear');
   for(let k=0;k<230;k++)diverse.world.advance();
   useHand(harvest);
   assert.equal(diverse.farm.baggedCrops()[crop],24);
+  diverse.campaign.receiveSeeds(crop,24);// evita que o objetivo mude para a compra
   atMill();
   for(let k=0;k<4;k++){together(process).onclick();diverse.gameFrames(105);}
   assert.equal(diverse.campaign.state().goods[item],24);

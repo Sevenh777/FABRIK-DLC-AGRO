@@ -3,12 +3,12 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.128**, mesclada na `main` em 26/12/2026.
-- Último trabalho: 04.1, compra de terras na Carreira (`campaign-lands-001.js`, `campaign-lands-visual-001.js`; `openLands`, `landCheck` em `agro.js`).
+- Versão do jogo: **LAB 0.1.129**, na branch `claude/determined-clarke-sh91j0`; mesclagem na `main` (LAB 0.1.128) pendente de aprovação.
+- Último trabalho: 05.1, sementes compradas na Carreira (`SEED_PRICES`, `buySeeds`, `seedAid` em `campaign-001.js`; opção `seeds` em `agriculture-001.js`; `campaignSeeds` em `agro.js`).
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Aguardando o proprietário: seguir para a fase 05, profundidade agrícola (proposta: sementes compradas, adubo, rega e solo afetando a colheita).
+Aguardando o proprietário: continuar a fase 05, na ordem combinada: adubo, rega e solo afetando a colheita.
 
 ## Ideia futura (não implementar sem pedido)
 - Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.

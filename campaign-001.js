@@ -18,6 +18,9 @@ export const CAMP_CHAINS=Object.freeze({
  canola:{crop:'Canola',item:'oil',name:'Óleo de canola',price:11,seconds:1.55},
 });
 export const RAW_PRICES=Object.freeze({wheat:4,corn:6,canola:5});
+// Um saco semeia 24 células: o campo inicial inteiro. Preços provisórios.
+export const SEED_PACK=24,SEED_PRICES=Object.freeze({wheat:12,corn:24,canola:20}),STARTER_SEEDS=48;
+export const seedNeed=p=>p?.plantedAt===null?p.cover.replaceAll('2','').length:0;
 export const CAREER_ORDERS=Object.freeze([
  {id:'flour2',item:'flour',name:'Farinha para a vila',quantity:24,bonus:96},
  {id:'corn1',item:'cornmeal',name:'Fubá para o mercado',quantity:24,bonus:120},
@@ -29,12 +32,13 @@ const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
+ const seeds=Object.fromEntries(Object.keys(SEED_PRICES).map(k=>[k,count(old?.seeds?.[k],1e9)]));
  const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
  let combine=owned&&old?.combine===true;
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -81,6 +85,29 @@ export function createCampaign(old){
    if(o.item==='flour'){flour-=o.quantity;sold+=o.quantity;}
    else if(o.item==='cornmeal')cornmeal-=o.quantity;else oil-=o.quantity;
    contracts[id]='complete';cash+=paid;return paid;
+  },
+  seedStock:k=>seeds[k]??0,
+  takeSeeds(k,n){
+   if(!Object.hasOwn(seeds,k)||!Number.isSafeInteger(n)||n<=0||seeds[k]<n)return false;
+   seeds[k]-=n;return true;
+  },
+  receiveSeeds(k,n){
+   if(!Object.hasOwn(seeds,k)||!Number.isSafeInteger(n)||n<=0||seeds[k]+n>1e9)return false;
+   seeds[k]+=n;return true;
+  },
+  buySeeds(k,packs=1){
+   if(!Object.hasOwn(SEED_PRICES,k)||k!=='wheat'&&!owned||!Number.isSafeInteger(packs)||packs<1||packs>100)return 0;
+   const price=packs*SEED_PRICES[k];
+   if(cash<price||!this.receiveSeeds(k,packs*SEED_PACK))return 0;
+   cash-=price;return price;
+  },
+  // Ajuda da cooperativa: só para quem ficou sem nada a vender, colher ou semear.
+  seedAid(farm,p,give=false){
+   const crop=p?.crop??'wheat',need=p?seedNeed(p):SEED_PACK,bags=farm.baggedCrops();
+   if(!need||seeds[crop]>=need||cash>=SEED_PRICES[crop]||flour+cornmeal+oil>0||Object.values(bags).some(n=>n>0)||
+    farm.list().some(q=>q.plantedAt!==null||q.stock||q.tank))return null;
+   if(give)this.receiveSeeds(crop,SEED_PACK);
+   return crop;
   },
   owns:id=>fleet[id]===true,
   buyVehicle(id,park){
@@ -147,6 +174,11 @@ export function campaignLesson(farm,p,state,{byHand=false}={}){
  if(work==='harvest'&&(byHand||!state.combine||!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
  if(campProcessable(bags,state))return 'mill';
  if(campGoods(state)-(state.order==='active'?state.flour:0))return 'sell';
+ if(state.seeds&&(work==='seed'||work==='plow'&&!byHand&&!p.cover.includes('1'))){
+  const have=state.seeds[p.crop]??0;
+  // Antes de arar, já manda buscar o que falta; no meio do serviço, só quando acaba.
+  if(!have||work==='plow'&&have<seedNeed(p)&&state.cash>=SEED_PRICES[p.crop])return 'seeds';
+ }
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;
  return p?'grow':'createField';
 }
