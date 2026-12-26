@@ -5,10 +5,10 @@ import {createVortexView} from './meca-vortex-model-001.js?v=001';
 import {christmasSnow,seasonalSky,createSnowView} from './snow-agro-001.js?v=001';
 import {holidayLayout,createHoliday} from './natal-001.js?v=001';
 import {createHolidayVisual,addHolidayMecaDecoration} from './natal-model-001.js?v=001';
-import {MECA,createMecaDrive,mecaFits,mecaAt} from './meca-001.js?v=005';
-import {createMeca} from './meca-model-001.js?v=010';
+import {MECA,createMecaDrive,mecaFits,mecaAt} from './meca-001.js?v=006';
+import {createMeca} from './meca-model-001.js?v=011';
 import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
-import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=005';
+import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=006';
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
@@ -345,8 +345,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01145',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01145',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01146',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01146',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1642,7 +1642,8 @@ function tickMecaSaw(v,dt){
  }
  if(!target){saw.contact(null,dt);model.chips(null,dt);return;}
  model.disc.localToWorld(sawHitPoint.set(hit.x,hit.y,hit.z));model.chips(sawHitPoint,dt,perfMode==='economy');
- if(saw.contact(target.id,dt)){
+ let cut=false;for(let left=dt;left>1e-8&&!cut;){const d=Math.min(.05,left);left-=d;cut=saw.contact(target.id,d);}
+ if(cut){
   const yaw=Math.atan2(target.x-sawCenter.x,target.z-sawCenter.z);
   if(sandboxTrees.cut(target.id,yaw,env.treePresent)){env.refreshAgriculture({x:target.i,z:target.j,width:1,depth:1});save();}
  }
@@ -1707,6 +1708,14 @@ function tickVortex(dt){
  if(vortexDirty&&(vortexSaveTimer>=.9||s.done)){save();vortexDirty=false;vortexSaveTimer=0;}
  if(s.done){vortexFlight=null;vortexView.hide();}
 }
+function toggleMecaEtherEquip(){
+ const v=aux;if(!isSandbox||saveLocked||v?.id!=='meca'||v.controller.jumping||v.grip.vortex.busy)return;
+ if(v.grip.equipEther(!v.grip.etherEquipped)){drawAux(v,0,0);syncMeca();setQuickMenu(false);save();}
+}
+function activateMecaEther(){
+ const v=aux;if(!isSandbox||saveLocked||panel.open||v?.id!=='meca'||!v.grip.etherEquipped||v.controller.jumping||fleetDamage?.broken('meca'))return;
+ if(v.grip.ether.begin()){syncMeca();setQuickMenu(false);}
+}
 function toggleMecaFireEquip(){
  const v=aux;if(!isSandbox||saveLocked||v?.id!=='meca'||v.controller.jumping||v.grip.held||v.grip.vortex.busy)return;
  v.grip.equipFire(v.grip.attachment!=='fire');drawAux(v,0,0);syncMeca();setQuickMenu(false);save();
@@ -1769,7 +1778,7 @@ function parkMeca(anchor,old){
 function syncMeca(){
  const v=aux;if(v?.id!=='meca')return;
  const f=v.controller.frame();
- const energy=v.grip.vortex,energyTool=v.grip.attachment==='vortex',fireTool=v.grip.attachment==='fire';
+ const energy=v.grip.vortex,energyTool=v.grip.attachment==='vortex',fireTool=v.grip.attachment==='fire',ether=v.grip.ether,etherOn=v.grip.etherEquipped;
  const phase=f.jumpKind==='fire'?(f.jump==='charge'?'JFB · CARREGANDO':f.jump==='air'?'JFB · EM VOO':'JFB · IMPACTO'):energy.busy?(energy.phase==='charge'?'VÓRTICE · CARREGANDO':'VÓRTICE · LIBERADO'):f.jump==='charge'?'CARREGANDO':f.jump==='air'?'EM VOO':f.jump==='land'?'ATERRISSAGEM':f.walking?'MARCHA':'ESTÁVEL';
  const jumpButton=el('mecaJump');jumpButton.disabled=!!f.jump||!!v.grip.held||energy.busy;jumpButton.style.setProperty('--charge',((f.charge??0)*100).toFixed(0)+'%');
  uiText(el('mecaJumpLabel'),f.jump==='charge'?'Carregando '+Math.round(f.charge*100)+'%':f.jump==='air'?'Em voo':f.jump==='land'?'Aterrissando':'Superpulo');
@@ -1779,9 +1788,12 @@ function syncMeca(){
  el('mecaFireEquip').hidden=!isSandbox;el('mecaFireEquip').disabled=!!v.grip.held||!!f.jump||energy.busy;uiText(el('mecaFireEquip'),fireTool?'Retirar núcleo JFB-01':'Equipar núcleo JFB-01');
  el('mecaVortexEquip').hidden=!isSandbox;el('mecaVortexEquip').disabled=el('mecaSawEquip').disabled=el('mecaEquip').disabled=!!v.grip.held||!!f.jump||energy.busy;uiText(el('mecaVortexEquip'),energyTool?'Retirar V-01':'Equipar vórtice V-01');uiText(el('mecaSawEquip'),v.grip.attachment==='saw'?'Retirar serra':'Equipar serra');uiText(el('mecaEquip'),v.grip.equipped?'Retirar garra':'Equipar garra');
  uiText(el('operationInfo'),phase+' · '+(v.grip.held?gripName(v.grip.held):v.grip.equipped?'Garra G-01':v.grip.attachment==='saw'?'Serra S-01':energyTool?'Vórtice V-01':fireTool?'Núcleo JFB-01':'Engates livres')+' · SET7 M-01');
+ const eb=el('mecaEtherBoost');eb.hidden=!isSandbox||!etherOn;eb.disabled=!etherOn||ether.phase!=='ready'||!!f.jump;eb.style.setProperty('--ether-energy',Math.round(ether.fraction*100)+'%');
+ uiText(eb,ether.phase==='charge'?'Éter · carga':ether.phase==='active'?'Éter '+Math.ceil(ether.remaining)+' s':ether.phase==='cooldown'?'Recarga '+Math.ceil(ether.remaining)+' s':'Sobrecarga Éter');
+ el('mecaEtherEquip').hidden=!isSandbox;el('mecaEtherEquip').disabled=!!f.jump||energy.busy;uiText(el('mecaEtherEquip'),etherOn?'Retirar Núcleo do Éter':'Equipar Núcleo do Éter');
  const visor=el('mecaVisor');visor.hidden=!tractorCam?.first;
- uiText(el('mecaSpeed'),String(Math.round(Math.abs(v.pose.speed)*3.6)).padStart(2,'0'));
- uiText(el('mecaStep'),phase);
+ uiText(el('mecaSpeed'),String(Math.round(Math.abs(v.pose.speed)*3.6*(etherOn?ether.rate:1))).padStart(2,'0'));
+ uiText(el('mecaStep'),etherOn&&ether.phase==='active'?'ÉTER · '+Math.ceil(ether.remaining)+' s':phase);
 }
 function drawAux(v,dt,travel,groundTravel=travel){
  if(v.id==='meca'){v.controller??=createMecaDrive(v.pose,mecaClear,mecaSurface,mecaAirClear);v.pose=v.controller.pose;v.visual.render(v.pose,v.controller.frame(),v.grip,(x,z)=>earth.height(x,z));return;}
@@ -2001,18 +2013,18 @@ function moveAux(dt,dirs){
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  if(v.id==='meca'){
   mecaSupportTargets=fleetTargets('meca').filter(t=>Math.hypot(t.pose.x-v.pose.x,t.pose.z-v.pose.z)<6);
-  const braced=v.grip.vortex.busy;
-  try{v.controller.update(dt,v.grip.held?.drop||braced?0:throttle,braced?0:turn);}finally{mecaSupportTargets=null;}
+  const rate=v.grip.ether.update(dt,v.grip.etherEquipped),localDt=dt*rate,braced=v.grip.vortex.busy;
+  try{v.controller.update(dt,v.grip.held?.drop||braced?0:throttle,braced?0:turn,rate);}finally{mecaSupportTargets=null;}
   const h=v.grip.held,previous=h&&!h.drop?{...v.grip.arms[1]}:null,previousWrist=previous?{...v.grip.wrist}:null;
-  v.grip.update(dt,[mecaLeft.state,mecaRight.state],v.controller.jumping||!!h?.drop||braced);
-  const releaseEnergy=v.grip.vortex.update(dt);
+  let releaseEnergy=false;
+  for(let left=localDt;left>1e-8;){const d=Math.min(.05,left);left-=d;v.grip.update(d,[mecaLeft.state,mecaRight.state],v.controller.jumping||!!h?.drop||braced);const fired=v.grip.vortex.update(d);releaseEnergy||=fired;}
   v.pose=v.controller.pose;drawAux(v,dt,0);if(releaseEnergy)launchMecaVortex(v);const impact=v.controller.takeImpact();if(impact)launchMecaFire(v,impact);
   if(previous){
    const t=gripTarget(v,h);
    h.node.getWorldPosition(mecaGripOrigin);
    if(cargoAllowed(h,mecaGripOrigin)&&!cargoAllowed({...h,bounds:t.bounds},t.position)){Object.assign(v.grip.arms[1],previous);Object.assign(v.grip.wrist,previousWrist);drawAux(v,0,0);}
   }
-  tickMecaGrip(v,dt);tickMecaSaw(v,dt);syncMeca();applyTractorCamera(dt);return;
+  tickMecaGrip(v,localDt);tickMecaSaw(v,localDt);syncMeca();applyTractorCamera(dt);return;
  }
  if(v.id==='grader'){
   v.engage=v.down?v.engage+dt:0;
@@ -3209,7 +3221,7 @@ function syncFieldStatus(){
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
  hideNotice();
- el('mecaVisor').hidden=true;el('mecaJump').hidden=name!=='meca';el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=name!=='meca';el('mecaFireEquip').hidden=el('mecaVortexEquip').hidden=name!=='meca'||!isSandbox;mecaLeft.reset();mecaRight.reset();
+ el('mecaVisor').hidden=true;el('mecaJump').hidden=name!=='meca';el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=name!=='meca';el('mecaEtherBoost').hidden=true;el('mecaEtherEquip').hidden=el('mecaFireEquip').hidden=el('mecaVortexEquip').hidden=name!=='meca'||!isSandbox;mecaLeft.reset();mecaRight.reset();
  el('garageAccess').hidden=!garageAlive();el('vehicleRecover').hidden=!isSandbox||name==='walk';
  uiText(el('vehicleRecover'),name==='meca'?'Resetar MECA na garagem':'Recuperar veículo');
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
@@ -3256,7 +3268,7 @@ function leave(reopen=false,parkOnFoot=false){
   uiText(el('operationInfo'),aux.pose.fallen?'Recupere a moto para sair.':'Pare a moto em solo firme para sair.');return;
  }
  if(aux){
-  if(aux.id==='meca'){aux.grip.saw.stop(true);aux.grip.vortex.cancel();aux.visual.saw.chips(null,1);aux.controller.stop();el('mecaVisor').hidden=true;el('mecaJump').hidden=el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=el('mecaVortexEquip').hidden=el('mecaFireEquip').hidden=true;}
+  if(aux.id==='meca'){aux.grip.saw.stop(true);aux.grip.vortex.cancel();aux.grip.ether.cancel();aux.visual.saw.chips(null,1);aux.controller.stop();el('mecaVisor').hidden=true;el('mecaJump').hidden=el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=el('mecaVortexEquip').hidden=el('mecaFireEquip').hidden=el('mecaEtherEquip').hidden=el('mecaEtherBoost').hidden=true;}
   if(aux.id==='backhoe'){resetExcInputs();loaderTouch.reset();el('excControls').hidden=el('excScoop').hidden=earthJoystick.hidden=el('backhoeMode').hidden=el('backhoeLegs').hidden=true;}
   if(aux.id==='excavator'){aux.working=false;aux.goal=null;resetExcInputs();aux.controller?.stop?.();el('excControls').hidden=el('excScoop').hidden=el('excSetup').hidden=true;delete op.dataset.excWork;}
   if(aux.id==='medium'){aux.controller=null;aux.pose.speed=aux.pose.steer=0;aux.braking=false;}
@@ -5162,7 +5174,7 @@ function resetMecaAtGarage(){
  if(!dest){vehicleQuickNotice('Nenhum espaço livre encontrado perto da garagem ou do início. Nada foi movido.');return false;}
  drivingTouch.reset();mecaLeft.reset();mecaRight.reset();keys.clear();
  if(towing.cable)releaseTow();
- v.grip.vortex.cancel();v.grip.saw.stop(true);v.visual.saw.chips(null,1);
+ v.grip.vortex.cancel();v.grip.ether.cancel();v.grip.saw.stop(true);v.visual.saw.chips(null,1);
  v.controller.stop();v.controller.relocate(dest.pose);v.pose=v.controller.pose;
  drawAux(v,0,0);syncMeca();applyTractorCamera(.016,true);setQuickMenu(false);
  const ok=save();vehicleQuickNotice((dest.nearGarage?'MECA reposicionado junto à garagem.':'MECA reposicionado em um pátio livre inicial.')+(ok?'':' Não foi possível gravar o save.'));
@@ -5357,6 +5369,7 @@ function bind(){
   if(mode==='map'&&!panel.open&&e.code==='Escape'){setQuickMenu(false);return;}
   if(mode==='map'||panel.open)return;
   if(aux?.id==='meca'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)toggleMecaGrip();return;}
+  if(aux?.id==='meca'&&e.code==='KeyB'){e.preventDefault();if(!e.repeat)activateMecaEther();return;}
   if(aux?.id==='meca'&&e.code==='Space'){e.preventDefault();if(!e.repeat)mecaJump();return;}
   if(aux?.id==='excavator'&&['KeyT','KeyG','KeyY','KeyH'].includes(e.code)){e.preventDefault();excTrackKeys.add(e.code);return;}
   if(isCoop&&walk&&!e.repeat&&(e.code==='Space'||e.code==='KeyE')){e.preventDefault();coopWork();return;}
@@ -5394,7 +5407,7 @@ function bind(){
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  compactHitch.onclick=smallHitch;compactTip.onclick=smallTip;compactWork.onclick=smallWork;compactSwitch.onclick=switchSmall;cartUnload.onclick=unloadCart;
- tractorCamera.onclick=toggleTractorCamera;el('mecaJump').onclick=mecaJump;el('mecaEquip').onclick=toggleMecaEquip;el('mecaSawEquip').onclick=toggleMecaSawEquip;el('mecaVortexEquip').onclick=toggleMecaVortexEquip;el('mecaFireEquip').onclick=toggleMecaFireEquip;el('mecaGrip').onclick=toggleMecaGrip;el('mecaWrist').onclick=()=>{if(aux?.id==='meca'&&!aux.controller.jumping&&!aux.grip.held?.drop){mecaRight.reset();aux.grip.toggleWrist();syncMeca();}};
+ tractorCamera.onclick=toggleTractorCamera;el('mecaJump').onclick=mecaJump;el('mecaEquip').onclick=toggleMecaEquip;el('mecaSawEquip').onclick=toggleMecaSawEquip;el('mecaVortexEquip').onclick=toggleMecaVortexEquip;el('mecaFireEquip').onclick=toggleMecaFireEquip;el('mecaEtherEquip').onclick=toggleMecaEtherEquip;el('mecaEtherBoost').onclick=activateMecaEther;el('mecaGrip').onclick=toggleMecaGrip;el('mecaWrist').onclick=()=>{if(aux?.id==='meca'&&!aux.controller.jumping&&!aux.grip.held?.drop){mecaRight.reset();aux.grip.toggleWrist();syncMeca();}};
  loaderHitch.onclick=applyLoaderHitch;guidanceEarth.onclick=earthHint;
  scoopButton.onclick=()=>workEarth(true);el('excScoop').onclick=()=>aux?.id==='backhoe'?scoopBackhoe(aux):scooping(aux,true);el('backhoeMode').onclick=switchBackhoe;el('backhoeLegs').onclick=backhoeLegs;el('excSetup').onclick=showExcControls;
  el('helpersMenu').onclick=()=>{
@@ -5493,7 +5506,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01145';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01146';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5957,7 +5970,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.145 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.146 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5978,7 +5991,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.145 · SANDBOX':'LAB 0.1.145 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.146 · SANDBOX':'LAB 0.1.146 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

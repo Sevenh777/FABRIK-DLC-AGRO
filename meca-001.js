@@ -102,8 +102,8 @@ export function createMecaDrive(initial,clear,height,airClear=clear){
    }
   }
  }
- function update(dt,throttle,turn){
-  const delta=limit(dt,0,.1);let left=delta,total=0;
+ function update(dt,throttle,turn,rate=1){
+  const delta=limit(dt,0,.1)*limit(Number.isFinite(rate)?rate:1,1,4);let left=delta,total=0;
   while(left>1e-8){const h=Math.min(left,1/60);left-=h;
    if(jump){total+=stepJump(h);continue;}
    pose.speed=toward(pose.speed,limit(throttle,-1,1)*(throttle<0?1.05:1.78),h*(Math.abs(throttle)<.01?3.8:2.5));

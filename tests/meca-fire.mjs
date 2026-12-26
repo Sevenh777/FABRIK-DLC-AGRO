@@ -35,3 +35,12 @@ test('crater shifts fine terrain to rim, persists and is forbidden in Career',()
  const restored=createGranularEarth(w,saved,()=>false,()=>false,{sandbox:true,fineTerrain:true});assert.equal(restored.height(30,30),e.height(30,30));
  const career=createGranularEarth(w,null,()=>false,()=>false,{sandbox:false,fineTerrain:true});assert.equal(career.fireCrater(30,30,3.5),0);assert.equal(career.height(30,30),0);
 });
+test('JFB right arm returns exactly to its neutral articulation after all landing frames',()=>{
+ const p={x:40,z:40,yaw:0},d=createMecaDrive(p,()=>true,()=>0),g=createMecaArms({},true),m=createMeca(new T.Scene()),fresh=createMeca(new T.Scene());
+ g.equipFire(true);d.requestJump('fire');
+ for(let i=0;i<360;i++){d.update(1/60,0,0);const f=d.frame();m.render(d.pose,f,g,()=>0);}
+ assert(!d.jumping);fresh.render(d.pose,d.frame(),g,()=>0);
+ for(const k of ['shoulder','upper','lower','wrist'])assert(m.arms[0][k].quaternion.angleTo(fresh.arms[0][k].quaternion)<1e-6,'no lingering orientation: '+k);
+ const shoulder=m.arms[0].upper.getWorldPosition(new T.Vector3()),wrist=m.arms[0].wrist.getWorldPosition(new T.Vector3());
+ assert(wrist.y<shoulder.y-1,'right arm must not be flipped upward after the jump');
+});
