@@ -1,7 +1,7 @@
 import {createVortexClaw} from './meca-vortex-model-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=003';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=004';
 import {MECA_SAW} from './meca-saw-001.js?v=001';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
 const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};

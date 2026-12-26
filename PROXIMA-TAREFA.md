@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.142** corrige a imobilidade do MECA e o avanço do superpulo ao sair de sobreposição, na branch experimental do V-01.
 - **LAB 0.1.141** acrescenta o Vórtice V-01 fictício, exclusivo do Sandbox, em branch independente; aguarda validação do proprietário.
 - **LAB 0.1.140** traz a [rega na Carreira](REGA-CARREIRA-0.1.140.md): regador, poço e chuva. O ciclo das culturas ficou 6 vezes mais longo (trigo 6 min).
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).

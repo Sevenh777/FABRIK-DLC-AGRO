@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.141 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.142 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01141']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01142']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -706,6 +706,33 @@ try{
    assert.equal(old.campAux.medium.tool,tool);assert(old.campAux.medium.fab.fertilizer.parked,'adubadora recebe vaga');
   }
   console.log('Save antigo com implemento engatado abre e recebe a adubadora.');
+ }
+ // Regression: a saved machine overlapping a hard cell previously
+ // rejected every substep, even in an otherwise free area.
+ {
+  storage.clear();location.search='';
+  const game=await import(entry.href+'?meca-overlap');
+  const m=game.campAux.meca,p={x:m.pose.x,z:m.pose.z,yaw:0};
+  await game.startAux('meca');
+  const cell=game.world.idx(Math.round(p.x),Math.round(p.z));
+  game.world.agroSolids.add(cell);
+  assert(!game.mecaClear(p),'parking remains strict');
+  const drive=(frames,...keys)=>{for(let i=0;i<frames;i++)game.moveAux(.05,new Set(keys));};
+  for(const tool of ['none','saw','vortex']){
+   if(tool==='saw')els.get('mecaSawEquip').onclick();
+   if(tool==='vortex')els.get('mecaVortexEquip').onclick();
+   m.controller.relocate(p);drive(30,'up');assert(m.pose.z>p.z+1,tool+' forward');
+   m.controller.relocate(p);drive(30,'down');assert(m.pose.z<p.z-.6,tool+' reverse');
+   m.controller.relocate(p);drive(20,'left');assert(m.pose.yaw>.4,tool+' rotation');
+   m.controller.relocate(p);els.get('mecaJump').onclick();drive(100);
+   assert(!m.controller.jumping&&m.pose.z>p.z+3,tool+' jump from overlap');
+  }
+  game.world.agroSolids.delete(cell);
+  // Free incoming contact may not enter a hard cell; the escape rule
+  // applies only to a pose that is already intersecting an obstacle.
+  const q={x:p.x,z:p.z+4,yaw:0};const collision=game.world.idx(Math.round(q.x),Math.round(q.z));
+  game.world.agroSolids.add(collision);assert(!game.mecaClear(q,{x:p.x,z:p.z-4,yaw:0}));
+  game.world.agroSolids.delete(collision);console.log('MECA: ré/marcha/giro/superpulo recuperados de uma sobreposição nos três engates.');
  }
  // V-01: invoke real UI buttons, charge in the MECA update loop, then
  // advance the same fictional map effect loop. Synthetic placement isolates contacts.

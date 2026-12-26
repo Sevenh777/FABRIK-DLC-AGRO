@@ -3,8 +3,8 @@ import {createVortexView} from './meca-vortex-model-001.js?v=001';
 import {christmasSnow,seasonalSky,createSnowView} from './snow-agro-001.js?v=001';
 import {holidayLayout,createHoliday} from './natal-001.js?v=001';
 import {createHolidayVisual,addHolidayMecaDecoration} from './natal-model-001.js?v=001';
-import {MECA,createMecaDrive,mecaFits,mecaAt} from './meca-001.js?v=003';
-import {createMeca} from './meca-model-001.js?v=008';
+import {MECA,createMecaDrive,mecaFits,mecaAt} from './meca-001.js?v=004';
+import {createMeca} from './meca-model-001.js?v=009';
 import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=004';
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
@@ -342,8 +342,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01141',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01141',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01142',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01142',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1442,41 +1442,49 @@ function mecaSurface(x,z){
  }
  return h;
 }
+// Count actual footprint contacts instead of turning any existing overlap
+// into a permanent lock. Old saves may place the MECA across a cell that
+// became occupied since it was parked. Only allow a non-increasing overlap
+// while escaping; coming from clear ground still requires clear ground.
+function mecaHardContact(x,z){
+ const i=world.idx(Math.round(x),Math.round(z));
+ return i<0||baseAgroBlock(i)||garageAlive()&&garageModel?.blocks(x,z)||
+  campHome&&houseBlocks(campHome,x,z,true)||!!demolition?.blocks(x,z,.20,{rubble:false});
+}
+function mecaContactCount(p,visit=null){
+ let count=0;
+ const valid=mecaFits(p,(x,z,u,v)=>{count+=+(visit?visit(x,z,u,v):mecaHardContact(x,z));return true;},earth.height);
+ return valid?count:Infinity;
+}
 function mecaClear(p,previous=null){
- const moving=!!previous;
- const parked=moving?[]:[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='meca').map(([id,v])=>[id,v.pose])];
+ // A new park point must have the entire footprint free.
+ if(world.idx(Math.round(p.x),Math.round(p.z))<0||!Number.isFinite(earth.height(p.x,p.z)))return false;
+ if(!previous){
+  const parked=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='meca').map(([id,v])=>[id,v.pose])];
+  return mecaFits(p,(x,z)=>!mecaHardContact(x,z)&&
+   !sandboxTrees?.blocks(x,z,.18,env.treePresent)&&!parked.some(([id,q])=>vehicleCovers(id,q,x,z,.23))&&
+   !trailerOccupies(compactHaul?.trailer,x,z,.18)&&!compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z),earth.height);
+ }
  const destroyed=new Set();
- const clear=mecaFits(p,(x,z,u,v)=>{
-  const i=world.idx(Math.round(x),Math.round(z));
-  if(i<0)return false;
-  // No camera/pedestrian mask: it treated small rubble and every fallen
-  // tree as an impassable wall and rejected uneven terrain at shoulders.
-  const solid=()=>!!demolition?.blocks(x,z,.20,{rubble:false});let blocked=solid();
-  if(moving&&blocked){
+ const after=mecaContactCount(p,(x,z,u,v)=>{
+  if(demolition?.blocks(x,z,.20,{rubble:false})){
    const a=mecaAt(previous,u,v),r=demolition.hit(a,{x,z},18,.31,{climbLimit:1.1});
-   for(const id of r.destroyed)destroyed.add(id);blocked=solid();
+   for(const id of r.destroyed)destroyed.add(id);
   }
-  if(blocked||baseAgroBlock(i)||garageAlive()&&garageModel?.blocks(x,z)||campHome&&houseBlocks(campHome,x,z,true))return false;
-  if(!moving&&(sandboxTrees?.blocks(x,z,.18,env.treePresent)||parked.some(([id,q])=>vehicleCovers(id,q,x,z,.23))||trailerOccupies(compactHaul?.trailer,x,z,.18)||compactRack?.ownOccupies(x,z)||largeRack?.ownOccupies(x,z)))return false;
-  // During driving, low objects are handled by the feet's contact surface.
-  // Their normal collision and damage remain active for other vehicles.
-  return true;
- },earth.height);
+  return mecaHardContact(x,z);
+ });
  for(const id of destroyed){
   const o=demolition.objects.get(id),b=o.bounds;env.refreshAgriculture({x:b.x0-2,z:b.z0-2,width:b.x1-b.x0+4,depth:b.z1-b.z0+4});
  }
  if(destroyed.size)save();
- return clear;
+ return Number.isFinite(after)&&(after===0||after<=mecaContactCount(previous));
 }
-// Aircraft-style altitude is local to this jump only: do not trigger
-// ground destruction along the whole airborne trajectory. Conservatively
-// keep intact structures and map boundaries as swept horizontal barriers.
+// A jump can leave a pre-existing overlap instead of losing forward travel
+// on its first frame. Keep the same map center bounds and contact rules.
 function mecaAirClear(p,old,y){
- const free=mecaFits(p,(x,z)=>{
-  const i=world.idx(Math.round(x),Math.round(z));
-  if(i<0||baseAgroBlock(i)||garageAlive()&&garageModel?.blocks(x,z)||campHome&&houseBlocks(campHome,x,z,true)||demolition?.blocks(x,z,.20,{rubble:false}))return false;
-  return true;
- },earth.height);
+ if(world.idx(Math.round(p.x),Math.round(p.z))<0||!Number.isFinite(earth.height(p.x,p.z)))return false;
+ const after=mecaContactCount(p);
+ const free=Number.isFinite(after)&&(after===0||after<=mecaContactCount(old));
  if(free&&y<=earth.height(p.x,p.z)+1.15)fellVehicleTrees('meca',old,p);
  return free;
 }
@@ -5075,6 +5083,7 @@ function recoverActiveVehicle(){
   if(id==='excavator'){v.arm=excavatorArm(PARK);v.goal=null;v.digCredit=0;syncExc();}
   if(id==='grader'){v.pass=v.engage=0;v.gradePrev={...next};}
   if(id==='medium')v.fab?.straighten();
+  if(id==='meca'){v.grip.vortex.cancel();syncMeca();}
   drawAux(v,0,0);
  }else if(isRaptor()){
   if(raptorDrive.relocate)raptorDrive.relocate(next);
@@ -5377,7 +5386,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01141';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01142';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5841,7 +5850,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.141 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.142 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5862,7 +5871,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.141 · SANDBOX':'LAB 0.1.141 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.142 · SANDBOX':'LAB 0.1.142 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
