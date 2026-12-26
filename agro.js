@@ -348,8 +348,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01147',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01147',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01148',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01148',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1092,6 +1092,27 @@ function fabHitch(){
  syncAux(note);vehicleQuickNotice(note);
  if(aux.fab.busy)setQuickMenu(false);
 }
+// Motor fraco: perde força na subida, às vezes morre e precisa de nova partida.
+const oldStallDelay=()=>45+Math.random()*75;
+function oldTractorStep(v,dt,throttle){
+ if(v.failIn>0){v.failIn-=dt;if(v.failIn<=0){v.engine=false;v.crank=0;syncAux();vehicleQuickNotice('Não pegou. Tente de novo.');}return 0;}
+ if(v.crank>0){v.crank-=dt;return 0;}
+ if(!v.engine){if(throttle&&!v.warned){v.warned=true;vehicleQuickNotice('Motor desligado. Toque em Ligar.');}return 0;}
+ v.warned=false;
+ const dir=Math.sign(throttle||v.pose.speed||1),a=Math.sin(v.pose.yaw)*dir*.8,b=Math.cos(v.pose.yaw)*dir*.8;
+ const rise=(earth.height(v.pose.x+a,v.pose.z+b)-earth.height(v.pose.x-a,v.pose.z-b))/1.6;
+ const pull=Math.max(.22,Math.min(1,1-Math.max(0,rise)*5.5));
+ v.stallIn=(v.stallIn??oldStallDelay())-dt*(1+2.5*(1-pull)+Math.abs(throttle)*.5);
+ if(v.stallIn<=0){v.engine=false;v.stallIn=oldStallDelay();syncAux();vehicleQuickNotice('O motor morreu. Toque em Ligar.');return 0;}
+ return throttle*pull;
+}
+function oldIgnition(){
+ const v=aux;if(v?.id!=='old'||v.crank>0||v.failIn>0)return;
+ if(v.engine){v.engine=false;syncAux();return;}
+ // Pega quase sempre; nunca falha duas vezes seguidas.
+ v.engine=true;v.crank=1.2;const fail=!v.failed&&Math.random()<.25;v.failed=fail;v.failIn=fail?1:0;
+ v.stallIn??=oldStallDelay();syncAux();
+}
 function parkOldTractor(previous){
  if(campAux.old)return true;
  const near=campHome?{x:campHome.x,z:campHome.z}:campSites?.shop;
@@ -1815,7 +1836,7 @@ function drawAux(v,dt,travel,groundTravel=travel){
  if(v.id==='utv'){v.visual.render(v.pose.rigid?v.pose:gradeTractor(v.pose,null));return;}
  if(v.id==='bike'){v.visual.render(v.pose.bikePhysics?v.pose:gradeTractor(v.pose,null),travel,v.controller?.lean??0);return;}
  if(v.id==='old'){
-  v.visual.render({...gradeTractor(v.pose,'old'),occupied:aux===v&&mode==='old'&&!!v.controller,throttle:v.throttle??0,
+  v.visual.render({...gradeTractor(v.pose,'old'),occupied:aux===v&&mode==='old'&&!!v.controller,engine:aux===v&&mode==='old'&&!!v.controller&&!!v.engine,throttle:v.throttle??0,
    braking:v.braking,lights:v.lights,warning:v.warning,down:v.down,dt,travel});
   return;
  }
@@ -1920,6 +1941,7 @@ async function startAux(id){
   enter('bike',v.spec.name);v.visual.setOccupied(true);drawAux(v,.04,0);syncAux();beginTractorView();return;
  }
  closePanel();setMark(false);storeView();aux=v;if(!v.tool||id!=='medium')aux.down=false;
+ if(id==='old'){v.engine=false;v.crank=v.failIn=0;v.warned=false;}
  v.traction=createMudTraction(mudPatches,id==='tracked'?'raptor':'tractor');
  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>{fellVehicleTrees(v.id,v.pose,{x,z,yaw});return canTractor(x,z,yaw,v.id==='tracked'&&isSandbox,v.id)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw},v.pose))&&
   (isSandbox||![compactHaul?.pose,compactHaul?.trailer,lastManualCombine,haul?.pose,raptorDrive?.state,...Object.values(campAux).filter(a=>a!==v).map(a=>a.pose)].some(o=>o&&Math.hypot(x-o.x,z-o.z)<1.64));},
@@ -1977,7 +1999,8 @@ function syncAux(note=''){
   uiText(implement,aux.down?'Levantar engate':'Baixar engate');implement.setAttribute('aria-pressed',String(aux.down));
   uiText(el('auxTool'),['Faróis desligados','Faróis ligados','Luzes de trabalho'][aux.lights]);
   uiText(el('mediumWarning'),aux.warning?'Pisca-alerta ligado':'Pisca-alerta desligado');el('mediumWarning').setAttribute('aria-pressed',String(aux.warning));
-  uiText(el('operationInfo'),note||'Trator velho · engate '+(aux.down?'baixado':'levantado')+' · sem implemento');
+  uiText(el('engineLabel'),aux.engine?'Desligar':'Ligar');el('engineStart').setAttribute('aria-pressed',String(!!aux.engine));
+  uiText(el('operationInfo'),note||(aux.engine?'Trator velho':'Motor desligado · toque em Ligar')+' · engate '+(aux.down?'baixado':'levantado'));
   return;
  }
  if(aux.id==='medium'){
@@ -2034,7 +2057,8 @@ function moveAux(dt,dirs){
   return;
  }
  if(v.id==='backhoe'){driveBackhoe(v,dt,dirs);return;}if(v.id==='excavator'){driveExc(v,dt,dirs);return;}
- const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
+ let {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
+ if(v.id==='old')throttle=oldTractorStep(v,dt,throttle);
  if(v.id==='meca'){
   mecaSupportTargets=fleetTargets('meca').filter(t=>Math.hypot(t.pose.x-v.pose.x,t.pose.z-v.pose.z)<6);
   const rate=v.grip.ether.update(dt,v.grip.etherEquipped),localDt=dt*rate,braced=v.grip.vortex.busy;
@@ -3253,7 +3277,7 @@ function enter(name,title){
  uiText(el('vehicleRecover'),name==='meca'?'Resetar MECA na garagem':'Recuperar veículo');
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
  setQuickMenu(false);
- el('fabHitch').hidden=true;el('mediumWarning').hidden=name!=='medium'&&name!=='old';
+ el('fabHitch').hidden=true;el('mediumWarning').hidden=name!=='medium'&&name!=='old';el('engineStart').hidden=name!=='old';
  mode=name;op.dataset.mode=name;quickNoticeUntil=0;el('vehicleQuickNotice').hidden=true;exitNoticeUntil=0;
  uiText(el('exit'),name==='walk'?'Ver mapa da fazenda':name==='plane'?'Sair do avião':'Sair do veículo');orbit.enabled=false;drivingTouch.splitPedals(name==='raptor'||name==='utv');raptorPedals.reset();
  el('handChoose').hidden=true;el('backhoeMode').hidden=el('backhoeLegs').hidden=true;el('excSetup').hidden=name!=='excavator';el('auxTool').hidden=true;el('handTool').hidden=true;el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane'||name==='excavator';planeControls.hidden=name!=='plane';el('planeTools').hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
@@ -3298,7 +3322,7 @@ function leave(reopen=false,parkOnFoot=false){
   if(aux.id==='meca'){aux.grip.saw.stop(true);aux.grip.vortex.cancel();aux.grip.ether.cancel();aux.visual.saw.chips(null,1);aux.controller.stop();el('mecaVisor').hidden=true;el('mecaJump').hidden=el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=el('mecaVortexEquip').hidden=el('mecaFireEquip').hidden=el('mecaEtherEquip').hidden=el('mecaEtherBoost').hidden=true;}
   if(aux.id==='backhoe'){resetExcInputs();loaderTouch.reset();el('excControls').hidden=el('excScoop').hidden=earthJoystick.hidden=el('backhoeMode').hidden=el('backhoeLegs').hidden=true;}
   if(aux.id==='excavator'){aux.working=false;aux.goal=null;resetExcInputs();aux.controller?.stop?.();el('excControls').hidden=el('excScoop').hidden=el('excSetup').hidden=true;delete op.dataset.excWork;}
-  if(aux.id==='medium'||aux.id==='old'){aux.controller=null;aux.pose.speed=aux.pose.steer=0;aux.braking=false;aux.throttle=0;}
+  if(aux.id==='medium'||aux.id==='old'){aux.controller=null;aux.pose.speed=aux.pose.steer=0;aux.braking=false;aux.throttle=0;aux.engine=false;aux.crank=aux.failIn=0;}
   if(!aux.fab||!aux.tool)aux.down=false;
   aux.visual.setInterior(false);
   if(['bike','utv'].includes(aux.id)){
@@ -5452,6 +5476,7 @@ function bind(){
  el('operationPerformance').onclick=showPerformance;el('vehicleRecover').onclick=recoverActiveVehicle;
  el('garageAccess').onclick=()=>{if(mode!=='map'&&mode!=='walk'){const p=mode==='plane'?planeState:tractorState();if(!p||Math.abs(p.speed??0)>.24||mode==='plane'&&!p.ground||p.airborne){uiText(el('operationInfo'),'Pare em solo firme antes de acessar a garagem.');return;}exitOperation();if(mode!=='walk')return;}showGarage();};
  el('fabHitch').onclick=fabHitch;
+ el('engineStart').onclick=oldIgnition;
  el('mediumWarning').onclick=()=>{if(aux?.id==='medium'){aux.warning=!aux.warning;syncAux();}};
  el('auxTool').onclick=swapAuxTool;el('towCable').onclick=openTow;
  bikeRecover().onclick=()=>{
@@ -5537,7 +5562,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01147';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01148';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6004,7 +6029,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.147 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.148 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6025,7 +6050,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.147 · SANDBOX':'LAB 0.1.147 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.148 · SANDBOX':'LAB 0.1.148 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

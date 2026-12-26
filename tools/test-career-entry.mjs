@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.147 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.148 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -120,9 +120,15 @@ try {
   assert(Math.hypot(old.pose.x-g.campHome.x,old.pose.z-g.campHome.z)<9,'ao lado da cabana');assert(!g.campaign.owns('old'));
   const {findVehicleExit}=await import('../vehicle-exit-001.js');const side=findVehicleExit('old',old.pose,g.pedestrianClear);assert(side);
   move(side);g.frames(8);assert.equal(els.get('boardVehicle').hidden,false);els.get('boardVehicle').onclick();assert.equal(g.mode,'old');
-  const t=g.campAux.old,from={x:t.pose.x,z:t.pose.z};
+  const t=g.campAux.old,from={x:t.pose.x,z:t.pose.z};assert(!t.engine&&!els.get('engineStart').hidden,'entra com o motor desligado');
+  for(let i=0;i<20;i++)g.moveAux(1/30,new Set(['up']));assert(Math.hypot(t.pose.x-from.x,t.pose.z-from.z)<1e-6,'sem partida, não anda');
+  const chance=Math.random;Math.random=()=>.9;els.get('engineStart').onclick();Math.random=chance;assert(t.engine&&t.crank>0);
+  for(let i=0;i<30;i++)g.moveAux(1/30,new Set(['up']));assert(Math.hypot(t.pose.x-from.x,t.pose.z-from.z)<1e-6,'espera a partida');for(let i=0;i<10;i++)g.moveAux(1/30,new Set());
   for(let i=0;i<45;i++)g.moveAux(1/30,new Set(['up']));
   assert(Math.hypot(t.pose.x-from.x,t.pose.z-from.z)>.15,'anda');assert(t.visual.state.engine&&t.visual.smoke.active()>0&&t.visual.state.shake>.3,'motor ligado, fumaça e vibração');
+  t.stallIn=.01;g.moveAux(1/30,new Set(['up']));assert(!t.engine);assert.match(els.get('vehicleQuickNotice').textContent,/motor morreu/);
+  Math.random=()=>.1;els.get('engineStart').onclick();for(let i=0;i<40;i++)g.moveAux(1/30,new Set());assert(!t.engine);assert.match(els.get('vehicleQuickNotice').textContent,/Não pegou/);
+  els.get('engineStart').onclick();Math.random=chance;for(let i=0;i<40;i++)g.moveAux(1/30,new Set());assert(t.engine,'religa e não falha duas vezes seguidas');
   g.toggleAux();assert(t.down);assert.match(els.get('operationInfo').textContent,/engate baixado/);g.toggleAux();
   g.swapAuxTool();assert.equal(t.lights,1);assert.equal(els.get('auxTool').textContent,'Faróis ligados');
   for(let i=0;i<60;i++)g.moveAux(1/30,new Set());assert(Math.abs(t.pose.speed)<.05,'freia sozinho');

@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.147
+# FABRIK Agro · LAB 0.1.148
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.148 — Partida e motor fraco no trator velho
+
+O trator velho entra com o motor desligado: toque em **Ligar**, ao lado de Sair. A partida leva pouco mais de um segundo e às vezes não pega (nunca duas vezes seguidas). Na subida ele perde força de forma visível. De vez em quando o motor morre sozinho, mais sob esforço, e é preciso dar nova partida. Veja o [relatório](TRATOR-VELHO-MOTOR-0.1.148.md).
 
 ## LAB 0.1.147 — Trator velho ao lado da cabana
 

@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.148** dá [partida, motor que morre e fraqueza na subida](TRATOR-VELHO-MOTOR-0.1.148.md) ao trator velho.
 - **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira: anda, treme, solta fumaça, acende faróis. Testado com sucesso num celular. Ainda sem implementos.
 - **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
 - **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
@@ -22,7 +23,14 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Trator velho aprovado no celular. Próximos passos, conforme o proprietário definir: implementos para ele (o engate fica no mesmo lugar do FABSE7), papel no tutorial e o que acontece com o trator pequeno da loja.
+Botão de partida para todos os veículos, conforme pedido do proprietário. Antes, confirmar com ele os detalhes (ver relatório 0.1.148).
+
+## Trator velho — decisões do proprietário
+- Não puxa os implementos do FABSE7. Terá implementos próprios, velhos e enferrujados, que trabalham pior que os novos (arar, colher etc.). Fazer depois, quando pedido. Por enquanto fica sem implemento.
+- No tutorial vem depois do trabalho manual: o jogador planta e colhe à mão e depois desbloqueia o trator.
+- Ideia a desenvolver: o trator fica numa garagem arruinada pelo tempo, como a cabana; uma cena mostra alguém que consegue consertá-lo. Exige um sistema de cenas. Não implementar sem pedido.
+- O trator pequeno da loja continua à venda pelo mesmo preço, como evolução do trator velho.
+- Fraco: 30% mais lento, mais fraco na subida, morre sozinho e precisa de nova partida (feito na 0.1.148). A posição ao lado da cabana é provisória, para teste.
 
 Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 
