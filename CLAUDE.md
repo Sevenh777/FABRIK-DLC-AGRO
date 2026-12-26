@@ -1,11 +1,10 @@
 # FABRIK Agro — instruções permanentes
 
-Futura DLC independente do FABRIK 3D. HTML + JavaScript (módulos ES) + Three.js 0.160.1, sem etapa de build.
+DLC do FABRIK, em repositório próprio desde a LAB 0.1.126 (antes: pasta `laboratorio-agro/` do repositório FABRIK). HTML + JavaScript (módulos ES) + Three.js 0.160.1, sem etapa de build.
 Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exigir.
 
 ## Limites
-- Branch base: `experimental/fabrik-agro`. Altere somente `laboratorio-agro/`. Não toque no FABRIK 2D, no `laboratorio-3d/` nem na `main`.
-- As regras do `CLAUDE.md` da raiz na `main` tratam do FABRIK 3D; para o Agro valem as deste arquivo.
+- Branch base: `main`. Trabalhe em outra branch; a `main` só recebe versão testada e autorizada. Não altere o repositório do FABRIK 2D/3D a partir daqui.
 - Não mesclar, publicar nem iniciar outra tarefa sem autorização do proprietário. Não adicionar sons sem autorização.
 - Preservar sistemas existentes, compatibilidade dos saves e a separação entre Carreira e Sandbox.
 
@@ -30,7 +29,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Máquinas | `<máquina>-001.js` (regras) e `<máquina>-model-001.js` (3D): `excavator`, `backhoe`, `grader`, `meca`, `utv`, `trail-bike`, `ranger-raptor`, `garage` |
 | Sandbox: demolição, árvores, frota, reboque | `sandbox-*` |
 
-Alguns módulos importam arquivos de `../laboratorio-3d/` (esteiras, estradas, cenário): são somente leitura.
+`base-3d/` guarda cópias dos arquivos do FABRIK 3D que o Agro usa (esteiras, estradas, cenário). São independentes do original: se faltar uma peça, copie só ela e suas dependências, adapte e teste. O gerador do mapa ficou no repositório FABRIK.
 
 ## Modos e saves
 - `?modo=carreira` → `fabrik.agro.lab.save.v1.career`. Qualquer outro endereço → Sandbox, `fabrik.agro.lab.save.v1.sandbox`. Backup: mesma chave + `.previous`.
@@ -54,7 +53,7 @@ npm i --no-save --no-package-lock three@0.160.1 @dimforge/rapier3d-compat@0.19.3
 `git archive HEAD` só leva o que está em commit; copie por cima os arquivos ainda não commitados. Suíte completa, cerca de 35 s com 4 núcleos:
 
 ```sh
-node --no-warnings --experimental-vm-modules --test --test-reporter=dot laboratorio-agro/tests/*.mjs laboratorio-agro/tools/test-*.mjs
+node --no-warnings --experimental-vm-modules --test --test-reporter=dot tests/*.mjs tools/test-*.mjs
 ```
 
 - `tools/test-career-entry.mjs`: Carreira. `tools/test-sandbox-entry.mjs`: Sandbox. `tools/test-earthworks-flow.mjs`: roteiro longo, inclui modos arquivados; reativa-os trocando a linha `const gameMode=` de `agro.js` e avisa se ela mudar.

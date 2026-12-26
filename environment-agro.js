@@ -1,12 +1,12 @@
 import {riverLevel} from './river-trial-001.js?v=001';
 import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=004';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
-import {createVillageScenery} from '../laboratorio-3d/village-scenery-001.js?v=010';
+import {createVillageScenery} from './base-3d/village-scenery-001.js?v=010';
 import * as T from 'three';
-import {createForestRelic} from '../laboratorio-3d/forest-relic-001.js?v=001';
-import {createEtherOfficeRuins} from '../laboratorio-3d/ether-office-ruins-001.js?v=002';
-import {createEterSign} from '../laboratorio-3d/eter-sign-001.js?v=003';
-import {createEterLab} from '../laboratorio-3d/eter-lab-001.js?v=001';
+import {createForestRelic} from './base-3d/forest-relic-001.js?v=001';
+import {createEtherOfficeRuins} from './base-3d/ether-office-ruins-001.js?v=002';
+import {createEterSign} from './base-3d/eter-sign-001.js?v=003';
+import {createEterLab} from './base-3d/eter-lab-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;

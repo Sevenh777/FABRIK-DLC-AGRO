@@ -1,23 +1,25 @@
 # FABRIK Agro · LAB 0.1.126
 
-Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
+DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
+
+Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
 ## Jogar
 
 A partir da 0.1.104, a nova Carreira usa ?modo=carreira e save independente .career; o Sandbox permanece no endereço original. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
 
-Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
+Abra `index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
 
 ## Fronteira com o FABRIK 3D
 
 - Geografia: mapa de 192×192 do FABRIK 3D, exportado com semente reproduzível para estabilizar este primeiro laboratório. Mantém terreno, água, vegetação, estradas, empresas e pontos de referência. A FERRUM e a TIMBER mantêm os prédios existentes e ganham dois balcões para o teste da moenda. As outras empresas continuam como cenário, sem contratos ou comércio. O mapa não é sorteado a cada partida.
-- Runtime: módulos agrícolas e visuais compartilhados sem importar o núcleo de fábrica, economia, receitas, eletricidade, esteiras, moto, drone ou tutorial industrial. `tools/export-map.mjs` usa a geração original apenas fora do jogo, no momento de gerar o mapa.
+- Runtime: módulos agrícolas e visuais compartilhados sem importar o núcleo de fábrica, economia, receitas, eletricidade, esteiras, moto, drone ou tutorial industrial. O gerador do mapa (`tools/export-map.mjs`) ficou no repositório FABRIK; aqui, o mapa pronto é `mapa-fabrik.json`.
 - Persistência: `fabrik.agro.lab.save.v1`, vinculada ao mapa e separada de todos os saves FABRIK. Sem importação automática. Seu progresso anterior fica no teste de Agricultura anterior.
 - Hospedagem: `tools/package-preview.mjs` coleta apenas a árvore de dependências necessárias; não publica a página 3D industrial. O código e os arquivos do `main` não são alterados.
 
 ## Testes
 
-Com Three.js 0.160.1 disponível no ambiente de desenvolvimento, execute `node --test laboratorio-agro/tests/*.mjs` desde a raiz. Use `node --experimental-vm-modules laboratorio-agro/tools/package-preview.mjs <dist> <pasta-three-0.160.1>` para montar a prévia com Three.js local.
+Com Three.js 0.160.1 disponível no ambiente de desenvolvimento, execute `node --test tests/*.mjs` desde a raiz. Use `node --experimental-vm-modules tools/package-preview.mjs <dist> <pasta-three-0.160.1>` para montar a prévia com Three.js local.
 
 ### Trator
 
@@ -180,7 +182,7 @@ O modelo da picape e a pista continuam no Three.js. A Raptor usa um chassi rígi
 
 O motor é um modelo de força longitudinal, não uma simulação de caixa de câmbio, deformação de pneus ou dinâmica de fluidos. As outras máquinas, controles, compras e formato do save não mudaram. Não foi reintroduzido áudio. A condução anterior continua disponível com `?fisica=classica`.
 
-Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3` no `node_modules` do repositório e execute `node --test laboratorio-agro/tests/*.mjs`. Para o pacote do Site, informe a pasta do pacote Rapier como quarto argumento de `tools/package-preview.mjs` (a versão é fixada no HTML); o módulo WebAssembly é empacotado localmente e é carregado só ao entrar na Raptor. A licença Apache 2.0 fica em `licenses/RAPIER.txt`.
+Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3` no `node_modules` do repositório e execute `node --test tests/*.mjs`. Para o pacote do Site, informe a pasta do pacote Rapier como quarto argumento de `tools/package-preview.mjs` (a versão é fixada no HTML); o módulo WebAssembly é empacotado localmente e é carregado só ao entrar na Raptor. A licença Apache 2.0 fica em `licenses/RAPIER.txt`.
 
 ### LAB 0.1.34 · Pedais e comportamento da Raptor
 
@@ -193,7 +195,7 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 - **Obras → Demarcar área de teste**: escolha dois cantos de um terreno livre (4×4 a 24×24). A borda fica intacta; estradas, água, plantações, jazidas, conjuntos existentes e seus acessos ficam fora da obra.
 - No trator grande, procure a vaga amarela do pátio e pare de frente para a pá. **Engatar pá** monta o implemento frontal, sem alterar o engate traseiro. Baixe a pá para recolher devagar (ou use **Recolher terra**), levante para levar e pare para **Despejar terra**. A capacidade é de seis porções; quando o aterro chega ao limite, sobra terra na concha. A área, os desníveis, a carga e o engate são gravados no save existente.
 - O corte e o aterro modificam os vértices dos chunks tocados. O trator grande e a caminhada acompanham o solo; a picape amostra o relevo. Compacto, caminhão, colheitadeira e avião em solo ficam fora da área experimental. Não há nova máquina escavadeira, física de grãos nem alterações no FABRIK 3D oficial.
-- Verificação adicional: `node laboratorio-agro/tools/test-earthworks-flow.mjs` inicia o mapa real com DOM/renderizador simulados e percorre as ações até reabrir o save. Não é um teste de renderização WebGL nem de desempenho em Android.
+- Verificação adicional: `node tools/test-earthworks-flow.mjs` inicia o mapa real com DOM/renderizador simulados e percorre as ações até reabrir o save. Não é um teste de renderização WebGL nem de desempenho em Android.
 
 ### LAB 0.1.36 · Solo livre e concha granular
 

@@ -50,7 +50,7 @@ import {makeGranularView} from './granular-visual-001.js?v=004';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=019';
 import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isStorage,receivingSilo,turnOrigins,BUILD_COST,buildCost} from './agro-logistics-001.js?v=006';
 import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=006';
-import {planBeltRoute} from '../laboratorio-3d/belt-route-001.js';
+import {planBeltRoute} from './base-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=003';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=011';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';

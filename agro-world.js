@@ -1,4 +1,4 @@
-import {createVillageRoads} from '../laboratorio-3d/village-roads-001.js?v=007';
+import {createVillageRoads} from './base-3d/village-roads-001.js?v=007';
 
 // This runtime reads a geographic export, never the FABRIK industrial core.
 export const AGRO_SAVE_KEY='fabrik.agro.lab.save.v1';
