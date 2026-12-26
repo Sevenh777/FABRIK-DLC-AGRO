@@ -22,16 +22,18 @@ function fixture(saved){
 test('FABSE7 inicia livre e só aceita arado conhecido, parado, alinhado e sem cabo',()=>{
  const {plow,v,tick,block}=fixture({tool:'seed',down:true,plow:{x:-1,z:12,yaw:0}});
  assert.equal(v.tool,null);assert(!v.down);assert(compatible(v.pose,plow.parked));
- v.pose.speed=-.1;plow.request();assert(!plow.busy);
- v.pose.speed=0;plow.request(true);assert(!plow.busy);
- v.pose.x++;plow.request();assert(!plow.busy);v.pose.x--;
- v.down=true;tick(60);plow.request();assert(!plow.busy);
- v.down=false;plow.request();assert(!plow.busy);tick(60);
- block();plow.request();assert(!plow.busy);
+ const reverse=blocked=>{v.pose.speed=-1.85;return plow.approach(-.04,blocked);};
+ v.pose.speed=.1;assert(!plow.approach(.01));
+ assert(!reverse(true));assert.equal(v.pose.speed,-1.85);
+ v.pose.x+=.13;assert(!reverse());v.pose.x-=.13;
+ v.pose.yaw=.16;assert(!reverse());v.pose.yaw=0;
+ v.down=true;tick(60);assert(!reverse());
+ v.down=false;tick(12);assert(!reverse());tick(60);
+ block();assert(!reverse());assert(!plow.busy);assert.equal(v.pose.speed,-1.85);
 });
 test('FABSE7 mantém os três pinos no engate e a faixa entre as ponteiras',()=>{
  const {v,plow,tick}=fixture();
- plow.request();assert(plow.busy);tick(24);assert.equal(v.tool,null);
+ v.pose.speed=-1.85;assert(plow.approach(-.04));assert.equal(v.pose.speed,0);assert(plow.busy);tick(24);assert.equal(v.tool,null);
  tick(96);assert(!plow.busy);assert.equal(plow.root.parent,v.visual.socket);
  const top=v.visual.root.getObjectByName('terceiro ponto'),unit=UNIT*1.03;
  for(let i=0;i<60;i++){
@@ -56,12 +58,16 @@ test('FABSE7 mantém os três pinos no engate e a faixa entre as ponteiras',()=>
 });
 test('FABSE7 restaura o arado baixo, solta sem duplicar e retoma o implemento estacionado',()=>{
  const {v,plow,tick,scene}=fixture({tool:'plow',down:true});
- assert(plow.working);plow.request();assert(!plow.busy);
- v.down=false;tick(60);plow.request();tick(120);
+ assert(plow.working);plow.release();assert(!plow.busy);
+ v.down=false;tick(60);plow.release();tick(120);
  assert.equal(plow.root.parent,scene);assert(!v.tool);
  const state=plow.snapshot(),copy=fixture({tool:null,...state});
  assert.deepEqual(copy.plow.parked,state.plow);
- copy.plow.request();copy.tick(120);assert.equal(copy.v.tool,'plow');assert(!copy.plow.parked);
+ copy.v.pose.speed=-.1;
+ assert(!copy.plow.approach(-.01));
+ copy.v.pose.z+=.8;copy.v.pose.speed=1;assert(!copy.plow.approach(.01));
+ copy.v.pose.z-=.8;copy.v.pose.speed=-1;
+ assert(copy.plow.approach(-.01));copy.tick(120);assert.equal(copy.v.tool,'plow');assert(!copy.plow.parked);
 });
 test('FABSE7 gira a colisão da barra inteira e preserva espaço ao lado do terceiro ponto',()=>{
  const pin=plowPin({x:3,z:4,yaw:Math.PI/2});

@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.131 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.132 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01131']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01132']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -612,7 +612,13 @@ try{
  assert.equal(v.tool,null);assert(v.plow.parked);
  const pin=v.plow.parked;
  assert(!agro.pedestrianClear(pin.x,pin.z-.45));
- els.get('fabHitch').onclick();advance(120,'up');
+ assert(els.get('fabHitch').hidden);
+ advance(10);assert(!v.plow.busy);
+ advance(1,'down');assert(v.plow.busy);assert.equal(v.pose.speed,0);
+ const stopped=v.pose.z;
+ advance(130,'down');assert.equal(v.pose.z,stopped);
+ assert(!els.get('fabHitch').hidden);
+ advance(1);
  assert.equal(v.tool,'plow');assert(!v.down);
  assert.equal(v.plow.root.parent,v.visual.socket);
  els.get('auxTool').onclick();assert.equal(v.lights,1);assert.equal(v.tool,'plow');
@@ -636,5 +642,11 @@ try{
  assert.equal(m.tool,null);assert(m.plow.parked);
  reloaded.save();
  assert.deepEqual(JSON.parse(storage.get(key)).fleetPos.medium.plow,m.plow.parked);
- console.log('FABSE7 no Sandbox com engate, faróis, aração, carga e desengate.');
+ assert(JSON.parse(storage.get(key)).fleetPos.medium.plowReleased);
+ const move=(n,...keys)=>{for(let i=0;i<n;i++)reloaded.moveAux(1/30,new Set(keys));};
+ move(5,'down');assert(!m.tool&&!m.plow.busy);
+ move(26,'up');move(10);
+ assert(Math.hypot(m.pose.x-m.plow.parked.x,m.pose.z-m.plow.parked.z)>1.8);
+ move(110,'down');assert.equal(m.tool,'plow','ré contínua a 30 FPS');assert.equal(m.pose.speed,0);
+ console.log('FABSE7 no Sandbox com ré, faróis, aração, carga, soltura e nova aproximação.');
 }finally{unlinkSync(entry);}

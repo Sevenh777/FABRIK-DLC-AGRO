@@ -578,7 +578,7 @@ try{
   if(id==='medium'){
    const v=fleet.campAux.medium,parked={...v.pose},field=fleet.farm.list()[0];
    assert.equal(v.tool,null);
-   els.get('fabHitch').onclick();
+   fleet.moveAux(1/60,new Set(['down']));assert(v.plow.busy);
    for(let k=0;k<120;k++)fleet.moveAux(1/60,new Set());
    assert.equal(v.tool,'plow',els.get('operationInfo').textContent);
    Object.assign(v.pose,{x:field.x+3,z:field.z+4,yaw:0,speed:0});

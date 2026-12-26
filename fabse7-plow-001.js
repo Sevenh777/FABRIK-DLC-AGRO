@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from './auto-hitch-001.js?v=002';
 import {UNIT} from './medium-fabse7-001.js?v=002';
 
 // CAD coordinates relative to the two lower eyes. +Z faces the tractor.
@@ -29,8 +30,8 @@ export function footprint(pin,blocked){
 }
 export function compatible(p,pin){
  if(!pin)return false;
- const a=plowPin(p);
- return Math.hypot(a.x-pin.x,a.z-pin.z)<=.22&&Math.cos(a.yaw-pin.yaw)>=Math.cos(.19);
+ const {distance,angle}=hitchMatch(plowPin(p,LOW),pin);
+ return distance<=AUTO_HITCH_DISTANCE&&angle<=AUTO_HITCH_ANGLE;
 }
 export function placement(p,free){
  // Try the exact hitch first. A second pass searches the surrounding yard.
@@ -146,7 +147,8 @@ function build(){
 export function createFabPlow(scene,v,saved,{height,free,valid}){
  const model=build(),{root,deck}=model,tractor=v.visual;
  const known=saved?.tool==='plow';
- let parked=null,cycle=null,lowered=false;
+ const auto=createAutoHitch({armed:true});
+ let parked=null,cycle=null,lowered=false,searchTime=0;
  function park(pin){
   parked=pin;scene.add(root);root.scale.setScalar(unit);
   const end=world(pin,0,-TIP),a=world(pin,-70,-TIP),b=world(pin,70,-TIP);
@@ -164,36 +166,48 @@ export function createFabPlow(scene,v,saved,{height,free,valid}){
   const q=saved?.plow;
   const pin=q&&[q.x,q.z,q.yaw].every(Number.isFinite)&&valid(q)?{x:q.x,z:q.z,yaw:q.yaw}:placement(v.pose,free);
   if(pin)park(pin);else root.visible=false;
+  if(parked&&saved?.plowReleased===true)auto.hold('plow');
  }
  function message(){
   if(cycle)return cycle.pick?'Engatando arado…':'Soltando arado…';
   if(v.tool)return v.down?'Arado baixado · avance para arar':'Arado levantado';
-  if(!parked)return 'Arado sem vaga · procure solo livre e toque em Engatar';
-  if(compatible(v.pose,parked))return 'Arado alinhado · pare e engate';
+  if(!parked)return 'Arado sem vaga · pare em terreno livre';
+  if(auto.held('plow'))return 'Arado solto · avance 0,7 célula antes de voltar de ré';
+  if(v.down)return 'Levante o engate e alinhe a traseira com o arado';
+  if(compatible(v.pose,parked))return 'Arado alinhado · dê ré para engatar automaticamente';
   const pin=plowPin(v.pose),a=parked.x-pin.x,b=parked.z-pin.z;
   const d=Math.hypot(a,b);
-  if(d<.23)return 'Alinhe o trator na direção do arado';
+  if(d<.23)return 'Alinhe a traseira e dê ré com o engate levantado';
   const angle=Math.atan2(a,b)-v.pose.yaw;
   const side=Math.sin(angle)>.38?'esquerda':Math.sin(angle)<-.38?'direita':'';
   return 'Arado a '+d.toFixed(1)+' células · '+(Math.cos(angle)<0?'atrás':'à frente')+' '+side;
  }
- function request(towing){
+ // Called after each accepted movement substep, including on low-FPS devices.
+ function approach(travel,blocked=false){
+  if(cycle||v.tool||!parked)return false;
+  const p=v.pose,pin=plowPin(p,LOW);
+  const ready=!v.down&&tractor.lift.rotation.x>=.28&&!blocked;
+  return !!auto.update([{id:'plow',pin,socket:parked,ready,attach(){
+   if(!free(pin))return false;
+   cycle={pick:true,pin,phase:0};return true;
+  }}],p.speed??0,travel<0&&p.speed<0,p);
+ }
+ function release(towing){
   if(cycle)return message();
   if(towing)return 'Solte o cabo de reboque primeiro.';
   if(Math.abs(v.pose.speed??0)>.005)return 'Pare o trator para operar o engate.';
   if(v.down||tractor.lift.rotation.x<HIGH-.01)return 'Levante o engate e aguarde o fim do movimento.';
   const pin=plowPin(v.pose,LOW);
-  if(!v.tool&&!parked&&free(pin)){park(pin);root.visible=true;}
-  if(!v.tool&&!compatible(v.pose,parked))return message();
+  if(!v.tool)return message();
   if(!free(pin))return 'Sem espaço livre atrás do trator.';
-  cycle={pick:!v.tool,pin,phase:0};return message();
+  cycle={pick:false,pin,phase:0};return message();
  }
  function step(dt){
   if(!cycle)return false;
   cycle.phase+=dt;
   if(cycle.phase>=.75&&!cycle.switched){
    cycle.switched=true;
-   if(cycle.pick)mount();else park(cycle.pin);
+   if(cycle.pick)mount();else{park(cycle.pin);auto.hold('plow');}
   }
   if(cycle.phase<1.86)return false;
   cycle=null;return true;
@@ -201,7 +215,14 @@ export function createFabPlow(scene,v,saved,{height,free,valid}){
  const h=new T.Vector3();
  function update(dt,travel){
   lowered=false;
-  if(!v.tool)return;
+  if(!v.tool){
+   if(!parked&&!cycle&&Math.abs(v.pose.speed??0)<.005&&(searchTime-=dt)<=0){
+    searchTime=.5;
+    const pin=plowPin(v.pose);
+    if(free(pin)){park(pin);root.visible=true;}
+   }
+   return;
+  }
   const a=tractor.lift.rotation.x;
   lowered=!cycle&&v.down&&a<=LOW+.015;
   let target=0;
@@ -213,12 +234,12 @@ export function createFabPlow(scene,v,saved,{height,free,valid}){
   deck.rotation.x+=(target-deck.rotation.x)*(dt?1-Math.exp(-dt*16):1);
   if(lowered)for(const {part,r} of model.rollers)part.rotation.x+=travel/(unit*r);
  }
- return {root,deck,request,message,step,update,dispose:model.dispose,
+ return {root,deck,approach,release,driveInput:auto.driveInput,message,step,update,dispose:model.dispose,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
   get parked(){return parked;},
   get cut(){return {offset:-(reach(LOW)+TIP)*unit,halfWidth:HALF*unit};},
-  snapshot(){return {plow:parked?{...parked}:null,down:!!v.tool&&v.down};},
+  snapshot(){return {plow:parked?{...parked}:null,...(parked&&auto.held('plow')?{plowReleased:true}:{}),down:!!v.tool&&v.down};},
   contains(x,z,pad=0){return coversPlow(parked??(v.tool?plowPin(v.pose,tractor.lift.rotation.x):null),x,z,pad);}
  };
 }

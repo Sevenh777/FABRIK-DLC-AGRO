@@ -1,6 +1,6 @@
 # LAB 0.1.131 — Arado do trator médio FABSE7
 
-26/12/2026 · Branch `feat/fabse7-arado` · Base `main` em `5698bfe` · Aguardando avaliação.
+26/12/2026 · Branch `feat/fabse7-arado` · Base `main` em `5698bfe` · Aprovado com a revisão de engate da LAB 0.1.132.
 
 ## Entrega
 
@@ -13,7 +13,7 @@ O médio recebe um arado solto, sem custo adicional, inclusive em partidas que j
 
 ## Como avaliar
 
-No Sandbox, abra Menu → Veículos → Lavoura → Trator médio FABSE7. Na Carreira, adquira o médio e embarque nele. Com a traseira alinhada e o trator parado, use Engatar arado. Espere a elevação terminar. Baixe o arado e avance. Confira a faixa nas curvas, levante, pare em piso livre, solte e avance para deixar o arado no local. Volte de ré, pare e engate outra vez.
+No Sandbox, abra Menu → Veículos → Lavoura → Trator médio FABSE7. Na Carreira, adquira o médio e embarque nele. Na LAB 0.1.132, alinhe a traseira com o engate levantado e dê ré. Espere a elevação terminar. Baixe o arado e avance. Confira a faixa nas curvas, levante, pare em piso livre, solte e avance para deixar o arado no local. Volte de ré, pare e engate outra vez.
 
 ## Saves e testes
 
