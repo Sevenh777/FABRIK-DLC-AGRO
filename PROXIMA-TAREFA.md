@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira, para teste: anda, treme, solta fumaça, acende faróis. Ainda sem implementos.
+- **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira: anda, treme, solta fumaça, acende faróis. Testado com sucesso num celular. Ainda sem implementos.
 - **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
 - **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
 - **LAB 0.1.144** integra as melhorias do MECA exclusivamente no Sandbox à main com aspersor na Carreira.
@@ -22,7 +22,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Aguardar o teste do trator velho no celular. Depois, conforme o proprietário definir: implementos para ele (o engate fica no mesmo lugar do FABSE7), papel no tutorial e o que acontece com o trator pequeno da loja.
+Trator velho aprovado no celular. Próximos passos, conforme o proprietário definir: implementos para ele (o engate fica no mesmo lugar do FABSE7), papel no tutorial e o que acontece com o trator pequeno da loja.
 
 Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 

@@ -30,7 +30,7 @@ Versão de teste pedida pelo proprietário: o trator velho já fica funcionando 
 ## Testes
 - Os 423 testes de regras e os três roteiros completos (Carreira, Sandbox e terraplanagem) passaram.
 - Num navegador simulado com tela de celular: o trator aparece ao lado da cabana, o botão Entrar surge de perto, ele anda cerca de 7 m em 2,6 s e não houve erros.
-- Falta testar num Android: fluidez com a fumaça e o controle.
+- O proprietário testou num celular e o trator velho funcionou.
 
 ## Limitações
 - Sem implementos e sem papel no tutorial, à espera da decisão do proprietário.
