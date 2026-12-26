@@ -1,8 +1,24 @@
-# FABRIK Agro · LAB 0.1.130
+# FABRIK Agro · LAB 0.1.132
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.132 — Engate automático em marcha à ré
+
+No FABSE7, levante o engate, alinhe a traseira e dê ré. O trator para ao alcançar os pinos. Os braços descem, as travas fecham e o arado sobe para transporte. Se ele já estiver alinhado ao entrar, basta um toque na ré. Solte a ré antes de voltar a recuar ou avance direto. Para deixar o arado no chão, pare, levante e use **Soltar arado**. Avance ao menos 0,7 célula antes de voltar a buscá-lo.
+
+Os tratores pequeno e grande também param automaticamente no encaixe dos implementos traseiros. Os controles manuais existentes desses dois tratores continuam disponíveis. Veja o [relatório do engate](ENGATE-FABSE7-0.1.132.md).
+
+## LAB 0.1.131 — Arado de sete hastes do FABSE7
+
+No Sandbox, abra **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na Carreira, o arado acompanha a compra do médio e também aparece para quem já tinha o trator. Ele começa desacoplado, atrás do trator se houver espaço. A operação informa a distância e a direção quando for preciso buscar o arado.
+
+1. Na versão atual, alinhe a traseira com o engate levantado e dê ré. Espere os braços baixarem, as travas fecharem e o arado subir.
+2. No campo, escolha **Baixar arado** e avance após a descida. A faixa segue as sete ponteiras. Levante o arado para manobrar.
+3. Para estacionar, pare em terreno livre e nivelado com o arado levantado e use **Soltar arado**. A posição fica salva. Faróis e giroflex continuam independentes.
+
+O arado usa o preparo de solo de cada modo. Os demais tratores conservam seus implementos. Veja o [relatório da versão](ARADO-FABSE7-0.1.131.md).
 
 ## LAB 0.1.129 — Trator médio FABSE7
 

@@ -575,6 +575,22 @@ try{
  function parkBeside(game,id){const q=game.campVehiclePose(id);if(game.mode==='map')els.get('walk').onclick();game.locateWalker(q.x+1.36,q.z);}
  for(const id of ['medium','tracked','tractor','plane','raptor','truck']){
   parkBeside(fleet,id);await fleet.campStart(id);assert.equal(fleet.mode,id,els.get('operationInfo').textContent);
+  if(id==='medium'){
+   const v=fleet.campAux.medium,parked={...v.pose},field=fleet.farm.list()[0];
+   assert.equal(v.tool,null);
+   fleet.moveAux(1/60,new Set(['down']));assert(v.plow.busy);
+   for(let k=0;k<120;k++)fleet.moveAux(1/60,new Set());
+   assert.equal(v.tool,'plow',els.get('operationInfo').textContent);
+   Object.assign(v.pose,{x:field.x+3,z:field.z+4,yaw:0,speed:0});
+   els.get('implement').onclick();
+   for(let k=0;k<60;k++)fleet.moveAux(1/60,new Set());
+   assert.equal(fleet.farm.get(field.id).cover,field.cover);
+   for(let k=0;k<37;k++)fleet.moveAux(1/60,new Set(['up']));
+   const result=fleet.farm.get(field.id);
+   assert(result.cover.split('').some((c,i)=>c==='1'&&field.cover[i]==='0'),'FABSE7 deve arar na Carreira');
+   els.get('implement').onclick();
+   Object.assign(v.pose,parked);
+  }
   if(id==='tracked'){
    const field=fleet.farm.list()[0],parked={...track.pose};
    Object.assign(track.pose,{x:field.x+.49,z:field.z+2.4,yaw:Math.PI/2,speed:0});
@@ -603,6 +619,7 @@ try{
  for(const id of ['medium','tracked','tractor','plane','raptor','truck']){
   assert(again.campaign.owns(id));assert(again.campVehiclePose(id),id);
  }
+ assert.equal(again.campAux.medium.tool,'plow');
  assert.equal(again.campAux.tracked.tool,'seed');assert.equal(again.campaign.state().cash,2206);
  assert.equal(storage.get(active),labState);
  assert(!again.campaign.owns('bike')&&!again.campVehiclePose('bike'));

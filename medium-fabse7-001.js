@@ -189,15 +189,15 @@ export function createMedium(scene,scale=1.03){
  // Three-point linkage. The tool socket stays between the two lower eyes.
  const lift=group(frame,'braços inferiores',0,26,-58);
  const socket=group(lift,'engate_3p',0,0,-19);
- const upper=group(frame,'terceiro ponto',0,42,-59);
+ const upper=group(frame,'terceiro ponto',0,42,-58);
  const links=[],latches=[];
  const towPin=group(frame,'pino de reboque',0,23,-71);
  box(frame,shade,0,35,-60,22,22,7);
  cyl(frame,black,0,28,-64,4.5,4,'z');cyl(frame,steel,0,28,-67,2.4,5,'z',8);
  box(frame,edge,0,20,-66,9,2,13);cyl(frame,chrome,0,22,-71,1.35,6);
- rod(upper,steel,[0,0,0],[0,0,-17],1.2);
+ rod(upper,steel,[0,0,0],[0,0,-19],1.2);
  cyl(upper,green,0,0,-8,1.65,9,'z');
- cyl(upper,steel,0,0,-17,1.9,4,'x');
+ cyl(upper,steel,0,0,-19,1.9,4,'x');
  for(const s of [-1,1]){
   box(frame,green,s*10,37,-62,4,16,5);
   for(let j=0;j<2;j++)cyl(frame,j?0xb63523:steel,s*(4+j*3),39,-65,1.13,3,'z');
@@ -238,11 +238,13 @@ export function createMedium(scene,scale=1.03){
   angle+=clamp(target-angle,-dt*1.16,dt*1.16);
   for(const latch of latches){
    const goal=attached?1.22:0;
+   if(!dt)latch.rotation.x=goal;
    latch.rotation.x+=clamp(goal-latch.rotation.x,-dt*3,dt*3);
   }
   lift.rotation.x=angle;
   socket.rotation.x=-angle;
-  upper.rotation.x=angle*.76;
+  // Parallel links keep the upper pin 16 units above the lower eyes.
+  upper.rotation.x=angle;
   const dy=13*Math.sin(angle)-16,dz=9-13*Math.cos(angle);
   for(const {link,piston} of links){
    link.rotation.x=Math.atan2(dz,dy);

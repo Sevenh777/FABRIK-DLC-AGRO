@@ -6,6 +6,7 @@ import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {chooseFarmDock} from '../agriculture-drive-001.js';
 import {createFarmHelpers,routeHelper} from '../farm-helpers-001.js';
+import {createAutoHitch,rearCandidates} from '../auto-hitch-001.js';
 import {createTractorDrive} from '../tractor-drive-001.js';
 import {canTractorOccupy} from '../tractor-collision-001.js';
 import {createFarmImplements,findImplementYard,restoreImplementYard,toolPoint} from '../farm-implements-001.js';
@@ -155,3 +156,20 @@ test('desalinhado ou sem espaço de verdade, o engate continua recusado',()=>{
  assert.equal(t.movementBlock(byPin({x:30.07,z:30,yaw:0})),'implementSpace');
  assert.equal(t.movementBlock(byPin({x:30.3,z:30,yaw:0}),byPin({x:30.07,z:30,yaw:0})),'implementSpace');
 });
+
+for(const [size,hitchOffset,reverse] of [['pequeno',.79,1.52],['grande',.88,2.5]]){
+ for(const id of ['plow','seed'])test('ré contínua no trator '+size+' · '+id,()=>{
+  const rack=createFarmImplements(world(),yard,null,null,false,{hitchOffset});
+  const hitch=createAutoHitch(),start=byPin(yard.slots[id],hitchOffset+2);
+  const driver=createTractorDrive(start,(x,z,yaw)=>!rack.movementBlock({x,z,yaw}),{reverse,
+   afterMove(p,travel){
+    if(travel>=0||rack.attached)return;
+    const candidates=rearCandidates(rack,p,true,expected=>rack.hitch(p,false).ok&&rack.attached===expected);
+    hitch.update(candidates,p.speed,true,p);
+   }});
+  for(let i=0;i<35;i++)driver.update(.1,hitch.driveInput(-1),0);
+  assert.equal(rack.attached,id);assert.equal(driver.pose.speed,0);
+  assert(Math.abs(driver.pose.z-hitchOffset-yard.slots[id].z)<=.12);
+  driver.update(.1,hitch.driveInput(1),0);assert(driver.pose.speed>0);
+ });
+}
