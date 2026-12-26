@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.132 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.133 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01132']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01133']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -649,4 +649,20 @@ try{
  assert(Math.hypot(m.pose.x-m.plow.parked.x,m.pose.z-m.plow.parked.z)>1.8);
  move(110,'down');assert.equal(m.tool,'plow','ré contínua a 30 FPS');assert.equal(m.pose.speed,0);
  console.log('FABSE7 no Sandbox com ré, faróis, aração, carga, soltura e nova aproximação.');
+ // Povoado antigo: demolição por construção, liberação do terreno e save anterior com a área ocupada.
+ const d=reloaded.demolition,w=reloaded.world,town=q=>[...q.objects.keys()].filter(id=>id.startsWith('povoado:'));
+ assert.equal(town(d).length,21);assert(d.objects.size<=44,'sobra espaço para obras do jogador: '+d.objects.size);
+ const chapel=d.objects.get('povoado:capela'),mx=(chapel.bounds.x0+chapel.bounds.x1)/2,mz=(chapel.bounds.z0+chapel.bounds.z1)/2,cell=w.idx(Math.round(mx),Math.round(mz));
+ assert(w.protectedCells.has(cell)&&!reloaded.canWalk(chapel.bounds.x0+.1,mz)&&reloaded.canWalk(mx,mz-1));
+ for(let i=0;i<60&&!chapel.destroyed;i++)d.hit({x:chapel.bounds.x0-.6,z:mz},{x:chapel.bounds.x0-.1,z:mz},9);
+ assert(chapel.destroyed&&!w.protectedCells.has(cell));reloaded.save();
+ const saved=JSON.parse(storage.get(key));assert.deepEqual(saved.oldVillage,{v:1,off:[]});
+ const again=await import(entry.href+'?village-reload');
+ assert(again.demolition.isDestroyed('povoado:capela')&&!again.world.protectedCells.has(cell)&&!again.demolition.isDestroyed('povoado:poco'));
+ // Save de antes do povoado, com campo onde fica a capela: o campo permanece.
+ delete saved.oldVillage;saved.demolition=[];saved.farm.plots[0]={...saved.farm.plots[0],x:Math.round(mx)-1,z:Math.round(mz)-1};
+ storage.set(key,JSON.stringify(saved));
+ const older=await import(entry.href+'?village-older');
+ assert.equal(older.farm.get(saved.farm.plots[0].id).x,Math.round(mx)-1);assert(!older.demolition.objects.has('povoado:capela')&&older.demolition.objects.has('povoado:poco'));
+ console.log('Povoado antigo: demolição, reabertura e campo de save anterior preservado.');
 }finally{unlinkSync(entry);}

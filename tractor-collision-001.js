@@ -6,7 +6,7 @@ const open=()=>false;
 export function agroGroundBlock(w,i,x,z,agroBlockAt=w.agroBlockAt??open){
  if(i<0)return 'boundary';
  if(!w.publicRoads?.mask[i]&&w.waterAt(i))return 'water';
- return agroBlockAt(i,x,z)?'solid':null;
+ return agroBlockAt(i,x,z)||x!==undefined&&w.scenerySolid?.(x,z)?'solid':null;
 }
 export function canAgroGroundCross(w,i,x,z,agroBlockAt){
  return !agroGroundBlock(w,i,x,z,agroBlockAt);

@@ -4,6 +4,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 
 ## Estado
 - **LAB 0.1.132** reúne o arado do FABSE7 e o [engate automático em marcha à ré](ENGATE-FABSE7-0.1.132.md). Integração autorizada pelo proprietário.
+- **LAB 0.1.133** troca as ruínas herdadas do FABRIK 3D pelo [povoado antigo](POVOADO-ANTIGO-0.1.133.md) (`old-village-001.js` e `old-village-model-001.js`). É só cenário e leitura; as demais partes da história dependem de pedido do proprietário.
 - O FABSE7 usa `fabse7-plow-001.js` e o controle compartilhado em `auto-hitch-001.js`. Reutilizar a lógica de aproximação, frenagem, travamento e soltura nos próximos implementos.
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 

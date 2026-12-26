@@ -1,8 +1,16 @@
-# FABRIK Agro · LAB 0.1.132
+# FABRIK Agro · LAB 0.1.133
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.133 — Ruínas do antigo povoado
+
+As ruínas do escritório com o cofre, herdadas do FABRIK 3D, deram lugar às ruínas de um povoado antigo. A área fica a oeste da fazenda, com uma trilha saindo da estrada ao norte. Vale para a Carreira e o Sandbox.
+
+Há uma capela, duas casas com o telhado desabado, quatro ruínas de pedra, poço, roças tomadas pelo mato, cercas e caminhos. Dá para entrar em todas as construções. Alguns objetos têm textos: chegue perto e toque em **Ler**. Não há marcador, aviso nem som.
+
+As paredes bloqueiam jogador e veículos. No Sandbox, cada construção pode ser demolida e libera o terreno. Campos, obras e veículos que já estavam ali em saves antigos continuam no lugar. Veja o [relatório da versão](POVOADO-ANTIGO-0.1.133.md).
 
 ## LAB 0.1.132 — Engate automático em marcha à ré
 

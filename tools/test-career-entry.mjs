@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.132 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.133 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -89,6 +89,17 @@ try {
  assert.equal(JSON.parse(storage.get(entry.careerKey??[...storage.keys()].find(k=>/career$/.test(k)))).campaign.seeds.wheat,24);
  g.campaign.receiveBonus(12);
  move(g.campSites.shop);g.campaignShop();click(/Comprar trator/);assert(g.campaign.state().tractor);
+ // Povoado antigo: leitura de perto, sem aviso, e parede sólida a pé e de trator.
+ els.get('panel').close();
+ const site=g.scene.getObjectByName('povoado_antigo').position;assert(!g.scene.getObjectByName('ether_project_office_ruins'));
+ const back={x:g.walk.x,z:g.walk.z};
+ move({x:site.x+1.4,z:site.z-6});g.frames(4);assert(els.get('readNote').hidden);
+ move({x:site.x+3.5,z:site.z-11.4});g.frames(4);assert(!els.get('readNote').hidden);els.get('readNote').onclick();
+ assert.equal(els.get('panelBody').children[0].textContent,'Não responda ao chamado da mata depois do anoitecer.');assert(els.get('readNote').hidden);
+ els.get('panel').close();move({x:site.x-9.2,z:site.z+7.2});g.inspectAhead();assert.equal(els.get('panelBody').children[0].textContent,'MORAES');els.get('panel').close();
+ assert(g.pedestrianClear(site.x-4.6,site.z+6)&&!g.pedestrianClear(site.x-6.6,site.z+7),'capela aberta, com paredes sólidas');
+ assert(g.world.scenerySolid(site.x-6.6,site.z+7)&&!g.world.scenerySolid(site.x+.3,site.z-2));
+ move(back);g.frames(2);
  // Real proximity button and collision at the purchased tractor's outline.
  els.get('panel').close();
  const v=g.walkingVehicles().find(v=>v.id==='compact'&&v.boardable);assert(v,'trator comprado está presente');

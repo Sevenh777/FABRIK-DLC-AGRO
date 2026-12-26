@@ -1,4 +1,4 @@
-import {agroFootprintBlock} from './tractor-collision-001.js?v=003';
+import {agroFootprintBlock} from './tractor-collision-001.js?v=005';
 
 export const HAUL_LIMIT=32,HAUL_REACH=3.1;
 // Na rota automática, a linha entrega aos poucos no depósito: o caminhão espera
