@@ -20,7 +20,7 @@ const html=readFileSync(file('index.html'),'utf8');
 for(const [,id] of html.matchAll(/id="([^"]+)"/g))els.set(id,element(id));
 for(const id of ['coopMode','campaignMode','coopInvite','coopLobby'])assert(!els.has(id),'controle legado presente: '+id);
 doc.body=element('body');doc.documentElement=element('html');doc.defaultView=globalThis;
-Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
+Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite)throw Error('QuotaExceededError');storage.set(k,v);}},
  fetch:async()=>({ok:true,json:async()=>map}),location:{search:'',reload:()=>reloads++},matchMedia:()=>({matches:false,addEventListener:noop})});
 class Renderer{domElement=element('canvas');count=0;ratio=1;setSize(){}setPixelRatio(n){this.ratio=n;}render(){this.count++;}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.126 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.127 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -524,6 +524,23 @@ try{
    els.get('close').onclick();
   }
   console.log(query||'entrada padrão','→ Sandbox, mesmo save, modos arquivados intactos');
+ }
+ {
+  // Ida para a Carreira: grava o Sandbox e não toca na partida do outro modo.
+  const career='fabrik.agro.lab.save.v1.career',other=JSON.stringify({version:1,seed:map.seed,marca:'carreira'});
+  let went=[];location.replace=u=>went.push(u);
+  const tree=e=>[e,...e.children.flatMap(tree)],card=rx=>tree(els.get('panelBody')).find(n=>n.tag==='button'&&tree(n).some(c=>rx.test(c.textContent??'')));
+  const said=()=>tree(els.get('panelBody')).map(n=>n.textContent??'').join(' ');
+  els.get('modeMenu').onclick();assert(card(/^Sandbox · jogando agora/).disabled);assert.match(said(),/Começa uma partida nova/);
+  storage.set(career,other);els.get('operationMode').onclick();assert.match(said(),/Continua de onde você parou/);
+  failActiveWrite=true;const kept=storage.get(key);card(/^Carreira$/).onclick();
+  assert.deepEqual(went,[],'sem gravar, a troca espera a decisão');assert.equal(els.get('panelTitle').textContent,'Trocar sem salvar?');assert.equal(storage.get(key),kept);
+  failActiveWrite=false;card(/^Continuar jogando$/).onclick();
+  storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
+  els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
+  assert.deepEqual(went,['./?modo=carreira&v=01127']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
+  console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
  // Simulate a 0.1.83 save containing the reported needle: same local
  // quantities, no slope marker. Boot the real game and verify its repair.

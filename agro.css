@@ -392,10 +392,11 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #hud nav{display:block;margin-top:8px}
 .menu-group h3,.panel-group{margin:12px 0 6px;font-size:12px;font-weight:600;color:#bddd8f}
 .menu-tiles,#farmLinks{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-#hud nav .menu-tile,#farmLinks .menu-tile{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;text-align:left;line-height:1.2;font-size:14px}
+#hud nav .menu-tile,#farmLinks .menu-tile,#operationMode{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;text-align:left;line-height:1.2;font-size:14px}
 .menu-tiles .menu-tile,#farmLinks .menu-tile{flex:1 1 calc(50% - 6px);min-width:0}
 .menu-tile .mi{color:#bddd8f}
-#hud nav button[hidden],#farmLinks[hidden]{display:none}
+#hud nav button[hidden],#farmLinks[hidden],#operationMode[hidden]{display:none}
+#operationMode{width:100%;margin-top:8px}
 #hud nav .menu-goal{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 11px;text-align:left;background:#3a3820;border-color:#d9b95a}
 .menu-goal .mi{color:#edce82}
 .menu-goal span{min-width:0}.menu-goal strong{display:block;font-size:14px}.menu-goal small{font-size:12px;line-height:1.3}

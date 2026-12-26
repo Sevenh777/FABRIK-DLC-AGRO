@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.126
+# FABRIK Agro · LAB 0.1.127
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
@@ -647,3 +647,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Um save da Carreira volta a pé, com o objetivo na tela.
 - No Mercado, a entrega pronta aparece primeiro e as vendas zeradas somem. O nome da loja é sempre Concessionária SET7.
 - Colheitadeira de R$ 560 para R$ 540. O save ganha o campo opcional `tractorTaught`; saves antigos abrem normalmente.
+
+### LAB 0.1.127 — Trocar de modo dentro do jogo
+- **Menu → Trocar modo de jogo** abre a Carreira ou o Sandbox, a partir do mapa, a pé ou dentro de um veículo. Antes, a opção ficava em Configurações.
+- A partida atual é salva antes da troca e a outra continua de onde parou. O painel mostra o modo atual e se já existe partida no outro.
+- Se o salvamento falhar, o jogo pergunta antes de trocar, em vez de sair e perder progresso.
+- O "voltar" do navegador não reabre mais a partida anterior à troca. Sem mudança no formato dos saves.

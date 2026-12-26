@@ -3,8 +3,8 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.126**, na `main` deste repositório. Veio da branch `experimental/fabrik-agro` do repositório FABRIK (`5a0c2f0`).
-- Último trabalho: correções do teste da Carreira como jogador novo (guia, aula do trator, veículos, demarcação e mercado) e colheitadeira a R$ 540.
+- Versão do jogo: **LAB 0.1.127**, na branch `claude/determined-clarke-sh91j0`; mesclagem na `main` (LAB 0.1.126) pendente de aprovação.
+- Último trabalho: troca entre Carreira e Sandbox pelo Menu, com saves separados (`showModes`, `openMode` em `agro.js`).
 
 ## Próxima tarefa
 **Teste em Android real antes de avançar (recomendado):** engate, mover estruturas, prazos dos pedidos e preços das construções. Depois, **03.3 (proposta, aguardando o proprietário):** ajustar preços, bônus e prazos conforme esse teste. A tolerância do engate automático só deve mudar conforme o teste no celular.
