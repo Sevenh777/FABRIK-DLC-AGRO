@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.127**, na branch `claude/determined-clarke-sh91j0`; mesclagem na `main` (LAB 0.1.126) pendente de aprovação.
+- Versão do jogo: **LAB 0.1.127**, mesclada na `main` em 26/12/2026.
 - Último trabalho: troca entre Carreira e Sandbox pelo Menu, com saves separados (`showModes`, `openMode` em `agro.js`).
 
 ## Próxima tarefa
