@@ -440,3 +440,8 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #updateNotice div{display:flex;gap:7px;margin-top:5px}
 #updateNotice button{flex:1;min-height:46px}
 #updateApply{background:#e1b951;color:#1d2417;border-color:#f3d68b;font-weight:700}
+
+/* Núcleo do Éter: atalho somente no MECA, ao lado do analógico esquerdo. */
+#mecaEtherBoost{position:absolute;pointer-events:auto;touch-action:manipulation;left:calc(max(12px,env(safe-area-inset-left)) + clamp(82px,23vmin,118px) + 9px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--wheel-size) + 12px);width:84px;min-height:48px;font-size:11px;line-height:1.15;border:1px solid #c0a1eb;color:#f1deff;background:linear-gradient(0deg,#7547a2 var(--ether-energy,100%),#30243e var(--ether-energy,100%));border-radius:10px;box-shadow:0 3px 10px #0005}
+#mecaEtherBoost[hidden]{display:none!important}
+@media(max-width:350px) and (orientation:portrait){#mecaEtherBoost{width:72px}}

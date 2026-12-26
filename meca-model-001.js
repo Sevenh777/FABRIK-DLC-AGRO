@@ -1,8 +1,9 @@
+import {createEtherCore} from './meca-ether-model-001.js?v=001';
 import {createFireCore} from './meca-fire-model-001.js?v=001';
 import {createVortexClaw} from './meca-vortex-model-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=005';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=006';
 import {MECA_SAW} from './meca-saw-001.js?v=001';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
 const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};
@@ -260,7 +261,7 @@ export function createMeca(scene){
   const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
   legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
  }
- const core=createFireCore(body);const fist=group(arms[0].wrist,0,-.41,0);const fb=build(fist);fb.bevel('dark',0,-.045,0,.43,.16,.40,.035);for(let i=0;i<3;i++)fb.bevel('edge',-.13+i*.13,-.12,.07,.10,.105,.19,.02);fb.finish();fist.visible=false;
+ const core=createFireCore(body),etherCore=createEtherCore(body);const fist=group(arms[0].wrist,0,-.41,0);const fb=build(fist);fb.bevel('dark',0,-.045,0,.43,.16,.40,.035);for(let i=0;i<3;i++)fb.bevel('edge',-.13+i*.13,-.12,.07,.10,.105,.19,.02);fb.finish();fist.visible=false;
  const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;const saw=forestrySaw(arms[0].swivel,scene),vortex=createVortexClaw(arms[0].swivel);
  const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
  function render(p,frame,tools=null,surface=null){
@@ -276,8 +277,8 @@ export function createMeca(scene){
   body.rotation.set(frame.pitch+lean,0,frame.rock+(reach?.045*low:0));
   for(const [i,arm] of arms.entries()){
    const wave=Math.sin(frame.phase)*frame.blend*arm.side,flex=frame.jumpFlex??0;
-   arm.shoulder.rotation.z=arm.side*.19;arm.shoulder.rotation.y=0;
-   arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.set(-.09+wave*.08,0,0);
+   arm.shoulder.rotation.set(0,0,arm.side*.19);
+   arm.upper.rotation.set(.10+wave*.36+.32*flex,0,0);arm.lower.rotation.set(-.46-wave*.18-.36*flex,0,0);arm.wrist.rotation.set(-.09+wave*.08,0,0);
    const c=tools?.arms[1-i];
    if(c&&(c.active||i===0&&hasTool)&&!frame.jump){
     arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,c.yaw)):Math.min(1.38,Math.max(-.22,c.yaw));
@@ -293,7 +294,7 @@ export function createMeca(scene){
    arm.lower.updateMatrix();
    arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
   }
-  core.animate(frame,fireEquipped);fist.visible=fireEquipped;
+  core.animate(frame,fireEquipped);etherCore.animate(tools?.ether??{phase:'ready',visualTime:0,rate:1},!!tools?.etherEquipped,frame.walking||frame.jump==='air');fist.visible=fireEquipped;
   if(firePose>0){
    // The extended wrist pad contacts the ground, with an actual two-link
    // arm chain. Blend from the ordinary pose; both pivots stay connected.
@@ -346,5 +347,5 @@ export function createMeca(scene){
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
- return {root,body,cockpit,arms,legs,connections,claw,saw,vortex,core,fist,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
+ return {root,body,cockpit,arms,legs,connections,claw,saw,vortex,core,etherCore,fist,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
 }
