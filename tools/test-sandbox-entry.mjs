@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {tickVortex,vortexFlight,vortexView,vehicleCovers,moveAux,mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {mecaGarageResetPose,garageSite,tickVortex,vortexFlight,vortexView,vehicleCovers,moveAux,mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.142 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.143 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01142']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01143']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -733,6 +733,28 @@ try{
   const q={x:p.x,z:p.z+4,yaw:0};const collision=game.world.idx(Math.round(q.x),Math.round(q.z));
   game.world.agroSolids.add(collision);assert(!game.mecaClear(q,{x:p.x,z:p.z-4,yaw:0}));
   game.world.agroSolids.delete(collision);console.log('MECA: ré/marcha/giro/superpulo recuperados de uma sobreposição nos três engates.');
+ }
+ // Garage reset must move far away from a stuck position to a real
+ // open aisle with room to drive in both directions, preserving save and tool.
+ {
+  storage.clear();location.search='';
+  const game=await import(entry.href+'?meca-reset'),m=game.campAux.meca;
+  await game.startAux('meca');els.get('mecaSawEquip').onclick();
+  m.controller.relocate({x:30,z:30,yaw:0});
+  const stuckCell=game.world.idx(30,30);game.world.agroSolids.add(stuckCell);
+  const dest=game.mecaGarageResetPose();assert(dest?.nearGarage);
+  assert(!els.get('vehicleRecover').hidden&&els.get('vehicleRecover').textContent==='Resetar MECA na garagem');
+  const terrain=game.earth.revision,fallen=game.sandboxTrees.snapshot(),demolished=game.demolition.snapshot();
+  els.get('vehicleRecover').onclick();
+  assert.equal(m.grip.attachment,'saw');assert.equal(m.pose.x,dest.pose.x);assert.equal(m.pose.z,dest.pose.z);
+  assert.equal(game.earth.revision,terrain);assert.deepEqual(game.sandboxTrees.snapshot(),fallen);assert.deepEqual(game.demolition.snapshot(),demolished);
+  const p={...m.pose};
+  for(let i=0;i<30;i++)game.moveAux(.05,new Set(['up']));
+  assert(Math.hypot(m.pose.x-p.x,m.pose.z-p.z)>1.5,'saída livre do pátio');
+  const save=JSON.parse(storage.get(key));assert.equal(save.fleetPos.meca.x,p.x);assert.equal(save.fleetPos.meca.z,p.z);
+  const reloaded=await import(entry.href+'?meca-reset-reload');
+  assert.equal(reloaded.campAux.meca.pose.x,p.x);assert.equal(reloaded.campAux.meca.pose.z,p.z);assert.equal(reloaded.campAux.meca.grip.attachment,'saw');
+  console.log('MECA: reset para o corredor aberto da garagem, marcha e persistência sem alterar o mundo.');
  }
  // V-01: invoke real UI buttons, charge in the MECA update loop, then
  // advance the same fictional map effect loop. Synthetic placement isolates contacts.

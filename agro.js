@@ -342,8 +342,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01142',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01142',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01143',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01143',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -3156,6 +3156,7 @@ function enter(name,title){
  hideNotice();
  el('mecaVisor').hidden=true;el('mecaJump').hidden=name!=='meca';el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=name!=='meca';el('mecaVortexEquip').hidden=name!=='meca'||!isSandbox;mecaLeft.reset();mecaRight.reset();
  el('garageAccess').hidden=!garageAlive();el('vehicleRecover').hidden=!isSandbox||name==='walk';
+ uiText(el('vehicleRecover'),name==='meca'?'Resetar MECA na garagem':'Recuperar veículo');
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
  setQuickMenu(false);
  el('fabHitch').hidden=true;el('mediumWarning').hidden=name!=='medium';
@@ -5060,10 +5061,62 @@ function recoveryClear(id,q,others){
  }
  return true;
 }
+// The MECA is taller than the garage sheds and has its own reset destination.
+// Prefer the open transverse aisle, facing along it, and test a real escape
+// corridor before moving it. Never erase an obstacle to perform the reset.
+function mecaGarageResetPose(){
+ const others=fleetTargets('meca'),site=validGarage(world,garageSite)?garageSite:null;
+ const roofFree=p=>{
+  if(!site||!garageAlive())return true;
+  const x=p.x-site.x,z=p.z-site.z;
+  for(const [x0,x1,z0,z1] of [[.2,23.8,.1,7.7],[.2,19.8,13.3,20.9]]){
+   const dx=Math.max(x0-x,0,x-x1),dz=Math.max(z0-z,0,z-z1);
+   if(Math.hypot(dx,dz)<2.35)return false;
+  }
+  return true;
+ };
+ const clear=p=>{
+  if(!roofFree(p)||!recoveryClear('meca',p,others)||farm.contains(world.idx(Math.round(p.x),Math.round(p.z))))return false;
+  const c=Math.cos(p.yaw),n=Math.sin(p.yaw);
+  // A single free pose isn't sufficient: a narrow pocket can still trap a
+  // walker. Validate forward/reverse and in-place turn room.
+  for(const d of [-2.4,-1.6,-.8,.8,1.6,2.4]){
+   const q={x:p.x+n*d,z:p.z+c*d,yaw:p.yaw};
+   if(!roofFree(q)||!recoveryClear('meca',q,others)||farm.contains(world.idx(Math.round(q.x),Math.round(q.z))))return false;
+  }
+  for(const a of [-Math.PI/4,Math.PI/4]){
+   if(!recoveryClear('meca',{...p,yaw:p.yaw+a},others))return false;
+  }
+  return true;
+ };
+ if(site){
+  const anchor={x:site.x+14,z:site.z+10.5,yaw:Math.PI/2};
+  const q=recoveryPose(anchor,clear,{step:1,radius:26,minDistance:0});
+  if(q)return {pose:q,nearGarage:true};
+ }
+ // A save can have a demolished or inaccessible garage; retain a safe fallback.
+ const anchor={x:map.spawn.x,z:map.spawn.z,yaw:0};
+ const q=recoveryPose(anchor,clear,{step:1,radius:36,minDistance:0});
+ return q?{pose:q,nearGarage:false}:null;
+}
+function resetMecaAtGarage(){
+ const v=aux;
+ if(!isSandbox||saveLocked||v?.id!=='meca'||mode!=='meca')return false;
+ if(v.grip.held){vehicleQuickNotice('Solte a carga da garra antes de resetar o MECA.');return false;}
+ const dest=mecaGarageResetPose();
+ if(!dest){vehicleQuickNotice('Nenhum espaço livre encontrado perto da garagem ou do início. Nada foi movido.');return false;}
+ drivingTouch.reset();mecaLeft.reset();mecaRight.reset();keys.clear();
+ if(towing.cable)releaseTow();
+ v.grip.vortex.cancel();v.grip.saw.stop(true);v.visual.saw.chips(null,1);
+ v.controller.stop();v.controller.relocate(dest.pose);v.pose=v.controller.pose;
+ drawAux(v,0,0);syncMeca();applyTractorCamera(.016,true);setQuickMenu(false);
+ const ok=save();vehicleQuickNotice((dest.nearGarage?'MECA reposicionado junto à garagem.':'MECA reposicionado em um pátio livre inicial.')+(ok?'':' Não foi possível gravar o save.'));
+ return true;
+}
 function recoverActiveVehicle(){
+ if(aux?.id==='meca')return resetMecaAtGarage();
  if(aux?.fab?.busy){vehicleQuickNotice('Aguarde o engate terminar.');return;}
  if(!isSandbox||mode==='map'||mode==='walk'||saveLocked)return;
- if(aux?.id==='meca'&&aux.grip.held){exitNotice='Solte a carga antes de recuperar o MECA.';exitNoticeUntil=last+2500;return;}
  const id=mode==='drive'?'tractor':mode,p=mode==='plane'?planeState:tractorState();if(!p)return;
  drivingTouch.reset();loaderTouch.reset();resetExcInputs();resetFlightTouch();keys.clear();loaderKeys.clear();raptorHeld.clear();raptorPointers.clear();
  const omit=new Set([id]);
@@ -5083,7 +5136,6 @@ function recoverActiveVehicle(){
   if(id==='excavator'){v.arm=excavatorArm(PARK);v.goal=null;v.digCredit=0;syncExc();}
   if(id==='grader'){v.pass=v.engage=0;v.gradePrev={...next};}
   if(id==='medium')v.fab?.straighten();
-  if(id==='meca'){v.grip.vortex.cancel();syncMeca();}
   drawAux(v,0,0);
  }else if(isRaptor()){
   if(raptorDrive.relocate)raptorDrive.relocate(next);
@@ -5386,7 +5438,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01142';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01143';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5850,7 +5902,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.142 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.143 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5871,7 +5923,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.142 · SANDBOX':'LAB 0.1.142 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.143 · SANDBOX':'LAB 0.1.143 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

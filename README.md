@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.142
+# FABRIK Agro · LAB 0.1.143
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.143 — Reset do MECA junto à garagem
+
+Durante a operação do MECA, Menu → Resetar MECA na garagem. Reposiciona no corredor aberto junto à garagem, procura espaço com saída nos dois sentidos, para o veículo, preserva implemento e salva. Não demole obstáculos nem altera o mapa. Se a garagem estiver indisponível, busca pátio seguro perto do início. Outros veículos continuam usando recuperação local. Ver [MECA-RESET-0.1.143.md](MECA-RESET-0.1.143.md).
 
 ## LAB 0.1.142 — MECA: destravamento e superpulo
 
