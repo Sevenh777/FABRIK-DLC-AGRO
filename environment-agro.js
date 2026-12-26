@@ -6,8 +6,6 @@ import * as T from 'three';
 import {createForestRelic} from './base-3d/forest-relic-001.js?v=001';
 import {createOldVillage,villageSite,RESERVE,TRAIL} from './old-village-001.js?v=001';
 import {createOldVillageModel} from './old-village-model-001.js?v=001';
-import {createEterSign} from './base-3d/eter-sign-001.js?v=003';
-import {createEterLab} from './base-3d/eter-lab-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -185,8 +183,12 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  const level=(x,z)=>riverLevel(current,x,z);
  const relic=createForestRelic(root);
  let oldVillage=null,villageModel=null,trailClock=0;
- const eterSign=createEterSign(root);
- const eterLab=createEterLab(root,{math:environmentMath,windMaterial});
+ // Clareira onde ficava uma placa antiga, junto à estrada. Continua sem árvores. Enquanto a
+ // partida nova é montada, também segura o lugar: assim a cabana e os pátios não mudam de posição.
+ const GLADE={x:95,z:103,w:2.93,d:.464},GLADE_ID='clareira';let gladeHeld=true;
+ const inGlade=(x,z)=>{const u=x-GLADE.x,v=z-GLADE.z;return Math.abs(u)<4&&v>-2&&v<3||Math.abs(u)<3.4&&v>=3&&v<9;};
+ const gladeSolid=(x,z)=>gladeHeld&&Math.abs(x-GLADE.x)<GLADE.w&&Math.abs(z-GLADE.z)<GLADE.d;
+ function releaseGlade(){if(!gladeHeld)return;gladeHeld=false;demolition?.unregister(GLADE_ID);dirty=true;}
  // Logical obstacles use the same deterministic samples and clearance as
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
@@ -199,7 +201,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   // O objeto some quando o corpo dele encosta na construção, mesmo que tenha
   // nascido na célula vizinha.
   if(p.id>=0&&p.x!==undefined&&footprintClears(p.x,p.z,p.sx&&!p.r?1.1*Math.max(p.sx,p.sz):p.r??0))return true;
-  if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||oldVillage?.clears(p.i,p.j,tree)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
+  if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||oldVillage?.clears(p.i,p.j,tree)||tree&&inGlade(p.i,p.j))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;
@@ -235,7 +237,8 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  }
  function registerStructures(core){
   if(!demolition)return;
-  for(const name of ['forest_relic','eter_sign','eter_lab_entrance']){
+  if(gladeHeld){const {x,z,w,d}=GLADE;demolition.register({id:GLADE_ID,nodes:[],parts:[{x0:x-w,x1:x+w,z0:z-d,z1:z+d,y0:0,y1:3,x,y:1.5,z,w:w*2,h:3,d:d*2,color:0x6f5138}]});}
+  for(const name of ['forest_relic']){
    const model=root.getObjectByName(name);
    if(!model||!model.visible)continue;
    demolition.register({id:name,nodes:[model],onDestroy(){
@@ -254,8 +257,6 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
 
   if(!demolition&&(village.blocks(x,z,r)||oldVillage?.blocks(x,z,r)))return true;
   if(!demolition&&(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r)))return true;
-  if(!demolition&&(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r)))return true;
-  if(!demolition&&(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r)))return true;
   for(let j=Math.round(z)-1;j<=Math.round(z)+1;j++)for(let i=Math.round(x)-1;i<=Math.round(x)+1;i++){
    const p=obstacles.get(current.idx(i,j));
    if(p&&!(p.tree===false&&suppressStone(p.id))&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
@@ -734,8 +735,6 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  function sync(core){
   relic.sync(core);
   if(current!==core)syncVillage(core);
-  eterSign.sync(core);
-  eterLab.sync(core);
   village.sync(core);
   if(current!==core){
    registerStructures(core);
@@ -831,7 +830,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
   if(!focus||!frustum)return;
   village.update(camera,frustum,villageFrame);
-  if(camera){relic.update(camera,soilDetail.value,windTime.value);villageModel?.update(camera,soilDetail.value);checkTrail();eterSign.update(camera,soilDetail.value);eterLab.update(camera,soilDetail.value);}
+  if(camera){relic.update(camera,soilDetail.value,windTime.value);villageModel?.update(camera,soilDetail.value);checkTrail();}
   for(let i=0;i<chunks.length;i++){
    const ch=chunks[i],d=ch.bounds.distanceToPoint(focus);
    const visible=d<=Math.max(85,distance*1.45)&&(frustum.intersectsBox(ch.bounds)||d<14);
@@ -864,7 +863,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   if(!current||i<0)return null;const p=current.coords(i),ch=chunks.find(c=>c.X===32*Math.floor(p.x/32)&&c.Z===32*Math.floor(p.z/32));
   for(const b of ch?.batches??[])if(b.k===2||b.k===3){const item=b.items.find(t=>t.id===i);if(item)return {x:item.m.elements[12],z:item.m.elements[14],visible:!cleared(current,item,false)&&!(sandboxTrees&&coverCleared(item.m.elements[12],item.m.elements[14]))};}return null;
  },agricultureBlocked(i,x,z){
-   return demolition?demolition.blocks(x,z,.71):village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||oldVillage?.reserved(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
+   return demolition?demolition.blocks(x,z,.71):village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||oldVillage?.reserved(x,z)||gladeHeld&&inGlade(x,z);
   },updateEarthworks(plot,height){
    if(!current||!plot)return;
    for(const ch of chunks){
@@ -915,7 +914,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   },paintSandboxRoads,refreshAgriculture(plot){
    if(!current)return;
    for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}
-  },villageSnapshot:()=>oldVillage?{v:1,off:oldVillage.off}:undefined,villageNote:(x,z)=>oldVillage?.note(x,z)??null,villageBlocks:(x,z,r=.1)=>!demolition&&!!oldVillage?.blocks(x,z,r),blocksCamera:(x,z)=>demolition?demolition.blocks(x,z,.17):village.blocks(x,z,.17)||oldVillage?.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
+  },villageSnapshot:()=>oldVillage?{v:1,off:oldVillage.off}:undefined,villageNote:(x,z)=>oldVillage?.note(x,z)??null,villageBlocks:(x,z,r=.1)=>!demolition&&!!oldVillage?.blocks(x,z,r),blocksCamera:(x,z)=>demolition?demolition.blocks(x,z,.17):village.blocks(x,z,.17)||oldVillage?.blocks(x,z,.17)||relic.blocks(x,z)||gladeSolid(x,z),releaseGlade,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }

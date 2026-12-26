@@ -24,5 +24,9 @@ export function createAgroWorld(map,initialClock=0){
  // The two sandbox test counters retain geographically stable road anchors.
  world.agroTradeSites=(map.roads?.sites??[]).filter(p=>p.id===2||p.id===3).map(({id,x,z})=>({id,x,z}));
  world.publicRoads=createVillageRoads(world,{...map.roads,sites:[]},map.protected);
+ // Marcos retirados do cenário. Numa partida nova, a reserva segura o arranjo inicial
+ // (cabana, mercado, pátios) e só depois o terreno fica livre para plantar e construir.
+ world.releaseRetired=()=>{for(const q of map.protected)if(q.kind==='legacy-eter-sign')for(let z=q.z-q.r;z<=q.z+q.r;z++)for(let x=q.x-q.r;x<=q.x+q.r;x++)
+  if(!map.protected.some(p=>p!==q&&Math.abs(x-p.x)<=p.r&&Math.abs(z-p.z)<=p.r))protectedCells.delete(idx(x,z));};
  return world;
 }

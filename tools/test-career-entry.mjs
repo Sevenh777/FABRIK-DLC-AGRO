@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.133 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.134 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -91,7 +91,9 @@ try {
  move(g.campSites.shop);g.campaignShop();click(/Comprar trator/);assert(g.campaign.state().tractor);
  // Povoado antigo: leitura de perto, sem aviso, e parede sólida a pé e de trator.
  els.get('panel').close();
- const site=g.scene.getObjectByName('povoado_antigo').position;assert(!g.scene.getObjectByName('ether_project_office_ruins'));
+ const site=g.scene.getObjectByName('povoado_antigo').position;for(const name of ['ether_project_office_ruins','eter_sign','eter_lab_entrance'])assert(!g.scene.getObjectByName(name),name);assert(!g.world.protectedCells.has(g.world.idx(89,89)),'terreno da placa liberado');
+ assert(g.pedestrianClear(95,103)&&g.pedestrianClear(93,103),'sem parede invisível onde ficava a placa');
+ assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[104,101,109,112],'arranjo inicial preservado');
  const back={x:g.walk.x,z:g.walk.z};
  move({x:site.x+1.4,z:site.z-6});g.frames(4);assert(els.get('readNote').hidden);
  move({x:site.x+3.5,z:site.z-11.4});g.frames(4);assert(!els.get('readNote').hidden);els.get('readNote').onclick();

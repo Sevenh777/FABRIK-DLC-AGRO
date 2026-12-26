@@ -838,7 +838,7 @@ try{
   // and that the surviving world landmarks still use real demolition.
   assert(sand.world.publicRoads.buildings.every(v=>v===0));
   assert(!sand.scene.getObjectByName('ferrum_inc')&&!sand.scene.getObjectByName('timber'));
-  const target=sand.demolition.objects.get('eter_sign');
+  const target=sand.demolition.objects.get('povoado:poco');
   assert(target&&!target.destroyed);
   const hit=target.parts.find(p=>p.y0<1.7&&p.y1>.16);
   assert(hit,'marco com contato físico');
@@ -878,7 +878,7 @@ try{
   assert(back.earth.height(roadPos.x,roadPos.z)<roadH-.14);
   assert(back.sandboxTrees.isFallen(pine.id));
   if(course){assert.equal(back.raptorCircuit.x,course.x);assert(back.earth.height(ramp.x,ramp.z)<ramp.h-.20);assert(back.demolition.isDestroyed('circuito:loop'));assert.equal(back.loopCourse(),null);}
-  assert(back.demolition.isDestroyed('eter_sign'));assert(back.demolition.objects.get('eter_sign').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
+  assert(back.demolition.isDestroyed('povoado:poco'));assert(back.demolition.objects.get('povoado:poco').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
   console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre, estrada, demolição de marco existente e remoção das empresas antigas, entulho e save validados.');
  }

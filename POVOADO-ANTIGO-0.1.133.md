@@ -28,4 +28,4 @@
 
 ## Em aberto
 - A data na lápide, 11 de julho de 1957, foi escolhida aqui porque o texto-base não traz uma.
-- A placa do Projeto Éter perto da fazenda e a entrada do laboratório na borda sul continuam no mapa.
+- A placa e a entrada do laboratório do Projeto Éter saíram na [LAB 0.1.134](REMOCAO-ETER-0.1.134.md).
