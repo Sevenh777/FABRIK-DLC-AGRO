@@ -192,6 +192,12 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
   }
   return out;
  }
+ function erase(id){
+  if(!Number.isSafeInteger(id)||id<0||id>=world.W*world.H||expired.has(id))return false;
+  const q=fallen.get(id);if(q?.held)return false;
+  if(q){unindex(q);active.delete(q);fallen.delete(id);}
+  expired.add(id);revision++;return true;
+ }
  function tick(dt){
   if(!Number.isFinite(dt)||dt<=0)return [];
   clock+=dt;
@@ -205,5 +211,5 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
   }
   return gone;
  }
- return {register,hit,hitBody,cut(id,yaw,enabled=()=>true){const p=standing.get(id);return !!p&&enabled(p)&&topple(p,yaw);},take,drop,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round((q.held?q.remaining:Math.max(0,q.expires-clock))*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
+ return {register,hit,hitBody,erase,cut(id,yaw,enabled=()=>true){const p=standing.get(id);return !!p&&enabled(p)&&topple(p,yaw);},take,drop,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round((q.held?q.remaining:Math.max(0,q.expires-clock))*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
 }

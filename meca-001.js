@@ -48,8 +48,10 @@ export function createMecaDrive(initial,clear,height,airClear=clear){
    const y=j.base+j.vy*h-.5*MECA_JUMP.gravity*h*h;
    j.vy-=MECA_JUMP.gravity*h;
    let moved=0;
-   if(j.vx&&airClear(next,old,y)){Object.assign(pose,next);moved=ds;travel+=ds;}else j.vx=0;
-   pose.speed=j.vx;
+   if(j.vx&&airClear(next,old,y)){Object.assign(pose,next);moved=ds;travel+=ds;}
+   // Retry horizontal travel during the arc; a single rejected step
+   // must not erase the jump's forward intent permanently.
+   pose.speed=moved?j.vx:0;
    const a=anchors(),floor=support(a);
    // Ground contact is evaluated at both actual soles, not center height.
    // A raised surface can intercept the arc; a crater extends the fall.

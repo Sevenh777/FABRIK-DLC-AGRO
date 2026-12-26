@@ -122,6 +122,7 @@ export function createSandboxDemolition(world,scene,height,saved=[]){
   if(row?.[3]&&Array.isArray(row[3])&&row[3].length<=MAX_PARTS&&row[3].every(q=>Array.isArray(q)&&q.length===7&&q.every(finite)&&q[3]>0&&q[3]<=1.22&&q[4]>0&&q[4]<=.65&&q[5]>0&&q[5]<=1.20)){o.spec=row[3].map(([x,y,z,w,h,d,color])=>({x,y,z,w,h,d,color}));}
   objects.set(id,o);index(o);
   if(row?.[1]>=limit||Array.isArray(row?.[2]))collapse(o,{x:0,z:0},row?.[2]??[]);
+  if(row?.[4]===true)eraseObject(o);
   return o;
  }
  function pushRubble(o,q,a,b,force){
@@ -151,6 +152,22 @@ export function createSandboxDemolition(world,scene,height,saved=[]){
    o.damage=Math.min(o.resistance,o.damage+Math.min(1.8,.045+force*force*.055));
    if(o.damage>=o.resistance){collapse(o,{x:vx/d,z:vz/d});out.destroyed.push(o.id);}
    out.blocked=true; // Never pass through the intact model in the impact frame.
+  }
+  return out;
+ }
+ function eraseObject(o){
+  if(o.erased)return false;
+  if(!o.destroyed)collapse(o,{x:0,z:0});
+  for(const q of o.debris)active.delete(q);
+  o.debris=[];o.erased=true;index(o);dirty.add(o);drawDirty=true;return true;
+ }
+ function eraseAt(x,z,r=.55){
+  const out=[];
+  for(const o of query(x,z,r+1.2)){
+   if(o.erased)continue;
+   if((!o.destroyed&&o.parts.some(p=>inside(p,x,z,r)))||(o.destroyed&&debrisAt(o,x,z,r).length)){
+    if(eraseObject(o))out.push(o);
+   }
   }
   return out;
  }
@@ -191,6 +208,6 @@ export function createSandboxDemolition(world,scene,height,saved=[]){
  function nextId(prefix){let n=0;while(objects.has(prefix+':'+n)||old.has(prefix+':'+n)&&Array.isArray(old.get(prefix+':'+n)[2]))n++;return prefix+':'+n;}
  function unregister(id){const o=objects.get(id);if(!o||o.destroyed)return;for(const k of o.keys){bins.get(k)?.delete(o);if(!bins.get(k)?.size)bins.delete(k);}objects.delete(id);}
  function rubbleObstacles(x,z,r){return [...query(x,z,r+1.2)].flatMap(o=>o.destroyed?o.debris.filter(q=>Math.hypot(q.x-x,q.z-z)<=r+1.2):[]);}
- return {objects,register,unregister,blocks,rubbleObstacles,hit,update,terrainChanged,restoreOrphans,nextId,mesh,isDestroyed:id=>objects.get(id)?.destroyed===true,
-  snapshot:()=>[...objects.values()].filter(o=>o.damage>0).map(o=>[o.id,o.damage,o.destroyed?o.debris.map(format):null,...(o.destroyed&&o.id.startsWith('moenda:')?[o.spec.map(p=>[p.x,p.y,p.z,p.w,p.h,p.d,p.color])]:[])])};
+ return {objects,register,unregister,blocks,rubbleObstacles,hit,eraseAt,update,terrainChanged,restoreOrphans,nextId,mesh,isDestroyed:id=>objects.get(id)?.destroyed===true,
+  snapshot:()=>[...objects.values()].filter(o=>o.damage>0).map(o=>[o.id,o.damage,o.destroyed?o.debris.map(format):null,...(o.erased?[o.spec.map(p=>[p.x,p.y,p.z,p.w,p.h,p.d,p.color]),true]:o.destroyed&&o.id.startsWith('moenda:')?[o.spec.map(p=>[p.x,p.y,p.z,p.w,p.h,p.d,p.color])]:[])])};
 }
