@@ -22,6 +22,8 @@ export const RAW_PRICES=Object.freeze({wheat:4,corn:6,canola:5});
 export const SEED_PACK=24,SEED_PRICES=Object.freeze({wheat:12,corn:24,canola:20}),STARTER_SEEDS=48;
 // Um tambor aduba 24 células. Preço provisório.
 export const FERTILIZER_PACK=24,FERTILIZER_PRICE=10,STARTER_FERTILIZER=48;
+// Um regador cheio molha 24 células: o campo inicial inteiro.
+export const WATER_CAN=24;
 // Metade do campo adubado já acelera a safra; é o que vale a pena comprar.
 export const fertilizerNeed=p=>p&&p.plantedAt!==null?Math.max(0,Math.ceil(p.area*.5)-(p.fertilized??0)):0;
 export const seedNeed=p=>p?.plantedAt===null?p.cover.replaceAll('2','').length:0;
@@ -41,11 +43,12 @@ export function createCampaign(old){
  const spreads=()=>!!(fleet.medium||fleet.plane);
  // Partida que já adubava de graça recebe dois tambores para seguir de onde parou.
  let fertilizer=old?.fertilizer===undefined&&spreads()?STARTER_FERTILIZER:count(old?.fertilizer,1e9);
+ let water=old?.water===undefined?WATER_CAN:count(old.water,WATER_CAN);
  let combine=owned&&old?.combine===true;
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(water<WATER_CAN?{water}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -120,6 +123,12 @@ export function createCampaign(old){
    if(cash<price||fertilizer+n>1e9)return 0;
    cash-=price;fertilizer+=n;return price;
   },
+  waterStock:()=>water,
+  takeWater(n){
+   if(!Number.isSafeInteger(n)||n<=0||water<n)return false;
+   water-=n;return true;
+  },
+  fillWater(){const need=WATER_CAN-water;water=WATER_CAN;return need;},
   // Ajuda da cooperativa: só para quem ficou sem nada a vender, colher ou semear.
   seedAid(farm,p,give=false){
    const crop=p?.crop??'wheat',need=p?seedNeed(p):SEED_PACK,bags=farm.baggedCrops();
@@ -199,6 +208,8 @@ export function campaignLesson(farm,p,state,{byHand=false,offerSeen=false}={}){
   if(!have||work==='plow'&&have<seedNeed(p)&&state.cash>=SEED_PRICES[p.crop])return 'seeds';
  }
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;
+ // Regar é opcional e cabe no tempo de crescimento; a chuva também resolve.
+ if(p&&farm.waterLeft?.(p))return state.water===0?'well':'water';
  return p?'grow':'createField';
 }
 // Locate a mill and cooperative desk off the field, on the same walkable patch.

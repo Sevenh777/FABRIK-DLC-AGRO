@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.140** traz a [rega na Carreira](REGA-CARREIRA-0.1.140.md): regador, poço e chuva.
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).
 - **LAB 0.1.138** liga a [compra e o gasto de adubo na Carreira](ADUBO-CARREIRA-0.1.138.md) (05.2). Também dá [fim ao tutorial](TUTORIAL-FIM-0.1.138.md), relatado em loop por um jogador.
 - **LAB 0.1.137** refaz o [povoado antigo com mais detalhe](POVOADO-DETALHADO-0.1.137.md). Falta conferir a fluidez em Android.
@@ -13,7 +14,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Rega e outros implementos dependem de autorização.
+Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Rega de campos grandes (implemento ou aspersor) e outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
 - Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.

@@ -25,10 +25,13 @@ Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWid
 class Renderer{domElement=element('canvas');count=0;ratio=1;setSize(){}setPixelRatio(n){this.ratio=n;}render(){this.count++;}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
- .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
+ .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();")
+ // Tempo firme: chuva sorteada regaria a lavoura e mudaria a colheita esperada.
+ .replace('createWeather(saveLocked?null:saveData?.weather)','createWeather(saveLocked?null:saveData?.weather,()=>0)');
+assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {moveAux,handJob,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +43,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.139 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.140 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -378,6 +381,35 @@ try {
   const again=await import(entry.href+'?guia-fim');if(!again.walk)again.startWalk();again.campaignWalkStatus();again.frames(4);assert.equal(JSON.parse(storage.get(key)).guide.done,true);
   storage.set(key,keep);
   console.log('Guia: encomenda opcional, aula do trator sem repetição, fim na colheitadeira, encerrar e religar.');
+ }
+ {
+  // Rega: save sem poço ganha um; regar à mão gasta o regador, enche no poço, volta no save e rende mais.
+  storageReopen.save();const key=storageReopen.AGRO_SAVE_KEY,keep=storage.get(key),j=JSON.parse(keep);delete j.campSites.well;delete j.campaign.water;delete j.guide;
+  j.campaign={...j.campaign,combine:false,cash:0};j.weather={version:1,kind:'clear',remaining:100};storage.set(key,JSON.stringify(j));
+  const w=await import(entry.href+'?rega');const well=w.campSites.well;assert(well,'poço posicionado');
+  assert(!w.farm.contains(w.world.idx(well.x,well.z))&&w.world.agroSolids.has(w.world.idx(well.x,well.z)));assert(w.scene.getObjectByName('Poço da fazenda'));
+  if(!w.walk)w.startWalk();
+  for(const crop of Object.keys(w.farm.baggedCrops()))w.farm.takeBags(crop,w.farm.baggedCrops()[crop]);for(const k of ['flour','cornmeal','oil'])w.campaign.takeProduct(k,w.campaign.productStock(k));
+  let p=w.farm.get(w.starterId);w.campaign.receiveSeeds(p.crop,500);
+  const each=job=>{for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)w.farm.work(p.id,job,x,z,0,1,{hand:true});};
+  if(p.plantedAt!==null){for(let i=0;i<400;i++)w.world.advance();each('harvest');for(const crop of Object.keys(w.farm.baggedCrops()))w.farm.takeBags(crop,w.farm.baggedCrops()[crop]);}
+  each('plow');each('seed');const all=()=>w.farm.get(p.id);assert.equal(w.farm.waterLeft(all()),p.area);
+  const walkField=()=>{for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++){Object.assign(w.walk,{x,z});w.campaignHand();}};
+  Object.assign(w.walk,{x:p.x,z:p.z});w.campaignWalkStatus();assert.match(els.get('handTool').textContent,/Regar com o regador/);
+  let fills=0;
+  while(w.farm.waterLeft(all())){
+   Object.assign(w.walk,{x:p.x,z:p.z});w.campaignWalkStatus();w.toggleHand();walkField();
+   if(!w.farm.waterLeft(all()))break;
+   assert.equal(w.campaign.waterStock(),0);Object.assign(w.walk,{x:well.x+1.2,z:well.z});w.campaignWalkStatus();
+   assert.equal(els.get('operationTitle').textContent,'Encha o regador');assert.equal(els.get('inspectWalk').textContent,'Encher regador');
+   w.inspectAhead();assert.equal(w.campaign.waterStock(),24);assert(++fills<200);
+  }
+  assert.equal(fills,Math.ceil(p.area/24)-1);assert.match(els.get('vehicleQuickNotice').textContent,/Lavoura regada/);
+  w.save();const k=JSON.parse(storage.get(key));assert.deepEqual(k.campSites.well,well);assert.equal(k.farm.plots.find(q=>q.id===p.id).watered,'1'.repeat(p.area));
+  const again=await import(entry.href+'?rega-volta');assert.equal(again.farm.waterLeft(again.farm.get(p.id)),0);assert.deepEqual(again.campSites.well,well);
+  for(let i=0;i<400;i++)w.world.advance();each('harvest');assert.equal(w.farm.bagged(),Math.floor(p.area*5/4));
+  storage.set(key,keep);
+  console.log('Rega na Carreira: poço em save antigo, regador, reabertura e colheita 25% maior.');
  }
  {
   // Adubo: save que já tinha o médio recebe a cota, gasta por célula, para vazio e compra no balcão.

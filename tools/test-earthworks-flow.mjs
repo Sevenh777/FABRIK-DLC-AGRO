@@ -33,7 +33,10 @@ Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWid
 class Renderer{domElement=element('canvas');setSize(){}setPixelRatio(){}render(){}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
- .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
+ .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();")
+ // Tempo firme: chuva sorteada regaria a lavoura e mudaria a colheita esperada.
+ .replace('createWeather(saveLocked?null:saveData?.weather)','createWeather(saveLocked?null:saveData?.weather,()=>0)');
+assert(transformed.includes(',()=>0)'));
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
  tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campKit,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
@@ -408,9 +411,9 @@ try{
   fieldOperation('Arar');assert.equal(camp.farm.coverage(camp.farm.get(field.id)).tilled,24);
   fieldOperation('Semear');assert.notEqual(camp.farm.get(field.id).plantedAt,null);
   camp.locateWalker(field.x,field.z);
-  assert(els.get('operationTitle').textContent.includes('Espere o trigo'));
+  assert(els.get('operationTitle').textContent.includes('Regue o trigo'));
   if(harvest===1){
-   els.get('careerAction').onclick();(together('Visitar a concessionária')??els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Visitar a concessionária')).onclick();
+   els.get('flourOrder').onclick();(together('Visitar a concessionária')??els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Visitar a concessionária')).onclick();
    assert(camp.campMarker.visible);assert.equal(camp.campMarker.position.x,camp.campSites.shop.x);
   }
   for(let i=0;i<150;i++)camp.world.advance();

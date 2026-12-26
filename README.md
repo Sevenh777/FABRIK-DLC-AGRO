@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.139
+# FABRIK Agro · LAB 0.1.140
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.140 — Rega na Carreira
+
+Enquanto a planta cresce, regue com o regador e encha-o no poço perto do campo. A chuva também rega. Célula regada rende 25% a mais; não regar não traz perda. No Sandbox, a irrigação por rios e canais continua igual. Veja o [relatório da versão](REGA-CARREIRA-0.1.140.md).
 
 ## LAB 0.1.139 — Erro ao abrir e aviso de atualização
 

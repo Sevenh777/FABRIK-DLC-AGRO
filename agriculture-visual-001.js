@@ -112,7 +112,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
    }else dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
    dummy.scale.set(1,1,1);
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
-   const tone=.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970;
+   const wet=p.watered?.[i]==='1'?.6:1,tone=wet*(.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970);
    m.setColorAt(k,leafColor.setRGB(tone,tone,tone));
   }
   m.instanceColor.needsUpdate=true;
@@ -195,7 +195,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
   for(const p of plots){
    if(!views.has(p.id))add(p);
    const view=views.get(p.id);view.p=p;
-   const changed=view.cover!==p.cover;if(changed)updateSoil(view);
+   const changed=view.cover!==p.cover;if(changed||view.watered!==p.watered)updateSoil(view);view.watered=p.watered;
    const phase=wheatStage(p,clock);
    if(view.layers.sown?.visible)view.layers.sown.material=material(['medium','full','ripening','ripe'].includes(phase)?'planted':'sown');
    crop(view,phase,changed);view.cover=p.cover;stock(view);
