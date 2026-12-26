@@ -1,12 +1,12 @@
-# FABRIK Agro · LAB 0.1.146
+# FABRIK Agro · LAB 0.1.147
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## Trator velho da cabana (modelo em vitrine, ainda fora do jogo)
+## LAB 0.1.147 — Trator velho ao lado da cabana
 
-Modelo do primeiro veículo da Carreira: utilitário amarelo enferrujado, de posto aberto com teto. Abra `trator-velho.html`, no mesmo endereço do jogo, para girar a câmera e testar o motor (vibração, falhas e fumaça), os faróis halógenos, o engate e o arado do FABSE7. O jogo não mudou e não tem versão nova. Veja o [relatório do modelo](TRATOR-VELHO-MODELO.md).
+Na Carreira, o trator velho do antigo fazendeiro já espera ao lado da cabana, sem compra. Aproxime-se a pé e toque em Entrar. Anda mais devagar que o trator médio, treme, falha e solta fumaça; tem faróis halógenos, pisca-alerta e engate que sobe e desce. Ainda não puxa implementos. A vitrine `trator-velho.html` continua disponível. Veja o [relatório](TRATOR-VELHO-CABANA-0.1.147.md) e o [modelo](TRATOR-VELHO-MODELO.md).
 
 ## LAB 0.1.146 — Núcleo do Éter e articulação do JFB-01
 

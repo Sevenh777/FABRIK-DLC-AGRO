@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **Trator velho da cabana**: modelo pronto em `old-tractor-model-001.js`, com [vitrine própria](TRATOR-VELHO-MODELO.md) (`trator-velho.html`). Ainda não está no jogo.
+- **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira, para teste: anda, treme, solta fumaça, acende faróis. Ainda sem implementos.
 - **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
 - **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
 - **LAB 0.1.144** integra as melhorias do MECA exclusivamente no Sandbox à main com aspersor na Carreira.
@@ -22,12 +22,12 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Colocar o trator velho como primeiro veículo da Carreira, parado na cabana desde a chegada, quando o proprietário definir: o que acontece com o trator pequeno da loja, quais implementos vêm com ele e quanto ele deve ser mais lento. O modelo tem a mesma interface do FABSE7 (`render`, `socket`, `lift`, `setAttached`) e o engate no mesmo lugar.
+Aguardar o teste do trator velho no celular. Depois, conforme o proprietário definir: implementos para ele (o engate fica no mesmo lugar do FABSE7), papel no tutorial e o que acontece com o trator pequeno da loja.
 
 Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
-- Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está. O modelo do trator velho já existe; a integração é a próxima tarefa.
+- Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está. O trator velho já está na cabana (0.1.147); falta definir o papel dele no tutorial.
 
 ## Problemas em aberto
 - **Depende de Android real:** precisão dos analógicos e do engate automático (tolerância de 0,12 célula), fluidez perto da cabana e durante a escavação.
