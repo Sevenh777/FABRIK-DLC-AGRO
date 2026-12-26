@@ -1,8 +1,8 @@
-// SET7 is the fictional manufacturer of every Agro vehicle. Keep model IDs,
+// The medium tractor uses the FABSE7 badge. Keep model IDs,
 // prices and save-resolved keys independent of their displayed brand.
 export const SET7_BRAND='SET7';
 export const SET7_NAMES=Object.freeze({
- compact:'Trator pequeno SET7',tractor:'Trator grande SET7',medium:'Trator médio SET7',
+ compact:'Trator pequeno SET7',tractor:'Trator grande SET7',medium:'Trator médio FABSE7',
  tracked:'Trator de esteiras SET7',combine:'Colheitadeira SET7',truck:'Caminhão SET7',
  plane:'Avião agrícola SET7',raptor:'SET7 Raptor',bike:'Moto de trilha SET7 Serra 250',
  utv:'UTV SET7 Trail 4×4',grader:'Motoniveladora SET7 670 P',excavator:'Escavadeira SET7',

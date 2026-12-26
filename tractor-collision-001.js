@@ -21,7 +21,9 @@ export function agroFootprintBlock(w,x,z,yaw,footprint,agroBlockAt){
  }
  return null;
 }
-export function canTractorOccupy(world,x,z,yaw,agroBlockAt){
+const DUALS=[[0,0],[-.66,.59],[.66,.59],[-.64,-.59],[.64,-.59],[0,1.11],[0,-.98]];
+export function canTractorOccupy(world,x,z,yaw,agroBlockAt,medium=false){
+ if(medium)return !agroFootprintBlock(world,x,z,yaw,DUALS,agroBlockAt);
  return !agroFootprintBlock(world,x,z,yaw,FOOTPRINT,agroBlockAt);
 }
 const COMBINE_FOOTPRINT=[[0,0],[-.63,-.88],[.63,-.88],[-.69,.58],[.69,.58],[-1.04,1.38],[1.04,1.38],[0,1.38]];

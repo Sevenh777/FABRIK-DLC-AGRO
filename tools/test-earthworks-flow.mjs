@@ -240,11 +240,17 @@ try{
  for(let k=0;k<64;k++)base.moveAux(1/60,new Set());
  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
  assert(base.campAux.medium&&base.campAux.tracked,'os dois tratores devem estar disponíveis em save livre novo');
- for(const [id,label] of [['medium','Trator médio SET7'],['tracked','Trator de esteiras SET7']]){
+ for(const [id,label] of [['medium','Trator médio FABSE7'],['tracked','Trator de esteiras SET7']]){
   els.get('vehicles').onclick();
   const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
   assert(card&&!card.disabled,label);card.onclick();assert.equal(base.mode,id);
   const t=base.campAux[id],q={...t.pose};
+  if(id==='medium'){
+   assert.equal(t.tool,null);
+   els.get('auxTool').onclick();assert.equal(t.lights,1);
+   els.get('mediumWarning').onclick();assert.equal(t.warning,false);
+   els.get('implement').onclick();assert(t.down);assert.equal(t.tool,null);
+  }
   for(let k=0;k<14;k++)base.moveAux(1/60,new Set(['up']));
   assert(Math.hypot(t.pose.x-q.x,t.pose.z-q.z)>.04,label);
   for(let k=0;k<60;k++)base.moveAux(1/60,new Set());
@@ -556,7 +562,7 @@ try{
  const catalogShop=fleet.campSites.shop;
  fleet.locateWalker(catalogShop.x+1,catalogShop.z);els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
  const card=(label)=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
- for(const [id,label] of [['medium','Trator médio SET7 · R$ 620'],['truck','Caminhão SET7 · R$ 780'],['tractor','Trator grande SET7 · R$ 900'],['tracked','Trator de esteiras SET7 · R$ 1.250'],['plane','Avião agrícola SET7 · R$ 1.500'],['raptor','SET7 Raptor · R$ 4.800']]){
+ for(const [id,label] of [['medium','Trator médio FABSE7 · R$ 620'],['truck','Caminhão SET7 · R$ 780'],['tractor','Trator grande SET7 · R$ 900'],['tracked','Trator de esteiras SET7 · R$ 1.250'],['plane','Avião agrícola SET7 · R$ 1.500'],['raptor','SET7 Raptor · R$ 4.800']]){
   const b=card(label);assert(b&&!b.disabled,label);
   b.onclick();assert(fleet.campaign.owns(id),label+': '+els.get('panelBody').children[0]?.textContent);
   assert(fleet.campVehiclePose(id));

@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.129
+# FABRIK Agro · LAB 0.1.130
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.129 — Trator médio FABSE7
+
+No Sandbox, abra **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na Carreira, use o trator médio adquirido na concessionária. Ele chega com o engate livre. No menu de operação, alterne entre faróis, iluminação de trabalho e luzes desligadas. O giroflex tem comando próprio. O freio e a ré são automáticos. Use **Baixar engate** e **Levantar engate** para testar os braços hidráulicos.
 
 ## Jogar
 
@@ -661,7 +665,7 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Andar, dirigir, plantar em campo já demarcado e fazer terraplanagem não mudam. Os lotes também aparecem ao demarcar e ao construir.
 - O Sandbox continua sem lotes. O save da Carreira ganha o campo opcional `lands`; em saves antigos, os lotes com campo, construção logística ou cabana passam a ser do jogador, sem cobrança.
 
-### LAB 0.1.129 — Compra de sementes (05.1)
+### LAB 0.1.130 — Compra de sementes (05.1)
 - Na Carreira, cada célula semeada gasta uma semente da cultura do campo, à mão ou com trator. Sem sementes, o serviço para no ponto em que está e continua depois da compra.
 - **Mercado Agrícola → Comprar sementes**: sacos de 24 sementes. Trigo R$ 12; milho R$ 24 e canola R$ 20 depois do primeiro trator. Preços provisórios.
 - O baú da cabana dá 48 sementes de trigo. O estoque aparece no Menu → Estoque e na escolha de cultura; o objetivo leva ao mercado quando faltam.
