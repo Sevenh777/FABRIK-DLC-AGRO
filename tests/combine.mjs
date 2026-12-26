@@ -7,7 +7,7 @@ import {createAgriculture,harvestTankCapacity} from '../agriculture-001.js';
 import {chooseFarmDock} from '../agriculture-drive-001.js';
 
 function field(){
- const n=40,grid=Array(n*n).fill(null),land=grid.slice(),clock=150;
+ const n=40,grid=Array(n*n).fill(null),land=grid.slice(),clock=900;
  const w={W:n,H:n,idx:(x,z)=>x+z*n,grid,land,unlocked:()=>true,waterAt:()=>0,getClock:()=>clock};
  const a=createAgriculture(w);
  a.load({version:4,nextId:2,bagged:0,plots:[{id:1,x:10,z:10,width:8,depth:8,area:64,state:'prepared',axis:'z',stock:0,tank:0,cover:'2'.repeat(64),plantedAt:0}]});

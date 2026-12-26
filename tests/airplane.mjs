@@ -49,12 +49,12 @@ test('adubo só funciona em passagem baixa e contabiliza áreas plantadas sem du
  const sample=sprayCells(first,last);
  assert.equal(f.fertilize(sample),0);
  for(const tool of ['plow','seed'])for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)f.work(p.id,tool,x,z+.48,0,1);
- assert.equal(f.secondsLeft(f.get(p.id)),60);
+ assert.equal(f.secondsLeft(f.get(p.id)),360);
  const changed=f.fertilize(sample);assert(changed>=32&&changed<64);assert.equal(f.fertilize(sample),0);
- assert.equal(f.get(p.id).fertilized,changed);assert.equal(f.secondsLeft(f.get(p.id)),52);
+ assert.equal(f.get(p.id).fertilized,changed);assert.equal(f.secondsLeft(f.get(p.id)),306);
  const reload=createAgriculture(a);reload.load(JSON.parse(JSON.stringify(f.snapshot())));
  assert.equal(reload.get(p.id).fertilized,changed);
- while(a.getClock()<128)a.advance();
+ while(a.getClock()<765)a.advance();
  assert.equal(f.stage(f.get(p.id)),'ripe');assert.equal(f.fertilize([{x:p.x,z:p.z+7}]),0);
  for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++){
   const q=f.get(p.id);if(q.tank>=24)f.unload(p.id);f.work(p.id,'harvest',x,z-.62,0,1);

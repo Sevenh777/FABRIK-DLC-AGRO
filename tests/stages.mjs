@@ -28,7 +28,7 @@ test('solo parcial muda imediatamente e cinco estágios preservam hora de colher
   if(ph.tick<WHEAT_MATURE_TICKS)assert(!a.work(p.id,'harvest',p.x,p.z-.62,0,1).ok);
   else assert(a.work(p.id,'harvest',p.x,p.z-.62,0,1).changed>0);
  }
- assert.equal(WHEAT_MATURE_TICKS,150);
+ assert.equal(WHEAT_MATURE_TICKS,900);
 });
 test('camadas distintas em instâncias, trigo cresce sem recriar malha por estágio e limpa ao colher',()=>{
  const {w,a,set}=make(),p=a.add({x:3,z:3,width:8,depth:8}).plot,scene=new T.Scene(),visual=createAgricultureVisual(scene);

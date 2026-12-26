@@ -76,7 +76,7 @@ try {
  move({x:p.x-1,z:p.z});g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Prepare a terra/);
  for(let n=0;n<2;n++){
   for(const task of ['plow','seed','harvest']){
-   if(task==='harvest')for(let i=0;i<150;i++)g.world.advance();
+   if(task==='harvest')for(let i=0;i<900;i++)g.world.advance();
    for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)assert.equal(g.farm.work(p.id,task,x,z,0,1,{hand:true}).changed,1);
   }
   move(g.campSites.mill);g.campaignMill();
@@ -209,7 +209,7 @@ try {
   let extra;for(let z=80;z<120&&!extra;z++)for(let x=80;x<120&&!extra;x++){const r={x,z,width:3,depth:3};if(g.farm.check(r).ok&&[0,1,2].every(d=>g.pedestrianClear(x+d,z+d)))extra=r;}
   assert(extra);mark(g,extra);assert.equal(g.starterId,newId,'objetivo continua na safra em andamento');
   const third=g.farm.list().find(f=>f.id!==newId&&f.id!==p.id).id;
-  for(let i=0;i<250;i++)g.world.advance();
+  for(let i=0;i<1500;i++)g.world.advance();
   els.get('panel').close();els.get('walk').onclick();
   const at=(x,z)=>{Object.assign(g.walk,{x,z});g.campaignWalkStatus();g.frames(1);};
   at(extra.x+1,extra.z+1);assert.equal(els.get('careerAction').textContent,'Cultivar este campo');els.get('careerAction').onclick();assert.equal(g.starterId,third);
@@ -232,7 +232,7 @@ try {
  mark(empty,rect);assert.equal(empty.farm.list().length,1);assert(empty.starterId>newId);assert.equal(empty.campaign.state().cash,money);
  const planted=empty.farm.get(empty.starterId);
  for(const tool of ['plow','seed'])for(let z=planted.z;z<planted.z+planted.depth;z++)for(let x=planted.x;x<planted.x+planted.width;x++)empty.farm.work(planted.id,tool,x,z,0,1,{hand:true});
- for(let i=0;i<180;i++)empty.world.advance();assert(empty.farm.work(planted.id,'harvest',planted.x,planted.z,0,1,{single:true,offset:0}).changed);assert(empty.farm.unload(planted.id).ok);
+ for(let i=0;i<1100;i++)empty.world.advance();assert(empty.farm.work(planted.id,'harvest',planted.x,planted.z,0,1,{single:true,offset:0}).changed);assert(empty.farm.unload(planted.id).ok);
  empty.campaignField(planted.id);click(/^Desmarcar campo$/);assert(!find(els.get('panelBody'),/^Desmarcar$/));assert(empty.farm.get(planted.id).stock>0);
  // Real construction UI, screen projection, all four catalogue types, cargo and save.
  els.get('panel').close();if(empty.mode==='walk')els.get('exit').onclick();assert.equal(empty.mode,'map');
@@ -371,7 +371,7 @@ try {
   for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);for(const k of ['flour','cornmeal','oil'])t.campaign.takeProduct(k,t.campaign.productStock(k));
   assert.equal(t.handJob(t.farm,t.farm.get(p.id)),'plow');assert.equal(title(),'Conheça seu trator');
   each('plow');title();t.save();assert.equal(JSON.parse(storage.get(key)).tractorTaught,true,'campo arado à mão encerra a aula');
-  each('seed');for(let i=0;i<400;i++)t.world.advance();each('harvest');for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);
+  each('seed');for(let i=0;i<1500;i++)t.world.advance();each('harvest');for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);
   assert.match(title(),/^Prepare a terra/,'a aula não recomeça na safra seguinte');
   t.campaign.receiveBonus(540);Object.assign(t.walk,{x:t.campSites.shop.x+1,z:t.campSites.shop.z});t.campaignShop();click(/^Comprar colheitadeira/);
   assert(t.campaign.state().combine);assert.match(els.get('panelBody').children.map(c=>c.textContent).join(' '),/Guia concluído/);els.get('close').onclick();
@@ -392,7 +392,7 @@ try {
   for(const crop of Object.keys(w.farm.baggedCrops()))w.farm.takeBags(crop,w.farm.baggedCrops()[crop]);for(const k of ['flour','cornmeal','oil'])w.campaign.takeProduct(k,w.campaign.productStock(k));
   let p=w.farm.get(w.starterId);w.campaign.receiveSeeds(p.crop,500);
   const each=job=>{for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)w.farm.work(p.id,job,x,z,0,1,{hand:true});};
-  if(p.plantedAt!==null){for(let i=0;i<400;i++)w.world.advance();each('harvest');for(const crop of Object.keys(w.farm.baggedCrops()))w.farm.takeBags(crop,w.farm.baggedCrops()[crop]);}
+  if(p.plantedAt!==null){for(let i=0;i<1500;i++)w.world.advance();each('harvest');for(const crop of Object.keys(w.farm.baggedCrops()))w.farm.takeBags(crop,w.farm.baggedCrops()[crop]);}
   each('plow');each('seed');const all=()=>w.farm.get(p.id);assert.equal(w.farm.waterLeft(all()),p.area);
   const walkField=()=>{for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++){Object.assign(w.walk,{x,z});w.campaignHand();}};
   Object.assign(w.walk,{x:p.x,z:p.z});w.campaignWalkStatus();assert.match(els.get('handTool').textContent,/Regar com o regador/);
@@ -407,7 +407,7 @@ try {
   assert.equal(fills,Math.ceil(p.area/24)-1);assert.match(els.get('vehicleQuickNotice').textContent,/Lavoura regada/);
   w.save();const k=JSON.parse(storage.get(key));assert.deepEqual(k.campSites.well,well);assert.equal(k.farm.plots.find(q=>q.id===p.id).watered,'1'.repeat(p.area));
   const again=await import(entry.href+'?rega-volta');assert.equal(again.farm.waterLeft(again.farm.get(p.id)),0);assert.deepEqual(again.campSites.well,well);
-  for(let i=0;i<400;i++)w.world.advance();each('harvest');assert.equal(w.farm.bagged(),Math.floor(p.area*5/4));
+  for(let i=0;i<1500;i++)w.world.advance();each('harvest');assert.equal(w.farm.bagged(),Math.floor(p.area*5/4));
   storage.set(key,keep);
   console.log('Rega na Carreira: poço em save antigo, regador, reabertura e colheita 25% maior.');
  }

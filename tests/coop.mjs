@@ -36,7 +36,7 @@ test('coop: dois jogadores trabalham no mesmo campo, sem duplicar grão e com re
   let s=await invoke('host','sync',{code});assert.equal(s.farm.plots[0].cover,'1'.repeat(24));assert.equal(s.revision,24);
   for(const [i,c] of cells.entries())await command(i%2?'host':'guest',...c);
   assert.match((await command('guest',99,95)).note,/crescendo/);
-  advance(60000);
+  advance(360000);
   await Promise.all([command('host',99,95),command('guest',99,95)]);
   s=await invoke('host','sync',{code});assert.equal(s.farm.bagged,1);
   for(const [i,c] of cells.slice(1).entries())await command(i%2?'host':'guest',...c);

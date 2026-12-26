@@ -14,17 +14,17 @@ test('regar só vale para planta em crescimento, uma vez por célula e até onde
  const s=setup();assert.equal(s.f.water(s.points),0);assert.equal(s.f.waterLeft(s.plot()),0);
  s.work('plow','seed');assert.equal(s.f.waterLeft(s.plot()),24);
  assert.equal(s.f.water([s.points[0],s.points[0],{x:15,z:15}]),1);assert.equal(s.f.water(s.points,5),5);assert.equal(s.f.waterLeft(s.plot()),18);
- time=200;assert.equal(s.f.stage(s.plot()),'ripe');assert.equal(s.f.waterLeft(s.plot()),0);assert.equal(s.f.water(s.points),0);
+ time=1000;assert.equal(s.f.stage(s.plot()),'ripe');assert.equal(s.f.waterLeft(s.plot()),0);assert.equal(s.f.water(s.points),0);
 });
 test('campo todo regado rende 25% a mais; seco rende o normal e a safra seguinte começa seca',()=>{
- const s=setup();s.work('plow','seed');s.f.water(s.points);time=200;s.work('harvest');
+ const s=setup();s.work('plow','seed');s.f.water(s.points);time=1000;s.work('harvest');
  assert.equal(s.f.bagged(),30);assert.equal(s.plot().watered,null);
- s.work('plow','seed');time=400;s.work('harvest');assert.equal(s.f.bagged(),54);
+ s.work('plow','seed');time=2000;s.work('harvest');assert.equal(s.f.bagged(),54);
 });
-test('chuva rega tudo; save guarda a rega e aceita partida antiga; sem a opção nada muda',()=>{
+test('chuva rega metade e o regador completa; save guarda a rega e aceita partida antiga; sem a opção nada muda',()=>{
  const s=setup();s.work('plow','seed');s.f.water(s.points.slice(0,7));
  const saved=JSON.parse(JSON.stringify(s.f.snapshot())),next=createAgriculture(world(),{watering:true});next.load(saved);
- assert.equal(next.waterLeft(next.get(s.id)),17);assert(next.rain());assert(!next.rain());assert.equal(next.waterLeft(next.get(s.id)),0);
+ assert.equal(next.waterLeft(next.get(s.id)),17);assert(next.rain());assert(!next.rain());assert.equal(next.waterLeft(next.get(s.id)),8);assert.equal(next.water(s.points),8);
  delete saved.plots[0].watered;delete saved.plots[0].portionRemainder;const old=createAgriculture(world(),{watering:true});old.load(saved);assert.equal(old.waterLeft(old.get(s.id)),24);
  const free=setup({});free.work('plow','seed');assert.equal(free.f.waterLeft(free.plot()),0);assert(!('watered' in free.plot()));
 });
@@ -35,5 +35,5 @@ test('regador gasta, enche no poço e o guia segue a água sem prender o jogador
  assert(g.takeWater(WATER_CAN));assert(!g.takeWater(1));assert.equal(step(),'well');
  const again=createCampaign(JSON.parse(JSON.stringify(g.state())));assert.equal(again.waterStock(),0);
  assert.equal(again.fillWater(),WATER_CAN);assert.equal(again.waterStock(),WATER_CAN);
- time=200;assert.equal(step(),'harvest','sem regar, a safra segue');
+ time=1000;assert.equal(step(),'harvest','sem regar, a safra segue');
 });

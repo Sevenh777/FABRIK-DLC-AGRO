@@ -4,9 +4,9 @@ DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## LAB 0.1.140 — Rega na Carreira
+## LAB 0.1.140 — Rega na Carreira e ciclo das culturas
 
-Enquanto a planta cresce, regue com o regador e encha-o no poço perto do campo. A chuva também rega. Célula regada rende 25% a mais; não regar não traz perda. No Sandbox, a irrigação por rios e canais continua igual. Veja o [relatório da versão](REGA-CARREIRA-0.1.140.md).
+Enquanto a planta cresce, regue com o regador e encha-o no poço perto do campo. A chuva rega metade da lavoura. Célula regada rende 25% a mais; não regar não traz perda. No Sandbox, a irrigação por rios e canais continua igual. O ciclo depois de semear ficou 6 vezes mais longo nos dois modos: trigo 6 min, canola 7 min 12 s e milho 9 min. Veja o [relatório da versão](REGA-CARREIRA-0.1.140.md).
 
 ## LAB 0.1.139 — Erro ao abrir e aviso de atualização
 
@@ -133,7 +133,7 @@ Abra **Ajudantes → Trabalhar em vários campos**. Escolha o primeiro campo, to
 
 Exemplo: campo 1 para trigo e campo 2 para canola. O trator ara e semeia o primeiro e, por padrão, parte para o segundo. A colheitadeira segue sua própria posição na fila: aguarda maturação, colhe, faz as viagens à doca e só então parte para a próxima parada. Em “aguardar a colheita”, o trator estaciona e espera a entrega final antes de seguir. Os veículos se deslocam pelas coordenadas do mapa e verificam terreno e obstáculos; não saltam entre talhões. Um acesso impossível é sinalizado em vez de atravessar o obstáculo. As manobras continuam simplificadas neste laboratório.
 
-Cada cultura tem um visual e tempo experimental de maturação: trigo 60 s, canola 72 s, milho 90 s de jogo. As docas não têm limite de jogo e mantêm os grãos separados por cultura, inclusive ao ensacar. O save continua local: partidas antigas inicializam cultura e estoques legados como trigo; os saves novos preservam fila, posições, culturas e progresso. Ao reabrir, as rotas são recalculadas e o trabalho é retomado sem apagar as passadas concluídas. Não progride com o jogo fechado. O formato novo é lido na 0.1.10 em diante; mantenha uma cópia do save antigo se pretender voltar de versão.
+Cada cultura tem um visual e tempo experimental de maturação: trigo 6 min, canola 7 min 12 s, milho 9 min de jogo (eram 60, 72 e 90 s até a LAB 0.1.139). As docas não têm limite de jogo e mantêm os grãos separados por cultura, inclusive ao ensacar. O save continua local: partidas antigas inicializam cultura e estoques legados como trigo; os saves novos preservam fila, posições, culturas e progresso. Ao reabrir, as rotas são recalculadas e o trabalho é retomado sem apagar as passadas concluídas. Não progride com o jogo fechado. O formato novo é lido na 0.1.10 em diante; mantenha uma cópia do save antigo se pretender voltar de versão.
 
 ### Avião agrícola
 

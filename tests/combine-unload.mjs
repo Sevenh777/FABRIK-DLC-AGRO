@@ -34,7 +34,7 @@ test('cada bloqueio tem um estado específico e o canto de fallback também acei
  assert.equal(unloadAvailability(basic,p,dock,.3).reason,'busy');
 });
 test('descarga supera a antiga capacidade da doca e preserva o estoque ao reabrir',()=>{
- const n=192,clock=170,w={W:n,H:n,idx:(x,z)=>x+n*z,grid:Array(n*n).fill(null),land:Array(n*n).fill(null),waterAt:()=>0,unlocked:()=>true,getClock:()=>clock};
+ const n=192,clock=1000,w={W:n,H:n,idx:(x,z)=>x+n*z,grid:Array(n*n).fill(null),land:Array(n*n).fill(null),waterAt:()=>0,unlocked:()=>true,getClock:()=>clock};
  const p={...basic,axis:'z',state:'prepared',tank:12,stock:124,plantedAt:0,cover:'2'.repeat(64)};
  const a=createAgriculture(w);
  a.load({version:4,nextId:2,bagged:0,plots:[p]});

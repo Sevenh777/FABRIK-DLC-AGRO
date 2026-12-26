@@ -11,7 +11,7 @@ test('manual harvest puts wheat in bags, never the combine tank; flour and money
  const {plot:{id}}=f.add({x:2,z:2,width:4,depth:6});
  for(let n=0;n<2;n++){
   for(const task of ['plow','seed','harvest']){
-   if(task==='harvest'){assert.equal(handJob(f,f.get(id)),null);time+=150;}
+   if(task==='harvest'){assert.equal(handJob(f,f.get(id)),null);time+=900;}
    assert.equal(handJob(f,f.get(id)),task);
    for(let z=2;z<8;z++)for(let x=2;x<6;x++)assert.equal(f.work(id,task,x,z,0,1,{hand:true}).changed,1);
   }
@@ -57,7 +57,7 @@ test('guide advances from actual field work, flour and sale rather than UI click
  const step=()=>campaignLesson(f,f.get(id),g.state());
  const work=job=>{for(let z=2;z<8;z++)for(let x=2;x<6;x++)f.work(id,job,x,z,0,1,{hand:true});};
  assert.equal(step(),'plow');work('plow');assert.equal(step(),'seed');
- work('seed');assert.equal(step(),'grow');time=150;assert.equal(step(),'harvest');
+ work('seed');assert.equal(step(),'grow');time=900;assert.equal(step(),'harvest');
  work('harvest');assert.equal(step(),'mill');
  for(let i=0;i<4;i++)g.grind(f);
  assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
@@ -72,7 +72,7 @@ test('hand harvest keeps its goal until the field is empty, in any season',()=>{
  const cells=[];for(let z=2;z<8;z++)for(let x=2;x<6;x++)cells.push([x,z]);
  const work=(job,list=cells)=>{for(const [x,z] of list)f.work(id,job,x,z,0,1,{hand:true});};
  const late=createCampaign({cash:10,sold:48,tractor:true,order:'complete'}).state();
- work('plow');work('seed');time=150;
+ work('plow');work('seed');time=900;
  for(const state of [late,createCampaign({sold:24,order:'active'}).state()]){
   assert.equal(campaignLesson(f,f.get(id),state),'harvest');
  }

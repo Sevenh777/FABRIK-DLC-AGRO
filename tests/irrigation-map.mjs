@@ -51,10 +51,10 @@ test('safra seca 8, irrigada 10 e alagada 4; exposição e saldo sobrevivem ao s
  const dry=f.add(rect(23,60,8)).plot,wet=f.add(rect(23,42,8)).plot,flood=f.add(rect(23,40,8)).plot;
  assert.deepEqual(i.summary(dry),{wet:0,flood:0});assert.deepEqual(i.summary(wet),{wet:8,flood:0});assert.deepEqual(i.summary(flood),{wet:0,flood:8});
  for(const p of [dry,wet,flood])for(const t of ['plow','seed'])for(let j=0;j<8;j++)assert.equal(f.work(p.id,t,p.x+j,p.z,0,1,{hand:true}).changed,1);
- for(let n=1;n<=80;n++){w.advance();i.tick(f,w.getClock());}
+ for(let n=1;n<=480;n++){w.advance();i.tick(f,w.getClock());}
  let state=JSON.parse(JSON.stringify(i.snapshot(f))),save=JSON.parse(JSON.stringify(f.snapshot()));
  assert.equal(state.length,2);i=createMapIrrigation(w,r,h.height,state);f=farm();f.load(save);
- for(let n=81;n<=150;n++){w.advance();i.tick(f,w.getClock());}
+ for(let n=481;n<=900;n++){w.advance();i.tick(f,w.getClock());}
  for(const [p,qty] of [[dry,8],[wet,10],[flood,4]]){
   const old=f.bagged();
   for(let j=0;j<8;j++){

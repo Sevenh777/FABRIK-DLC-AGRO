@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {wheatStage} from './crop-stages-001.js?v=003';
+import {wheatStage} from './crop-stages-001.js?v=004';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // two instance batches, not a mesh/material per cell.

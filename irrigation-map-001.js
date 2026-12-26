@@ -1,7 +1,8 @@
-import {cropTicks} from './crop-stages-001.js?v=003';
+import {cropTicks} from './crop-stages-001.js?v=004';
 import {riverLevel} from './river-trial-001.js?v=002';
 
-const PULSE=8,MAX=35;
+// Uma medição a cada 48 tiques: até 28 por safra, dentro do limite de 35 do save.
+const PULSE=48,MAX=35;
 const DIR=[[1,0],[-1,0],[0,1],[0,-1]];
 const OFFSETS=[...DIR, [2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]];
 const encode=a=>Array.from(a,n=>n.toString(36)).join('');

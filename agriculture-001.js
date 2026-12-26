@@ -1,5 +1,5 @@
 // Agricultural plots are independent of the industrial grid and save schema.
-import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=003';
+import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=004';
 export {wheatStage,WHEAT_MATURE_TICKS};
 export const AGRICULTURE_ENABLED=true;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
@@ -229,7 +229,13 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   },
   rain(){
    let changed=false;
-   for(const p of plots.values())if(this.waterLeft(p)){replace(p,{watered:'1'.repeat(p.cover.length)});changed=true;}
+   // Uma chuva rega metade da lavoura, em células alternadas; o resto fica para o regador.
+   for(const p of plots.values()){
+    if(!this.waterLeft(p))continue;
+    const old=p.watered??'0'.repeat(p.cover.length);
+    const watered=[...old].map((v,j)=>(p.x+j%p.width+p.z+Math.floor(j/p.width))%2?v:'1').join('');
+    if(watered!==old){replace(p,{watered});changed=true;}
+   }
    return changed;
   },
   setCrop(id,crop){
@@ -283,7 +289,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
      const plantedAt=legacy?null:p.plantedAt,stock=legacy?0:p.stock;
      const tank=data.version<4?0:p.tank;
      const cover=data.version<3?(plantedAt===null?'1':'2').repeat(p.area):p.cover;
-     if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt<0||plantedAt>now()))||
+     if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt>now()))||
       !Number.isSafeInteger(stock)||stock<0||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.width*p.depth||
       (p.free?/[^012.]/:/[^012]/).test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
       (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');

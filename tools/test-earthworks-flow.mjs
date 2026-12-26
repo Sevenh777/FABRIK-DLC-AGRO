@@ -416,7 +416,7 @@ try{
    els.get('flourOrder').onclick();(together('Visitar a concessionária')??els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Visitar a concessionária')).onclick();
    assert(camp.campMarker.visible);assert.equal(camp.campMarker.position.x,camp.campSites.shop.x);
   }
-  for(let i=0;i<150;i++)camp.world.advance();
+  for(let i=0;i<900;i++)camp.world.advance();
   fieldOperation('Colher',harvest===1?4:2);
   assert.equal(camp.farm.baggedCrops().wheat,harvest===1?24:12);
   const mill=camp.campSites.mill;
@@ -541,7 +541,7 @@ try{
   together(choice+' · '+diverse.campaign.seedStock(crop)+' sementes').onclick();els.get('close').onclick();
   assert.equal(diverse.farm.get(pf.id).crop,crop);
   useHand('Arar');useHand('Semear');
-  for(let k=0;k<230;k++)diverse.world.advance();
+  for(let k=0;k<1400;k++)diverse.world.advance();
   useHand(harvest);
   assert.equal(diverse.farm.baggedCrops()[crop],24);
   diverse.campaign.receiveSeeds(crop,24);// evita que o objetivo mude para a compra
@@ -831,7 +831,7 @@ try{
   els.get('handTool').onclick();
   sand.walkFrames(38,'left');sand.walkFrames(38,'down');
   assert(sand.farm.get(p.id).plantedAt!==null,'semear com ferramenta manual');
-  for(let i=0;i<160;i++)w.advance();sand.farm.updateClock();
+  for(let i=0;i<960;i++)w.advance();sand.farm.updateClock();
   els.get('handChoose').onclick();
   els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Foice').onclick();
   els.get('handTool').onclick();sand.walkFrames(38,'up');sand.walkFrames(38,'right');
