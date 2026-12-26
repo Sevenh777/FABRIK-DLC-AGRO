@@ -209,7 +209,8 @@ export function campaignLesson(farm,p,state,{byHand=false,offerSeen=false}={}){
  }
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;
  // Regar é opcional e cabe no tempo de crescimento; a chuva também resolve.
- if(p&&farm.waterLeft?.(p))return state.water===0?'well':'water';
+ // O que o aspersor alcança não pede regador.
+ if(p&&farm.dryByHand?.(p))return state.water===0?'well':'water';
  return p?'grow':'createField';
 }
 // Locate a mill and cooperative desk off the field, on the same walkable patch.

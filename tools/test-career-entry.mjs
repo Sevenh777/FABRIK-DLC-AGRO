@@ -31,19 +31,22 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
 assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
  location.search='?modo=carreira';
  const g=await import(entry.href);
  assert.equal(g.gameMode,'campanha');assert.equal(g.AGRO_SAVE_KEY,'fabrik.agro.lab.save.v1.career');
+ assert.equal(g.campAux.meca,undefined,'MECA não existe na Carreira');
+ const modeBefore=g.mode;await g.startAux('meca');assert.equal(g.mode,modeBefore,'acesso direto ao MECA recusado na Carreira');
+ g.save();const isolated=JSON.parse(storage.get(g.AGRO_SAVE_KEY));assert(!('vortexCleared'in isolated)&&!('fleetDamage'in isolated)&&!isolated.fleetPos.meca);assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  assert.equal(g.campaign.state().cash,0);assert.equal(g.campaign.state().tractor,false);
  assert.deepEqual(g.campaign.state().fleet,{});
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.143 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.144 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -408,6 +411,18 @@ try {
   w.save();const k=JSON.parse(storage.get(key));assert.deepEqual(k.campSites.well,well);assert.equal(k.farm.plots.find(q=>q.id===p.id).watered,'1'.repeat(p.area));
   const again=await import(entry.href+'?rega-volta');assert.equal(again.farm.waterLeft(again.farm.get(p.id)),0);assert.deepEqual(again.campSites.well,well);
   for(let i=0;i<1500;i++)w.world.advance();each('harvest');assert.equal(w.farm.bagged(),Math.floor(p.area*5/4));
+  // Aspersor: comprado no mercado, posicionado ao lado do campo, rega sozinho, volta no save e devolve o preço.
+  p=w.farm.get(p.id);each('plow');each('seed');w.campaign.receiveBonus(120-w.campaign.state().cash>0?120-w.campaign.state().cash:0);const before=w.campaign.state().cash;
+  w.buySprinkler();assert.equal(els.get('logisticsBar').hidden,true,'só se compra no mercado');
+  Object.assign(w.walk,{x:w.campSites.market.x,z:w.campSites.market.z+1});w.buySprinkler();assert.equal(w.walk,null);assert.equal(els.get('logisticsKind').textContent,'Aspersor');
+  let site=null;for(let z=p.z-2;z<=p.z+p.depth+1&&!site;z++)for(const x of [p.x-1,p.x+p.width,p.x-2,p.x+p.width+1])if(w.logisticsFree(w.world.idx(x,z))){site={x,z};break;}
+  assert(site,'lugar livre ao lado do campo');w.logisticsTap(site);assert.match(els.get('logisticsNote').textContent,/Alcança \d+ células/);
+  w.commitLogistics();w.endLogisticsBuild();
+  assert.equal(w.campaign.state().cash,before-120);const at=w.world.idx(site.x,site.z);assert.equal(w.logistics.at(at).type,'sprinkler');
+  const reach=w.farm.sprinklerCover(site.x,site.z),dry=w.farm.waterLeft(all());assert(w.farm.sprinkle().has(at));assert.equal(w.farm.waterLeft(all()),dry-1);
+  w.save();const wet=await import(entry.href+'?aspersor');assert.equal(wet.logistics.at(at).type,'sprinkler');
+  while(wet.farm.sprinkle().size);assert(wet.farm.waterLeft(wet.farm.get(p.id))>=p.area-reach);
+  w.removeLogistics(at);assert.equal(w.campaign.state().cash,before);assert.equal(w.farm.sprinkle().size,0);
   storage.set(key,keep);
   console.log('Rega na Carreira: poço em save antigo, regador, reabertura e colheita 25% maior.');
  }

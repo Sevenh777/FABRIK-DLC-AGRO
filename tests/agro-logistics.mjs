@@ -191,3 +191,15 @@ test('peças antigas não devolvem dinheiro e valor adulterado é limitado ao pr
  const saved=JSON.parse(JSON.stringify(g.snapshot()));saved.nodes[0][1].paid=9e9;saved.nodes[1][1].paid='x';
  const h=createAgroLogistics(world(),()=>true,saved);assert.equal(h.refundOf(at(w,1)),160);assert.equal(h.refundOf(at(w,6)),0);
 });
+
+test('aspersor ocupa uma célula, não recebe nem desvia produtos, move, volta no save e devolve o preço',()=>{
+ const {w,g,build}=setup();let cash=130;
+ assert(g.build('sprinkler',[p(5)],0,false,n=>cash>=n&&(cash-=n,true)).ok);assert.equal(cash,10);
+ build('belt',line(1,4),0);assert(!g.feed(at(w,5),'wheat',()=>true));assert(g.feed(at(w,4),'wheat',()=>true));
+ for(let t=0;t<5;t++)g.step();assert.equal(g.at(at(w,4)).item,'wheat');assert.equal(g.at(at(w,5)).item,null);
+ build('belt',[p(6)],1);assert.equal(g.curve(at(w,6),g.at(at(w,6))),0);
+ assert(g.move(at(w,5),p(9),0,false).ok);assert.deepEqual(g.sprinklers(),[{id:at(w,9),x:9,z:5}]);
+ const saved=JSON.parse(JSON.stringify(g.snapshot())),next=createAgroLogistics(world(),()=>true,saved);assert.deepEqual(next.snapshot(),saved);
+ let back=0;assert(next.remove(at(w,9),n=>{back=n;return true;}).ok);assert.equal(back,120);assert.equal(next.sprinklers().length,0);
+ saved.nodes.find(([,m])=>m.type==='sprinkler')[1].item='wheat';assert.throws(()=>createAgroLogistics(world(),()=>true,saved));
+});

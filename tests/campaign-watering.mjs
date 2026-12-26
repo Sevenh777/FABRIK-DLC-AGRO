@@ -37,3 +37,15 @@ test('regador gasta, enche no poço e o guia segue a água sem prender o jogador
  assert.equal(again.fillWater(),WATER_CAN);assert.equal(again.waterStock(),WATER_CAN);
  time=1000;assert.equal(step(),'harvest','sem regar, a safra segue');
 });
+test('aspersor rega sozinho o que alcança, uma célula por vez, e o guia só pede regador no resto',()=>{
+ const s=setup(),g=createCampaign({seeds:{wheat:48}}),step=()=>campaignLesson(s.f,s.plot(),g.state());
+ s.f.setSprinklers([{id:9,x:7,z:4}]);assert.equal(s.f.sprinkle().size,0);assert.equal(s.f.sprinklerCover(7,4),24);assert.equal(s.f.sprinklerCover(18,18),0);
+ s.work('plow','seed');assert.equal(s.f.dryByHand(s.plot()),0);assert.equal(step(),'grow');
+ for(let n=23;n>=0;n--){assert(s.f.sprinkle().has(9));assert.equal(s.f.waterLeft(s.plot()),n);}
+ assert.equal(s.f.sprinkle().size,0);time=1000;s.work('harvest');assert.equal(s.f.bagged(),30);s.f.takeBags('wheat',30);
+ // Longe demais, só uma parte é alcançada; sem aspersor, volta tudo ao regador.
+ s.f.setSprinklers([{id:9,x:10,z:4}]);s.work('plow','seed');const left=s.f.dryByHand(s.plot());assert(left>0&&left<24);assert.equal(step(),'water');
+ while(s.f.sprinkle().size);assert.equal(s.f.waterLeft(s.plot()),left);
+ s.f.setSprinklers([]);assert.equal(s.f.dryByHand(s.plot()),left);
+ const free=setup({});free.f.setSprinklers([{id:9,x:7,z:4}]);free.work('plow','seed');assert.equal(free.f.sprinkle().size,0);
+});

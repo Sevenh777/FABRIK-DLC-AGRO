@@ -3,9 +3,11 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.144** integra as melhorias do MECA exclusivamente no Sandbox à main com aspersor na Carreira.
 - **LAB 0.1.143** inclui reset do MECA junto à garagem, com caminho de marcha livre e armazenamento do novo local.
-- **LAB 0.1.142** corrige a imobilidade do MECA e o avanço do superpulo ao sair de sobreposição, na branch experimental do V-01.
-- **LAB 0.1.141** acrescenta o Vórtice V-01 fictício, exclusivo do Sandbox, em branch independente; aguarda validação do proprietário.
+- **LAB 0.1.142** corrige a imobilidade do MECA e o avanço do superpulo ao sair de sobreposição, no protótipo do V-01.
+- **LAB 0.1.141** acrescenta o Vórtice V-01 fictício, exclusivo do Sandbox, no protótipo aprovado.
+- **LAB 0.1.141** traz o [aspersor na Carreira](ASPERSOR-CARREIRA-0.1.141.md), uma peça da Construção que rega sozinha.
 - **LAB 0.1.140** traz a [rega na Carreira](REGA-CARREIRA-0.1.140.md): regador, poço e chuva. O ciclo das culturas ficou 6 vezes mais longo (trigo 6 min).
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).
 - **LAB 0.1.138** liga a [compra e o gasto de adubo na Carreira](ADUBO-CARREIRA-0.1.138.md) (05.2). Também dá [fim ao tutorial](TUTORIAL-FIM-0.1.138.md), relatado em loop por um jogador.
@@ -17,7 +19,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Rega de campos grandes (implemento ou aspersor) e outros implementos dependem de autorização.
+Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
 - Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.
