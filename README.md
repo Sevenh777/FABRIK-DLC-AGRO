@@ -4,6 +4,10 @@ DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
+## Trator velho da cabana (modelo em vitrine, ainda fora do jogo)
+
+Modelo do primeiro veículo da Carreira: utilitário amarelo enferrujado, de posto aberto com teto. Abra `trator-velho.html`, no mesmo endereço do jogo, para girar a câmera e testar o motor (vibração, falhas e fumaça), os faróis halógenos, o engate e o arado do FABSE7. O jogo não mudou e não tem versão nova. Veja o [relatório do modelo](TRATOR-VELHO-MODELO.md).
+
 ## LAB 0.1.141 — Aspersor na Carreira
 
 Depois da primeira venda, compre o aspersor no Mercado Agrícola ou em **Mapa → Construção → Irrigação** por R$ 120. Ele liga sozinho e rega as plantas a até 6 células, uma a cada 2 segundos. Mover é grátis e remover devolve o valor. Veja o [relatório da versão](ASPERSOR-CARREIRA-0.1.141.md).

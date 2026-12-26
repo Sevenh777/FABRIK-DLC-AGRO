@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **Trator velho da cabana**: modelo pronto em `old-tractor-model-001.js`, com [vitrine própria](TRATOR-VELHO-MODELO.md) (`trator-velho.html`). Ainda não está no jogo.
 - **LAB 0.1.141** traz o [aspersor na Carreira](ASPERSOR-CARREIRA-0.1.141.md), uma peça da Construção que rega sozinha.
 - **LAB 0.1.140** traz a [rega na Carreira](REGA-CARREIRA-0.1.140.md): regador, poço e chuva. O ciclo das culturas ficou 6 vezes mais longo (trigo 6 min).
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).
@@ -15,6 +16,8 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
+Colocar o trator velho como primeiro veículo da Carreira, parado na cabana desde a chegada, quando o proprietário definir: o que acontece com o trator pequeno da loja, quais implementos vêm com ele e quanto ele deve ser mais lento. O modelo tem a mesma interface do FABSE7 (`render`, `socket`, `lift`, `setAttached`) e o engate no mesmo lugar.
+
 Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
