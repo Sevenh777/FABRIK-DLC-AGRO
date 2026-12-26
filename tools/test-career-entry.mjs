@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {moveAux,handJob,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {marketView,moveAux,handJob,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.139 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.140 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -69,6 +69,18 @@ try {
  assert.equal(g.campHomeVisual.getObjectByName('Sementes de trigo').visible,false);
  assert.equal(g.campArrival,'farm');
  g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Saia da cabana/,'o marcador leva à porta, não através da parede');
+ {
+  const m=g.marketView, {x,z}=m.root.position;
+  Object.assign(g.walk,{x,z:z+1.68,yaw:0,pitch:0});
+  for(let i=0;i<38;i++)g.moveWalk(1/30,new Set(['up']));
+  assert(g.walk.z<z-1.85&&g.walk.z>z-2.25,'entra até o balcão');
+  assert(!g.canWalk(x+2,z)&&!g.canWalk(x,z-2.67));
+  assert(g.canWalk(x+1.02,z-1.44)&&g.canWalk(x-2.79,z-1.44));
+  assert(!g.farm.check({x:Math.round(x),z:Math.round(z-2),width:1,depth:1}).ok);
+  g.inspectAhead();assert.equal(els.get('panelTitle').textContent,'Mercado Agrícola');els.get('close').onclick();
+  for(let i=0;i<36;i++)g.moveWalk(1/30,new Set(['down']));
+  assert(g.walk.z>z+1.4,'retorna ao pátio');
+ }
  const p=g.farm.get(g.starterId);
  move({x:p.x-1,z:p.z});g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Prepare a terra/);
  for(let n=0;n<2;n++){

@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.139
+# FABRIK Agro · LAB 0.1.140
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.140 — Mercado Agrícola
+
+Na Carreira, siga o marcador do mercado. No Sandbox, use **Localizar Loja agrícola** ou abra [Visitar o mercado](./index.html?visita=mercado) para começar a pé diante da fachada. A porta abre quando você chega perto. Caminhe até o caixa e use o botão de interação para abrir o comércio do seu modo.
+
+O [novo salão da cooperativa](MERCADO-0.1.140.md) mantém os serviços e os pontos de entrega. Se o terreno necessário já estiver ocupado, a partida mantém o atendimento anterior.
 
 ## LAB 0.1.139 — Erro ao abrir e aviso de atualização
 
