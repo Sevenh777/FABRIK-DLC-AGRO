@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.141
+# FABRIK Agro · LAB 0.1.146
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
@@ -7,6 +7,30 @@ Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do his
 ## Trator velho da cabana (modelo em vitrine, ainda fora do jogo)
 
 Modelo do primeiro veículo da Carreira: utilitário amarelo enferrujado, de posto aberto com teto. Abra `trator-velho.html`, no mesmo endereço do jogo, para girar a câmera e testar o motor (vibração, falhas e fumaça), os faróis halógenos, o engate e o arado do FABSE7. O jogo não mudou e não tem versão nova. Veja o [relatório do modelo](TRATOR-VELHO-MODELO.md).
+
+## LAB 0.1.146 — Núcleo do Éter e articulação do JFB-01
+
+Núcleo fictício E-01, exclusivamente no Sandbox: Menu → Equipar Núcleo do Éter → Sobrecarga Éter. Brilho violeta, carga curta, até quatro vezes a cadência de movimento e ações por 15 segundos, seguida de recarga. Compatível com garra, serra e V-01 no braço; o JFB-01 usa a mesma montagem traseira e substitui o Éter. A velocidade do mundo não muda. Corrige também os eixos de rotação do braço direito após o pouso JFB. Veja [MECA-ETER-0.1.146.md](MECA-ETER-0.1.146.md).
+
+## LAB 0.1.145 — Jump Fire Blast (Sandbox)
+
+Novo núcleo fictício JFB-01 no MECA. Menu → Equipar núcleo JFB-01 → Jump Fire Blast. Carga pulsante, salto mais alto que o superpulo normal, aterrissagem articulada sobre um joelho e punho e onda circular de fogo sobre o terreno. A limpeza usa os mesmos registros persistentes do V-01, e a cratera desloca terra para sua borda no heightfield existente. Carreira e superpulo normal preservados. Ver [MECA-JFB-0.1.145.md](MECA-JFB-0.1.145.md).
+
+## LAB 0.1.144 — Integração do MECA experimental
+
+Integra as três entregas experimentais do MECA (V-01, mobilidade e reset na garagem) à base que já contém o aspersor da Carreira. MECA e V-01 continuam exclusivos do Sandbox; saves, agricultura e irrigação da Carreira permanecem independentes. A validação do usuário autorizou a integração.
+
+## LAB 0.1.143 — Reset do MECA junto à garagem
+
+Durante a operação do MECA, Menu → Resetar MECA na garagem. Reposiciona no corredor aberto junto à garagem, procura espaço com saída nos dois sentidos, para o veículo, preserva implemento e salva. Não demole obstáculos nem altera o mapa. Se a garagem estiver indisponível, busca pátio seguro perto do início. Outros veículos continuam usando recuperação local. Ver [MECA-RESET-0.1.143.md](MECA-RESET-0.1.143.md).
+
+## LAB 0.1.142 — MECA: destravamento e superpulo
+
+Corrige a imobilidade ao já estar sobre uma célula ocupada: a marcha, ré e giro podem sair da sobreposição sem ampliar os contatos. O salto não perde a intenção de avançar no primeiro passo recusado. Mantém limites do mapa e colisões ao entrar em área livre. Reproduzido na interface simulada com uma célula ocupada no spawn, inclusive sem implemento, com serra e V-01. Ver [MECA-MOBILIDADE-0.1.142.md](MECA-MOBILIDADE-0.1.142.md).
+
+## LAB 0.1.141 — Vórtice experimental SET7 V-01
+
+Implemento fictício exclusivo do Sandbox. No MECA, abra Menu → Equipar vórtice V-01. Oriente o veículo e toque em Liberar vórtice. A garra de três hastes gira, o torso baixa e os joelhos flexionam antes de liberar o efeito, que percorre o mapa até a borda e limpa a faixa em sua passagem. Árvores, vegetação, estruturas registradas, construções logísticas e veículos atingidos têm estado persistente; veículos podem ser restaurados no menu de reparo do Sandbox. O relevo e a água continuam presentes. Carreira, demais implementos e áudio inalterados. Veja [VORTICE-MECA-0.1.141.md](VORTICE-MECA-0.1.141.md).
 
 ## LAB 0.1.141 — Aspersor na Carreira
 

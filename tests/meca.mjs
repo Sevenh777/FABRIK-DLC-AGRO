@@ -88,3 +88,9 @@ test('MECA superpulo respeita limite horizontal, aterra em relevo diferente, rec
  d.relocate({x:20,z:20,yaw:Math.PI/2});assert(d.requestJump());for(let i=0;i<95;i++)d.update(1/60,0,0);
  assert.equal(d.frame().jump,'air');assert(d.pose.x>21);d.relocate({x:5,z:5,yaw:0});assert(!d.jumping);assert.equal(d.pose.x,5);assert.equal(d.frame().feet[0].y,0);
 });
+
+test('MECA retoma o avanço no mesmo salto quando uma obstrução inicial deixa de bloquear',()=>{
+ const p={x:20,z:20,yaw:0};const d=createMecaDrive(p,()=>true,flat,(_next,_old,y)=>y>1);
+ assert(d.requestJump());for(let i=0;i<260;i++)d.update(1/60,0,0);
+ assert(!d.jumping&&d.pose.z>p.z+5);
+});

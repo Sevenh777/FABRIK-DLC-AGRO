@@ -38,12 +38,15 @@ try {
  location.search='?modo=carreira';
  const g=await import(entry.href);
  assert.equal(g.gameMode,'campanha');assert.equal(g.AGRO_SAVE_KEY,'fabrik.agro.lab.save.v1.career');
+ assert.equal(g.campAux.meca,undefined,'MECA não existe na Carreira');
+ const modeBefore=g.mode;await g.startAux('meca');assert.equal(g.mode,modeBefore,'acesso direto ao MECA recusado na Carreira');
+ g.save();const isolated=JSON.parse(storage.get(g.AGRO_SAVE_KEY));assert(!('vortexCleared'in isolated)&&!('fleetDamage'in isolated)&&!isolated.fleetPos.meca);assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  assert.equal(g.campaign.state().cash,0);assert.equal(g.campaign.state().tractor,false);
  assert.deepEqual(g.campaign.state().fleet,{});
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.141 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.146 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));

@@ -4,6 +4,12 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 
 ## Estado
 - **Trator velho da cabana**: modelo pronto em `old-tractor-model-001.js`, com [vitrine própria](TRATOR-VELHO-MODELO.md) (`trator-velho.html`). Ainda não está no jogo.
+- **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
+- **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
+- **LAB 0.1.144** integra as melhorias do MECA exclusivamente no Sandbox à main com aspersor na Carreira.
+- **LAB 0.1.143** inclui reset do MECA junto à garagem, com caminho de marcha livre e armazenamento do novo local.
+- **LAB 0.1.142** corrige a imobilidade do MECA e o avanço do superpulo ao sair de sobreposição, no protótipo do V-01.
+- **LAB 0.1.141** acrescenta o Vórtice V-01 fictício, exclusivo do Sandbox, no protótipo aprovado.
 - **LAB 0.1.141** traz o [aspersor na Carreira](ASPERSOR-CARREIRA-0.1.141.md), uma peça da Construção que rega sozinha.
 - **LAB 0.1.140** traz a [rega na Carreira](REGA-CARREIRA-0.1.140.md): regador, poço e chuva. O ciclo das culturas ficou 6 vezes mais longo (trigo 6 min).
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).
@@ -21,7 +27,7 @@ Colocar o trator velho como primeiro veículo da Carreira, parado na cabana desd
 Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Outros implementos dependem de autorização.
 
 ## Ideia futura (não implementar sem pedido)
-- Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.
+- Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está. O modelo do trator velho já existe; a integração é a próxima tarefa.
 
 ## Problemas em aberto
 - **Depende de Android real:** precisão dos analógicos e do engate automático (tolerância de 0,12 célula), fluidez perto da cabana e durante a escavação.

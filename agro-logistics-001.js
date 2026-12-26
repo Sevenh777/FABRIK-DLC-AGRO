@@ -190,10 +190,10 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   if(m.item&&(!enabled||filter!=='all'&&m.item!==filter)){m.stock[m.item]=(m.stock[m.item]??0)+1;m.item=null;}
   m.filter=filter;m.enabled=enabled;return true;
  }
- function remove(i,refund=null){
+ function remove(i,refund=null,erase=false){
   const id=owner(i),m=nodes.get(id);if(!m)return fail('Selecione uma estrutura.');
   const ids=m.type==='tunnel'?[id,m.link]:[id];
-  if(ids.some(j=>{const n=nodes.get(j);return n?.item||n?.input||isStorage(n?.type)&&storageCount(n)>0;}))return fail('Recolha os materiais antes de remover.');
+  if(!erase&&ids.some(j=>{const n=nodes.get(j);return n?.item||n?.input||isStorage(n?.type)&&storageCount(n)>0;}))return fail('Recolha os materiais antes de remover.');
   const back=refundOf(i);
   if(refund&&back&&!refund(back))return fail('Não foi possível devolver o dinheiro.');
   const used=[];

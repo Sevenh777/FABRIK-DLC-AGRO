@@ -154,6 +154,29 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  // A shallow, distance-triggered blade pass works on the exact same soil
  // vertices as the loader. Every cut is paired with a fill in the same update.
+ // Fictional Sandbox landscaping effect: shift a bounded amount of
+ // existing fine soil from a shallow bowl to its rim, no new save format.
+ function fireCrater(x,z,radius=3.5){
+  if(!sandbox||!fine||![x,z,radius].every(finite))return 0;
+  const inner=[],rim=[];
+  for(let a=Math.floor(x-radius-1);a<=Math.ceil(x+radius+1);a++)
+   for(let b=Math.floor(z-radius-1);b<=Math.ceil(z+radius+1);b++){
+    if(!allowed(a,b))continue;
+    const d=Math.hypot(a-x,b-z);
+    if(d<radius*.82)inner.push({x:a,z:b,parcels:Math.round(9*(1-(d/(radius*.82))**2))});
+    else if(d>=radius*.86&&d<=radius+1)rim.push({x:a,z:b});
+   }
+  if(!rim.length)return 0;
+  let moved=0;for(const p of inner)for(let j=0;j<p.parcels;j++){
+   if(!changeAt(p.x,p.z,-1,true,undefined,true))break;
+   let placed=false;
+   for(let k=0;k<rim.length;k++){const q=rim[(moved+k)%rim.length];if(changeAt(q.x,q.z,1,true)){placed=true;break;}}
+   if(!placed){changeAt(p.x,p.z,1,true);break;}
+   moved++;
+  }
+  if(moved)settleTerrain(12000);
+  return moved;
+ }
  function grade(targets,windrow=[],spill=false,budget=5){
   const free=targets.filter(p=>allowedPoint(p.x,p.z)&&finite(p.target));
   if(!free.length)return 0;
@@ -232,7 +255,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  return {
   height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
-  resolution:fine?FINE_RESOLUTION:1,
+  resolution:fine?FINE_RESOLUTION:1,fireCrater,
   pressure(a,b,units=8){
    if(Math.hypot(a.x-b.x,a.z-b.z)<.25||!allowed(iv(a.x),iv(a.z))||!allowed(iv(b.x),iv(b.z)))return false;
    // Ordinary travel displaces a small fraction of one excavator parcel,

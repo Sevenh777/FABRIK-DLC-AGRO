@@ -176,7 +176,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,footprintClears=()=>false,villageTaken=()=>false,villageSaved=null,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false,movedStones=[]}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,footprintClears=()=>false,villageTaken=()=>false,villageSaved=null,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false,movedStones=[],vortexCleared=[]}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -194,9 +194,16 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  const obstacles=new Map();
  const stoneRecords=new Map(),stoneMoves=new Map(),stoneMeshes=new Map(),stoneHeld=new Set();
  if(Array.isArray(movedStones))for(const row of movedStones.slice(0,4096))if(Array.isArray(row)&&Number.isInteger(row[0])&&[row[1],row[2]].every(Number.isFinite))stoneMoves.set(row[0],{x:row[1],z:row[2]});
- function suppressStone(id){return stoneHeld.has(id)||stoneMoves.has(id);}
+ const clearedByVortex=new Set(Array.isArray(vortexCleared)?vortexCleared.filter(Number.isSafeInteger):[]);
+ function suppressStone(id){return clearedByVortex.has(id)||stoneHeld.has(id)||stoneMoves.has(id);}
+ function eraseScenery(id,moved=false){
+  if(!sandboxTrees||id<0||clearedByVortex.has(id)||!moved&&stoneMoves.has(id))return false;
+  clearedByVortex.add(id);stoneMoves.delete(id);stoneHeld.delete(id);stoneMeshes.get(id)?.removeFromParent();stoneMeshes.delete(id);
+  stoneRevision++;return true;
+ }
 
  function naturallyCleared(core,p,tree){
+  if(clearedByVortex.has(p.id))return true;
   if(sandboxTrees&&p.resource)return false;
   // O objeto some quando o corpo dele encosta na construção, mesmo que tenha
   // nascido na célula vizinha.
@@ -633,12 +640,12 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  function drawMovedStones(){for(const [id] of stoneMoves){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))continue;const m=stoneMesh(q),a=stonePose(q);m.visible=!stoneCovered(id);m.position.set(a.x,a.y,a.z);}}
  function nearbyStones(x,z,r){
   const out=[],seen=new Set();
-  function add(q){if(!q||seen.has(q.id)||stoneHeld.has(q.id)||stoneCovered(q.id)||!stoneMoves.has(q.id)&&naturallyCleared(current,q,false))return;seen.add(q.id);const p=stonePose(q);if(Math.hypot(p.x-x,p.z-z)<=r)out.push({...q,...p});}
+  function add(q){if(!q||seen.has(q.id)||clearedByVortex.has(q.id)||stoneHeld.has(q.id)||stoneCovered(q.id)||!stoneMoves.has(q.id)&&naturallyCleared(current,q,false))return;seen.add(q.id);const p=stonePose(q);if(Math.hypot(p.x-x,p.z-z)<=r)out.push({...q,...p});}
   for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)add(stoneRecords.get(current.idx(i,j)));
   for(const [id,p] of stoneMoves)if(Math.hypot(p.x-x,p.z-z)<=r)add(stoneRecords.get(id));
   return out;
  }
- function takeStone(id){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id)||stoneCovered(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
+ function takeStone(id){const q=stoneRecords.get(id);if(!q||clearedByVortex.has(id)||stoneHeld.has(id)||stoneCovered(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
  function refreshAgricultureStone(q){for(const ch of chunks)if(ch.X<=q.i&&ch.X+32>q.i&&ch.Z<=q.j&&ch.Z+32>q.j){ch.dirty=true;dirty=true;}}
  function dropStone(id,x,z){const q=stoneRecords.get(id);if(!q||!stoneHeld.has(id)||current.idx(Math.round(x),Math.round(z))<0)return false;stoneMoves.set(id,{x,z});stoneHeld.delete(id);stoneRevision++;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);return true;}
  function treeCarryModel(q,upright){const m=new T.InstancedMesh(models[q.type+6],fallMaterial,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,shade.setHex(q.tint));const g=new T.Group();g.add(m);root.add(g);g.position.set(q.x,treeHeight(q.x,q.z)+(upright?0:.18*q.sx),q.z);g.rotation.set(upright?0:Math.PI/2,q.yaw,0,'YXZ');return g;}
@@ -859,7 +866,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   updateFallen(focus,villageFrame?.dt);drawMovedStones();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,setVehicleSight,treePresent,nearbyStones,takeStone,dropStone,treeCarryModel,movedStoneObstacles,get stoneRevision(){return stoneRevision;},stoneSnapshot:()=>[...stoneMoves].map(([id,p])=>[id,p.x,p.z]),groundCoverAt(i){
+ return {sync,update,configure,setVehicleSight,treePresent,eraseScenery,vortexSnapshot:()=>[...clearedByVortex].sort((a,b)=>a-b),nearbyStones,takeStone,dropStone,treeCarryModel,movedStoneObstacles,get stoneRevision(){return stoneRevision;},stoneSnapshot:()=>[...stoneMoves].map(([id,p])=>[id,p.x,p.z]),groundCoverAt(i){
   if(!current||i<0)return null;const p=current.coords(i),ch=chunks.find(c=>c.X===32*Math.floor(p.x/32)&&c.Z===32*Math.floor(p.z/32));
   for(const b of ch?.batches??[])if(b.k===2||b.k===3){const item=b.items.find(t=>t.id===i);if(item)return {x:item.m.elements[12],z:item.m.elements[14],visible:!cleared(current,item,false)&&!(sandboxTrees&&coverCleared(item.m.elements[12],item.m.elements[14]))};}return null;
  },agricultureBlocked(i,x,z){

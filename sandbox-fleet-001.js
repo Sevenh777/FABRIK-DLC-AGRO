@@ -4,11 +4,12 @@ import {VEHICLE_BODY} from './vehicle-exit-001.js?v=011';
 const finite=Number.isFinite;
 export function createSandboxFleet(saved=[],scene=null,height=()=>0){
  const damage=new Map(),view=createDamageView(scene,height);
- if(Array.isArray(saved))for(const [id,value,zones,parts,viewVersion] of saved.filter(r=>Array.isArray(r)&&r.length>=2).slice(0,40)){
+ if(Array.isArray(saved))for(const [id,value,zones,parts,viewVersion,erased] of saved.filter(r=>Array.isArray(r)&&r.length>=2).slice(0,40)){
   if(typeof id!=='string'||id.length>=64||!finite(value)||value<=0)continue;
   const total=Math.min(1,value),hit=Array.isArray(zones)&&zones.length===4&&zones.every(finite)?zones.map(n=>Math.min(1,Math.max(0,n))):[0,0,total,0];
-  damage.set(id,{total,zones:hit,viewVersion:viewVersion===2?2:undefined,parts:Array.isArray(parts)?parts.slice(0,3).map(p=>({path:p?.path,tri:Array.isArray(p?.tri)?p.tri.slice(0,14):[],pose:Array.isArray(p?.pose)?p.pose.slice(0,6):null})):null});
+  damage.set(id,{total:erased===true?1:total,erased:erased===true,zones:hit,viewVersion:viewVersion===2?2:undefined,parts:Array.isArray(parts)?parts.slice(0,3).map(p=>({path:p?.path,tri:Array.isArray(p?.tri)?p.tri.slice(0,14):[],pose:Array.isArray(p?.pose)?p.pose.slice(0,6):null})):null});
  }
+ const hidden=new Map(),erased=id=>damage.get(id)?.erased===true;
  const broken=id=>(damage.get(id)?.total??0)>=1;
  function impact(a,b,force,targets){
   if(![a.x,a.z,b.x,b.z,force].every(finite)||Math.hypot(b.x-a.x,b.z-a.z)<1e-5)return {blocked:false,destroyed:[],changed:[]};
@@ -29,7 +30,14 @@ export function createSandboxFleet(saved=[],scene=null,height=()=>0){
   }
   return {blocked,destroyed,changed};
  }
- return {impact,broken,visual:(id,root)=>view.apply(id,root,damage.get(id)),update:view.update,
+ function erase(id){if(erased(id))return false;view.repair(id);damage.set(id,{total:1,zones:[0,0,1,0],parts:null,erased:true});return true;}
+ function visual(id,root){
+  if(!root)return;
+  if(erased(id)){if(!hidden.has(id)){view.repair(id);hidden.set(id,root);}root.visible=false;return;}
+  const previous=hidden.get(id);if(previous){previous.visible=true;hidden.delete(id);}
+  view.apply(id,root,damage.get(id));
+ }
+ return {impact,broken,erased,erase,visual,hideErased(){for(const root of hidden.values())root.visible=false;},update:view.update,
   repair(id){view.repair(id);return damage.delete(id);},hasDamage:id=>damage.has(id),shards:view.shards,
-  snapshot:()=>[...damage].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,p])=>p.viewVersion?[id,p.total,p.zones,p.parts,p.viewVersion]:[id,p.total,p.zones,p.parts])};
+  snapshot:()=>[...damage].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,p])=>p.erased?[id,1,p.zones,null,null,true]:p.viewVersion?[id,p.total,p.zones,p.parts,p.viewVersion]:[id,p.total,p.zones,p.parts])};
 }

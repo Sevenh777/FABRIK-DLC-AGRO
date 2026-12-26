@@ -1,6 +1,9 @@
+import {createEtherCore} from './meca-ether-model-001.js?v=001';
+import {createFireCore} from './meca-fire-model-001.js?v=001';
+import {createVortexClaw} from './meca-vortex-model-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=003';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=006';
 import {MECA_SAW} from './meca-saw-001.js?v=001';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
 const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};
@@ -258,21 +261,24 @@ export function createMeca(scene){
   const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
   legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
  }
- const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;const saw=forestrySaw(arms[0].swivel,scene);
+ const core=createFireCore(body),etherCore=createEtherCore(body);const fist=group(arms[0].wrist,0,-.41,0);const fb=build(fist);fb.bevel('dark',0,-.045,0,.43,.16,.40,.035);for(let i=0;i<3;i++)fb.bevel('edge',-.13+i*.13,-.12,.07,.10,.105,.19,.02);fb.finish();fist.visible=false;
+ const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;const saw=forestrySaw(arms[0].swivel,scene),vortex=createVortexClaw(arms[0].swivel);
  const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
  function render(p,frame,tools=null,surface=null){
   root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
-  const equipped=!!tools?.equipped,sawEquipped=tools?.attachment==='saw',hasTool=equipped||sawEquipped,control=tools?.arms[1],reach=hasTool&&!frame.jump;
+  const fireEquipped=tools?.attachment==='fire',firePose=fireEquipped?(frame.firePose??0):0;
+  const equipped=!!tools?.equipped,sawEquipped=tools?.attachment==='saw',vortexEquipped=tools?.attachment==='vortex',hasTool=equipped||sawEquipped||vortexEquipped,control=tools?.arms[1],reach=hasTool&&!frame.jump;
   const lift=control?.lift??.22;
   const low=reach?Math.max(0,1-lift/.58):0;
-  const crouch=(sawEquipped?.82:.68)*low*low*(1-.40*frame.blend);
-  const lean=.18*low;
-  body.position.set(frame.sway,frame.bodyY+MECA.hip-crouch,-.11*low);
+  const brace=vortexEquipped?(tools.vortex?.brace??0):0;
+  const crouch=vortexEquipped?.43*brace:(sawEquipped?.82:.68)*low*low*(1-.40*frame.blend);
+  const lean=vortexEquipped?.09*brace:.18*low;
+  body.position.set(frame.sway+brace*.009*Math.sin((tools?.vortex?.angle??0)*3),frame.bodyY+MECA.hip-crouch,-.11*low);
   body.rotation.set(frame.pitch+lean,0,frame.rock+(reach?.045*low:0));
   for(const [i,arm] of arms.entries()){
    const wave=Math.sin(frame.phase)*frame.blend*arm.side,flex=frame.jumpFlex??0;
-   arm.shoulder.rotation.z=arm.side*.19;arm.shoulder.rotation.y=0;
-   arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.set(-.09+wave*.08,0,0);
+   arm.shoulder.rotation.set(0,0,arm.side*.19);
+   arm.upper.rotation.set(.10+wave*.36+.32*flex,0,0);arm.lower.rotation.set(-.46-wave*.18-.36*flex,0,0);arm.wrist.rotation.set(-.09+wave*.08,0,0);
    const c=tools?.arms[1-i];
    if(c&&(c.active||i===0&&hasTool)&&!frame.jump){
     arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,c.yaw)):Math.min(1.38,Math.max(-.22,c.yaw));
@@ -282,14 +288,37 @@ export function createMeca(scene){
     arm.upper.rotation.x=-.78*low-1.24*c.lift;arm.lower.rotation.x=-.10-.18*low-.44*c.lift;
     arm.wrist.rotation.x=-(body.rotation.x+arm.upper.rotation.x+arm.lower.rotation.x)+(i===0&&hasTool?(tools.wrist?.pitch??0):0);
    }
+   if(vortexEquipped&&i===0){arm.shoulder.rotation.y*=1-brace;arm.upper.rotation.x=T.MathUtils.lerp(arm.upper.rotation.x,-1.35,Math.max(.7,brace));arm.lower.rotation.x=T.MathUtils.lerp(arm.lower.rotation.x,-.36,Math.max(.7,brace));arm.wrist.rotation.x=-(body.rotation.x+arm.upper.rotation.x+arm.lower.rotation.x);}
+   if(vortexEquipped&&i===1&&brace){arm.upper.rotation.x-=.27*brace;arm.lower.rotation.x-=.32*brace;}
    arm.swivel.visible=i===0&&hasTool;arm.swivel.rotation.y=i===0&&hasTool?(tools.wrist?.roll??0):0;
    arm.lower.updateMatrix();
    arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
   }
-  claw.root.visible=equipped;claw.animate(tools?.opening??1);saw.root.visible=sawEquipped;saw.animate(tools?.saw?.angle);
-  const mount=connections[0];mount.userData.implements=equipped?['grapple']:sawEquipped?['saw']:[];mount.name=equipped?'Engate direito · Garra G-01':sawEquipped?'Engate direito · Serra S-01':'Engate vazio direito';
+  core.animate(frame,fireEquipped);etherCore.animate(tools?.ether??{phase:'ready',visualTime:0,rate:1},!!tools?.etherEquipped,frame.walking||frame.jump==='air');fist.visible=fireEquipped;
+  if(firePose>0){
+   // The extended wrist pad contacts the ground, with an actual two-link
+   // arm chain. Blend from the ordinary pose; both pivots stay connected.
+   const arm=arms[0],other=arms[1];
+   other.upper.rotation.x+=.78*firePose;other.lower.rotation.x-=.65*firePose;
+   root.updateMatrixWorld(true);
+   const shoulderPoint=arm.upper.getWorldPosition(V());
+   const target=root.localToWorld(V(-1.40,0,1.48));
+   const ground=surface?.(target.x,target.z)??Math.min(frame.feet[0].y,frame.feet[1].y);
+   target.y=Math.max(ground,Math.min(frame.feet[0].y,frame.feet[1].y))+.59;
+   const solved=solveMecaLeg(shoulderPoint,target,.90,.76);
+   const elbow=V(solved.knee.x,solved.knee.y,solved.knee.z),end=V(solved.foot.x,solved.foot.y,solved.foot.z);
+   const worldRot=(a,b)=>new T.Quaternion().setFromUnitVectors(DOWN,b.clone().sub(a).normalize());
+   const localRot=(node,q)=>node.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q);
+   arm.upper.quaternion.slerp(localRot(arm.upper,worldRot(shoulderPoint,elbow)),firePose);root.updateMatrixWorld(true);
+   arm.lower.quaternion.slerp(localRot(arm.lower,worldRot(elbow,end)),firePose);root.updateMatrixWorld(true);
+   arm.wrist.quaternion.slerp(localRot(arm.wrist,new T.Quaternion()),firePose);
+   arm.lower.updateMatrix();arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
+   other.lower.updateMatrix();other.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(other.lower.matrix));
+  }
+  claw.root.visible=equipped;claw.animate(tools?.opening??1);saw.root.visible=sawEquipped;saw.animate(tools?.saw?.angle);vortex.root.visible=vortexEquipped;vortex.animate(tools?.vortex);if(vortexEquipped)arms[0].swivel.rotation.y=0;
+  const mount=connections[0];mount.userData.implements=equipped?['grapple']:sawEquipped?['saw']:vortexEquipped?['vortex']:[];mount.name=equipped?'Engate direito · Garra G-01':sawEquipped?'Engate direito · Serra S-01':vortexEquipped?'Engate direito · Vórtice V-01':'Engate vazio direito';
   root.updateMatrixWorld(true);
-  if(reach){
+  if(reach&&!vortexEquipped){
    // Actual jaw corners, not the center of the hand, limit the descent.
    // Compensate inside the knee crouch first; on uneven terrain keep
    // sufficient tool clearance without moving either planted sole.
@@ -318,5 +347,5 @@ export function createMeca(scene){
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
- return {root,body,cockpit,arms,legs,connections,claw,saw,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
+ return {root,body,cockpit,arms,legs,connections,claw,saw,vortex,core,etherCore,fist,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
 }
