@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
 - **LAB 0.1.144** integra as melhorias do MECA exclusivamente no Sandbox à main com aspersor na Carreira.
 - **LAB 0.1.143** inclui reset do MECA junto à garagem, com caminho de marcha livre e armazenamento do novo local.
 - **LAB 0.1.142** corrige a imobilidade do MECA e o avanço do superpulo ao sair de sobreposição, no protótipo do V-01.

@@ -1,3 +1,4 @@
+import {FIRE_JUMP} from './meca-fire-001.js?v=001';
 // SET7 M-01: agricultural walking machine, no tools or battery simulation.
 // The gait is driven by actual accepted movement, with a planted support foot.
 export const MECA=Object.freeze({name:'Meca SET7 M-01',brand:'SET7',width:1.77,nose:1.28,tail:1.07,height:4.78,hip:2.14,upper:1.07,lower:1.08,ankle:.28,stance:.56,step:.69});
@@ -24,47 +25,50 @@ export const MECA_JUMP=Object.freeze({charge:1.15,settle:.24,gravity:10.8,vertic
 export function createMecaDrive(initial,clear,height,airClear=clear){
  const pose={x:initial.x,z:initial.z,yaw:initial.yaw,speed:0,turn:0};
  let feet=[],swing=0,phase=0,start=null,end=null,walking=false,blend=0,cycles=0,travel=0;
- let jump=null,groundedPose=null;
- function requestJump(){
+ let jump=null,groundedPose=null,impactEvent=null;
+ function requestJump(kind='normal'){
   if(jump)return false;
   groundedPose={x:pose.x,z:pose.z,yaw:pose.yaw};
-  jump={stage:'charge',t:0,from:feet.map(f=>({...f})),base:0,vy:0,vx:0,impact:0};
+  impactEvent=null;const fire=kind==='fire',profile=fire?FIRE_JUMP:MECA_JUMP;
+  jump={kind:fire?'fire':'normal',profile,stage:'charge',t:0,floor:0,prepare:0,from:feet.map(f=>({...f})),base:0,vy:0,vx:0,impact:0};
   pose.speed=pose.turn=0;start=end=null;walking=false;blend=0;
   return true;
  }
- function anchors(){return [planted(pose,-1,height),planted(pose,1,height)];}
+ function anchors(stagger=0){return [planted(pose,-1,height,.72*stagger),planted(pose,1,height,-.46*stagger)];}
  function support(a){return Math.max(...a.map(f=>f.y));}
  function stepJump(h){
-  const j=jump;j.t+=h;
+  const j=jump,cfg=j.profile;j.t+=h;
   if(j.stage==='charge'){
-   const a=anchors(),t=smooth(limit(j.t/MECA_JUMP.settle,0,1));
+   const a=anchors(),t=smooth(limit(j.t/cfg.settle,0,1));
    for(let i=0;i<2;i++){const f=feet[i],q=j.from[i],b=a[i];f.x=q.x+(b.x-q.x)*t;f.z=q.z+(b.z-q.z)*t;f.y=Math.max(height(f.x,f.z),q.y+(b.y-q.y)*t);f.yaw=b.yaw;}
-   if(j.t>=MECA_JUMP.charge){feet=a;j.stage='air';j.t=0;j.base=support(a);j.vy=MECA_JUMP.vertical;j.vx=MECA_JUMP.forward;pose.speed=j.vx;}
+   if(j.t>=cfg.charge){feet=a;j.stage='air';j.t=0;j.base=support(a);j.vy=cfg.vertical;j.vx=cfg.forward;pose.speed=j.vx;}
    return 0;
   }
   if(j.stage==='air'){
    const old={x:pose.x,z:pose.z,yaw:pose.yaw},ds=j.vx*h;
    const next={x:pose.x+Math.sin(pose.yaw)*ds,z:pose.z+Math.cos(pose.yaw)*ds,yaw:pose.yaw};
-   const y=j.base+j.vy*h-.5*MECA_JUMP.gravity*h*h;
-   j.vy-=MECA_JUMP.gravity*h;
+   const y=j.base+j.vy*h-.5*cfg.gravity*h*h;
+   j.vy-=cfg.gravity*h;
    let moved=0;
    if(j.vx&&airClear(next,old,y)){Object.assign(pose,next);moved=ds;travel+=ds;}
    // Retry horizontal travel during the arc; a single rejected step
    // must not erase the jump's forward intent permanently.
    pose.speed=moved?j.vx:0;
-   const a=anchors(),floor=support(a);
+   const normal=anchors();j.floor=support(normal);j.prepare=j.kind==='fire'&&j.vy<0?smooth(limit((j.floor+2-y)/2,0,1)):0;
+   const a=j.prepare?anchors(j.prepare):normal,floor=support(a);
    // Ground contact is evaluated at both actual soles, not center height.
    // A raised surface can intercept the arc; a crater extends the fall.
    if(y<=floor&&(j.vy<=0||floor>j.base+.02)){
-    j.stage='land';j.t=0;j.impact=limit(Math.abs(j.vy)/MECA_JUMP.vertical,.35,1);j.base=floor;
+    j.stage='land';j.t=0;j.impact=limit(Math.abs(j.vy)/cfg.vertical,.35,1);j.base=floor;
+    if(j.kind==='fire')impactEvent={kind:'fire',x:pose.x,z:pose.z,yaw:pose.yaw};
     pose.speed=0;feet=a;groundedPose={x:pose.x,z:pose.z,yaw:pose.yaw};return moved;
    }
    j.base=Math.max(y,floor);
    for(let i=0;i<2;i++){Object.assign(feet[i],a[i]);feet[i].y=j.base;}
    return moved;
   }
-  feet=anchors();
-  if(j.t>=MECA_JUMP.recover){jump=null;groundedPose=null;reset();}
+  feet=anchors(j.kind==='fire'?1-smooth(limit((j.t-.25)/.90,0,1)):0);
+  if(j.t>=cfg.recover){jump=null;groundedPose=null;reset();}
   return 0;
  }
  function reset(){feet=[planted(pose,-1,height),planted(pose,1,height)];swing=0;phase=0;start=end=null;walking=false;blend=0;cycles=0;}
@@ -122,24 +126,24 @@ export function createMecaDrive(initial,clear,height,airClear=clear){
    clearance=Math.min(clearance,f.y+MECA.ankle+Math.sqrt(Math.max(.05,(MECA.upper+MECA.lower-.035)**2-horiz*horiz))-MECA.hip);}
   const bodyY=Math.min(clearance,base-(walking?.035*blend:0)+.055*(1-Math.cos(stepAngle*2))*blend);
   if(jump){
-   const j=jump;
+   const j=jump,cfg=j.profile;
    if(j.stage==='charge'){
-    const t=limit((j.t-MECA_JUMP.settle)/(MECA_JUMP.charge-MECA_JUMP.settle),0,1);
+    const t=limit((j.t-cfg.settle)/(cfg.charge-cfg.settle),0,1);
     const crouch=.68*Math.sin(Math.PI*t/2)*(1-smooth(limit((t-.87)/.13,0,1)));
     const buzz=Math.sin(j.t*77)*.023*t;
-    return {feet,bodyY:bodyY-crouch+buzz,sway:.014*Math.sin(j.t*91)*t,rock:.009*Math.sin(j.t*67)*t,pitch:.10*crouch+.007*Math.sin(j.t*85)*t,phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'charge',charge:t,jumpFlex:crouch/.68};
+    return {feet,bodyY:bodyY-crouch+buzz,sway:.014*Math.sin(j.t*91)*t,rock:.009*Math.sin(j.t*67)*t,pitch:.10*crouch+.007*Math.sin(j.t*85)*t,phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'charge',jumpKind:j.kind,jumpTime:j.t,charge:t,jumpFlex:crouch/.68};
    }
    if(j.stage==='air'){
-    const tuck=.31*Math.sin(Math.PI*limit(j.t/1.9,0,1));
-    return {feet,bodyY:j.base-tuck-.025,sway:0,rock:0,pitch:.10*limit(j.vy/MECA_JUMP.vertical,-1,1),phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'air',charge:1,jumpFlex:.4+tuck};
+    const tuck=.31*Math.sin(Math.PI*limit(j.t/(j.kind==='fire'?2.4:1.9),0,1)),firePose=j.prepare??0;
+    return {feet,bodyY:j.base-tuck-.025-.90*firePose,sway:0,rock:0,pitch:.10*limit(j.vy/cfg.vertical,-1,1)+.73*firePose,phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'air',jumpKind:j.kind,jumpTime:j.t,firePose,charge:1,jumpFlex:.4+tuck};
    }
-   const t=limit(j.t/MECA_JUMP.recover,0,1),crouch=.62*j.impact*Math.sin(Math.PI*Math.pow(t,.62));
-   return {feet,bodyY:bodyY-crouch,sway:0,rock:0,pitch:.12*crouch,phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'land',charge:1,jumpFlex:crouch/.62};
+   const t=limit(j.t/cfg.recover,0,1),firePose=j.kind==='fire'?1-smooth(limit((j.t-.25)/.90,0,1)):0,crouch=j.kind==='fire'?.86*firePose:.62*j.impact*Math.sin(Math.PI*Math.pow(t,.62));
+   return {feet,bodyY:bodyY-crouch,sway:0,rock:0,pitch:j.kind==='fire'?.96*firePose:.12*crouch,phase:0,blend:0,walking:false,swing,steps:cycles,travel,jump:'land',jumpKind:j.kind,jumpTime:j.t,firePose,charge:1,jumpFlex:Math.min(1,crouch/.62)};
   }
   return {feet,bodyY,sway,rock:Math.cos(stepAngle)*.032*blend,pitch:-Math.sin(stepAngle*2)*.023*blend,phase:stepAngle,blend,walking,swing,steps:cycles,travel};
  }
- function stop(){if(jump?.stage==='air')Object.assign(pose,groundedPose);jump=null;groundedPose=null;pose.speed=pose.turn=0;reset();}
- return {pose,update,frame,stop,requestJump,get jumping(){return !!jump;},relocate(q){jump=null;groundedPose=null;Object.assign(pose,{x:q.x,z:q.z,yaw:q.yaw,speed:0,turn:0});reset();return true;},parkPose:()=>jump?.stage==='air'?{...groundedPose}:{x:pose.x,z:pose.z,yaw:pose.yaw}};
+ function stop(){if(jump?.stage==='air')Object.assign(pose,groundedPose);jump=null;groundedPose=null;impactEvent=null;pose.speed=pose.turn=0;reset();}
+ return {pose,update,frame,stop,requestJump,takeImpact(){const q=impactEvent;impactEvent=null;return q;},get jumping(){return !!jump;},relocate(q){jump=null;groundedPose=null;impactEvent=null;Object.assign(pose,{x:q.x,z:q.z,yaw:q.yaw,speed:0,turn:0});reset();return true;},parkPose:()=>jump?.stage==='air'?{...groundedPose}:{x:pose.x,z:pose.z,yaw:pose.yaw}};
 }
 // Two-link IK in a plane oriented along the leg's actual X/Y/Z vector.
 // The knee points forward and lengths never vary; clamp to safe reach.
