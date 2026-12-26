@@ -1,14 +1,49 @@
 import * as T from 'three';
 
 // The point used by the truck and the guide stays in front of the sliding doors.
-export const roadsideMarket={x:118,z:97};
+export const roadsideMarket={x:4,z:12};
 export function roadside(p){return p.x===roadsideMarket.x&&p.z===roadsideMarket.z;}
 export function marketSite(p,career){
- if(career&&roadside(p))return {x:p.x,z:p.z-3,apron:2.3,road:9.65};
+ if(roadside(p))return {x:p.x,z:p.z-3,apron:3.6,road:9.5};
+ if(career&&p.x===118&&p.z===97)return {x:p.x,z:p.z-3,apron:2.3,road:9.65};
  return {x:p.x+(career?3.6:-.8),z:p.z-(career?1.9:1.65),apron:career?4.78:2.26};
 }
 export function driveway(p,x,z,r=0){
  return !!p.road&&Math.abs(x-p.x)<=3+r&&z>=p.z+p.apron-r&&z<=p.z+p.road+r;
+}
+// Follow the dry strip between the river and deposits. The guide uses
+// four-neighbour cells. Preflight the entire strip before changing the network.
+export function marketRoad(world,blocked){
+ const {mask,clear,spine}=world.publicRoads;
+ const path=[],tiles=new Set();
+ let x=roadsideMarket.x,z=roadsideMarket.z;
+ for(const [X,Z] of [[4,23],[17,23],[17,29],[38,29],[38,33]]){
+  while(x!==X||z!==Z){
+   path.push(world.idx(x,z));
+   for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+    const cell=world.idx(i,j);
+    if(cell<0||blocked(cell,i,j))return null;
+    if(j>=19&&!mask[cell])tiles.add(cell);
+   }
+   x+=Math.sign(X-x);z+=Math.sign(Z-z);
+  }
+ }
+ if(!spine.includes(world.idx(x,z)))return null;
+ return {tiles,connect(scene){
+  const surface=new T.InstancedMesh(new T.BoxGeometry(1,.046,1),
+   new T.MeshStandardMaterial({roughness:1}),tiles.size);
+  surface.name='Estrada da cooperativa';
+  let n=0;
+  for(const i of tiles){
+   const q=world.coords(i);
+   surface.setMatrixAt(n,new T.Matrix4().makeTranslation(q.x,-.007,q.z));
+   surface.setColorAt(n++,new T.Color(i%3===0?0xb39a79:0xb69e7b));
+   mask[i]=clear[i]=1;
+  }
+  for(const i of path)mask[i]=clear[i]=1;
+  world.publicRoads.spine=[...spine,...path];
+  scene.add(surface);
+ }};
 }
 export function buildMarket(scene,p){
  const root=new T.Group(),detail=new T.Group(),inside=new T.Group();
@@ -355,7 +390,7 @@ export function buildMarket(scene,p){
  }
  function update(cam,walker,dt){
   const x=cam.x-p.x,z=cam.z-p.z;
-  root.visible=x*x+z*z<10000;detail.visible=x*x+z*z<900;inside.visible=x*x+z*z<225&&cam.y<5;
+  root.visible=x*x+z*z<40000;detail.visible=x*x+z*z<900;inside.visible=x*x+z*z<225&&cam.y<5;
   const d=walker&&Math.abs(walker.x-p.x)<1.33?Math.abs(walker.z-p.z):10;
   opening=T.MathUtils.clamp(opening+(d<1.24?1:-1)*dt*5,0,1);
   if(d<.48)opening=1;

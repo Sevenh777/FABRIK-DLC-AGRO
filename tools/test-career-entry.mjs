@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.141 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.142 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -71,11 +71,15 @@ try {
  g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Saia da cabana/,'o marcador leva à porta, não através da parede');
  {
   const m=g.marketView, {x,z}=m.root.position;
-  assert(Math.hypot(x-g.campHome.x,z-g.campHome.z)>19);
-  assert(g.world.publicRoads.mask[g.world.idx(x,104)]);
-  for(let a=0;a<=32;a++)for(const dx of [-1,0,1]){
-   assert(g.pedestrianClear(x+dx,104-a*.25),'acesso pela estrada');
-   assert(!m.blocks(x+dx,104-a*.25,true));
+  assert(Math.hypot(x-g.campHome.x,z-g.campHome.z)>147);
+  const {haulRoadGuide,canHaulAt}=await import('../truck-haul-001.js');
+  const path=haulRoadGuide(g.world,g.campSites.mill,g.campSites.market);
+  const junction=path.findIndex(q=>q.x===38&&q.z===33);
+  assert(junction>0&&path.length>140,'rede contínua desde a moenda');
+  for(const q of path.slice(junction)){
+   assert(g.world.publicRoads.mask[g.world.idx(q.x,q.z)],JSON.stringify(q));
+   assert(g.pedestrianClear(q.x,q.z),'livre para caminhar');
+   assert(canHaulAt(g.world,q.x,q.z,0)&&canHaulAt(g.world,q.x,q.z,Math.PI/2),'caminhão '+JSON.stringify(q));
   }
   Object.assign(g.walk,{x,z:z+1.68,yaw:0,pitch:0});
   for(let i=0;i<38;i++)g.moveWalk(1/30,new Set(['up']));
@@ -117,7 +121,7 @@ try {
  els.get('panel').close();
  const site=g.scene.getObjectByName('povoado_antigo').position;for(const name of ['ether_project_office_ruins','eter_sign','eter_lab_entrance'])assert(!g.scene.getObjectByName(name),name);assert(!g.world.protectedCells.has(g.world.idx(89,89)),'terreno da placa liberado');
  assert(g.pedestrianClear(95,103)&&g.pedestrianClear(93,103),'sem parede invisível onde ficava a placa');
- assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[118,97,109,112],'mercado afastado, cabana preservada');
+ assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[4,12,109,112],'mercado afastado, cabana preservada');
  const back={x:g.walk.x,z:g.walk.z};
  move({x:site.x+1.4,z:site.z-6});g.frames(4);assert(els.get('readNote').hidden);
  move({x:site.x+3.5,z:site.z-11.4});g.frames(4);assert(!els.get('readNote').hidden);els.get('readNote').onclick();
@@ -433,16 +437,16 @@ try {
   prior.campSites.market={x:104,z:101};
   storage.set(key,JSON.stringify(prior));
   const moved=await import(entry.href+'?cooperativa-estrada');
-  assert.deepEqual(moved.campSites.market,{x:118,z:97});
-  assert.equal(moved.marketView.root.position.z,94);
+  assert.deepEqual(moved.campSites.market,{x:4,z:12});
+  assert.equal(moved.marketView.root.position.z,9);
   assert.deepEqual(moved.campHome,prior.campHome);
   moved.save();assert.deepEqual(JSON.parse(storage.get(key)).campSites.market,moved.campSites.market);
   const plot=prior.farm.plots[0];
-  plot.x=116;plot.z=98;
+  plot.x=15;plot.z=22;
   storage.set(key,JSON.stringify(prior));
   const occupied=await import(entry.href+'?acesso-ocupado');
   assert.deepEqual(occupied.campSites.market,prior.campSites.market);
-  assert.equal(occupied.farm.get(plot.id).x,116);
+  assert.equal(occupied.farm.get(plot.id).x,15);
   console.log('Mercado na estrada e preservação da lavoura no acesso antigo.');
  }
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');

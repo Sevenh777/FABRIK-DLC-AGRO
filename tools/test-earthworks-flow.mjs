@@ -35,7 +35,7 @@ globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
-writeFileSync(options,transformed+`\nexport {garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
+writeFileSync(options,transformed+`\nexport {marketView,baseAgroBlock,garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
  tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campKit,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
@@ -786,7 +786,7 @@ try{
    if(!sand.env.treePresent(p)||p.r>=.14)return false;
    for(let z=0;z<=Math.ceil(p.sy*2.05);z++)for(let x=0;x<=3;x++){
     const a=p.x+x,b=p.z+z,i=sand.world.idx(Math.round(a),Math.round(b));
-    if(i<0||sand.world.waterAt(i)||sand.world.land[i]!=null||sand.world.grid[i]||sand.world.publicRoads.buildings[i]||sand.farm.contains(i)||sand.env.agricultureBlocked(i,a,b))return false;
+    if(i<0||sand.baseAgroBlock(i)||sand.marketView?.yard(a,b,.5)||sand.world.waterAt(i)||sand.world.land[i]!=null||sand.world.grid[i]||sand.world.publicRoads.buildings[i]||sand.farm.contains(i)||sand.env.agricultureBlocked(i,a,b))return false;
     const q=sand.sandboxTrees.standing.get(i);
     if(q&&q!==p&&sand.env.treePresent(q))return false;
    }

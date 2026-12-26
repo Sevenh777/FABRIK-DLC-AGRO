@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.142** · [Cooperativa no extremo noroeste](MERCADO-NOROESTE-0.1.142.md) e conexão ao guia do caminhão. Branch `feat/mercado-agricola` em avaliação.
 - **LAB 0.1.141** · [Mercado reposicionado e ligado à estrada](MERCADO-ESTRADA-0.1.141.md) na branch `feat/mercado-agricola`, aguardando avaliação.
 - **LAB 0.1.140** · [Mercado Agrícola com interior visitável](MERCADO-0.1.140.md), em avaliação na branch `feat/mercado-agricola`. Base `5e9eeca`. Conferir em celular antes de aprovar.
 - **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).

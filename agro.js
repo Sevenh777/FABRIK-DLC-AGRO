@@ -106,7 +106,7 @@ import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBloc
 import {createLands} from './campaign-lands-001.js?v=001';
 import {createLandsVisual} from './campaign-lands-visual-001.js?v=001';
 import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=006';
-import {marketSite,buildMarket,roadsideMarket,roadside,driveway} from './market-001.js?v=002';
+import {marketSite,buildMarket,marketRoad,roadsideMarket,roadside,driveway} from './market-001.js?v=003';
 import {addCampaignCounter,makeHandTools,addCampaignPress} from './campaign-visual-001.js?v=003';
 
 let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNotice='',exitNoticeUntil=0;
@@ -215,6 +215,11 @@ const orderButton=el('flourOrder');
 let marketView=null;
 function placeMarket(point,saved){
  const p=marketSite(point,isCampaign);
+ const extension=roadside(point)?marketRoad(world,(i,x,z)=>farm.contains(i)||logistics.exists(i)||
+  world.land[i]!=null||world.waterAt(i)||world.agroSolids.has(i)||world.publicRoads.buildings[i]||
+  env.agricultureBlocked(i,x,z)||Math.abs(earth.height(x,z))>.16||sandboxRoads?.strength(x,z)>.12||
+  (riverTrial?.depth(x,z)??0)>.055):null;
+ if(roadside(point)&&!extension)return false;
  // Existing player structures take precedence over the larger shop.
  for(let z=Math.ceil(p.z-9.3);z<=p.z+(p.road??p.apron)+.45;z++)for(let x=Math.ceil(p.x-4.42);x<=p.x+8.45;x++){
   if(z>p.z+p.apron+.45&&!driveway(p,x,z,.45))continue;
@@ -228,7 +233,15 @@ function placeMarket(point,saved){
   saved.compact?.pose,saved.raptor,saved.millTrial?.mill,saved.airplane,saved.fleetPos?.medium?.fertilizer,
   saved.fleetPos?.medium?.seed,saved.fleetPos?.medium?.plow]
   .some(q=>q&&q.x>p.x-4.5&&q.x<p.x+6&&q.z>p.z-9&&q.z<p.z+1.45))return false;
+ if(extension){
+  extension.connect(scene);
+  env.refreshAgriculture({x:0,z:0,width:42,depth:36});
+ }
  marketView=buildMarket(scene,p);
+ if(extension){
+  const yard=marketView.yard;
+  marketView.yard=(x,z,r=0)=>yard(x,z,r)||extension.tiles.has(world.idx(Math.round(x),Math.round(z)));
+ }
  env.refreshAgriculture({x:p.x-6,z:p.z-11,width:16,depth:p.road?23:19});
  return true;
 }
@@ -357,8 +370,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01141',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01141',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01142',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01142',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -5302,7 +5315,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01141';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01142';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5522,7 +5535,10 @@ async function boot(){
   }},saveLocked||!campOwned('truck')?null:saveData?.haul);
  if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene,{item:()=>haul?.item});truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);}
  for(const stop of trialStops){
-  if(isSandbox&&stop.kind==='shop'&&placeMarket(stop,saveData))continue;
+  if(isSandbox&&stop.kind==='shop'){
+   if(placeMarket(roadsideMarket,saveData)){Object.assign(stop,roadsideMarket);continue;}
+   if(placeMarket(stop,saveData))continue;
+  }
   stop.marker=addTrialMarker(scene,stop);
  }
  const ownedMill=millTrial.state().mill;
@@ -5777,7 +5793,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.141 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.142 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5798,7 +5814,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.141 · SANDBOX':'LAB 0.1.141 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.142 · SANDBOX':'LAB 0.1.142 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.141
+# FABRIK Agro · LAB 0.1.142
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.142 — Mercado no extremo noroeste
+
+Na Carreira e no Sandbox a [cooperativa](MERCADO-NOROESTE-0.1.142.md) agora fica em (4, 9). A estrada passa ao norte do rio e leva até o pátio. Use o marcador do mercado ou o guia do caminhão. Rotas automáticas gravadas até o endereço antigo precisam de uma nova viagem manual.
 
 ## LAB 0.1.141 — Acesso ao mercado pela estrada
 
