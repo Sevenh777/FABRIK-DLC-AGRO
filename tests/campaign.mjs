@@ -61,6 +61,7 @@ test('guide advances from actual field work, flour and sale rather than UI click
  work('harvest');assert.equal(step(),'mill');
  for(let i=0;i<4;i++)g.grind(f);
  assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
+ assert.equal(campaignLesson(f,f.get(id),g.state(),{offerSeen:true}),'plow','recusar a encomenda não prende o guia');
  g.acceptOrder();assert.equal(step(),'plow');
 });
 

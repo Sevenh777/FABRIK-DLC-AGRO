@@ -8,6 +8,8 @@ Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do his
 
 Com o trator médio ou o avião, compre adubo no Mercado Agrícola. Um tambor aduba 24 células e cada célula adubada gasta uma dose. Sem estoque, a adubadora para e avisa. Metade do campo adubado já acelera a safra. No Sandbox, adubar continua livre. Veja o [relatório da versão](ADUBO-CARREIRA-0.1.138.md).
 
+O tutorial da Carreira agora termina: as 6 etapas acabam na primeira venda, o cartão passa a mostrar a meta de dinheiro e o guia se encerra na compra da colheitadeira. Também dá para encerrar em **Meu objetivo**. Veja o [relatório do tutorial](TUTORIAL-FIM-0.1.138.md).
+
 ## LAB 0.1.137 — Povoado antigo refeito com mais detalhe
 
 As construções e os objetos do povoado foram remodelados com textura e peças reconhecíveis. As marcas de garras viraram sulcos na madeira das portas, e a placa, a lápide e o diário ganharam letras próprias, também no painel **Ler**. A data da lápide aparece por extenso. Veja o [relatório da versão](POVOADO-DETALHADO-0.1.137.md).

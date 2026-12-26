@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {moveAux,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {moveAux,handJob,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -79,6 +79,12 @@ try {
   move(g.campSites.mill);g.campaignMill();
   for(let i=0;i<4;i++){click(/Girar a manivela/);g.frames(80);}
   move(g.campSites.market);g.campaignMarket();click(/Vender farinha/);
+  // O tutorial acaba na primeira venda; sem aceitar a encomenda, o guia segue para a próxima safra.
+  if(!n)assert.match(els.get('panelBody').children.map(c=>c.textContent).join(' '),/Tutorial completo/);
+  els.get('panel').close();
+  if(!n){assert.equal(g.campaign.state().order,'available');move({x:p.x-1,z:p.z});g.campaignWalkStatus();g.frames(4);
+   assert.match(els.get('operationTitle').textContent,/^Prepare a terra/);assert.equal(els.get('careerLabel').textContent,'RUMO AO TRATOR · R$ 192 DE R$ 320');}
+  move(g.campSites.market);
  }
  assert.equal(g.campaign.state().cash,384);
  // As sementes do baú deram para duas safras; a próxima é comprada no balcão.
@@ -342,6 +348,28 @@ try {
  assert.equal(storageReopen.campaign.productStock(item),beforeWithdrawal+grain);assert.equal(storageReopen.logistics.storageInfo(dest).total,0);
  console.log('Silo recebe lote do inventário, pausa e filtro funcionam; moenda processa toda a carga, depósito recebe pela esteira e preserva estoque ao reabrir.');
 
+ {
+  // Guia: a aula do trator não volta depois do campo arado à mão, e tudo termina na colheitadeira.
+  const key=storageReopen.AGRO_SAVE_KEY;storageReopen.save();const keep=storage.get(key),j=JSON.parse(keep);
+  j.campaign={...j.campaign,cash:600,sold:48,tractor:true,combine:false,fleet:{}};j.tractorTaught=false;delete j.guide;storage.set(key,JSON.stringify(j));
+  const t=await import(entry.href+'?guia');if(!t.walk)t.startWalk();
+  const title=()=>{t.campaignWalkStatus();t.frames(4);return els.get('operationTitle').textContent;},p=t.farm.get(t.starterId),each=job=>{for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)t.farm.work(p.id,job,x,z,0,1,{hand:true});};
+  t.campaign.receiveSeeds(p.crop,500);t.campaign.spendCash(500);Object.assign(t.walk,{x:t.campSites.market.x,z:t.campSites.market.z});
+  if(t.farm.stage(p)==='ripe')each('harvest');
+  for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);for(const k of ['flour','cornmeal','oil'])t.campaign.takeProduct(k,t.campaign.productStock(k));
+  assert.equal(t.handJob(t.farm,t.farm.get(p.id)),'plow');assert.equal(title(),'Conheça seu trator');
+  each('plow');title();t.save();assert.equal(JSON.parse(storage.get(key)).tractorTaught,true,'campo arado à mão encerra a aula');
+  each('seed');for(let i=0;i<400;i++)t.world.advance();each('harvest');for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);
+  assert.match(title(),/^Prepare a terra/,'a aula não recomeça na safra seguinte');
+  t.campaign.receiveBonus(540);Object.assign(t.walk,{x:t.campSites.shop.x+1,z:t.campSites.shop.z});t.campaignShop();click(/^Comprar colheitadeira/);
+  assert(t.campaign.state().combine);assert.match(els.get('panelBody').children.map(c=>c.textContent).join(' '),/Guia concluído/);els.get('close').onclick();
+  assert.equal(JSON.parse(storage.get(key)).guide.done,true);Object.assign(t.walk,{x:t.campSites.shop.x+3.5,z:t.campSites.shop.z+3.5});
+  assert.equal(title(),'A pé na fazenda');assert(els.get('careerGuide').hidden,'sem cartão de objetivo depois do fim');
+  t.campaignGuide();click(/^Religar o guia$/);assert.equal(JSON.parse(storage.get(key)).guide.done,false);click(/^Encerrar o guia$/);assert.equal(JSON.parse(storage.get(key)).guide.done,true);
+  const again=await import(entry.href+'?guia-fim');if(!again.walk)again.startWalk();again.campaignWalkStatus();again.frames(4);assert.equal(JSON.parse(storage.get(key)).guide.done,true);
+  storage.set(key,keep);
+  console.log('Guia: encomenda opcional, aula do trator sem repetição, fim na colheitadeira, encerrar e religar.');
+ }
  {
   // Adubo: save que já tinha o médio recebe a cota, gasta por célula, para vazio e compra no balcão.
   storageReopen.save();const key=storageReopen.AGRO_SAVE_KEY,j=JSON.parse(storage.get(key));

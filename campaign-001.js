@@ -182,11 +182,11 @@ export function handJob(farm,p){
 }
 // Read the next real action from the save, not from a counter the player can skip.
 // byHand: a ferramenta manual está em uso; a colheita começada vai até o fim.
-export function campaignLesson(farm,p,state,{byHand=false}={}){
+export function campaignLesson(farm,p,state,{byHand=false,offerSeen=false}={}){
  const bags=farm.baggedCrops(),wheat=bags.wheat??0,work=handJob(farm,p);
  if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
- if(!state.tractor&&state.sold&&state.order==='available')return 'offer';
+ if(!state.tractor&&state.sold&&state.order==='available'&&!offerSeen)return 'offer';
  if(p&&state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
  if(state.combine&&p?.stock)return 'collect';
  if(state.combine&&p?.tank)return 'driveCombine';
