@@ -375,7 +375,7 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 #fieldMarkGuide button{min-height:44px;font-size:12px;padding:5px 7px}
 body[data-menu-open] #fieldMarkGuide{display:none}
 
-#logisticsBar{position:fixed;z-index:18;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 18px));padding:10px;border:1px solid #86a076;border-radius:12px;background:#202e25ed;color:#f8f4de;box-shadow:0 5px 20px #0006}#logisticsBar[hidden]{display:none}#logisticsBar strong,#logisticsBar small{display:block}#logisticsBar small{font-size:13px;margin:3px 0 8px}.logisticsActions{display:flex;flex-wrap:wrap;gap:5px}.logisticsActions button{flex:1;min-height:40px;font-size:13px;padding:5px 8px}#logisticsConfirm{background:#bad191;color:#23331f;font-weight:bold}#logisticsConfirm:disabled{opacity:.5}
+:is(#logisticsBar,#landBar){position:fixed;z-index:18;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 18px));padding:10px;border:1px solid #86a076;border-radius:12px;background:#202e25ed;color:#f8f4de;box-shadow:0 5px 20px #0006}:is(#logisticsBar,#landBar)[hidden]{display:none}:is(#logisticsBar,#landBar) :is(strong,small){display:block}:is(#logisticsBar,#landBar) small{font-size:13px;margin:3px 0 8px}.logisticsActions{display:flex;flex-wrap:wrap;gap:5px}.logisticsActions button{flex:1;min-height:40px;font-size:13px;padding:5px 8px}#logisticsConfirm{background:#bad191;color:#23331f;font-weight:bold}#logisticsConfirm:disabled{opacity:.5}
 
 
 /* Menu da fazenda: resumo, objetivo e ações agrupadas por função. */

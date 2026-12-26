@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.127 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.128 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -125,11 +125,41 @@ try {
  g.save();
  const saved=JSON.parse(storage.get(g.AGRO_SAVE_KEY));assert(saved.campaign.tractor&&saved.campaign.contracts.corn1==='active');
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');assert.equal(storage.get('fabrik.agro.lab.save.v1.campaign'),'old-before');
+ {
+  // Save anterior às terras: o campo e a cabana viram do jogador, sem cobrança.
+  const raw=storage.get(g.AGRO_SAVE_KEY),old=JSON.parse(raw);assert(old.lands.length);delete old.lands;storage.set(g.AGRO_SAVE_KEY,JSON.stringify(old));
+  const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
+  els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
+ }
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
  const oldSites=JSON.stringify(reload.campSites),oldHome=JSON.stringify(reload.campHome);
  const money=reload.campaign.state().cash,bags=reload.farm.bagged();
+ {
+  // Terras: começa com um lote, recusa fora dele, compra o vizinho pela tela e guarda no save.
+  const g=reload,home=g.lands.snapshot(),here=g.farm.get(g.starterId);assert(home.length>=1&&home.length<=4);assert(g.lands.covers(here));
+  const pick=id=>{const q=g.lands.info(id);g.viewAt(q.x+q.width/2,q.z+q.depth/2,20);g.camera.updateMatrixWorld();const v=new T.Vector3(q.x+q.width/2|0,0,q.z+q.depth/2|0).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
+  const all=Array.from({length:g.lands.count},(_,i)=>g.lands.info(i)),near=all.find(q=>q.forSale),far=all.find(q=>!q.owned&&!q.forSale);
+  assert.equal(els.get('landsMenu').hidden,false);els.get('landsMenu').onclick();assert.equal(els.get('landBar').hidden,false);
+  g.frames(1);assert(g.landsVisual.mesh.visible);
+  pick(far.id);assert(els.get('landBuy').hidden);assert.match(els.get('landNote').textContent,/lote vizinho/);
+  const cash=g.campaign.state().cash;if(cash)g.campaign.spendCash(cash);
+  pick(near.id);assert(els.get('landBuy').disabled);assert.match(els.get('landNote').textContent,/Faltam R\$/);els.get('landBuy').onclick();assert(!g.lands.info(near.id).owned);
+  g.campaign.receiveBonus(near.price);pick(near.id);assert(!els.get('landBuy').disabled);els.get('landBuy').onclick();els.get('landBuy').onclick();
+  assert(g.lands.info(near.id).owned);assert.equal(g.campaign.state().cash,0);
+  assert(JSON.parse(storage.get(g.AGRO_SAVE_KEY)).lands.includes(near.id));
+  els.get('landClose').onclick();g.frames(1);assert(!g.landsVisual.mesh.visible&&els.get('landBar').hidden);
+  // Fora da propriedade não demarca nem constrói.
+  let out;for(let z=20;z<170&&!out;z++)for(let x=20;x<170&&!out;x++)if(!g.lands.owns(x,z)&&g.farm.check({x,z,width:2,depth:2}).ok)out={x,z};
+  assert(!g.logisticsFree(g.world.idx(out.x,out.z)));
+  g.viewAt(out.x,out.z,10);g.camera.updateMatrixWorld();els.get('mark').onclick();
+  for(const [x,z] of [[out.x,out.z],[out.x+1,out.z+1]]){const v=new T.Vector3(x,0,z).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});}
+  assert(els.get('confirm').disabled);assert.match(els.get('draftText').textContent,/não é sua/);els.get('confirm').onclick();assert.equal(g.farm.list().length,1);els.get('cancel').onclick();
+  if(cash)g.campaign.receiveBonus(cash);
+  g.lands.claim({x:0,z:0,width:192,depth:192});
+  console.log('Terras: lote inicial, vizinhança, preço, compra única, recusa fora da propriedade e save antigo.');
+ }
  let rect;for(let z=85;z<112&&!rect;z++)for(let x=85;x<112&&!rect;x++){
   const r={x,z,width:4,depth:4};if(reload.farm.check(r).ok)rect=r;
  }

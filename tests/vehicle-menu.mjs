@@ -55,7 +55,7 @@ test('menu principal agrupa cada ação uma única vez e mantém as entradas da 
  const groups=[...hud.matchAll(/<section class="menu-group" aria-label="([^"]+)">([\s\S]*?)<\/section>/g)]
   .map(([,name,body])=>[name,[...body.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1])]);
  assert.deepEqual(groups,[
-  ['Fazenda',['homePlot','mark','inventory','helpersMenu']],['Frota e comércio',['vehicles','companies']],
+  ['Fazenda',['homePlot','mark','landsMenu','inventory','helpersMenu']],['Frota e comércio',['vehicles','companies']],
   ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu','modeMenu']]
  ]);
  for(const id of ['flourOrder','walk','quickMenu','operationMode','linkFields','linkStock','linkFleet','linkTrade',...groups.flatMap(g=>g[1])])

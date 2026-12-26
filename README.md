@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.127
+# FABRIK Agro · LAB 0.1.128
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
@@ -653,3 +653,10 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - A partida atual é salva antes da troca e a outra continua de onde parou. O painel mostra o modo atual e se já existe partida no outro.
 - Se o salvamento falhar, o jogo pergunta antes de trocar, em vez de sair e perder progresso.
 - O "voltar" do navegador não reabre mais a partida anterior à troca. Sem mudança no formato dos saves.
+
+### LAB 0.1.128 — Compra de terras (04.1)
+- Na Carreira, o mapa é dividido em 144 lotes de cerca de 16×16. A fazenda começa com o lote do campo inicial e os que a cabana ocupa. Demarcar campo e construir só funciona em terra própria.
+- **Menu → Terras** (ou Meus campos → Comprar terras) mostra a fazenda em verde e os lotes à venda em amarelo. Só os vizinhos da propriedade ficam à venda.
+- O preço depende das células livres de água, estrada e reserva e da distância do campo inicial. É provisório, até o balanceamento.
+- Andar, dirigir, plantar em campo já demarcado e fazer terraplanagem não mudam. Os lotes também aparecem ao demarcar e ao construir.
+- O Sandbox continua sem lotes. O save da Carreira ganha o campo opcional `lands`; em saves antigos, os lotes com campo, construção logística ou cabana passam a ser do jogador, sem cobrança.
