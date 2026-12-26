@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {moveAux,mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.130 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.131 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01130']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01131']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -603,4 +603,38 @@ try{
  damaged.save();assert(!JSON.parse(storage.get(key)).fleetDamage.some(r=>r[0]==='excavator'));
  console.log('Escavadeira avariada: Reparar por proximidade restaura máquina, Entrar e Sair, sem mover ou alterar braço; persistência confirmada.');
 
+ // FABSE7 with a fresh Sandbox, including the actual operation buttons.
+ storage.clear();location.search='';
+ const agro=await import(entry.href+'?plow');
+ await agro.startAux('medium');
+ const v=agro.campAux.medium,field=agro.farm.list()[0];
+ const advance=(frames,...keys)=>{for(let n=0;n<frames;n++)agro.moveAux(1/60,new Set(keys));};
+ assert.equal(v.tool,null);assert(v.plow.parked);
+ const pin=v.plow.parked;
+ assert(!agro.pedestrianClear(pin.x,pin.z-.45));
+ els.get('fabHitch').onclick();advance(120,'up');
+ assert.equal(v.tool,'plow');assert(!v.down);
+ assert.equal(v.plow.root.parent,v.visual.socket);
+ els.get('auxTool').onclick();assert.equal(v.lights,1);assert.equal(v.tool,'plow');
+ els.get('implement').onclick();advance(60);
+ assert(v.plow.working);
+ els.get('fabHitch').onclick();assert(!v.plow.busy);
+ assert.equal(agro.farm.get(field.id).cover,field.cover);
+ advance(38,'up');
+ const cut=agro.farm.get(field.id).cover;
+ assert(cut.includes('111'),'faixa do arado no Sandbox');
+ agro.save();
+ const reloaded=await import(entry.href+'?plow-reload');
+ const m=reloaded.campAux.medium;
+ assert.equal(m.tool,'plow');assert(m.down);
+ assert.equal(reloaded.farm.get(field.id).cover,cut);
+ await reloaded.startAux('medium');
+ els.get('implement').onclick();
+ for(let n=0;n<60;n++)reloaded.moveAux(1/60,new Set());
+ els.get('fabHitch').onclick();
+ for(let n=0;n<120;n++)reloaded.moveAux(1/60,new Set());
+ assert.equal(m.tool,null);assert(m.plow.parked);
+ reloaded.save();
+ assert.deepEqual(JSON.parse(storage.get(key)).fleetPos.medium.plow,m.plow.parked);
+ console.log('FABSE7 no Sandbox com engate, faróis, aração, carga e desengate.');
 }finally{unlinkSync(entry);}

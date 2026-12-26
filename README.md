@@ -1,8 +1,18 @@
-# FABRIK Agro · LAB 0.1.130
+# FABRIK Agro · LAB 0.1.131
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.131 — Arado de sete hastes do FABSE7
+
+No Sandbox, abra **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na Carreira, o arado acompanha a compra do médio e também aparece para quem já tinha o trator. Ele começa desacoplado, atrás do trator se houver espaço. A operação informa a distância e a direção quando for preciso buscar o arado.
+
+1. Alinhe a traseira, pare com o engate levantado e escolha **Menu → Engatar arado**. Espere os braços baixarem, as travas fecharem e o arado subir.
+2. No campo, escolha **Baixar arado** e avance após a descida. A faixa segue as sete ponteiras. Levante o arado para manobrar.
+3. Para estacionar, pare em terreno livre e nivelado com o arado levantado e use **Soltar arado**. A posição fica salva. Faróis e giroflex continuam independentes.
+
+O arado usa o preparo de solo de cada modo. Os demais tratores conservam seus implementos. Veja o [relatório da versão](ARADO-FABSE7-0.1.131.md).
 
 ## LAB 0.1.129 — Trator médio FABSE7
 
