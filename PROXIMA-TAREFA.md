@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.128**, na branch `claude/determined-clarke-sh91j0`; mesclagem na `main` (LAB 0.1.127) pendente de aprovação.
+- Versão do jogo: **LAB 0.1.128**, mesclada na `main` em 26/12/2026.
 - Último trabalho: 04.1, compra de terras na Carreira (`campaign-lands-001.js`, `campaign-lands-visual-001.js`; `openLands`, `landCheck` em `agro.js`).
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
