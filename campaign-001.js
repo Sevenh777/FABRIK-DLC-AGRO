@@ -5,11 +5,11 @@ export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
  utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
  bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
- medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
+ medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
  truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha, fubá ou óleo da moenda ou do depósito ao mercado.'},
  tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
  tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
- plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo.'},
+ plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
  raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
 });
 export const CAMP_CHAINS=Object.freeze({
@@ -20,6 +20,10 @@ export const CAMP_CHAINS=Object.freeze({
 export const RAW_PRICES=Object.freeze({wheat:4,corn:6,canola:5});
 // Um saco semeia 24 células: o campo inicial inteiro. Preços provisórios.
 export const SEED_PACK=24,SEED_PRICES=Object.freeze({wheat:12,corn:24,canola:20}),STARTER_SEEDS=48;
+// Um tambor aduba 24 células. Preço provisório.
+export const FERTILIZER_PACK=24,FERTILIZER_PRICE=10,STARTER_FERTILIZER=48;
+// Metade do campo adubado já acelera a safra; é o que vale a pena comprar.
+export const fertilizerNeed=p=>p&&p.plantedAt!==null?Math.max(0,Math.ceil(p.area*.5)-(p.fertilized??0)):0;
 export const seedNeed=p=>p?.plantedAt===null?p.cover.replaceAll('2','').length:0;
 export const CAREER_ORDERS=Object.freeze([
  {id:'flour2',item:'flour',name:'Farinha para a vila',quantity:24,bonus:96},
@@ -34,11 +38,14 @@ export function createCampaign(old){
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  const seeds=Object.fromEntries(Object.keys(SEED_PRICES).map(k=>[k,count(old?.seeds?.[k],1e9)]));
  const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
+ const spreads=()=>!!(fleet.medium||fleet.plane);
+ // Partida que já adubava de graça recebe dois tambores para seguir de onde parou.
+ let fertilizer=old?.fertilizer===undefined&&spreads()?STARTER_FERTILIZER:count(old?.fertilizer,1e9);
  let combine=owned&&old?.combine===true;
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -100,6 +107,18 @@ export function createCampaign(old){
    const price=packs*SEED_PRICES[k];
    if(cash<price||!this.receiveSeeds(k,packs*SEED_PACK))return 0;
    cash-=price;return price;
+  },
+  spreads,
+  fertilizerStock:()=>fertilizer,
+  takeFertilizer(n){
+   if(!Number.isSafeInteger(n)||n<=0||fertilizer<n)return false;
+   fertilizer-=n;return true;
+  },
+  buyFertilizer(packs=1){
+   if(!spreads()||!Number.isSafeInteger(packs)||packs<1||packs>100)return 0;
+   const price=packs*FERTILIZER_PRICE,n=packs*FERTILIZER_PACK;
+   if(cash<price||fertilizer+n>1e9)return 0;
+   cash-=price;fertilizer+=n;return price;
   },
   // Ajuda da cooperativa: só para quem ficou sem nada a vender, colher ou semear.
   seedAid(farm,p,give=false){

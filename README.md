@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.137
+# FABRIK Agro · LAB 0.1.138
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.138 — Compra e gasto de adubo na Carreira
+
+Com o trator médio ou o avião, compre adubo no Mercado Agrícola. Um tambor aduba 24 células e cada célula adubada gasta uma dose. Sem estoque, a adubadora para e avisa. Metade do campo adubado já acelera a safra. No Sandbox, adubar continua livre. Veja o [relatório da versão](ADUBO-CARREIRA-0.1.138.md).
 
 ## LAB 0.1.137 — Povoado antigo refeito com mais detalhe
 

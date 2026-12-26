@@ -9,7 +9,7 @@ export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
 const no=reason=>({ok:false,reason});
-export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=null,freeform=false,seeds=null}={}){
+export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=null,freeform=false,seeds=null,fertilizer=null}={}){
  const plots=new Map(),cells=new Uint32Array(world.W*world.H);
  const growing=new Map();
  let nextId=1,bagged=0,bags=Object.freeze({}),nextUpdate=Infinity;
@@ -189,20 +189,26 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    return true;
   },
   fertilize(points){
-   const byPlot=new Map(),t=now();
+   // Com adubo comprado, cada célula adubada gasta uma dose. Sem a opção, adubar é livre.
+   const byPlot=new Map(),t=now();let left=fertilizer?fertilizer.left():Infinity;
    for(const {x,z} of points){
     const p=plots.get(cells[world.idx(x,z)]);
     if(!p||p.plantedAt===null||wheatStage(p,t)==='ripe')continue;
     const j=(z-p.z)*p.width+x-p.x;
     if(p.cover[j]!=='2'||p.treated?.[j]==='1')continue;
-    if(!byPlot.has(p.id))byPlot.set(p.id,new Set());byPlot.get(p.id).add(j);
+    if(!byPlot.has(p.id))byPlot.set(p.id,new Set());
+    const which=byPlot.get(p.id);if(which.has(j))continue;
+    if(left<=0)break;
+    which.add(j);left--;
    }
    let changed=0;
    for(const [id,which] of byPlot){
+    if(!which.size)continue;
     const p=plots.get(id),marks=(p.treated??'0'.repeat(p.cover.length)).split('');
     for(const j of which)marks[j]='1';
     replace(p,{treated:marks.join(''),fertilized:p.fertilized+which.size});changed+=which.size;
    }
+   if(changed&&fertilizer)fertilizer.use(changed);
    return changed;
   },
   setCrop(id,crop){

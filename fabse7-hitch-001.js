@@ -75,7 +75,7 @@ function placement(p,free){
  }
  return null;
 }
-export function createFabHitch(scene,v,saved,{height,free,valid}){
+export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
  const tractor=v.visual,auto=createAutoHitch({armed:true});
  const items=['plow','seed','fertilizer'].map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
   cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
@@ -155,7 +155,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
  }
  function message(){
   if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
-  if(mounted===fertilizer)return v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
+  if(mounted===fertilizer)return dry()?'Adubadora vazia · compre adubo no Mercado Agrícola':v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
   if(mounted)return mounted.label+(v.down?(v.tool==='seed'?' baixada · avance para semear':' baixado · avance para arar'):(v.tool==='seed'?' levantada':' levantado'));
   if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
   return items.map(direction).join(' • ');
@@ -215,6 +215,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid}){
    const roll=axle&&travel?((next.x-axle.x)*Math.sin(pin.yaw)+(next.z-axle.z)*Math.cos(pin.yaw)):0;
    bend=wrap(pin.yaw-v.pose.yaw);axle=next;
    fertilizer.animate(dt,roll,lowered,height,unit,bend,travel?turn:0);
+   if(dry())fertilizer.mist.visible=false;
    return;
   }
   if(mounted===seed){

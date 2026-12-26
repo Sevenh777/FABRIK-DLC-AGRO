@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {moveAux,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.137 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.138 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -341,6 +341,36 @@ try {
  const beforeWithdrawal=storageReopen.campaign.productStock(item);click(new RegExp('^Retirar '+grain+' '+itemName));
  assert.equal(storageReopen.campaign.productStock(item),beforeWithdrawal+grain);assert.equal(storageReopen.logistics.storageInfo(dest).total,0);
  console.log('Silo recebe lote do inventário, pausa e filtro funcionam; moenda processa toda a carga, depósito recebe pela esteira e preserva estoque ao reabrir.');
+
+ {
+  // Adubo: save que já tinha o médio recebe a cota, gasta por célula, para vazio e compra no balcão.
+  storageReopen.save();const key=storageReopen.AGRO_SAVE_KEY,j=JSON.parse(storage.get(key));
+  j.campaign={...j.campaign,cash:200,tractor:true,fleet:{...j.campaign.fleet,medium:true}};delete j.campaign.fertilizer;
+  storage.set(key,JSON.stringify(j));
+  const f=await import(entry.href+'?adubo'),v=f.campAux.medium;assert.equal(f.campaign.fertilizerStock(),48);
+  const p=f.farm.list().find(p=>p.plantedAt===null)??f.farm.list()[0];f.campaign.receiveSeeds(p.crop,200);
+  for(const job of ['plow','seed'])for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)f.farm.work(p.id,job,x,z,0,1,{hand:true});
+  assert.notEqual(f.farm.get(p.id).plantedAt,null);
+  f.campaign.takeFertilizer(45);f.save();
+  const k=JSON.parse(storage.get(key));assert.equal(k.campaign.fertilizer,3);
+  k.fleetPos.medium={...k.fleetPos.medium,x:p.x+(p.width-1)/2,z:p.z+p.depth-1,yaw:0,tool:'fertilizer',down:true,fertilizer:null,bend:0};
+  storage.set(key,JSON.stringify(k));
+  const r=await import(entry.href+'?adubando'),m=r.campAux.medium;assert.equal(m.tool,'fertilizer');
+  if(r.mode==='walk')els.get('exit').onclick();
+  await r.startAux('medium');
+  if(r.mode!=='aux'){r.startWalk();Object.assign(r.walk,{x:m.pose.x+1.3,z:m.pose.z});await r.startAux('medium');}
+  const dose=()=>r.farm.get(p.id).fertilized;
+  for(let i=0;i<200&&r.campaign.fertilizerStock();i++)r.moveAux(1/30,new Set(['up']));
+  assert.equal(r.campaign.fertilizerStock(),0);assert.equal(dose(),3,'só aduba o que comprou');
+  for(let i=0;i<5;i++)r.moveAux(1/30,new Set(['up']));
+  assert.equal(dose(),3);assert(!m.fab.fertilizer.mist.visible);assert.match(els.get('vehicleQuickNotice').textContent,/Sem adubo/);
+  assert.equal(JSON.parse(storage.get(key)).campaign.fertilizer,0,'gasto gravado');
+  const shop=await import(entry.href+'?comprar-adubo');if(!shop.walk)shop.startWalk();
+  Object.assign(shop.walk,{x:shop.campSites.market.x+1,z:shop.campSites.market.z});assert.equal(shop.campaign.fertilizerStock(),0);
+  shop.campaignMarket();click(/^Comprar adubo$/);assert.equal(els.get('panelTitle').textContent,'Comprar adubo');
+  click(/^1 tambor · R\$ 10$/);assert.equal(shop.campaign.state().cash,190);assert.equal(JSON.parse(storage.get(key)).campaign.fertilizer,24);
+  console.log('Adubo na Carreira: cota do save antigo, gasto por célula, parada sem estoque, compra no mercado e reabertura.');
+ }
 
 
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');

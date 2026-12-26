@@ -5,9 +5,9 @@ import {createMedium} from '../medium-fabse7-001.js';
 import {createFabHitch} from '../fabse7-hitch-001.js';
 import {createAgriculture} from '../agriculture-001.js';
 
-function fixture(saved={}){
+function fixture(saved={},dry=()=>false){
  const scene=new T.Scene(),pose={x:10,z:10.8,yaw:0,speed:0},v={pose,visual:createMedium(scene)};
- const kit=createFabHitch(scene,v,{tool:'fertilizer',down:true,...saved},{height:()=>0,free:()=>true,valid:()=>true});
+ const kit=createFabHitch(scene,v,{tool:'fertilizer',down:true,...saved},{height:()=>0,free:()=>true,valid:()=>true,dry});
  function tick(travel=0,dt=1/30){
   pose.z+=travel;kit.step(dt);v.visual.render({...pose,down:kit.lower,dt,travel});kit.update(dt,travel);
  }
@@ -50,4 +50,10 @@ test('FABSE7 exige parada, alinhamento e barra levantada para soltar',()=>{
  assert(!kit.fertilizer.mist.visible);
  const reload=fixture({...kit.snapshot(),tool:null});
  assert.deepEqual(reload.kit.snapshot().fertilizer,kit.snapshot().fertilizer);
+});
+test('FABSE7 vazia não solta névoa e volta a aplicar quando há adubo',()=>{
+ let dry=true;const {kit,tick}=fixture({},()=>dry);
+ for(let i=0;i<30;i++)tick();
+ tick(.04);assert(!kit.fertilizer.mist.visible);assert.deepEqual(kit.spray(),[]);assert.match(kit.message(),/vazia/);
+ dry=false;tick(.04);assert.equal(kit.spray().length,16);
 });
