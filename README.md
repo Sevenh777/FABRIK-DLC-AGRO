@@ -1,8 +1,16 @@
-# FABRIK Agro · LAB 0.1.132
+# FABRIK Agro · LAB 0.1.133
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.133 — Semeadeira de três linhas do FABSE7
+
+No Sandbox, escolha **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na Carreira, use o médio comprado na concessionária. A semeadeira vermelha e amarela fica em uma vaga livre perto do trator. Com o engate vazio, o menu mostra a direção e a distância dos dois implementos.
+
+Levante o engate, alinhe a traseira com a torre central e dê ré. Espere a semeadeira subir, leve-a ao campo totalmente arado e use **Baixar semeadeira**. Avance para plantar. Cada saída corresponde a uma linha. Na Carreira, cada célula nova usa uma semente da cultura selecionada. Quando faltar estoque, procure o Mercado Agrícola. Para trocar de implemento, pare, levante e use **Soltar semeadeira**.
+
+Veja o [relatório da semeadeira](SEMEADEIRA-FABSE7-0.1.133.md).
 
 ## LAB 0.1.132 — Engate automático em marcha à ré
 

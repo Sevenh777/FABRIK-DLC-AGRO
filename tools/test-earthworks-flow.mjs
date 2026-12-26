@@ -578,7 +578,7 @@ try{
   if(id==='medium'){
    const v=fleet.campAux.medium,parked={...v.pose},field=fleet.farm.list()[0];
    assert.equal(v.tool,null);
-   fleet.moveAux(1/60,new Set(['down']));assert(v.plow.busy);
+   fleet.moveAux(1/60,new Set(['down']));assert(v.fab.busy);
    for(let k=0;k<120;k++)fleet.moveAux(1/60,new Set());
    assert.equal(v.tool,'plow',els.get('operationInfo').textContent);
    Object.assign(v.pose,{x:field.x+3,z:field.z+4,yaw:0,speed:0});
@@ -633,6 +633,26 @@ try{
  const bikeResume=await import(options.href+'?campaign-bike-reopen');
  assert(bikeResume.campaign.owns('bike')&&bikeResume.campVehiclePose('bike'));
  assert.equal(bikeResume.campaign.state().cash,1786);
+ // Independent seed fixture. Resume a mounted machine and exhaust a partial row.
+ {
+  const old=storage.get(campaignStorage),data=JSON.parse(old);
+  const field=data.farm.plots[0],mid=data.fleetPos.medium;
+  mid.tool='seed';mid.seed=null;mid.down=true;
+  field.cover='1'.repeat(field.cover.length);field.plantedAt=null;
+  data.campaign.seeds[field.crop]=2;
+  storage.set(campaignStorage,JSON.stringify(data));
+  const planting=await import(options.href+'?campaign-seeder');
+  parkBeside(planting,'medium');await planting.campStart('medium');
+  const m=planting.campAux.medium;
+  assert.equal(m.tool,'seed');assert(m.down);
+  Object.assign(m.pose,{x:field.x+3,z:field.z+4,yaw:0,speed:0});
+  for(let i=0;i<52;i++)planting.moveAux(1/60,new Set(['up']));
+  assert.equal(planting.campaign.seedStock(field.crop),0);
+  assert.equal(planting.farm.coverage(planting.farm.get(field.id)).seeded,2);
+  planting.saveForTest();
+  assert.equal(JSON.parse(storage.get(campaignStorage)).campaign.seeds[field.crop],0);
+  storage.set(campaignStorage,old);
+ }
  // Separate disposable campaign fixture with sufficient funds for the new UTV.
  {
   const key='fabrik.agro.lab.save.v1.career',old=storage.get(key),data=JSON.parse(old);
