@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.140
+# FABRIK Agro · LAB 0.1.141
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.141 — Vórtice experimental SET7 V-01
+
+Implemento fictício exclusivo do Sandbox. No MECA, abra Menu → Equipar vórtice V-01. Oriente o veículo e toque em Liberar vórtice. A garra de três hastes gira, o torso baixa e os joelhos flexionam antes de liberar o efeito, que percorre o mapa até a borda e limpa a faixa em sua passagem. Árvores, vegetação, estruturas registradas, construções logísticas e veículos atingidos têm estado persistente; veículos podem ser restaurados no menu de reparo do Sandbox. O relevo e a água continuam presentes. Carreira, demais implementos e áudio inalterados. Veja [VORTICE-MECA-0.1.141.md](VORTICE-MECA-0.1.141.md).
 
 ## LAB 0.1.140 — Rega na Carreira e ciclo das culturas
 
