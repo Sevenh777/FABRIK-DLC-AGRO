@@ -9,8 +9,11 @@ export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
 const no=reason=>({ok:false,reason});
+// Alcance do aspersor, em células, a partir do centro dele.
+export const SPRINKLER_REACH=6;
 export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=null,freeform=false,seeds=null,fertilizer=null,watering=false}={}){
  // Rega da Carreira: planta regada rende 5/4, a mesma regra da umidade no Sandbox.
+ let sprinklers=[],sprayed=new Set();
  if(watering)yieldQuarter??=(p,j)=>p.watered?.[j]==='1'?5:4;
  const plots=new Map(),cells=new Uint32Array(world.W*world.H);
  const growing=new Map();
@@ -226,6 +229,37 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
     replace(p,{watered:marks.slice(0,j)+'1'+marks.slice(j+1)});changed++;
    }
    return changed;
+  },
+  // Aspersores ligados à rede: cada um guarda as células que alcança.
+  setSprinklers(list){
+   sprinklers=list.map(({id,x,z})=>{
+    const spots=[];
+    for(let b=-SPRINKLER_REACH;b<=SPRINKLER_REACH;b++)for(let a=-SPRINKLER_REACH;a<=SPRINKLER_REACH;a++){
+     const px=x+a,pz=z+b;
+     if(Math.hypot(a,b)<=SPRINKLER_REACH+.3&&px>=0&&pz>=0&&px<world.W&&pz<world.H)spots.push({x:px,z:pz,d:a*a+b*b});
+    }
+    return {id,spots:spots.sort((p,q)=>p.d-q.d)};
+   });
+   sprayed=new Set(sprinklers.flatMap(s=>s.spots.map(q=>world.idx(q.x,q.z))));
+  },
+  // Quantas células de lavoura um aspersor em x,z alcançaria.
+  sprinklerCover(x,z){
+   let n=0;
+   for(let b=-SPRINKLER_REACH;b<=SPRINKLER_REACH;b++)for(let a=-SPRINKLER_REACH;a<=SPRINKLER_REACH;a++)if(Math.hypot(a,b)<=SPRINKLER_REACH+.3&&this.at(x+a,z+b))n++;
+   return n;
+  },
+  // Cada aspersor rega a célula seca mais próxima. Devolve os que trabalharam.
+  sprinkle(){
+   const busy=new Set();
+   for(const s of sprinklers)if(s.spots.some(q=>this.water([q],1)))busy.add(s.id);
+   return busy;
+  },
+  // Células secas que nenhum aspersor alcança: só estas pedem o regador.
+  dryByHand(p){
+   if(!this.waterLeft(p))return 0;
+   let n=0;
+   for(let j=0;j<p.cover.length;j++)if(p.cover[j]!=='.'&&p.watered?.[j]!=='1'&&!sprayed.has(world.idx(p.x+j%p.width,p.z+Math.floor(j/p.width))))n++;
+   return n;
   },
   rain(){
    let changed=false;

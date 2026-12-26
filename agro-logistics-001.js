@@ -1,9 +1,9 @@
 // Agro logistics only: same footprint, direction and 2–6 cell tunnel convention
 // as FABRIK 3D. No factory recipes, economy or industrial simulation imported.
 import {CROPS} from './crop-stages-001.js?v=003';
-export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa',silo:'Silo agrícola',depot:'Depósito logístico'});
+export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa',silo:'Silo agrícola',depot:'Depósito logístico',sprinkler:'Aspersor'});
 // Preço por peça. A subterrânea é cobrada por terminal: o par custa R$ 30.
-export const BUILD_COST=Object.freeze({belt:4,split:20,merge:20,tunnel:15,mill:240,press:240,silo:200,depot:160});
+export const BUILD_COST=Object.freeze({belt:4,split:20,merge:20,tunnel:15,mill:240,press:240,silo:200,depot:160,sprinkler:120});
 export const buildCost=entries=>entries.reduce((n,[,m])=>n+BUILD_COST[m.type],0);
 export const DIRECTIONS=Object.freeze([[1,0],[0,1],[-1,0],[0,-1]]);
 const validDir=d=>Number.isInteger(d)&&d>=0&&d<4;
@@ -107,8 +107,8 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
  // Peças de saves antigos foram gratuitas e não devolvem nada.
  const refundOf=i=>pieces(i).reduce((n,j)=>n+(nodes.get(j).paid??0),0);
  function outputCell(i,m){return isLongMachine(m.type)?near(i,m.dir):i;}
- function outputs(i,m){if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(outputCell(i,m),m.dir)];}
- function accepts(raw,d,k){const m=at(raw);if(!m)return false;
+ function outputs(i,m){if(m.type==='sprinkler')return [];if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(outputCell(i,m),m.dir)];}
+ function accepts(raw,d,k){const m=at(raw);if(!m||m.type==='sprinkler')return false;
   if(isProcessor(m.type))return raw===owner(raw)&&m.dir===d&&m.recipe===k;
   if(isStorage(m.type))return raw===owner(raw)&&m.dir===d&&storageAccepts(m,k)&&storageCount(m)<STORAGE[m.type];
   if(m.type==='tunnel')return m.role==='in'&&m.dir===d;
@@ -155,7 +155,7 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return transfers.length;
  }
  function feed(i,k,take){
-  const m=at(i);if(!m||!validItem(k))return false;
+  const m=at(i);if(!m||m.type==='sprinkler'||!validItem(k))return false;
   if(isStorage(m.type))return store(i,k,1,take)===1;
   if(isProcessor(m.type)){
    if(m.input||k!==m.recipe||!take(k,1))return false;
@@ -243,7 +243,7 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
    }
    if(!Array.isArray(row)||row.length!==2)throw Error('Peça inválida.');
    const [i,m]=row;
-   if(!Number.isInteger(i)||!m||!Object.hasOwn(LOGISTICS,m.type)||!validDir(m.dir)||typeof m.flip!=='boolean'||![0,1].includes(m.turn)||m.item!==null&&!validItem(m.item))throw Error('Peça inválida.');
+   if(!Number.isInteger(i)||!m||!Object.hasOwn(LOGISTICS,m.type)||!validDir(m.dir)||typeof m.flip!=='boolean'||![0,1].includes(m.turn)||m.item!==null&&(m.type==='sprinkler'||!validItem(m.item)))throw Error('Peça inválida.');
    if(isProcessor(m.type)){
     const recipe=PROCESSING[m.type][m.recipe];
     if(!recipe||m.item!==null&&m.item!==recipe.output||m.input!==null&&m.input!==m.recipe||!Number.isInteger(m.remaining)||m.remaining<0||m.remaining>recipe.ticks||(m.input===null&&m.remaining!==0))throw Error('Processamento inválido.');
@@ -262,5 +262,6 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   for(const [i,m] of entries)claim(i,m);
  }
- return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,refundOf,planMove,move,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
+ const sprinklers=()=>[...nodes].filter(([,m])=>m.type==='sprinkler').map(([id])=>({id,...world.coords(id)}));
+ return {nodes,owners,sprinklers,moves,at,owner,exists,near,side,plan,build,remove,refundOf,planMove,move,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
 }
