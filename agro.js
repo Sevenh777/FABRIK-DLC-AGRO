@@ -43,7 +43,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=008';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=021';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=022';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=015';
 import {makeGranularView} from './granular-visual-001.js?v=004';
@@ -328,8 +328,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01136',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01136',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01137',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01137',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -3142,7 +3142,7 @@ function moveWalk(dt,dirs){
 function noteNear(){return walk&&campArrival!=='house'&&env?.villageNote(walk.x,walk.z)||null;}
 function readNote(){
  const note=noteNear();if(!note)return false;
- showPanel(note.title);lines(...note.text);for(const p of panelBody.children)p.className='old-note';
+ showPanel(note.title);lines(...note.text);for(const p of panelBody.children)p.className='old-note '+note.id;
  return true;
 }
 // Partida antiga: o que já estava na área fica, e a ruína daquele ponto não é erguida.
@@ -5214,7 +5214,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01136';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01137';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5674,7 +5674,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.136 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.137 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5695,7 +5695,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.136 · SANDBOX':'LAB 0.1.136 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.137 · SANDBOX':'LAB 0.1.137 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

@@ -5,8 +5,8 @@ export const RESERVE=12,WALL=.26,DOOR=1.12;
 
 // side: lado da porta; at: posição da porta ao longo da parede.
 export const BUILDINGS=Object.freeze([
- {id:'casa-telha',kind:'house',x:-4.8,z:-7.2,w:4.1,d:3.4,h:1.95,side:'s',at:-4.0,windows:[['s',-5.9],['e',-7.2],['w',-7.2]],roof:'tile',seed:11,claws:true},
- {id:'casa-musgo',kind:'house',x:6.6,z:-7.4,w:3.8,d:3.4,h:1.9,side:'s',at:6.0,windows:[['s',7.6],['e',-7.4],['n',6.4]],roof:'moss',porch:true,seed:23},
+ {id:'casa-telha',kind:'house',x:-4.8,z:-7.2,w:4.1,d:3.4,h:1.95,side:'s',at:-4.0,windows:[['s',-6.12,1],['e',-7.2],['w',-7.2]],roof:'tile',seed:11,claws:true},
+ {id:'casa-musgo',kind:'house',x:6.6,z:-7.4,w:3.8,d:3.4,h:1.9,side:'s',at:6.0,windows:[['s',7.6,-1],['e',-7.4],['n',6.4]],roof:'moss',porch:true,seed:23},
  {id:'ruina-oeste',kind:'ruin',x:-7.6,z:-.8,w:3.8,d:3.2,h:1.75,side:'e',at:-.8,peak:'nw',seed:31,claws:true},
  {id:'ruina-centro',kind:'ruin',x:5.3,z:-1.5,w:3.4,d:3.0,h:1.65,side:'s',at:5.3,peak:'ne',seed:47},
  {id:'ruina-leste',kind:'ruin',x:9.4,z:5.7,w:3.3,d:3.2,h:1.7,side:'n',at:9.2,peak:'se',seed:59},
@@ -21,7 +21,7 @@ export const FIELDS=Object.freeze([
 export const FENCES=Object.freeze([
  [[-11.7,-8.7],[-8.1,-8.7]],[[-11.7,-8.7],[-11.7,-4.5]],[[-8.1,-6.6],[-8.1,-4.5]],
  [[9.0,-4.1],[11.9,-4.1]],[[11.9,-4.1],[11.9,.1]],
- [[3.2,-11.3],[6.6,-11.3]],[[-2.2,-11.4],[-6.0,-11.4]],
+ [[5.2,-11.3],[8.0,-11.3]],[[-2.2,-11.4],[-6.0,-11.4]],
  [[7.4,9.6],[11.7,9.6]],[[-11.3,6.3],[-11.3,10.8]],[[-10.6,11.3],[-7.4,11.3]]
 ]);
 export const PATHS=Object.freeze([
@@ -101,7 +101,7 @@ export function createOldVillage(site,taken=()=>false){
    const u=x-site.x,v=z-site.z;
    if(Math.abs(u)>RESERVE+2||v>RESERVE+2||v<-19)return false;
    if(toPath(TRAIL,u,v)<(tree?1.25:.62))return true;
-   const gap=tree?1.45:.45;
+   const gap=tree?2.1:.45;
    for(const b of BUILDINGS)if(live.has(b.id)&&u>b.x-b.w/2-gap&&u<b.x+b.w/2+gap&&v>b.z-b.d/2-gap&&v<b.z+b.d/2+gap+(b.porch?.8:0))return true;
    for(const f of FIELDS)if(Math.abs(u-f.x)<f.w/2+(tree?.9:.1)&&Math.abs(v-f.z)<f.d/2+(tree?.9:.1))return true;
    for(const p of PROPS)for(const q of p.solids)if(u>q.x0-gap&&u<q.x1+gap&&v>q.z0-gap&&v<q.z1+gap)return true;

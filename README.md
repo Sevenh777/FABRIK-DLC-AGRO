@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.136
+# FABRIK Agro · LAB 0.1.137
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.137 — Povoado antigo refeito com mais detalhe
+
+As construções e os objetos do povoado foram remodelados com textura e peças reconhecíveis. As marcas de garras viraram sulcos na madeira das portas, e a placa, a lápide e o diário ganharam letras próprias, também no painel **Ler**. A data da lápide aparece por extenso. Veja o [relatório da versão](POVOADO-DETALHADO-0.1.137.md).
 
 ## LAB 0.1.136 — Adubadora líquida FABSE7
 
