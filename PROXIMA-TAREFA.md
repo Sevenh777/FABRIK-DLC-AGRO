@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.129** na branch `feat/fabse7-medio`, sobre a 0.1.128. Aguarda avaliação do proprietário antes de mesclar.
+- **LAB 0.1.129** com o trator médio FABSE7. Mesclagem na `main` aprovada pelo proprietário em 26/12/2026.
 - Trator médio FABSE7 com engate livre. Implementos serão modelados em uma etapa separada.
 - Trabalho anterior: 04.1, compra de terras na Carreira (`campaign-lands-001.js`, `campaign-lands-visual-001.js`; `openLands`, `landCheck` em `agro.js`).
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.

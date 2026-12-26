@@ -1,6 +1,6 @@
 # Trator médio FABSE7 · LAB 0.1.129
 
-Branch `feat/fabse7-medio`, base `6945f3f`. Aguarda avaliação antes da mesclagem.
+Branch `feat/fabse7-medio`, base `6945f3f`. Mesclagem aprovada pelo proprietário em 26/12/2026.
 
 ## Como avaliar
 
