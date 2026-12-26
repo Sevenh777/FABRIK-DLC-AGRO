@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {mecaGarageResetPose,garageSite,tickVortex,vortexFlight,vortexView,vehicleCovers,moveAux,mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {fireRing,fireView,tickFire,mecaGarageResetPose,garageSite,tickVortex,vortexFlight,vortexView,vehicleCovers,moveAux,mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.144 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.145 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01144']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01145']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -790,5 +790,31 @@ try{
   assert(next.fleetDamage.erased('bike')&&!next.campAux.bike.visual.root.visible);
   assert(next.sandboxTrees.isFallen(tree.id));assert(next.env.vortexSnapshot().includes(tree.id));
   console.log('Vórtice V-01: carga, limpeza animada, árvore/veículo/estrutura e persistência integral.');
+ }
+ // JFB-01 fires only upon contact after the higher jump. Real Sandbox
+ // objects disappear as the circular wave arrives, including persisted soil.
+ {
+  storage.clear();location.search='';
+  const game=await import(entry.href+'?jump-fire-test');const m=game.campAux.meca;
+  game.garageMove('meca',{x:60,z:60,yaw:0});await game.startAux('meca');
+  assert(!els.get('mecaFireEquip').hidden);
+  els.get('mecaFireEquip').onclick();assert.equal(m.grip.attachment,'fire');assert(m.visual.core.root.visible);
+  els.get('mecaGrip').onclick();assert(m.controller.jumping&&!game.fireRing);
+  let max=0;
+  for(let i=0;i<150&&!game.fireRing;i++){game.moveAux(.05,new Set());const f=m.controller.frame();max=Math.max(max,...f.feet.map(p=>p.y));}
+  assert(game.fireRing,'impact starts the ring');assert(game.fireView.root.visible&&m.controller.frame().jump==='land');assert(max>5);
+  const {x,z}=game.fireRing.origin,tx=Math.round(x),tz=Math.round(z+9);
+  game.garageMove('bike',{x:tx,z:tz,yaw:0});const id=game.world.idx(tx+4,tz);
+  const tree={id,i:tx+4,j:tz,x:tx+4,z:tz,r:.15,sx:1,sy:1,sz:1,type:0,tint:0x447744};game.sandboxTrees.register(tree);
+  const propRoot=new T.Group();game.scene.add(propRoot);const obj=game.demolition.register({id:'qa:jfb',nodes:[propRoot],parts:[{x0:tx-7,x1:tx-6,z0:tz,z1:tz+1,y0:0,y1:2,x:tx-6.5,y:1,z:tz+.5,w:1,h:2,d:1,color:0xaaaaaa}]});assert(obj);
+  const groundBefore=game.earth.height(x,z);assert(!game.fleetDamage.erased('bike')&&!obj.destroyed);
+  for(let i=0;i<50&&game.fireRing;i++)game.tickFire(.05);
+  assert(!game.fireRing&&!game.fireView.root.visible);
+  assert(game.fleetDamage.erased('bike')&&game.sandboxTrees.isFallen(id)&&obj.destroyed);
+  assert(!game.fleetDamage.erased('meca'));
+  assert(game.earth.height(x,z)<groundBefore-.08,'crater at impact');
+  game.save();const state=JSON.parse(storage.get(key));assert.equal(state.fleetPos.meca.grip.tool,'fire');assert(state.vortexCleared.includes(id));
+  const again=await import(entry.href+'?fire-reload');assert.equal(again.campAux.meca.grip.attachment,'fire');assert(!again.fireRing&&again.fleetDamage.erased('bike'));assert(again.earth.height(x,z)<groundBefore-.08);
+  console.log('JFB-01: núcleo, arco, impacto, onda circular, remoção de objetos, cratera e save.');
  }
 }finally{unlinkSync(entry);}

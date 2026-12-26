@@ -7,7 +7,7 @@ const approach=(a,b,d)=>a+clamp(b-a,-d,d);
 export const MECA_GRIP=Object.freeze({reach:.83,speed:1.65,lightVehicles:['bike','utv']});
 export function createMecaArms(saved={},allowVortex=false){
  const arm=()=>({lift:.22,yaw:0,active:false});
- const arms=[arm(),arm()];let attachment=allowVortex&&saved?.tool==='vortex'?'vortex':saved?.tool==='saw'?'saw':saved?.equipped===true?'grapple':null,opening=1,target=1,held=null;const saw=createSawDrive(),vortex=createVortexCharge();
+ const arms=[arm(),arm()];let attachment=allowVortex&&saved?.tool==='fire'?'fire':allowVortex&&saved?.tool==='vortex'?'vortex':saved?.tool==='saw'?'saw':saved?.equipped===true?'grapple':null,opening=1,target=1,held=null;const saw=createSawDrive(),vortex=createVortexCharge();
  const wrist={pitch:0,roll:0};let wristMode=false;
  function update(dt,inputs,jumping=false){
   const d=clamp(dt,0,.1);
@@ -23,7 +23,7 @@ export function createMecaArms(saved={},allowVortex=false){
  function toggle(){if(attachment!=='grapple'||held?.drop)return false;target=target===1?0:1;return true;}
  function select(tool){if(held||vortex.busy)return false;attachment=tool;wristMode=false;wrist.pitch=wrist.roll=0;target=opening=1;saw.stop(true);vortex.cancel();return true;}
  function equip(on){return select(on?'grapple':null);}
- return {arms,wrist,saw,vortex,equipVortex(on){return allowVortex&&select(on?'vortex':null);},update,toggle,equip,equipSaw(on){return select(on?'saw':null);},get attachment(){return attachment;},get wristMode(){return wristMode;},toggleWrist(){if(!attachment)return false;wristMode=!wristMode;return true;},get equipped(){return attachment==='grapple';},get opening(){return opening;},get target(){return target;},get held(){return held;},capture(q){if(attachment!=='grapple'||held||target!==0||!q)return false;held=q;return true;},release(){const q=held;held=null;return q;},snapshot:()=>({equipped:attachment==='grapple',...(attachment==='saw'||attachment==='vortex'?{tool:attachment}:{})})};
+ return {arms,wrist,saw,vortex,equipVortex(on){return allowVortex&&select(on?'vortex':null);},equipFire(on){return allowVortex&&select(on?'fire':null);},update,toggle,equip,equipSaw(on){return select(on?'saw':null);},get attachment(){return attachment;},get wristMode(){return wristMode;},toggleWrist(){if(!attachment)return false;wristMode=!wristMode;return true;},get equipped(){return attachment==='grapple';},get opening(){return opening;},get target(){return target;},get held(){return held;},capture(q){if(attachment!=='grapple'||held||target!==0||!q)return false;held=q;return true;},release(){const q=held;held=null;return q;},snapshot:()=>({equipped:attachment==='grapple',...(attachment==='saw'||attachment==='vortex'||attachment==='fire'?{tool:attachment}:{})})};
 }
 export function closestGrip(point,candidates,reach=MECA_GRIP.reach){
  let best=null,d=reach;

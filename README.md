@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.144
+# FABRIK Agro · LAB 0.1.145
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.145 — Jump Fire Blast (Sandbox)
+
+Novo núcleo fictício JFB-01 no MECA. Menu → Equipar núcleo JFB-01 → Jump Fire Blast. Carga pulsante, salto mais alto que o superpulo normal, aterrissagem articulada sobre um joelho e punho e onda circular de fogo sobre o terreno. A limpeza usa os mesmos registros persistentes do V-01, e a cratera desloca terra para sua borda no heightfield existente. Carreira e superpulo normal preservados. Ver [MECA-JFB-0.1.145.md](MECA-JFB-0.1.145.md).
 
 ## LAB 0.1.144 — Integração do MECA experimental
 
