@@ -1,0 +1,221 @@
+import * as T from 'three';
+import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from './auto-hitch-001.js?v=002';
+import {UNIT} from './medium-fabse7-001.js?v=002';
+import {buildPlow} from './fabse7-plow-001.js?v=003';
+import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=001';
+
+// CAD dimensions from the two lower eyes. +Z faces the tractor.
+const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;
+const reach=angle=>58+19*Math.cos(angle);
+const models={
+ plow:{build:buildPlow,label:'Arado',tip:37,half:76,depth:52,width:80},
+ seed:{build:buildSeeder,label:'Semeadeira',tip:DROP,half:Math.max(...ROWS),depth:90,width:73}
+};
+export function pinAt(p,angle=HIGH){
+ const d=reach(angle)*unit;
+ return {x:p.x-d*Math.sin(p.yaw),z:p.z-d*Math.cos(p.yaw),yaw:p.yaw};
+}
+function world(p,x,z){
+ return {x:p.x+unit*(x*Math.cos(p.yaw)+z*Math.sin(p.yaw)),z:p.z+unit*(z*Math.cos(p.yaw)-x*Math.sin(p.yaw))};
+}
+export function covers(pin,x,z,pad=0,id='plow'){
+ if(!pin)return false;
+ const a=x-pin.x,b=z-pin.z,c=Math.cos(pin.yaw),s=Math.sin(pin.yaw),m=models[id];
+ const u=Math.abs(a*c-b*s),v=-(a*s+b*c);
+ if(v< -pad||v>m.depth*unit+pad)return false;
+ if(v<13*unit-pad)return u<=15*unit+pad;
+ if(id==='seed'&&v>32*unit+pad){
+  const w=(v>59*unit+pad?10:15)*unit+pad;
+  return u<=w||Math.abs(u-m.half*unit)<=w;
+ }
+ return u<=m.width*unit+pad;
+}
+export function footprint(pin,blocked,id='plow'){
+ const m=models[id];
+ for(let z=15;z<=m.depth+8;z+=11){
+  const depth=Math.min(z,m.depth-1);
+  for(let i=-6;i<=6;i++){
+   const x=i*m.width/6;
+   if(id==='seed'&&depth>32&&Math.min(Math.abs(x),Math.abs(Math.abs(x)-m.half))>(depth>59?11:16))continue;
+   const p=world(pin,x,-depth);
+   if(blocked(p.x,p.z))return true;
+  }
+ }
+ return false;
+}
+export function compatible(p,pin){
+ const {distance,angle}=hitchMatch(pinAt(p,LOW),pin);
+ return distance<=AUTO_HITCH_DISTANCE&&angle<=AUTO_HITCH_ANGLE;
+}
+function placement(p,free){
+ const base=pinAt(p);
+ if(free(base))return base;
+ for(const x of [185,-185,260,-260]){
+  const q={...world(base,x,0),yaw:p.yaw};
+  if(free(q))return q;
+ }
+ for(let r=2;r<=12;r++)for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,q={x:p.x+r*Math.sin(a),z:p.z+r*Math.cos(a),yaw:p.yaw};
+  if(free(q))return q;
+ }
+ return null;
+}
+export function createFabHitch(scene,v,saved,{height,free,valid}){
+ const tractor=v.visual,auto=createAutoHitch({armed:true});
+ const items=Object.entries(models).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
+  cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
+ const [plow,seed]=items;
+ let mounted=null,cycle=null,lowered=false,searchTime=0;
+ function park(item,pin){
+  const {root,tip}=item;
+  item.parked=pin;scene.add(root);root.visible=true;root.scale.setScalar(unit);
+  const end=world(pin,0,-tip),a=world(pin,-70,-tip),b=world(pin,70,-tip);
+  root.position.set(pin.x,height(pin.x,pin.z)+DEPTH*unit,pin.z);
+  root.rotation.set(Math.atan2(height(end.x,end.z)-height(pin.x,pin.z),tip*unit),pin.yaw,
+   Math.atan2(height(b.x,b.z)-height(a.x,a.z),140*unit),'YXZ');
+  if(item.deck)item.deck.rotation.x=0;
+  item.animate?.(0,0,true,height,unit);
+ }
+ function mount(item){
+  const {root}=item;
+  tractor.socket.add(root);root.position.set(0,0,0);root.rotation.set(0,0,0);
+  root.scale.setScalar(1);item.parked=null;mounted=item;v.tool=item.id;tractor.setAttached(true);
+ }
+ function parkedAt(x,z,pad=0,except=null){
+  return items.some(i=>i.id!==except&&covers(i.parked,x,z,pad,i.id));
+ }
+ function clear(item,pin,delivery=false){
+  if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
+  if(delivery&&item===seed){
+   // Preserve the departure lane for the tractor with the plow fitted.
+   for(const z of [75,120,165,210,255])for(const x of [-50,0,50]){
+    const p=world(v.pose,x,z);
+    if(covers(pin,p.x,p.z,.16,item.id))return false;
+   }
+   for(const z of [15,60,120,180,225])for(const x of [-50,0,50]){
+    const p=world(pin,x,z);
+    if(parkedAt(p.x,p.z,.12,item.id))return false;
+   }
+  }
+  return free(pin,item.id,delivery);
+ }
+ // Restore the exact parked positions first. Only the missing tools need a new bay.
+ v.tool=null;v.down=false;tractor.setAttached(false);
+ for(const item of items){
+  if(saved?.tool===item.id){mount(item);v.down=saved.down===true;continue;}
+  const q=saved?.[item.id];
+  if(q&&[q.x,q.z,q.yaw].every(Number.isFinite)&&valid(q,item.id)&&
+    !footprint(q,(x,z)=>parkedAt(x,z,.05),item.id)){
+   park(item,{x:q.x,z:q.z,yaw:q.yaw});
+   if(saved[item.id+'Released']===true)auto.hold(item.id);
+  }
+ }
+ for(const item of items)if(item!==mounted&&!item.parked){
+  const q=placement(v.pose,p=>clear(item,p,true)&&(!mounted||
+   !footprint(p,(x,z)=>covers(pinAt(v.pose),x,z,.14,mounted.id),item.id)));
+  if(q)park(item,q);else item.root.visible=false;
+ }
+ function direction(item){
+  if(!item.parked)return item.label+' sem vaga';
+  const pin=pinAt(v.pose,LOW),a=item.parked.x-pin.x,b=item.parked.z-pin.z;
+  const angle=Math.atan2(a,b)-v.pose.yaw,d=Math.hypot(a,b);
+  if(d<.18)return item.label+' · '+(auto.held(item.id)?'avance 0,7 célula':compatible(v.pose,item.parked)?'dê ré para engatar':'alinhe os pinos');
+  const side=Math.sin(angle)>.38?'à esquerda':Math.sin(angle)<-.38?'à direita':'';
+  return item.label+' a '+d.toFixed(1)+' cél. '+(Math.cos(angle)<-.38?'atrás ':Math.cos(angle)>.38?'à frente ':'')+side;
+ }
+ function message(){
+  if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
+  if(mounted)return mounted.label+(v.down?(v.tool==='seed'?' baixada · avance para semear':' baixado · avance para arar'):(v.tool==='seed'?' levantada':' levantado'));
+  if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
+  return items.map(direction).join(' • ');
+ }
+ function approach(travel,blocked=false){
+  if(cycle||mounted)return false;
+  const p=v.pose,pin=pinAt(p,LOW),ready=!v.down&&tractor.lift.rotation.x>=.28&&!blocked;
+  return !!auto.update(items.map(item=>({id:item.id,pin,socket:item.parked,ready:ready&&!!item.parked,attach(){
+   if(!clear(item,pin))return false;
+   cycle={item,pick:true,pin,phase:0};return true;
+  }})),p.speed??0,travel<0&&p.speed<0,p);
+ }
+ function release(towing){
+  if(cycle||!mounted)return message();
+  if(towing)return 'Solte o cabo de reboque primeiro.';
+  if(Math.abs(v.pose.speed??0)>.005)return 'Pare o trator para operar o engate.';
+  if(v.down||tractor.lift.rotation.x<HIGH-.01)return 'Levante o engate e aguarde o fim do movimento.';
+  const pin=pinAt(v.pose,LOW);
+  if(!clear(mounted,pin))return 'Sem espaço livre atrás do trator.';
+  cycle={item:mounted,pick:false,pin,phase:0};return message();
+ }
+ function step(dt){
+  if(!cycle)return false;
+  cycle.phase+=dt;
+  if(cycle.phase>=.75&&!cycle.switched){
+   cycle.switched=true;
+   if(cycle.pick)mount(cycle.item);
+   else{
+    park(mounted,cycle.pin);auto.hold(mounted.id);
+    mounted=null;tractor.setAttached(false);v.tool=null;
+   }
+  }
+  if(cycle.phase<1.86)return false;
+  cycle=null;return true;
+ }
+ const h=new T.Vector3();
+ let previousYaw=v.pose.yaw;
+ function update(dt,travel){
+  const delta=v.pose.yaw-previousYaw;
+  previousYaw=v.pose.yaw;
+  lowered=false;
+  if(!mounted){
+   if(!cycle&&Math.abs(v.pose.speed??0)<.005&&(searchTime-=dt)<=0){
+    searchTime=.5;
+    for(const item of items)if(!item.parked){
+     const pin=pinAt(v.pose);
+     if(clear(item,pin))park(item,pin);
+    }
+   }
+   return;
+  }
+  lowered=!cycle&&v.down&&tractor.lift.rotation.x<=LOW+.015;
+  if(mounted===seed){
+   const turn=travel?Math.atan2(Math.sin(delta),Math.cos(delta)):0;
+   seed.animate(dt,travel,lowered,height,unit,turn);return;
+  }
+  let target=0;
+  if(lowered){
+   plow.deck.localToWorld(h.set(0,0,0));
+   const end=world(pinAt(v.pose,LOW),0,-plow.tip);
+   target=T.MathUtils.clamp(Math.atan2(height(end.x,end.z)+DEPTH*unit-h.y,(plow.tip-14)*unit)-tractor.root.rotation.x,-.3,.3);
+  }
+  plow.deck.rotation.x+=(target-plow.deck.rotation.x)*(dt?1-Math.exp(-dt*16):1);
+  if(lowered)for(const {part,r} of plow.rollers)part.rotation.x+=travel/(unit*r);
+ }
+ // One sample per physical boot. The farm owns validation, inventory and crop changes.
+ function sow(work){
+  if(!lowered||mounted!==seed||!v.down||cycle)return;
+  const pin=pinAt(v.pose,LOW);
+  for(const row of seed.rows){
+   const p=world(pin,row.x,-DROP),result=work(p.x,p.z);
+   if(result?.changed)row.feed=Math.min(Math.PI,row.feed+Math.PI/3);
+   if(result?.needSeeds)break;
+  }
+ }
+ function snapshot(){
+  const state={down:!!mounted&&v.down};
+  for(const item of items){
+   state[item.id]=item.parked?{...item.parked}:null;
+   if(item.parked&&auto.held(item.id))state[item.id+'Released']=true;
+  }
+  return state;
+ }
+ function attachedAt(x,z,pad=0){
+  return !!mounted&&covers(pinAt(v.pose,tractor.lift.rotation.x),x,z,pad,mounted.id);
+ }
+ return {plow,seed,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+  get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
+  get lower(){return cycle?cycle.phase<1.19:v.down;},
+  get cut(){return mounted?.cut;},get label(){return mounted?.label;},
+  parkedAt,attachedAt,contains:(x,z,pad=0)=>parkedAt(x,z,pad)||attachedAt(x,z,pad),
+  dispose(){for(const item of items)item.dispose();}
+ };
+}

@@ -3,14 +3,13 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.132** reúne o arado do FABSE7 e o [engate automático em marcha à ré](ENGATE-FABSE7-0.1.132.md). Integração autorizada pelo proprietário.
-- **LAB 0.1.133** troca as ruínas herdadas do FABRIK 3D pelo [povoado antigo](POVOADO-ANTIGO-0.1.133.md) (`old-village-001.js` e `old-village-model-001.js`). É só cenário e leitura; as demais partes da história dependem de pedido do proprietário.
-- **LAB 0.1.134** retira a placa e a entrada do laboratório do Éter ([relatório](REMOCAO-ETER-0.1.134.md)).
-- O FABSE7 usa `fabse7-plow-001.js` e o controle compartilhado em `auto-hitch-001.js`. Reutilizar a lógica de aproximação, frenagem, travamento e soltura nos próximos implementos.
+- **LAB 0.1.135** integra a [semeadeira de três linhas do FABSE7](SEMEADEIRA-FABSE7-0.1.135.md) ao [povoado antigo](POVOADO-ANTIGO-0.1.133.md) (0.1.133) e à [remoção do Éter](REMOCAO-ETER-0.1.134.md) (0.1.134).
+- As demais partes da história do povoado dependem de pedido do proprietário.
+- `fabse7-hitch-001.js` compartilha o engate, as vagas e os saves entre arado e semeadeira. O plantio usa o estoque da Carreira. Modelos em `fabse7-seeder-001.js` e `fabse7-plow-001.js`.
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-O kit do FABSE7 vem antes de 05.2. Fazer um implemento por vez, conforme autorização. A candidata seguinte é a semeadeira, usando o estoque de sementes da Carreira. Preservar o kit dos outros tratores e o tutorial do pequeno. Adubo, pulverização e rega ficam pendentes.
+O kit do FABSE7 vem antes de 05.2. Fazer um implemento por vez, conforme autorização. O próximo implemento depende de pedido do proprietário. Preservar o kit dos outros tratores e o tutorial do pequeno. Adubo, pulverização e rega ficam pendentes.
 
 ## Ideia futura (não implementar sem pedido)
 - Começar a Carreira com um trator velho e lento, para o jogador querer evoluir até tratores melhores. A relação de tempo entre enxada e trator pequeno deve ser revista junto; por enquanto fica como está.
