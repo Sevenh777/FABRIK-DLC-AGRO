@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.138 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.139 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -538,7 +538,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01138']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01139']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -699,5 +699,12 @@ try{
   const next=await import(entry.href+'?fertilizer-reload');
   assert.equal(next.campAux.medium.tool,'fertilizer');assert(next.campAux.medium.down);
   console.log('Adubadora no Sandbox com ré, aplicação e retomada.');
+  // Save com implemento engatado e sem vaga guardada para os outros: é o da LAB 0.1.135.
+  for(const tool of ['plow','seed']){
+   const j=JSON.parse(storage.get(key));j.fleetPos.medium={x:v.pose.x,z:v.pose.z,yaw:0,tool,down:false};storage.set(key,JSON.stringify(j));
+   const old=await import(entry.href+'?engatado-'+tool);
+   assert.equal(old.campAux.medium.tool,tool);assert(old.campAux.medium.fab.fertilizer.parked,'adubadora recebe vaga');
+  }
+  console.log('Save antigo com implemento engatado abre e recebe a adubadora.');
  }
 }finally{unlinkSync(entry);}

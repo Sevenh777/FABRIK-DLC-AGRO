@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.138
+# FABRIK Agro · LAB 0.1.139
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.139 — Erro ao abrir e aviso de atualização
+
+Corrige a abertura de saves com implemento engatado no FABSE7 anteriores à adubadora. O jogo agora avisa quando há versão nova, salva e recarrega; também há **Verificar atualização** no Menu. Ao subir a versão, mantenha `LAB x.y.z` em `labVersion` no `index.html`: é ali que o aviso lê a versão publicada. Veja o [relatório da versão](ATUALIZACAO-0.1.139.md).
 
 ## LAB 0.1.138 — Compra e gasto de adubo na Carreira
 

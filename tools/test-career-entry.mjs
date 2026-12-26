@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.138 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.139 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -348,6 +348,15 @@ try {
  assert.equal(storageReopen.campaign.productStock(item),beforeWithdrawal+grain);assert.equal(storageReopen.logistics.storageInfo(dest).total,0);
  console.log('Silo recebe lote do inventário, pausa e filtro funcionam; moenda processa toda a carga, depósito recebe pela esteira e preserva estoque ao reabrir.');
 
+ {
+  // Save antigo com o arado engatado no médio: a adubadora nova precisa achar vaga sem impedir a abertura.
+  const key=storageReopen.AGRO_SAVE_KEY;storageReopen.save();const keep=storage.get(key),j=JSON.parse(keep);
+  j.campaign.fleet={...j.campaign.fleet,medium:true};storage.set(key,JSON.stringify(j));
+  const first=await import(entry.href+'?medio-novo');first.save();const m=JSON.parse(storage.get(key)).fleetPos.medium;assert(m,'médio salvo');j.fleetPos??={};
+  j.fleetPos.medium={x:m.x,z:m.z,yaw:m.yaw,tool:'plow',down:false};storage.set(key,JSON.stringify(j));
+  const t=await import(entry.href+'?engatado');assert.equal(t.campAux.medium.tool,'plow');assert(t.campAux.medium.fab.fertilizer.parked);
+  storage.set(key,keep);
+ }
  {
   // Guia: a aula do trator não volta depois do campo arado à mão, e tudo termina na colheitadeira.
   const key=storageReopen.AGRO_SAVE_KEY;storageReopen.save();const keep=storage.get(key),j=JSON.parse(keep);

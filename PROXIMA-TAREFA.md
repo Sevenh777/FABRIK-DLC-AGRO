@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.139** corrige a abertura de saves com implemento engatado e cria o [aviso de atualização](ATUALIZACAO-0.1.139.md).
 - **LAB 0.1.138** liga a [compra e o gasto de adubo na Carreira](ADUBO-CARREIRA-0.1.138.md) (05.2). Também dá [fim ao tutorial](TUTORIAL-FIM-0.1.138.md), relatado em loop por um jogador.
 - **LAB 0.1.137** refaz o [povoado antigo com mais detalhe](POVOADO-DETALHADO-0.1.137.md). Falta conferir a fluidez em Android.
 - **LAB 0.1.136** traz a [adubadora de arrasto FABSE7](ADUBADORA-FABSE7-0.1.136.md), já na `main`.

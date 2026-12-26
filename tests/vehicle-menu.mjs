@@ -56,9 +56,9 @@ test('menu principal agrupa cada ação uma única vez e mantém as entradas da 
   .map(([,name,body])=>[name,[...body.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1])]);
  assert.deepEqual(groups,[
   ['Fazenda',['homePlot','mark','landsMenu','inventory','helpersMenu']],['Frota e comércio',['vehicles','companies']],
-  ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu','modeMenu']]
+  ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu','modeMenu','checkUpdate']]
  ]);
- for(const id of ['flourOrder','walk','quickMenu','operationMode','linkFields','linkStock','linkFleet','linkTrade',...groups.flatMap(g=>g[1])])
+ for(const id of ['flourOrder','walk','quickMenu','operationMode','operationUpdate','linkFields','linkStock','linkFleet','linkTrade',...groups.flatMap(g=>g[1])])
   assert.equal(html.split('id="'+id+'"').length,2,id);
  for(const [,icon] of html.matchAll(/href="#(mi-[a-z]+)"/g))assert(html.includes('<symbol id="'+icon+'"'),icon);
 });

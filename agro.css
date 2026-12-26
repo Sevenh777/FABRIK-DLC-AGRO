@@ -393,11 +393,11 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #hud nav{display:block;margin-top:8px}
 .menu-group h3,.panel-group{margin:12px 0 6px;font-size:12px;font-weight:600;color:#bddd8f}
 .menu-tiles,#farmLinks{display:flex;flex-wrap:wrap;gap:6px;margin:0}
-#hud nav .menu-tile,#farmLinks .menu-tile,#operationMode{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;text-align:left;line-height:1.2;font-size:14px}
+#hud nav .menu-tile,#farmLinks .menu-tile,#operationMode,#operationUpdate{display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 11px;text-align:left;line-height:1.2;font-size:14px}
 .menu-tiles .menu-tile,#farmLinks .menu-tile{flex:1 1 calc(50% - 6px);min-width:0}
 .menu-tile .mi{color:#bddd8f}
 #hud nav button[hidden],#farmLinks[hidden],#operationMode[hidden]{display:none}
-#operationMode{width:100%;margin-top:8px}
+#operationMode,#operationUpdate{width:100%;margin-top:8px}
 #hud nav .menu-goal{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 11px;text-align:left;background:#3a3820;border-color:#d9b95a}
 .menu-goal .mi{color:#edce82}
 .menu-goal span{min-width:0}.menu-goal strong{display:block;font-size:14px}.menu-goal small{font-size:12px;line-height:1.3}
@@ -433,3 +433,10 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 .old-note.placa{text-transform:uppercase;background:repeating-linear-gradient(0deg,#a5865d 0 38px,#94764f 38px 40px)}
 .old-note.memorial{color:#36332c;background:#b9b7ab;text-shadow:1px 1px 0 #fffbe9;font:700 21px/1.3 "Povoado Lápide",Georgia,serif}.old-note.memorial:first-child{font-size:32px;letter-spacing:.04em}
 .old-note.pagina{color:#2b2119;background:#dccfa9;font:27px/1.45 "Povoado Diário",cursive}
+#updateNotice{position:fixed;z-index:19;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);width:min(340px,calc(100vw - 20px));padding:11px 12px;display:flex;flex-direction:column;gap:4px;background:#182b24f7;border:1px solid #e1b951;border-radius:10px;box-shadow:0 5px 18px #0009}
+#updateNotice[hidden]{display:none}
+#updateNotice strong{color:#ffe2a1}
+#updateNotice small{color:#c9d8c6;font-size:13px;line-height:1.35}
+#updateNotice div{display:flex;gap:7px;margin-top:5px}
+#updateNotice button{flex:1;min-height:46px}
+#updateApply{background:#e1b951;color:#1d2417;border-color:#f3d68b;font-weight:700}
