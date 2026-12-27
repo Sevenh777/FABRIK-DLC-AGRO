@@ -1,4 +1,4 @@
-# LAB 0.1.152 — Arado velho do trator velho
+# LAB 0.1.153 — Arado velho do trator velho
 
 Primeiro implemento próprio do trator velho, pedido pelo proprietário: velho, enferrujado e pior que um arado novo.
 
@@ -33,7 +33,7 @@ O botão de soltar implemento (por exemplo, "Soltar carretinha" no trator pequen
 - `old-plow-001.js` (novo): modelo do arado velho e suas medidas.
 - `fabse7-hitch-001.js` (v=004): o engate aceita uma lista de implementos por trator e faz o arado velho pular.
 - `old-tractor-model-001.js` (v=002): compartilha a textura de ferrugem.
-- `agro.js` (v=154): o trator velho recebe o engate com o arado velho; colisões e vagas valem para os implementos dos dois tratores.
+- `agro.js` (v=155): o trator velho recebe o engate com o arado velho; colisões e vagas valem para os implementos dos dois tratores.
 - `agro.css` (v=065): posição dos botões de soltar.
 - `trator-velho.html`: mostra o arado velho.
 - `tests/old-plow.mjs` (novo, 4 testes) e `tools/test-career-entry.mjs`: o arado começa estacionado atrás do trator e engata dando ré.

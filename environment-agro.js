@@ -1,5 +1,5 @@
 import {riverLevel} from './river-trial-001.js?v=001';
-import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=004';
+import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=005';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
 import {createVillageScenery} from './base-3d/village-scenery-001.js?v=010';
 import * as T from 'three';

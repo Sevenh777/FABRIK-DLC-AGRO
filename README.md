@@ -1,12 +1,16 @@
-# FABRIK Agro · LAB 0.1.152
+# FABRIK Agro · LAB 0.1.153
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## LAB 0.1.152 — Arado velho do trator velho
+## LAB 0.1.153 — Arado velho do trator velho
 
-Na Carreira, um arado velho de três discos, vermelho e enferrujado, fica estacionado atrás do trator velho. Levante o engate e dê ré com os pinos alinhados para engatar; baixe o arado e avance para arar. Ele ara uma faixa de cerca de 2 células, contra 3 do arado do FABSE7, e o quadro pula de vez em quando, deixando falhas que pedem uma segunda passada. O trator velho não engata os implementos do FABSE7. Veja o [relatório](ARADO-VELHO-0.1.152.md).
+Na Carreira, um arado velho de três discos, vermelho e enferrujado, fica estacionado atrás do trator velho. Levante o engate e dê ré com os pinos alinhados para engatar; baixe o arado e avance para arar. Ele ara uma faixa de cerca de 2 células, contra 3 do arado do FABSE7, e o quadro pula de vez em quando, deixando falhas que pedem uma segunda passada. O trator velho não engata os implementos do FABSE7. Veja o [relatório](ARADO-VELHO-0.1.153.md).
+
+## LAB 0.1.152 — Continuidade da escavação
+
+A roda da GOLIATH cobre a frente de corte com amostras mais próximas, inclusive no contato lateral com árvores. O solo volta a acomodar paredes residuais após a remoção de obstáculos, inclusive em saves anteriores; troncos caídos continuam físicos, mas não congelam o solo abaixo deles.
 
 ## LAB 0.1.151 — SET7 GOLIATH R-01
 

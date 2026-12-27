@@ -3,7 +3,8 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.152** traz o [arado velho de três discos](ARADO-VELHO-0.1.152.md) do trator velho: faixa estreita e falhas quando o quadro pula.
+- **LAB 0.1.153** traz o [arado velho de três discos](ARADO-VELHO-0.1.153.md) do trator velho: faixa estreita e falhas quando o quadro pula.
+- **LAB 0.1.152** corrige faixas de terra residuais em escavações, com reavaliação de solo que ficou protegido por obstáculos temporários.
 - **LAB 0.1.151** acrescenta o [GOLIATH R-01](GOLIATH-0.1.151.md), roda de caçambas com transporte e descarte reais, exclusivamente no Sandbox.
 - **LAB 0.1.150** cria o [botão de partida em todos os veículos](TRATOR-VELHO-MOTOR-0.1.150.md) e dá ao trator velho motor que falha, morre sozinho e perde força na subida. Testado com sucesso num celular.
 - **LAB 0.1.149** retira a prototipagem TITAN X-9000 da LAB 0.1.148, conforme avaliação do jogador; mantém todas as demais funcionalidades.
@@ -29,7 +30,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 Aguardar o teste do arado velho no celular. Depois, conforme pedido: outros implementos velhos (semeadeira, colheita) e o lugar do trator velho no tutorial.
 
 ## Trator velho — decisões do proprietário
-- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.152; os demais (semear, colher) dependem de pedido.
+- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153; os demais (semear, colher) dependem de pedido.
 - No tutorial vem depois do trabalho manual: o jogador planta e colhe à mão e depois desbloqueia o trator.
 - Ideia a desenvolver: o trator fica numa garagem arruinada pelo tempo, como a cabana; uma cena mostra alguém que consegue consertá-lo. Exige um sistema de cenas. Não implementar sem pedido.
 - O trator pequeno da loja continua à venda pelo mesmo preço, como evolução do trator velho.

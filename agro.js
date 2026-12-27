@@ -16,7 +16,7 @@ import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMa
 import {createBackhoe} from './backhoe-model-001.js?v=008';
 import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.js?v=008';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
-import {collectSoil} from './soil-contact-001.js?v=005';
+import {collectSoil} from './soil-contact-001.js?v=006';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=002';
 import {createGarageModel} from './garage-model-001.js?v=002';
 import {UTV} from './utv-001.js?v=002';
@@ -32,13 +32,13 @@ import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.j
 import {createMapIrrigation} from './irrigation-map-001.js?v=003';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
-import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,excavatorTerrainPassable,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=014';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,excavatorTerrainPassable,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=015';
 import {bindTrackSlider} from './excavator-slider-001.js?v=001';
-import {createBatExcavator} from './excavator-model-001.js?v=012';
-import {WHEEL_MACHINE,WHEEL_PARK,WHEEL_GEOMETRY,wheelArm,wheelGround,wheelFits,wheelGap,wheelWorld,wheelLocal,wheelDischarge,createWheelDrive,createWheelProcess} from './bucketwheel-001.js?v=001';
+import {createBatExcavator} from './excavator-model-001.js?v=013';
+import {WHEEL_MACHINE,WHEEL_PARK,WHEEL_GEOMETRY,wheelArm,wheelGround,wheelFits,wheelGap,wheelEdge,wheelWorld,wheelLocal,wheelDischarge,createWheelDrive,createWheelProcess} from './bucketwheel-001.js?v=002';
 import {createBucketWheel} from './bucketwheel-model-001.js?v=001';
-import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=008';
-import {createMotorGrader} from './grader-model-001.js?v=007';
+import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
+import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=004';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=002';
@@ -47,11 +47,11 @@ import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
-import {createSandboxTrees} from './sandbox-trees-001.js?v=009';
+import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=023';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=024';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=019';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=020';
 import {makeGranularView} from './granular-visual-001.js?v=004';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=023';
 import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isStorage,receivingSilo,turnOrigins,BUILD_COST,buildCost} from './agro-logistics-001.js?v=008';
@@ -352,8 +352,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01152',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01152',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01153',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01153',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1244,12 +1244,10 @@ function driveBucketWheel(v,dt,dirs){
  if(wheelReach(v.pose,request)&&newGap>=Math.min(-.82,oldGap)-.002)v.arm=request;
  else if(lift>0)v.arm=wheelArm({swing:old.swing,tilt:request.tilt});
  if(v.process.enabled){
-  // Fell only trees actually touched by the low, running cutting wheel.
-  const centre=wheelWorld(p,v.arm,wheelLocal(v.arm,0,0,WHEEL_GEOMETRY.length)),prev=wheelWorld(p,old,wheelLocal(old,0,0,WHEEL_GEOMETRY.length));
-  if(centre.y-earth.height(centre.x,centre.z)<WHEEL_GEOMETRY.radius+3){
-   const impact=sandboxTrees?.hit(prev.x,prev.z,centre.x,centre.z,{radius:WHEEL_GEOMETRY.halfWidth+.45,force:100,minY:centre.y-WHEEL_GEOMETRY.radius,maxY:centre.y+WHEEL_GEOMETRY.radius,enabled:env.treePresent});
-   for(const q of impact?.felled??[])env.refreshAgriculture({x:q.i,z:q.j,width:1,depth:1});
-  }
+  // Use the full cutting face, not only movement of the wheel centre.
+  // The spinning wheel also works while the chassis is stationary.
+  const felled=sandboxTrees?.hitWheel(wheelEdge(p,v.arm),p.yaw+v.arm.swing,env.treePresent);
+  for(const q of felled??[])env.refreshAgriculture({x:q.i,z:q.j,width:1,depth:1});
  }
  advanceWheel(v,dt,true);drawAux(v,dt,0);syncBucketWheel();applyTractorCamera(dt);
 }
@@ -2826,7 +2824,7 @@ function roadBuildAllowed(x,z){
 function worksBlocked(i,x,z){
  if(garageAlive()&&garageModel?.blocks(x,z))return 'Remova a estrutura da garagem antes de trabalhar.';
  if(isSandbox){
-  if(i<0||env?.agricultureBlocked(i,x,z)||world.agroSolids.has(i)||sandboxTrees?.blocks(x,z,.5,env?.treePresent))return 'Remova o obstáculo físico antes de trabalhar.';
+  if(i<0||env?.agricultureBlocked(i,x,z)||world.agroSolids.has(i)||sandboxTrees?.blocks(x,z,.5,env?.treePresent,false))return 'Remova o obstáculo físico antes de trabalhar.';
   // Don't cut directly under parked machinery. No exclusion radius around
   // empty yards, resource labels, or old roads.
   if(fleetTargets(aux?.id??(tractorDrive?'tractor':null)).some(t=>t.contains(x,z)&&!(tractorDrive&&t.id==='loader'&&earth.mounted)))return 'Retire o veículo do ponto de trabalho.';
@@ -5692,7 +5690,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01152';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01153';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6162,7 +6160,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.152 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.153 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6184,7 +6182,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.152 · SANDBOX':'LAB 0.1.152 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.153 · SANDBOX':'LAB 0.1.153 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

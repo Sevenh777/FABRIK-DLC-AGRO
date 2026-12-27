@@ -52,6 +52,20 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
  // Low-speed contact by driven machinery is still a large sustained
  // force. Use the oriented physical footprint, not the speed threshold
  // for hand tools. The caller only invokes this for actual driving steps.
+ function hitWheel(points,yaw,enabled=()=>true){
+  // Test actual swept tooth points against the upright trunk. A rotating
+  // wheel cuts even while its chassis and boom are stationary.
+  const felled=[],checked=new Set();
+  for(const q of points)for(let z=-1;z<=1;z++)for(let x=-1;x<=1;x++){
+   const p=standing.get(key(q.x+x,q.z+z));
+   if(!p||checked.has(p.id)||isFallen(p.id)||!enabled(p))continue;
+   if(Math.hypot(q.x-p.x,q.z-p.z)>p.r+.22)continue;
+   const h=height(p.x,p.z);
+   if(q.y<h-.35||q.y>h+p.sy*1.75+.22)continue;
+   checked.add(p.id);if(topple(p,yaw))felled.push(p);
+  }
+  return felled;
+ }
  function hitBody(from,to,{width,nose,tail,margin=.16,enabled=()=>true}={}){
   if(!from||!to||![from.x,from.z,from.yaw,to.x,to.z,to.yaw,width,nose,tail].every(Number.isFinite))return [];
   const dx=to.x-from.x,dz=to.z-from.z,dyaw=Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw));
@@ -211,5 +225,5 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
   }
   return gone;
  }
- return {register,hit,hitBody,erase,cut(id,yaw,enabled=()=>true){const p=standing.get(id);return !!p&&enabled(p)&&topple(p,yaw);},take,drop,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round((q.held?q.remaining:Math.max(0,q.expires-clock))*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
+ return {register,hit,hitWheel,hitBody,erase,cut(id,yaw,enabled=()=>true){const p=standing.get(id);return !!p&&enabled(p)&&topple(p,yaw);},take,drop,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round((q.held?q.remaining:Math.max(0,q.expires-clock))*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
 }

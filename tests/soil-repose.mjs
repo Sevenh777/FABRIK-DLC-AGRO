@@ -28,7 +28,7 @@ test('reproduz espigão de 6,4 células do LAB anterior e corrige no próprio sa
  e.settleTerrain(24000);
  assert(peak(e)<1.25);assert(peak(e)>.5);assert.equal(balance(e),0);
  assert(e.height(21.25,20.25)>0,'terra se espalha lateralmente');
- const saved=e.snapshot();assert.equal(saved.fineSlopeVersion,1);
+ const saved=e.snapshot();assert.equal(saved.fineSlopeVersion,2);
  assert.deepEqual(make(JSON.parse(JSON.stringify(saved))).snapshot(),saved);
 });
 test('carga inteira caindo de uma vez não cria espigão nem por um quadro',()=>{
@@ -69,4 +69,23 @@ test('não relaxa barrancos naturais nem altera a camada grossa legada, e corta 
  assert.equal(e.snapshot().vertices[0][1],13);
  for(let n=1;n<10;n++)assert(e.height(30+n*.16,30+n*.16)<-.02);
  assert.equal(e.height(26,26),0);assert.equal(balance(e),13/4);
+});
+test('ilhas de terra atrás de obstáculos temporários voltam a ceder sem nova escavação, inclusive em save 0.1.151',()=>{
+ const R=4,width=W*R+1,values=[];
+ // Two excavated strips surrounding a narrow tall undisturbed ridge.
+ for(let j=72;j<=88;j++)for(let i=72;i<=88;i++)if(i<81||i>83)values.push([j*width+i,-440]);
+ const raw={version:2,fineResolution:R,fineSlopeVersion:1,fineVertices:values,vertices:[],held:[],loose:[]};
+ let blocked=true;const e=make(raw,(_i,x)=>blocked&&x===20);
+ const initial=e.height(20,19.5);
+ e.settleTerrain(40000);
+ assert.equal(e.height(20,19.5),initial,'fundação ocupada permanece íntegra');
+ const mass=balance(e);blocked=false;
+ for(let i=0;i<240;i++)e.tick(1/60,null);
+ assert(e.height(20,19.5)<initial-.7,'a faixa residual cede quando a obstrução sai');
+ let max=0;
+ for(let j=74;j<86;j++)for(let i=74;i<86;i++){
+  const x=i/4-.5,z=j/4-.5;max=Math.max(max,Math.abs(e.height(x,z)-e.height(x+.25,z)));
+ }
+ assert(max<.27,'sem parede interna de solo: '+max);assert.equal(balance(e),mass);
+ const saved=e.snapshot();assert.equal(saved.fineSlopeVersion,2);assert.equal(balance(make(saved)),mass);
 });
