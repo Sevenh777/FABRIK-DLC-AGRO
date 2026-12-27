@@ -38,3 +38,23 @@ test('modelo colosso com seis pneus, caçamba girando por eixo traseiro e rotor 
  assert(vehicleCovers('mineHauler',p,3,5));assert(!mineFits(p,(x,z)=>!(x>2&&z>4)));
  const slope=mineGround(p,(x,z)=>.1*z);assert(slope.pitch<0);
 });
+test('MAMMOTH aceita 10.000 parcelas e preserva carga anterior sem conversão',()=>{
+ const p={x:40,z:40,yaw:0,ground:0},e={height:()=>0,mineCollect:(_x,_z,n)=>n,settleTerrain:()=>{}};
+ const m=createMineHauler({amount:3600});assert.equal(m.amount,3600);m.toggleIntake();
+ for(let i=0;i<320;i++)m.step(.1,p,e);assert.equal(m.amount,10000);
+ const saved=createMineHauler(m.snapshot());assert.equal(saved.amount,10000);assert.equal(createMineHauler({amount:10001}).amount,10000);
+ let dumped=0;const sink={wheelDeposit:(_x,_z,n)=>{dumped+=n;return n;},settleTerrain:()=>{}};
+ assert(saved.toggleDump());for(let i=0;i<400;i++)saved.step(.1,p,sink);
+ assert.equal(dumped,10000);assert.equal(saved.amount,0);assert.equal(saved.angle,0);
+});
+test('tampa traseira fecha no transporte e abre pelo próprio eixo antes de descarregar',()=>{
+ const p={x:0,z:0,yaw:0,ground:0},m=model(new T.Scene()),state=createMineHauler({amount:10000});let releases=0;
+ const e={wheelDeposit:(_x,_z,n)=>{assert(m.gate.rotation.x>.45);releases+=n;return n;},settleTerrain:()=>{}};
+ m.render(p,state);assert.equal(m.gate.rotation.x,0);assert.equal(m.gate.parent,m.bed);
+ const hinge=m.gate.position.clone(),closed=m.gate.localToWorld(new T.Vector3(0,-1.66,-.04)).clone();
+ state.toggleDump();for(let i=0;i<8;i++){state.step(.05,p,e);m.render(p,state);}assert.equal(releases,0);assert(m.gate.rotation.x>0);
+ for(let i=0;i<44;i++){state.step(.05,p,e);m.render(p,state);}
+ assert(m.gate.rotation.x>2.1);assert(m.gate.position.equals(hinge));assert(releases>0);
+ const open=m.gate.localToWorld(new T.Vector3(0,-1.66,-.04));assert(open.z<closed.z-.2);
+ state.toggleDump();for(let i=0;i<60;i++){state.step(.05,p,e);m.render(p,state);}assert.equal(m.gate.rotation.x,0);assert.equal(state.angle,0);
+});
