@@ -1,34 +1,31 @@
 import {solveBucketLinkage} from './bucket-linkage-001.js?v=001';
-import {SET7_NAMES} from './set7-identity-001.js?v=004';
+import {SET7_NAMES} from './set7-identity-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=004';
 export const EXCAVATOR={name:SET7_NAMES.excavator,width:1.17,nose:1.59,tail:1.57};
 export const BOOM=1.85,STICK=1.47,BASE=Object.freeze({x:.19,y:1.13,z:.45});
-export const BUCKET_DROP=.43,FRONT_BUCKET_SCALE=1.35;
+export const BUCKET_DROP=.43;
 export const BUCKET_SHELL=[[-.15,.46],[-.20,.38],[-.19,.22],[-.14,.07],[-.05,-.027],[.25,-.028],[.438,-.022],[.438,.022],[.24,.033],[-.03,.044],[-.10,.118],[-.126,.255],[-.128,.417]];
 export const BUCKET_TEETH=[[.39,.034],[.475,.041],[.526,.001],[.49,-.029],[.394,-.011]];
 export const BOOM_PROFILE=[[-.155,-.148],[-.16,.108],[.307,.268],[.592,.289],[1.657,.138],[1.888,.112],[1.97,.054],[1.94,-.095],[1.844,-.144],[.91,-.047],[.54,-.038],[.22,-.17]];
 export const STICK_PROFILE=[[-.127,-.11],[-.155,.089],[.11,.173],[.28,.147],[1.287,.083],[1.487,.139],[1.566,.035],[1.519,-.11],[1.361,-.101],[.297,-.102]];
 export const DIG=Object.freeze({swing:0,boom:-.45,stick:1.88,tilt:-.04});
 export const PARK=Object.freeze({swing:0,boom:-.87,stick:2.12,tilt:-.56});
-export const FRONT_PARK=Object.freeze({swing:0,boom:-.87,stick:1.85,tilt:-.48});
-export const FRONT_DIG=Object.freeze({swing:0,boom:-.40,stick:1.88,tilt:-.04});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // The bucket cylinder moves the bucket relative to the dipper, not
 // relative to the horizon. Keep tilt (absolute pitch) in old saves and
 // derive it from the independently controlled joint angle.
 export const BUCKET_CURL_MIN=-.51,BUCKET_CURL_MAX=2.73;
-export const excavatorCurl=(a,front=false)=>front?a.tilt-a.boom-a.stick:a.boom+a.stick+a.tilt;
-const curlMin=front=>front?-2.50:BUCKET_CURL_MIN,curlMax=front=>front?.68:BUCKET_CURL_MAX;
+export const excavatorCurl=a=>a.boom+a.stick+a.tilt;
 // Fixed-length rocker and connecting link, solving the planar four-bar
 // from the actual bucket lug and the fixed dipper pivot. Lengths in cells.
 export const BUCKET_LINK=Object.freeze({stick:STICK,drop:BUCKET_DROP,pivotY:.16,pivotZ:STICK-.42,lugY:.34,lugZ:-.12,rocker:.34,link:.33});
 export const excavatorBucketLinkage=curl=>solveBucketLinkage(curl,BUCKET_LINK);
-const atCurl=(a,c,front=false)=>({...a,tilt:front?c+a.boom+a.stick:c-a.boom-a.stick});
-function clampArm(raw,defaults=PARK,front=false){
+const atCurl=(a,c)=>({...a,tilt:c-a.boom-a.stick});
+function clampArm(raw,defaults=PARK){
  const f=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):defaults[k];
  const a={swing:f('swing',-Math.PI,Math.PI),boom:f('boom',-1.38,.48),stick:f('stick',.36,2.53),tilt:Number.isFinite(raw?.tilt)?raw.tilt:defaults.tilt};
- return atCurl(a,clamp(excavatorCurl(a,front),curlMin(front),curlMax(front)),front);
+ return atCurl(a,clamp(excavatorCurl(a),BUCKET_CURL_MIN,BUCKET_CURL_MAX));
 }
 // Profiles are shared with the mesh. In the hinge plane both solids overlap in X.
 function clipEnd(poly,end){
@@ -55,12 +52,11 @@ function inside(z,y,poly){
 }
 // Fixed-size scratch buffers: no temporary meshes or per-contact allocations.
 const polyZ=new Float64Array(BUCKET_SHELL.length),polyY=new Float64Array(BUCKET_SHELL.length);
-function overlaps(mesh,against,c,s,z0,y0,front=false){
+function overlaps(mesh,against,c,s,z0,y0){
  let lo=Infinity,hi=-Infinity;
  for(let i=0;i<mesh.length;i++){
   const [z,y]=mesh[i];
-  const d=front?FRONT_BUCKET_SCALE:1,dir=front?1:-1;
-  polyZ[i]=z0+d*(dir*c*z+s*(y-BUCKET_DROP));polyY[i]=y0+d*(-dir*s*z+c*(y-BUCKET_DROP));
+  polyZ[i]=z0-c*z+s*(y-BUCKET_DROP);polyY[i]=y0+s*z+c*(y-BUCKET_DROP);
   lo=Math.min(lo,polyZ[i]);hi=Math.max(hi,polyZ[i]);
  }
  let insideBucket=false;
@@ -81,59 +77,59 @@ function overlaps(mesh,against,c,s,z0,y0,front=false){
  }
  return insideBucket;
 }
-export function excavatorArmContact(arm,front=false){
- const d=front?arm.tilt-arm.boom-arm.stick:arm.boom+arm.stick+arm.tilt,c=Math.cos(d),s=(front?1:-1)*Math.sin(d);
- const o=front?arm.tilt-arm.boom:arm.boom+arm.tilt,cb=Math.cos(o),sb=(front?1:-1)*Math.sin(o);
+export function excavatorArmContact(arm){
+ const d=arm.boom+arm.stick+arm.tilt,c=Math.cos(d),s=-Math.sin(d);
+ const o=arm.boom+arm.tilt,cb=Math.cos(o),sb=-Math.sin(o);
  const z=BOOM+STICK*Math.cos(arm.stick),y=-STICK*Math.sin(arm.stick);
  for(const p of shapes)
-  if(overlaps(p,armFace,c,s,STICK,0,front)||overlaps(p,BOOM_PROFILE,cb,sb,z,y,front))return true;
+  if(overlaps(p,armFace,c,s,STICK,0)||overlaps(p,BOOM_PROFILE,cb,sb,z,y))return true;
  return false;
 }
-export function excavatorArm(raw,defaults=PARK,front=false){
- const a=clampArm(raw,defaults,front);
- if(!excavatorArmContact(a,front))return a;
+export function excavatorArm(raw,defaults=PARK){
+ const a=clampArm(raw,defaults);
+ if(!excavatorArmContact(a))return a;
  // Old save poses can predate mechanical stops. Find the closest safe
  // hinge rotation without moving the other joints unless necessary.
- const curl=excavatorCurl(a,front);
+ const curl=excavatorCurl(a);
  for(let i=1;i<=84;i++)for(const dir of [1,-1]){
-  const q=atCurl(a,clamp(curl+dir*i*.04,curlMin(front),curlMax(front)),front);
-  if(!excavatorArmContact(q,front))return q;
+  const q=atCurl(a,clamp(curl+dir*i*.04,BUCKET_CURL_MIN,BUCKET_CURL_MAX));
+  if(!excavatorArmContact(q))return q;
  }
- return {...(front?FRONT_PARK:PARK),swing:a.swing};
+ return {...PARK,swing:a.swing};
 }
 const joints=['boom','stick','curl'];
-function jointPose(a,front=false){return {swing:a.swing,boom:a.boom,stick:a.stick,curl:excavatorCurl(a,front)};}
-function armPose(q,front=false){return {swing:q.swing,boom:q.boom,stick:q.stick,tilt:front?q.curl+q.boom+q.stick:q.curl-q.boom-q.stick};}
-export function stepExcavatorArm(from,raw,front=false){
- const target=clampArm(raw,front?FRONT_PARK:PARK,front),start=jointPose(from,front),end=jointPose(target,front),a={...start,swing:target.swing};
+function jointPose(a){return {swing:a.swing,boom:a.boom,stick:a.stick,curl:excavatorCurl(a)};}
+function armPose(q){return {swing:q.swing,boom:q.boom,stick:q.stick,tilt:q.curl-q.boom-q.stick};}
+export function stepExcavatorArm(from,raw){
+ const target=clampArm(raw),start=jointPose(from),end=jointPose(target),a={...start,swing:target.swing};
  const n=Math.ceil(Math.max(...joints.map(k=>Math.abs(end[k]-start[k])))/.045);
- let stop=Math.abs(excavatorCurl(raw,front)-excavatorCurl(target,front))>1e-6;
+ let stop=Math.abs(excavatorCurl(raw)-excavatorCurl(target))>1e-6;
  for(let i=1;i<=n;i++){
   const old={...a},desired=Object.fromEntries(joints.map(k=>[k,start[k]+(end[k]-start[k])*i/n]));
   Object.assign(a,desired);
-  if(!excavatorArmContact(armPose(a,front),front))continue;
+  if(!excavatorArmContact(armPose(a)))continue;
   stop=true;Object.assign(a,old);
   for(const k of joints){
    const prev=a[k],next=desired[k];a[k]=next;
-   if(excavatorArmContact(armPose(a,front),front)){
+   if(excavatorArmContact(armPose(a))){
     let lo=0,hi=1;
-    for(let j=0;j<7;j++){const m=(lo+hi)*.5;a[k]=prev+(next-prev)*m;if(excavatorArmContact(armPose(a,front),front))hi=m;else lo=m;}
+    for(let j=0;j<7;j++){const m=(lo+hi)*.5;a[k]=prev+(next-prev)*m;if(excavatorArmContact(armPose(a)))hi=m;else lo=m;}
     a[k]=prev+(next-prev)*lo;
    }
   }
   break;
  }
- return {arm:armPose(a,front),stop};
+ return {arm:armPose(a),stop};
 }
 export function excavatorTip(p,arm,ground=0,lateral=0,depth=.43,localY=0){
- const {swing,boom,stick,tilt}=arm,d=boom+stick,S=p.machineScale??1,front=p.frontShovel===true,dir=front?1:-1,B=front?FRONT_BUCKET_SCALE:1;
- const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)+dir*B*(depth*Math.cos(tilt)-(BUCKET_DROP-localY)*Math.sin(tilt));
- const ty=BASE.y-BOOM*Math.sin(boom)-STICK*Math.sin(d)-B*((BUCKET_DROP-localY)*Math.cos(tilt)+depth*Math.sin(tilt));
+ const {swing,boom,stick,tilt}=arm,d=boom+stick;
+ const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)-depth*Math.cos(tilt)+(BUCKET_DROP-localY)*Math.sin(tilt);
+ const ty=BASE.y-BOOM*Math.sin(boom)-STICK*Math.sin(d)-(BUCKET_DROP-localY)*Math.cos(tilt)-depth*Math.sin(tilt);
  const rx=p.pitch??0,rz=p.roll??0,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw);
- const bx=(BASE.x+dir*lateral)*Math.cos(swing)+tz*Math.sin(swing),bz=tz*Math.cos(swing)-(BASE.x+dir*lateral)*Math.sin(swing);
+ const bx=(BASE.x-lateral)*Math.cos(swing)+tz*Math.sin(swing),bz=tz*Math.cos(swing)-(BASE.x-lateral)*Math.sin(swing);
  const x=bx*Math.cos(rz)-ty*Math.sin(rz),ry=ty*Math.cos(rz)+bx*Math.sin(rz);
  const y=ry*Math.cos(rx)-bz*Math.sin(rx),z=ry*Math.sin(rx)+bz*Math.cos(rx);
- return {x:p.x+S*(x*cy+z*sy),z:p.z+S*(-x*sy+z*cy),y:ground+S*y};
+ return {x:p.x+x*cy+z*sy,z:p.z-x*sy+z*cy,y:ground+y};
 }
 // Actual five teeth on the procedural model, not just the .43 m cutting
 // edge reference. The bucket's physical tip extends to local z=.526.
@@ -175,16 +171,16 @@ export function excavatorDig(earth,p,from,to,{manual=false,pressure=false,limit=
 }
 // Clamp only the portion of a command that would push the solid cutting
 // edge further into the ground. A shallow contact is allowed for digging.
-export function excavatorGroundStep(p,from,to,height,edge=excavatorEdge){
+export function excavatorGroundStep(p,from,to,height){
  if(from.swing===to.swing&&from.boom===to.boom&&from.stick===to.stick&&from.tilt===to.tilt)return to;
- const gap=a=>excavatorContactGap(edge(p,a),height);
- const start=gap(from),end=gap(to),min=Math.min(-.23*(p.machineScale??1),start);
+ const gap=a=>excavatorContactGap(excavatorEdge(p,a),height);
+ const start=gap(from),end=gap(to),min=Math.min(-.23,start);
  if(end>=min-1e-6)return to;
  const swing=norm(to.swing-from.swing);
  let lo=0,hi=1;
  for(let n=0;n<7;n++){
   const t=(lo+hi)*.5,a={swing:norm(from.swing+swing*t),boom:from.boom+(to.boom-from.boom)*t,stick:from.stick+(to.stick-from.stick)*t,tilt:from.tilt+(to.tilt-from.tilt)*t};
-  if(gap(a)>=min&&!excavatorArmContact(a,p.frontShovel===true))lo=t;else hi=t;
+  if(gap(a)>=min&&!excavatorArmContact(a))lo=t;else hi=t;
  }
  return {swing:norm(from.swing+swing*lo),boom:from.boom+(to.boom-from.boom)*lo,stick:from.stick+(to.stick-from.stick)*lo,tilt:from.tilt+(to.tilt-from.tilt)*lo};
 }
@@ -192,24 +188,24 @@ const FEET=[-1.13,0,1.13].flatMap(u=>[-1.56,-.78,0,.78,1.52].map(v=>[u,v]));
 // Desnível além do que as esteiras vencem. Quem já está numa posição ruim (a borda
 // do próprio buraco cedeu) pode sair dela, desde que o movimento não a piore.
 export const TRACK_STEP=1.08;
-export function excavatorTerrainPassable(p,height,previous=null,scale=1){
+export function excavatorTerrainPassable(p,height,previous=null){
  const excess=q=>{const sn=Math.sin(q.yaw),cs=Math.cos(q.yaw),ground=height(q.x,q.z);
-  return Math.max(0,...FEET.map(([u,v])=>Math.abs(height(q.x+scale*(cs*u+sn*v),q.z+scale*(-sn*u+cs*v))-ground)-TRACK_STEP*scale));};
+  return Math.max(0,...FEET.map(([u,v])=>Math.abs(height(q.x+cs*u+sn*v,q.z-sn*u+cs*v)-ground)-TRACK_STEP));};
  const now=excess(p);
  return now<=0||!!previous&&now<=excess(previous)+.002;
 }
-export function excavatorFits(p,clear,scale=1){
+export function excavatorFits(p,clear){
  const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);
  for(const [u,v] of FEET)
-  if(!clear(p.x+scale*(cs*u+sn*v),p.z+scale*(-sn*u+cs*v)))return false;
+  if(!clear(p.x+cs*u+sn*v,p.z-sn*u+cs*v))return false;
  return true;
 }
-export function excavatorGround(p,height,scale=1){
+export function excavatorGround(p,height){
  const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);
- const h=(u,v)=>height(p.x+scale*(u*cs+v*sn),p.z+scale*(-u*sn+v*cs));
+ const h=(u,v)=>height(p.x+u*cs+v*sn,p.z-u*sn+v*cs);
  const a=h(-.81,1.1),b=h(.81,1.1),c=h(-.81,-1.1),d=h(.81,-1.1);
- return {ground:(a+b+c+d)*.25,pitch:clamp(-Math.atan2((a+b-c-d)*.5,2.2*scale),-.22,.22),
-  roll:clamp(Math.atan2((b+d-a-c)*.5,1.62*scale),-.22,.22)};
+ return {ground:(a+b+c+d)*.25,pitch:clamp(-Math.atan2((a+b-c-d)*.5,2.2),-.22,.22),
+  roll:clamp(Math.atan2((b+d-a-c)*.5,1.62),-.22,.22)};
 }
 export const EXCAVATOR_AXES=Object.freeze(['swing','stick','boom','bucket','tracks','travel']);
 export function excavatorControlPrefs(raw){
@@ -238,28 +234,28 @@ export function excavatorLevers(left,right,keys,prefs){
  const value=(stick,up,down)=>stick?.held?stick.value:Number(keys.has(up))-Number(keys.has(down));
  return {left:signed(prefs,'trackLeft',value(left,'KeyT','KeyG')),right:signed(prefs,'trackRight',value(right,'KeyY','KeyH'))};
 }
-export function driveArm(arm,dt,input,front=false){
+export function driveArm(arm,dt,input){
  const boom=clamp(arm.boom-(input.boom??0)*dt*.75,-1.38,.48),stick=clamp(arm.stick-(input.stick??0)*dt*.79,.36,2.53);
- const curl=excavatorCurl(arm,front)+(input.bucket??0)*dt*1.46;
- return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom,stick,tilt:front?curl+boom+stick:curl-boom-stick},front);
+ const curl=excavatorCurl(arm)+(input.bucket??0)*dt*1.46;
+ return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom,stick,tilt:curl-boom-stick});
 }
 export function moveArm(arm,dt,input){return driveArm(arm,dt,input).arm;}
-export function createExcavatorDrive(pose,clear,scale=1){
+export function createExcavatorDrive(pose,clear){
  const p={...pose,speed:0,steer:0},travel={left:0,right:0};
  let speedLeft=0,speedRight=0;
- const nextSpeed=(n,want,dt)=>n+clamp(want-n,-dt*(want===0?12:4)/(scale>1?2:1),dt*(want===0?12:4)/(scale>1?2:1));
- const target=(n,pivot)=>clamp(n,-1,1)*(pivot||n<0?1.45:2.05)*(scale>1?.7:1);
+ const nextSpeed=(n,want,dt)=>n+clamp(want-n,-dt*(want===0?12:4),dt*(want===0?12:4));
+ const target=(n,pivot)=>clamp(n,-1,1)*(pivot||n<0?1.45:2.05);
  return {pose:p,travel,stop(){speedLeft=speedRight=p.speed=p.steer=0;},updateTracks(dt,left,right){
   dt=clamp(dt,0,.055);
   const pivot=left*right<0;
   speedLeft=nextSpeed(speedLeft,target(left,pivot),dt);speedRight=nextSpeed(speedRight,target(right,pivot),dt);
-  const dl=speedLeft*dt,dr=speedRight*dt,dist=(dl+dr)*.5,turn=(dr-dl)/(1.68*scale);
+  const dl=speedLeft*dt,dr=speedRight*dt,dist=(dl+dr)*.5,turn=(dr-dl)/1.68;
   const yaw=norm(p.yaw+turn),dir=p.yaw+turn*.5;
   const candidate={x:p.x+Math.sin(dir)*dist,z:p.z+Math.cos(dir)*dist,yaw};
   if((dl||dr)&&!clear(candidate)){speedLeft=speedRight=p.speed=p.steer=0;return 0;}
   Object.assign(p,candidate);p.speed=(speedLeft+speedRight)*.5;p.steer=turn/Math.max(dt,.001);
   // The visual's local -X track is on the driver's right.
-  travel.left+=dr/scale;travel.right+=dl/scale;return dist;
+  travel.left+=dr;travel.right+=dl;return dist;
  },update(dt,power,steer){
   dt=clamp(dt,0,.055);const target=clamp(power,-1,1)*(power<0?1.45:2.05);
   p.speed+=clamp(target-p.speed,-dt*(power?2.1:7),dt*(power?2.1:7));

@@ -1,7 +1,6 @@
 // Local world stimulus dispatcher for ground-contact vehicles. A contact is
 // emitted by actual displacement, never by a timer or camera visibility.
 const profiles={
- megaExcavator:{halfTrack:.84*3.6,halfLength:1.08*3.6,step:1.15,units:12},
  excavator:{halfTrack:.84,halfLength:1.08,step:.65,units:8},
  tracked:{halfTrack:.64,halfLength:.68,step:.80,units:7},
  tractor:{halfTrack:.52,halfLength:.58,step:1.20,units:6},

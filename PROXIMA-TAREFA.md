@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.148** acrescenta a [TITAN X-9000](TITAN-0.1.148.md), megaescavadeira mineradora exclusiva do Sandbox, mantendo o trator velho e a Carreira.
+- **LAB 0.1.149** retira a prototipagem TITAN X-9000 da LAB 0.1.148, conforme avaliação do jogador; mantém todas as demais funcionalidades.
 - **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira, para teste: anda, treme, solta fumaça, acende faróis. Ainda sem implementos.
 - **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
 - **LAB 0.1.145** acrescenta o núcleo JFB-01 fictício, onda e cratera no Sandbox, em branch experimental.
