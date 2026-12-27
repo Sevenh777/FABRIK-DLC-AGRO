@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.160
+# FABRIK Agro · LAB 0.1.161
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.161 — Graneleiro maior na SET7
+
+O graneleiro comporta pelo menos 96 unidades de milho, trigo ou canola. A safra básica de 64 unidades do [milharal de teste](./index.html?visita=milho) cabe inteira. A carretinha recebe até 24 por vez. [Capacidade, saves e testes](GRANELEIRO-0.1.161.md).
 
 ## LAB 0.1.160 — Plataforma de milho SET7 M8
 

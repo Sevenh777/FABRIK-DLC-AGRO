@@ -18,9 +18,9 @@ for(const crop of ['wheat','canola','corn']){
   assert.equal(first.changed,crop==='corn'?0:4);
   assert.equal(f.get(1).cover.slice(0,8),crop==='corn'?'22222222':'22000022');
   assert.equal(grainWork(f,1,13.5,10-grainCut.offset,0,1).changed,0);
-  for(let z=10;z<18;z++)grainWork(f,1,13.5,z-grainCut.offset,0,1);
+  for(let z=10;z<18;z++)for(const x of [11.5,15.5])grainWork(f,1,x,z-grainCut.offset,0,1);
   const p=f.get(1);
-  assert.equal(p.tank,crop==='corn'?0:harvestTankCapacity(p));
+  assert.equal(p.tank,crop==='corn'?0:64);assert.equal(harvestTankCapacity(p),96);
   assert.equal(f.coverage(p).seeded,64-p.tank);
   if(crop!=='corn'){assert(f.unload(1).ok);assert.equal(f.get(1).stockCrops[crop],p.tank);}
   const young=field(crop,1799);grainWork(young,1,13,9,0,1);assert.equal(young.get(1).tank,0);
@@ -48,7 +48,7 @@ test('Cereais · engate em curva, área ocupada, animação e descarte',()=>{
  v.dispose();assert.equal(scene.children.length,0);
 });
 
-test('M8 · rolos colhem milho maduro até a capacidade e descarregam só milho',()=>{
+test('M8 · rolos colhem todo o campo de milho maduro e descarregam só milho',()=>{
  const f=field('corn'),id=1;
  for(const wrong of [field('wheat'),field('canola'),field('corn',1799)]){
   assert.equal(cornWork(wrong,id,13,10-cornCut.offset,0,1).changed??0,0);
@@ -58,7 +58,7 @@ test('M8 · rolos colhem milho maduro até a capacidade e descarregam só milho'
  assert.equal(cornWork(f,id,13,10-cornCut.offset,0,1).changed,3);
  assert.equal(f.get(id).cover.slice(0,8),'22000222');
  for(let z=10;z<18;z++)for(const x of [13,16,10])cornWork(f,id,x,z-cornCut.offset,0,1);
- const n=harvestTankCapacity(f.get(id));assert.equal(f.get(id).tank,n);
+ const n=64;assert.equal(f.get(id).tank,n);assert.equal(harvestTankCapacity(f.get(id)),96);
  assert.equal(f.coverage(f.get(id)).seeded,64-n);
  assert(f.unload(id).ok);assert.deepEqual(f.get(id).stockCrops,{corn:n});
 });
