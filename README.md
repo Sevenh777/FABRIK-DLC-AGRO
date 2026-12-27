@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.161
+# FABRIK Agro · LAB 0.1.162
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.162 — SET7 MTZ Q4
+
+[Dirigir no Sandbox de teste](./index.html?visita=q4) · [Ficha técnica e validação](MTZ-Q4-0.1.162.md)
+
+O novo trator de quatro esteiras custa R$ 6.200 na Carreira e está liberado no Sandbox. Ligue o motor e dê ré com o engate alto para acoplar o arado. A semeadeira e a adubadora têm vagas próprias. Na cabine, o painel mostra direção de marcha, velocidade, iluminação e posição do engate.
 
 ## LAB 0.1.161 — Graneleiro maior na SET7
 

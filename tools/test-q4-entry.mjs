@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {unlinkSync} from 'node:fs';
+import {entry,els,key,storage} from './sandbox-harness.mjs';
+try{
+ storage.set(key,'sandbox-anterior');
+ const original=storage.get(key);
+ location.search='?visita=q4';
+ const game=await import(entry.href+'?q4');
+ const v=game.campAux.q4;
+ assert.equal(game.mode,'q4');assert.equal(v.tool,null);
+ assert(v.fab.plow.parked&&v.fab.seed.parked&&v.fab.fertilizer.parked);
+ const drive=(n,...keys)=>{for(let i=0;i<n;i++)game.moveAux(1/60,new Set(keys));};
+ const start={...v.pose};
+ drive(150,'down');assert.equal(v.tool,'plow',v.fab.message());assert(Math.hypot(v.pose.x-start.x,v.pose.z-start.z)<.05);
+ assert.equal(v.fab.plow.root.parent,v.visual.socket);
+ assert(!game.campAux.medium.tool);
+ drive(2);els.get('auxTool').onclick();assert.equal(v.lights,1);
+ els.get('mediumWarning').onclick();assert(!v.warning);
+ els.get('implement').onclick();drive(50);assert(v.fab.working);
+ drive(32,'up');assert(v.visual.pods.every(p=>p.distance>0));
+ drive(20);game.save();
+ assert.equal(storage.get(key),original);
+ const again=await import(entry.href+'?q4-reload');
+ const q=again.campAux.q4;
+ assert.equal(q.tool,'plow');assert(q.down);assert.equal(q.fab.plow.root.parent,q.visual.socket);
+ els.get('implement').onclick();
+ for(let i=0;i<60;i++)again.moveAux(1/60,new Set());
+ els.get('fabHitch').onclick();assert(q.fab.busy);
+ for(let i=0;i<100;i++)again.moveAux(1/60,new Set());
+ assert(!q.tool&&q.fab.plow.parked);
+ const slot=again.garage.available('q4',()=>true);
+ assert(again.garage.park('q4',slot,p=>again.garageMove('q4',p)));
+ again.save();
+ const parked=await import(entry.href+'?q4-garage');location.search='';
+ assert(parked.garage.stored('q4'));assert.equal(parked.garage.slot('q4').id,slot.id);
+ assert.equal(storage.get(key),original);
+ console.log('Q4 · ré, engate, trabalho, iluminação, restauração e soltura.');
+}finally{unlinkSync(entry);}

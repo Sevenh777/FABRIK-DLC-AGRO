@@ -12,9 +12,9 @@ test('each vehicle has a unique bay, plane fits only apron, blocked/failing move
  assert.equal(g.available('plane',()=>false),null);
  const q=g.available('bike',()=>true);assert(!g.park('bike',q,()=>false));assert(!g.stored('bike'));
  const poses={};
- for(const id of GARAGE_IDS.filter(id=>id!=='backhoe')){const q=g.available(id,()=>true);assert(q);assert(g.park(id,q,p=>{poses[id]=p;return true;}));}
+ for(const id of GARAGE_IDS.slice(0,12)){const q=g.available(id,()=>true);assert(q);assert(g.park(id,q,p=>{poses[id]=p;return true;}));}
  assert.equal(new Set(g.snapshot().map(r=>r[1])).size,12);
- assert.equal(g.slot('plane').id,11);assert.equal(g.available('backhoe',()=>true),null);assert(g.retrieve('bike'));const extra=g.available('backhoe',()=>true);assert(extra);assert(g.park('backhoe',extra,p=>{poses.backhoe=p;return true;}));
+ assert.equal(g.slot('plane').id,11);assert.equal(g.available('q4',()=>true),null);assert(g.retrieve('tractor'));assert(g.park('q4',g.available('q4',()=>true),p=>{poses.q4=p;return true;}));assert.equal(g.available('backhoe',()=>true),null);assert(g.retrieve('bike'));const extra=g.available('backhoe',()=>true);assert(extra);assert(g.park('backhoe',extra,p=>{poses.backhoe=p;return true;}));
  const r=createGarage(site,JSON.parse(JSON.stringify(g.snapshot())));r.reconcile(k=>poses[k]);
  assert.equal(r.snapshot().length,12);assert(r.retrieve('plane'));assert(!r.retrieve('plane'));
  poses.backhoe={x:90,z:90};r.reconcile(k=>poses[k]);assert(!r.stored('backhoe'));r.releaseAll();assert.equal(r.snapshot().length,0);

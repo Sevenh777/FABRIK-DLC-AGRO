@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.161 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.162 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -549,4 +549,24 @@ try {
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');
+ {
+  const key=g.AGRO_SAVE_KEY,data=JSON.parse(storage.get(key));
+  data.campaign={...data.campaign,cash:6300,tractor:true,fleet:{medium:true}};
+  storage.set(key,JSON.stringify(data));
+  const shop=await import(entry.href+'?loja-q4');
+  if(!shop.walk)shop.startWalk();
+  assert(!shop.campAux.q4);
+  Object.assign(shop.walk,{x:shop.campSites.shop.x+1,z:shop.campSites.shop.z});
+  shop.campaignShop();click(/^Catálogo de veículos/);
+  const card=desc(els.get('panelBody')).find(n=>n.tag==='button'&&n.children.some(c=>c.textContent?.includes('MTZ Q4')));
+  assert(card&&!card.disabled);card.onclick();
+  assert.equal(shop.campaign.state().cash,100);
+  const q=shop.campAux.q4;
+  assert(q.fab.plow.parked&&q.fab.seed.parked&&q.fab.fertilizer.parked);
+  assert.notDeepEqual(q.fab.plow.parked,shop.campAux.medium.fab.plow.parked);
+  const reload=await import(entry.href+'?entrega-q4');
+  assert(reload.campaign.owns('q4'));assert.equal(reload.campaign.state().cash,100);
+  assert.deepEqual(reload.campAux.q4.fab.seed.parked,q.fab.seed.parked);
+  console.log('Q4 · compra pela concessionária, entrega junto ao FABSE7 e reabertura.');
+ }
 } finally {unlinkSync(entry);}

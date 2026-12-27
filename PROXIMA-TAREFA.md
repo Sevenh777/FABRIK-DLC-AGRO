@@ -3,6 +3,7 @@
 Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.162** — [SET7 MTZ Q4](MTZ-Q4-0.1.162.md) na Carreira e no Sandbox. [Testar as quatro esteiras e o engate](./index.html?visita=q4).
 - **LAB 0.1.161** — [Graneleiro da SET7](GRANELEIRO-0.1.161.md) com mínimo de 96 unidades na Carreira e no Sandbox.
 - **LAB 0.1.160** — [Plataforma de milho M8](PLATAFORMA-MILHO-0.1.160.md) da SET7 na Carreira e no Sandbox. [Testar com milho maduro](./index.html?visita=milho).
 - **LAB 0.1.159** traz a [plantadora velha de duas linhas](PLANTADORA-VELHA-0.1.159.md) do trator velho: o dosador emperra e deixa falhas.
