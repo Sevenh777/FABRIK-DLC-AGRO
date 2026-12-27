@@ -502,6 +502,27 @@ try{
  console.log('Campanha: compra única da colheitadeira, condução, corte pela plataforma, tubo, doca e save validados.');
  // Skip restores exactly the same spawn and does not grant the tools.
  const savedFarm=storage.get(campaignStorage);
+ {
+  const maize=JSON.parse(savedFarm);
+  const plot=maize.farm.plots.find(f=>f.id===p.id);
+  Object.assign(plot,{crop:'corn',cover:'2'.repeat(plot.area),plantedAt:maize.clock-1500,treated:null,fertilized:0,watered:null});
+  maize.combineHeader='corn';maize.lastManualCombine={...q,id:p.id};
+  storage.set(campaignStorage,JSON.stringify(maize));
+  const m8=await import(options.href+'?campaign-m8');
+  assert(m8.parkedManual.visual.root.getObjectByName('corn_platform'));
+  const pos=m8.lastManualCombine;
+  if(m8.mode!=='walk')els.get('walk').onclick();
+  m8.locateWalker(pos.x+1.35,pos.z);els.get('inspectWalk').onclick();assert.equal(m8.mode,'combine');
+  els.get('engineStart').onclick();m8.gameFrames(52);
+  for(const start of safe){
+   if(!m8.combineFieldSpace(plot,start.x,start.z,start.yaw))continue;
+   m8.positionCombineForTest(start);els.get('implement').onclick();
+   m8.combineFrames(34,'');m8.combineFrames(29,'up');
+   if(m8.farm.get(p.id).tank)break;
+  }
+  assert(m8.farm.get(p.id).tank>0);assert.equal(m8.farm.get(p.id).crop,'corn');
+  console.log('Carreira: M8 restaurada e corte de milho maduro no campo.');
+ }
  storage.set(campaignStorage,freshCamp);
  const skip=await import(options.href+'?campaign-skip');
  els.get('arrivalSkip').onclick();

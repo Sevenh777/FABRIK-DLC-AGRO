@@ -46,7 +46,7 @@ try{
   assert(!g.marketView.blocks(market.x+6.86,market.z-2,true));
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(!g.campAux.megaExcavator,'TITAN retirada do Sandbox');assert(g.campAux.bucketwheel,'GOLIATH disponível no Sandbox');assert(g.campAux.mineHauler,'MAMMOTH disponível no Sandbox');assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.158 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.159 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -543,7 +543,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01158']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01159']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -894,5 +894,34 @@ try{
   assert(!r.looseGrain);assert(r.drive.visual.root.getObjectByName('combine_platform'));
   r.save();assert.equal(JSON.parse(storage.get(key)).looseGrain,null);
   console.log('SET7, tubo progressivo, plataforma solta, save e engate frontal automático.');
+ }
+ {
+  const original=storage.get(key);
+  location.search='?visita=milho';
+  const m=await import(entry.href+'?m8');
+  const f=m.farm.list()[0];
+  assert.equal(m.mode,'combine');assert.equal(f.crop,'corn');assert.equal(m.farm.stage(f),'ripe');
+  assert(m.drive.visual.root.getObjectByName('corn_platform'));
+  els.get('engineStart').onclick();m.frames(48);
+  const controls=()=>{els.get('combineControls').onclick();return els.get('panelBody').children.flatMap(n=>n.children).filter(b=>b.onclick);};
+  const action=label=>controls().find(b=>b.textContent.startsWith(label));
+  const move=(n,keys=[])=>{for(let i=0;i<n;i++)m.moveDrive(1/60,keys);};
+  const release=()=>{const detach=action('Soltar plataforma');assert(!detach.disabled);detach.onclick();m.frames(45);assert(m.looseGrain);};
+  const back=()=>{move(30,['down']);move(18);};
+  const hook=()=>{for(let i=0;i<65&&m.looseGrain;i++)move(1,['up']);assert(!m.looseGrain);move(18);};
+  release();assert(action('Pedir plataforma de cereais').disabled);els.get('close').onclick();
+  back();const grain=action('Pedir plataforma de cereais');assert(!grain.disabled);grain.onclick();
+  assert(m.scene.getObjectByName('combine_platform'));hook();
+  els.get('implement').onclick();assert(!m.drive.d.down);
+  release();back();action('Pedir plataforma de milho').onclick();hook();
+  assert(m.drive.visual.root.getObjectByName('corn_platform'));
+  els.get('implement').onclick();move(42);assert(m.drive.visual.lowered);
+  move(62,['up']);assert(m.farm.get(f.id).tank>0);
+  m.save();assert.equal(storage.get(key),original);
+  const saved=JSON.parse(storage.get(m.AGRO_SAVE_KEY));assert.equal(saved.combineHeader,'corn');
+  const r=await import(entry.href+'?m8again');location.search='';
+  assert(r.drive.visual.root.getObjectByName('corn_platform'));
+  assert.equal(r.farm.get(f.id).tank,m.farm.get(f.id).tank);
+  console.log('SET7 M8: troca, engate, corte de milho, chave isolada e reabertura.');
  }
 }finally{unlinkSync(entry);}
