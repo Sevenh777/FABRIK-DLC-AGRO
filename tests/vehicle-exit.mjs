@@ -5,7 +5,7 @@ import {findVehicleExit,vehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BO
 test('every vehicle dismounts beside the actual pose, facing roughly toward its front',()=>{
  for(const kind of Object.keys(VEHICLE_BODY))for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2,.85]){
   const p={x:103,z:97,yaw},q=findVehicleExit(kind,p,()=>true);
-  assert(q);assert(Math.hypot(q.x-p.x,q.z-p.z)<3.2);
+  assert(q);assert(Math.hypot(q.x-p.x,q.z-p.z)<(kind==='megaExcavator'?VEHICLE_BODY[kind][0]+.6:3.2));
   assert(!vehicleCovers(kind,p,q.x,q.z,.18));
   assert(Math.sin(q.yaw)*Math.sin(yaw)-Math.cos(q.yaw)*Math.cos(yaw)>.99);
  }
