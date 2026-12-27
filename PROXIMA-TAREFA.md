@@ -1,9 +1,9 @@
 # FABRIK Agro — estado e próxima tarefa
 
-Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
+Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.156** — [Colheitadeira SET7 sem plataforma](COLHEITADEIRA-0.1.156.md) em avaliação na branch feat/colheitadeira-fabse7. As plataformas por cultura ficam para outra etapa.
+- **LAB 0.1.157** — [Plataforma removível da SET7](PLATAFORMA-CEREAIS-0.1.157.md) para trigo e canola em avaliação na branch feat/colheitadeira-fabse7. A colheita manual de milho aguarda uma plataforma própria.
 - **LAB 0.1.154** integra o [mercado e a estrada](MERCADO-0.1.154.md) na Carreira e no Sandbox.
 - **LAB 0.1.153** traz o [arado velho de três discos](ARADO-VELHO-0.1.153.md) do trator velho: faixa estreita e falhas quando o quadro pula.
 - **LAB 0.1.152** corrige faixas de terra residuais em escavações, com reavaliação de solo que ficou protegido por obstáculos temporários.

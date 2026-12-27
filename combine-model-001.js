@@ -12,7 +12,7 @@ const C={green:0x397837,leaf:0x528f43,edge:0x78a951,deep:0x224c2c,forest:0x18392
  grain:0xdab661,red:0xbb2820,grey:0x687575};
 export const COMBINE_EYE=Object.freeze([0,224*U,143*U]);
 
-export function createAgroCombine(scene,dock=null){
+export function createAgroCombine(scene,dock=null,headerFactory=null){
  const root=new T.Group(),shell=new T.Group(),steering=new T.Group(),arm=new T.Group();
  shell.scale.setScalar(U);root.add(shell);shell.name='SET7 S · chassis';
  root.name='agro_combine';set7Identity(root,'combine');scene.add(root);
@@ -218,20 +218,40 @@ export function createAgroCombine(scene,dock=null){
  L('green',[169,153,116],[169,153,151],3);
  D('red',181,129,154,5,27,8);D('steel',181,129,154,5.2,5,8);B('dark',181,145,154,6,4,8);
  // Integrated feederhouse, bare quick coupler and visible drive roller.
- panel(shell,'green',0,112,[[83,72],[88,118],[154,110],[222,101],[240,58],[211,51]]);
- for(const s of [-1,1]){
-  L('deep',[s*45,62,83],[s*45,39,149],7);
-  L('steel',[s*45,39,149],[s*45,60,215],5);
-  D('forest',s*58,67,217,11,7,10,0,PI/2);
-  D('metal',s*62,67,217,5,3,8,0,PI/2);
-  B('green',s*55,72,239,10,58,11,-.07);
-  B('gold',s*36,106,203,8,2,10,.135);
+ const lift=new T.Group(),coupler=new T.Group();
+ lift.name='feeder_lift';lift.position.set(0,90,83);
+ coupler.position.set(0,-90,-83);lift.add(coupler);shell.add(lift);
+ const header=headerFactory?.({box,cyl,beam,polygons,panel});
+ if(header)coupler.add(header.frame);
+ const raised=-.219;
+ lift.rotation.x=header?raised:0;
+ function park(q){
+  if(!header)return;
+  const f=header.frame;
+  if(q){
+   scene.add(f);f.scale.setScalar(U);
+   f.rotation.set(q.pitch||0,q.yaw,q.roll||0,'YXZ');
+   f.position.set(q.x,q.ground||0,q.z);
+   f.translateZ(-250*U);
+  }else{
+   coupler.add(f);f.scale.setScalar(1);f.position.set(0,0,0);f.rotation.set(0,0,0);
+  }
+  lift.rotation.x=0;
  }
- B('dark',0,72,242,100,38,6);
- B('leaf',0,97,241,116,8,9);B('deep',0,48,243,116,8,10);
- B('forest',0,48,149,99,13,13);
- D('metal',0,71,248,9,87,10,0,PI/2);
- for(const x of [-42,-16,16,42])D('black',x,71,248,10,3,8,0,PI/2);
+ panel(coupler,'green',0,112,[[83,72],[88,118],[154,110],[222,101],[240,58],[211,51]]);
+ for(const s of [-1,1]){
+  beam(coupler,'deep',[s*45,62,83],[s*45,39,149],7);
+  beam(coupler,'steel',[s*45,39,149],[s*45,60,215],5);
+  cyl(coupler,'forest',s*58,67,217,11,7,10,0,PI/2);
+  cyl(coupler,'metal',s*62,67,217,5,3,8,0,PI/2);
+  box(coupler,'green',s*55,72,239,10,58,11,-.07);
+  box(coupler,'gold',s*36,106,203,8,2,10,.135);
+ }
+ box(coupler,'dark',0,72,242,100,38,6);
+ box(coupler,'leaf',0,97,241,116,8,9);box(coupler,'deep',0,48,243,116,8,10);
+ box(coupler,'forest',0,48,149,99,13,13);
+ cyl(coupler,'metal',0,71,248,9,87,10,0,PI/2);
+ for(const x of [-42,-16,16,42])cyl(coupler,'black',x,71,248,10,3,8,0,PI/2);
  // Paired front tires share an axle. Only the rear knuckles steer.
  const wheels=[];
  for(const [i,w] of runningGear.entries()){
@@ -286,6 +306,9 @@ export function createAgroCombine(scene,dock=null){
  const bit=new T.Object3D();
  let time=0,last='',level=0,discharge=0,reach=335;
  sleeve.position.set(0,4,-reach);
+ const straw=header?new T.InstancedMesh(new T.BoxGeometry(.014,.011,.105),wheat,28):null;
+ let tail=0;
+ if(straw){straw.name='chopped_straw';straw.visible=false;straw.frustumCulled=false;root.add(straw);meshes.push(straw);}
  const pad=new T.Group();scene.add(pad);
  const signal=new T.Mesh(new T.RingGeometry(.42,.48,22).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xa1f07d}));
  box(pad,'grey',0,0,0,1,.035,1);
@@ -305,7 +328,7 @@ export function createAgroCombine(scene,dock=null){
  const badge=set7Sides(shell,{x:100*U,y:192*U,z:55*U,width:46*U,height:12*U});
  badge.geometry.scale(1/U,1/U,1/U);
  const body=bakeSet7Badge(meshes.find(m=>m.parent===shell&&m.material===shared),badge);
- function render({x,z,lightsOn=false,hazard=false,beacon=false,braking=false,speed=0,pipe=false,yaw=0,steer=0,travel=0,dt=.016,load=0,unloading=false,aimOnly=false,unloadTo=null,ground=0,pitch=0,roll=0,contacts}){
+ function render({x,z,down=false,working=false,cut=false,lightsOn=false,hazard=false,beacon=false,braking=false,speed=0,pipe=false,yaw=0,steer=0,travel=0,dt=.016,load=0,unloading=false,aimOnly=false,unloadTo=null,ground=0,pitch=0,roll=0,contacts}){
   root.position.set(x,ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
   const cp=Math.cos(pitch),cr=Math.cos(roll);
   for(let i=0;i<wheels.length;i++){
@@ -323,6 +346,22 @@ export function createAgroCombine(scene,dock=null){
   wheels[4].pivot.rotation.z=wheels[5].pivot.rotation.z=axle.rotation.z;
   steering.rotation.y=-steer*3.6;
   dt=T.MathUtils.clamp(dt,0,.1);time+=dt;
+  if(header){
+   const mounted=header.frame.parent===coupler;
+   const aim=mounted&&!down?raised:0;
+   lift.rotation.x+=T.MathUtils.clamp(aim-lift.rotation.x,-dt*.48,dt*.48);
+   if(working&&mounted&&down)header.rotate(dt,speed);
+   tail=cut&&mounted ? .42:Math.max(0,tail-dt);
+   straw.visible=tail>0;
+   if(straw.visible){
+    for(let i=0;i<straw.count;i++){
+     const t=(time*2.2+i/straw.count)%1;
+     bit.position.set(Math.sin(37*i)*(.29+.46*t),.39+.20*t-.56*t*t,-1.58-(.84+.21*Math.sin(i))*t);
+     bit.rotation.set(9*t,i,7*t);bit.updateMatrix();straw.setMatrixAt(i,bit.matrix);
+    }
+    straw.instanceMatrix.needsUpdate=true;
+   }
+  }
   const blink=hazard&&time%1<.5,flash=beacon&&time%.52<.23,reverse=speed<-.035;
   const signature=+lightsOn|blink<<1|flash<<2|reverse<<3|braking<<4;
   if(last!==signature){
@@ -362,9 +401,9 @@ export function createAgroCombine(scene,dock=null){
   grain.visible=level>0;grain.position.y=251+level*35;
   grain.scale.x=grain.scale.z=.94+.25*level;
  }
- return {root,render,get aligned(){return aligned;},setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on ? .08 : .42;},
+ return {root,render,park,get lowered(){return !!header&&header.frame.parent===coupler&&lift.rotation.x===0;},get aligned(){return aligned;},setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on ? .08 : .42;},
   stats:{batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.isInstancedMesh?m.count:1)*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)},
-  dispose(){flow.dispose();root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
+  dispose(){header?.frame.removeFromParent();straw?.dispose();flow.dispose();root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
 }
 // Choose the closest point to the centre that the swivel and sleeve can reach.
 export function dischargePoint(p,target){
