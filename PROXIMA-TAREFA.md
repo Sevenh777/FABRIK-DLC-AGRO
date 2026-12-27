@@ -3,6 +3,7 @@
 Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.159** traz a [plantadora velha de duas linhas](PLANTADORA-VELHA-0.1.159.md) do trator velho: o dosador emperra e deixa falhas.
 - **LAB 0.1.158** refina o MAMMOTH no Sandbox: caçamba de 10.000 parcelas, tampa articulada e acabamento com chanfros.
 - **LAB 0.1.157** — [Plataforma removível da SET7](PLATAFORMA-CEREAIS-0.1.157.md) para trigo e canola na Carreira e no Sandbox. A colheita manual de milho aguarda uma plataforma própria.
 - **LAB 0.1.155** acrescenta o MAMMOTH H-797 ao Sandbox, com coleta de solo deslocado e caçamba basculante.
@@ -31,10 +32,10 @@ Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Aguardar o teste do arado velho no celular. Depois, conforme pedido: outros implementos velhos (semeadeira, colheita) e o lugar do trator velho no tutorial.
+Aguardar o teste da plantadora velha no celular. Depois, conforme pedido: a colheita velha e o lugar do trator velho no tutorial.
 
 ## Trator velho — decisões do proprietário
-- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153; os demais (semear, colher) dependem de pedido.
+- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153 e plantadora velha na 0.1.159; a colheita depende de pedido.
 - No tutorial vem depois do trabalho manual: o jogador planta e colhe à mão e depois desbloqueia o trator.
 - Ideia a desenvolver: o trator fica numa garagem arruinada pelo tempo, como a cabana; uma cena mostra alguém que consegue consertá-lo. Exige um sistema de cenas. Não implementar sem pedido.
 - O trator pequeno da loja continua à venda pelo mesmo preço, como evolução do trator velho.

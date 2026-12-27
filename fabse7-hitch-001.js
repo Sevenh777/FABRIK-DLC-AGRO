@@ -5,6 +5,7 @@ import {UNIT} from './medium-fabse7-001.js?v=002';
 import {buildPlow} from './fabse7-plow-001.js?v=004';
 import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
 import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=001';
+import {buildOldSeeder,OLD_SEEDER} from './old-seeder-001.js?v=001';
 
 // CAD dimensions from the two lower eyes. +Z faces the tractor.
 const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;
@@ -14,7 +15,9 @@ const models={
  fertilizer:{build:buildFertilizer,label:'Adubadora',tip:AXLE,half:120,depth:128,width:120},
  seed:{build:buildSeeder,label:'Semeadeira',tip:DROP,half:Math.max(...ROWS),depth:90,width:73},
  // Só do trator velho: faixa estreita e o quadro pula de vez em quando, deixando falhas.
- oldPlow:{build:buildOldPlow,label:'Arado velho',work:'plow',hops:true,...OLD_PLOW}
+ oldPlow:{build:buildOldPlow,label:'Arado velho',work:'plow',hops:true,...OLD_PLOW},
+ // Só do trator velho: duas linhas, e o dosador de cada uma emperra de vez em quando.
+ oldSeed:{build:buildOldSeeder,label:'Plantadora velha',work:'seed',jams:true,...OLD_SEEDER}
 };
 export const FAB_KIT=Object.freeze(['plow','seed','fertilizer']);
 export function pinAt(p,angle=HIGH){
@@ -84,6 +87,8 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  const items=kit.map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
   cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
  const pick=id=>items.find(i=>i.id===id),plow=pick('plow'),seed=pick('seed'),fertilizer=pick('fertilizer');
+ const sows=item=>!!item&&(item.work??item.id)==='seed';
+ for(const item of items)if(item.jams)for(const row of item.rows){row.jam=0;row.jamIn=1+3*random();}
  let hop=0,hopIn=0;
  let bend=0,axle=null;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -121,7 +126,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  }
  function clear(item,pin,delivery=false){
   if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
-  if(delivery&&item.id!=='plow'&&item.id!=='oldPlow'){
+  if(delivery&&item.id!=='plow'&&!item.id.startsWith('old')){
    // Preserve the departure lane for the tractor with the plow fitted.
    for(const z of [75,120,165,210,255])for(const x of [-50,0,50]){
     const p=world(v.pose,x,z);
@@ -161,7 +166,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  function message(){
   if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
   if(mounted===fertilizer)return dry()?'Adubadora vazia · compre adubo no Mercado Agrícola':v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
-  if(mounted)return mounted.label+(v.down?(v.tool==='seed'?' baixada · avance para semear':' baixado · avance para arar'):(v.tool==='seed'?' levantada':' levantado'));
+  if(mounted)return mounted.label+(v.down?(sows(mounted)?' baixada · avance para semear':' baixado · avance para arar'):(sows(mounted)?' levantada':' levantado'));
   if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
   return items.map(direction).join(' • ');
  }
@@ -228,9 +233,14 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
    if(dry())fertilizer.mist.visible=false;
    return;
   }
-  if(mounted===seed){
+  // Dosador emperrado: a linha passa sem soltar semente por um ou dois segundos.
+  if(mounted.jams)for(const row of mounted.rows){
+   if(!lowered||!travel)continue;
+   if(row.jam>0)row.jam-=dt;else if((row.jamIn-=dt)<=0){row.jam=.8+1.2*random();row.jamIn=2+4*random();}
+  }
+  if(mounted.rows){
    const turn=travel?Math.atan2(Math.sin(delta),Math.cos(delta)):0;
-   seed.animate(dt,travel,lowered,height,unit,turn);return;
+   mounted.animate(dt,travel,lowered,height,unit,turn);return;
   }
   let target=0;const tool=mounted;
   if(lowered){
@@ -243,10 +253,11 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  }
  // One sample per physical boot. The farm owns validation, inventory and crop changes.
  function sow(work){
-  if(!lowered||mounted!==seed||!v.down||cycle)return;
+  if(!lowered||!sows(mounted)||!v.down||cycle)return;
   const pin=pinAt(v.pose,LOW);
-  for(const row of seed.rows){
-   const p=world(pin,row.x,-DROP),result=work(p.x,p.z);
+  for(const row of mounted.rows){
+   if(row.jam>0)continue;
+   const p=world(pin,row.x,-(mounted.drop??DROP)),result=work(p.x,p.z);
    if(result?.changed)row.feed=Math.min(Math.PI,row.feed+Math.PI/3);
    if(result?.needSeeds)break;
   }
@@ -271,7 +282,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  function attachedAt(x,z,pad=0){
   return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
   get cut(){return mounted?.cut;},get label(){return mounted?.label;},

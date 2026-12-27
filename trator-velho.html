@@ -29,6 +29,7 @@ button[aria-pressed="true"]{background:#c08a2a;border-color:#ffd27a;color:#1d1a1
  <button id="lights" aria-pressed="false">Faróis: desligados</button>
  <button id="hitch" aria-pressed="false">Baixar engate</button>
  <button id="plow" aria-pressed="false">Engatar arado velho</button>
+ <button id="seed" aria-pressed="false">Engatar plantadora velha</button>
  <button id="drive" aria-pressed="false">Andar</button>
  <button id="warning" aria-pressed="false">Pisca-alerta</button>
  <button id="night" aria-pressed="false">Noite</button>
@@ -38,6 +39,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createOldTractor,BASE} from './old-tractor-model-001.js?v=002';
 import {buildOldPlow} from './old-plow-001.js?v=001';
+import {buildOldSeeder} from './old-seeder-001.js?v=001';
 
 const view=document.getElementById('view'),el=id=>document.getElementById(id);
 const renderer=new T.WebGLRenderer({antialias:true});
@@ -72,11 +74,15 @@ const press=(id,on)=>el(id).setAttribute('aria-pressed',String(!!on));
 el('engine').onclick=()=>{ui.engine=!ui.engine;press('engine',ui.engine);};
 el('lights').onclick=()=>{ui.lights=(ui.lights+1)%3;press('lights',ui.lights>0);el('lights').textContent='Faróis: '+['desligados','ligados','e luz de trabalho'][ui.lights];};
 el('hitch').onclick=()=>{ui.down=!ui.down;press('hitch',ui.down);el('hitch').textContent=ui.down?'Levantar engate':'Baixar engate';};
-el('plow').onclick=()=>{
+// Um implemento por vez no engate: o arado ou a plantadora.
+const tools={plow:{build:buildOldPlow,name:'arado velho'},seed:{build:buildOldSeeder,name:'plantadora velha'}};
+function fit(id){
+ const was=ui.plow?.id;
  if(ui.plow){ui.plow.root.removeFromParent();ui.plow.dispose();ui.plow=null;tractor.setAttached(false);}
- else{ui.plow=buildOldPlow();tractor.socket.add(ui.plow.root);ui.plow.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});tractor.setAttached(true);}
- press('plow',ui.plow);el('plow').textContent=ui.plow?'Soltar arado velho':'Engatar arado velho';
-};
+ if(was!==id){ui.plow={id,...tools[id].build()};tractor.socket.add(ui.plow.root);ui.plow.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});tractor.setAttached(true);}
+ for(const k in tools){press(k,ui.plow?.id===k);el(k).textContent=(ui.plow?.id===k?'Soltar ':'Engatar ')+tools[k].name;}
+}
+el('plow').onclick=()=>fit('plow');el('seed').onclick=()=>fit('seed');
 el('drive').onclick=()=>{ui.drive=!ui.drive;if(ui.drive&&!ui.engine)el('engine').onclick();press('drive',ui.drive);};
 el('warning').onclick=()=>{ui.warning=!ui.warning;press('warning',ui.warning);};
 el('night').onclick=()=>{
@@ -106,6 +112,7 @@ function update(dt){
  const pull=ui.drive&&ui.engine?(pose.speed<target-.05?.95:.62):0;
  tractor.render({x:pose.x,z:pose.z,yaw:pose.yaw,dt,steer:pose.steer,speed:pose.speed,travel:ds,occupied:true,engine:ui.engine,
   throttle:pull,braking:pose.speed<before-1e-4&&!ui.drive,lights:ui.lights,warning:ui.warning,down:ui.down});
+ ui.plow?.animate?.(dt,ds,ui.down&&tractor.lift.rotation.x<-.46,()=>0,.014*1.03);
  // A câmera acompanha o trator sem tirar o controle do usuário.
  focus.set(pose.x+.35*Math.sin(pose.yaw),.72,pose.z+.35*Math.cos(pose.yaw)).sub(orbit.target);
  orbit.target.add(focus);camera.position.add(focus);

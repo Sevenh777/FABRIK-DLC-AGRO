@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.158 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.159 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -164,7 +164,7 @@ try {
   els.get('engineStart').onclick();Math.random=chance;for(let i=0;i<40;i++)g.moveAux(1/30,new Set());assert(t.engine,'religa e não falha duas vezes seguidas');
   g.toggleAux();assert(t.down);assert.match(els.get('operationInfo').textContent,/Levante o engate/);g.toggleAux();
   // Arado velho: estacionado atrás do trator; ré com os pinos alinhados engata.
-  assert(t.fab&&t.fab.items.length===1&&t.fab.items[0].id==='oldPlow'&&t.fab.items[0].parked,'arado velho estacionado');assert(!t.tool);
+  assert(t.fab&&t.fab.items.map(i=>i.id).join()==='oldPlow,oldSeed'&&t.fab.items.every(i=>i.parked),'arado e plantadora velhos estacionados');assert(!t.tool);
   for(let i=0;i<40;i++)g.moveAux(1/30,new Set());
   for(let i=0;i<400&&!t.tool;i++)g.moveAux(1/30,new Set(t.fab.busy?[]:['down']));
   for(let i=0;i<90&&t.fab.busy;i++)g.moveAux(1/30,new Set());

@@ -75,7 +75,7 @@ import {growTime,keepGrowth,GROWTH_PACE,FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cr
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=005';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
-import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=004';
+import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=005';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
 import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE} from './old-tractor-model-001.js?v=002';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
@@ -437,8 +437,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01158',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01158',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01159',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01159',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1238,8 +1238,8 @@ function parkOldTractor(previous){
  if(!pos)return false;
  const v=campAux.old={id:'old',spec:OLD_TRACTOR,pose:pos,visual:createOldTractor(scene,OLD_TRACTOR.scale),tool:null,down:false,controller:null,warning:false,lights:0};
  v.visual.root.name=OLD_TRACTOR.name;
- // O arado velho fica estacionado atrás do trator.
- mountFabHitch(v,previous,['oldPlow']);return true;
+ // O arado e a plantadora velhos ficam estacionados atrás do trator.
+ mountFabHitch(v,previous,['oldPlow','oldSeed']);return true;
 }
 function parkWideTractor(id,anchor,previous){
  if(id!=='medium'&&id!=='tracked')return false;
@@ -2193,7 +2193,7 @@ async function startAux(id){
     }
     if(!v.tool||v.tool==='fertilizer'||!v.down||travel<=0||v.fab&&!v.fab.working)return;
     const dx=Math.sin(p.yaw),dz=Math.cos(p.yaw);
-    if(v.fab&&v.tool==='seed'){
+    if(v.fab?.work==='seed'){
      v.fab.sow((x,z)=>{
       const cut={offset:0,halfWidth:0,single:true};
       if(isSandbox){
@@ -5907,7 +5907,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01158';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01159';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6395,7 +6395,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.158 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.159 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6417,7 +6417,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.158 · SANDBOX':'LAB 0.1.158 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.159 · SANDBOX':'LAB 0.1.159 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

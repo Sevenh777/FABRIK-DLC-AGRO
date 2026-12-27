@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.158
+# FABRIK Agro · LAB 0.1.159
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.159 — Plantadora velha do trator velho
+
+Na Carreira, uma plantadora velha de duas linhas, com caixas de semente de chapa carcomida, fica estacionada perto do trator velho, junto do arado velho. Engata do mesmo jeito: levante o engate e dê ré com os pinos alinhados. Ela planta duas fileiras por passada, contra três da semeadeira do FABSE7, e o dosador de cada linha emperra de vez em quando, deixando falhas que pedem uma segunda passada. Gasta as sementes compradas no Mercado Agrícola. Veja o [relatório](PLANTADORA-VELHA-0.1.159.md).
 
 ## LAB 0.1.158 — MAMMOTH: caçamba fechada e acabamento
 
