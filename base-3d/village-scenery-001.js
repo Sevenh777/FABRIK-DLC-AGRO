@@ -34,6 +34,19 @@ export function createVillageScenery(scene){
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
   const m=new T.SpriteMaterial({map:tex,depthWrite:false}),label=new T.Sprite(m);label.scale.set(4.4,.96,1);return label;
  }
+ function rebuildRoads(core){
+  for(const m of [...root.children])if(m.userData.terrain){
+   root.remove(m);m.geometry.dispose();
+  }
+  for(const c of buildRoadSurface(core)){
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(c.points,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(c.colors.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));
+   g.setIndex(c.tri);g.computeVertexNormals();g.computeBoundingSphere();
+   const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
+  }
+ }
  function sync(core){
   syncFerrum(core);
   if(current===core)return;
@@ -44,14 +57,7 @@ export function createVillageScenery(scene){
   root.clear();
   const plan=core.publicRoads;if(!plan)return;
   const color=new T.Color(),pose=new T.Object3D();
-  for(const c of buildRoadSurface(core)){
-   const g=new T.BufferGeometry();
-   g.setAttribute('position',new T.Float32BufferAttribute(c.points,3));
-   g.setAttribute('color',new T.Float32BufferAttribute(c.colors.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),3));
-   g.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));
-   g.setIndex(c.tri);g.computeVertexNormals();g.computeBoundingSphere();
-   const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
-  }
+  rebuildRoads(core);
   for(const p of plan.sites){
    if(p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
@@ -91,7 +97,7 @@ export function createVillageScenery(scene){
    if(label){label.position.set(x,p.build?3.22:2.35,z+(p.build?2:-1.8));root.add(label);}
   }
  }
- return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
+ return {sync,rebuildRoads,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
   blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||false,
   update:(camera,frustum,frame)=>{if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
 }

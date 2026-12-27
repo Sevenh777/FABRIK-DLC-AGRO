@@ -31,7 +31,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
 assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {syncAux,keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {marketView,syncAux,keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.153 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.154 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -75,6 +75,39 @@ try {
  assert.equal(g.campHomeVisual.getObjectByName('Sementes de trigo').visible,false);
  assert.equal(g.campArrival,'farm');
  g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Saia da cabana/,'o marcador leva à porta, não através da parede');
+ {
+  const m=g.marketView, {x,z}=m.root.position;
+  assert(Math.hypot(x-g.campHome.x,z-g.campHome.z)>147);
+  const {haulRoadGuide,canHaulAt}=await import('../truck-haul-001.js');
+  const path=haulRoadGuide(g.world,g.campSites.mill,g.campSites.market);
+  const junction=path.findIndex(q=>q.x===38&&q.z===33);
+  assert(junction>0&&path.length>140,'rede contínua desde a moenda');
+  assert.deepEqual(path.slice(junction,junction+4),[38,37,36,35].map(x=>({x,z:33})));
+  assert(!g.world.publicRoads.mask[g.world.idx(38,29)],'sem sobra do antigo ramal');
+  const road=g.scene.getObjectByName('village_roads');
+  assert(road.children.some(m=>m.userData.terrain&&m.geometry.boundingSphere.center.x<24&&m.geometry.boundingSphere.center.z<24));
+  assert(!g.scene.getObjectByName('Estrada da cooperativa'));
+  const surfaces=road.children.filter(m=>m.userData.terrain);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(let u=34;u<40;u+=.25){
+   ray.ray.origin.set(u,1,33);
+   assert(ray.intersectObjects(surfaces,false).length,'piso contínuo na junção '+u);
+  }
+  for(const q of path.slice(junction)){
+   assert(g.world.publicRoads.mask[g.world.idx(q.x,q.z)],JSON.stringify(q));
+   assert(g.pedestrianClear(q.x,q.z),'livre para caminhar');
+   assert(canHaulAt(g.world,q.x,q.z,0)&&canHaulAt(g.world,q.x,q.z,Math.PI/2),'caminhão '+JSON.stringify(q));
+  }
+  Object.assign(g.walk,{x,z:z+1.68,yaw:0,pitch:0});
+  for(let i=0;i<38;i++)g.moveWalk(1/30,new Set(['up']));
+  assert(g.walk.z<z-1.85&&g.walk.z>z-2.25,'entra até o balcão');
+  assert(!g.canWalk(x+2,z)&&!g.canWalk(x,z-2.67));
+  assert(g.canWalk(x+1.02,z-1.44)&&g.canWalk(x-2.79,z-1.44));
+  assert(!g.farm.check({x:Math.round(x),z:Math.round(z-2),width:1,depth:1}).ok);
+  g.inspectAhead();assert.equal(els.get('panelTitle').textContent,'Mercado Agrícola');els.get('close').onclick();
+  for(let i=0;i<36;i++)g.moveWalk(1/30,new Set(['down']));
+  assert(g.walk.z>z+1.4,'retorna ao pátio');
+ }
  const p=g.farm.get(g.starterId);
  move({x:p.x-1,z:p.z});g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Prepare a terra/);
  for(let n=0;n<2;n++){
@@ -105,7 +138,7 @@ try {
  els.get('panel').close();
  const site=g.scene.getObjectByName('povoado_antigo').position;for(const name of ['ether_project_office_ruins','eter_sign','eter_lab_entrance'])assert(!g.scene.getObjectByName(name),name);assert(!g.world.protectedCells.has(g.world.idx(89,89)),'terreno da placa liberado');
  assert(g.pedestrianClear(95,103)&&g.pedestrianClear(93,103),'sem parede invisível onde ficava a placa');
- assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[104,101,109,112],'arranjo inicial preservado');
+ assert.deepEqual([g.campSites.market.x,g.campSites.market.z,Math.round(g.campHome.x),Math.round(g.campHome.z)],[4,12,109,112],'mercado afastado, cabana preservada');
  const back={x:g.walk.x,z:g.walk.z};
  move({x:site.x+1.4,z:site.z-6});g.frames(4);assert(els.get('readNote').hidden);
  move({x:site.x+3.5,z:site.z-11.4});g.frames(4);assert(!els.get('readNote').hidden);els.get('readNote').onclick();
@@ -496,6 +529,23 @@ try {
  }
 
 
+ {
+  const key=g.AGRO_SAVE_KEY,prior=JSON.parse(storage.get(key));
+  prior.campSites.market={x:104,z:101};
+  storage.set(key,JSON.stringify(prior));
+  const moved=await import(entry.href+'?cooperativa-estrada');
+  assert.deepEqual(moved.campSites.market,{x:4,z:12});
+  assert.equal(moved.marketView.root.position.z,9);
+  assert.deepEqual(moved.campHome,prior.campHome);
+  moved.save();assert.deepEqual(JSON.parse(storage.get(key)).campSites.market,moved.campSites.market);
+  const plot=prior.farm.plots[0];
+  plot.x=15;plot.z=22;
+  storage.set(key,JSON.stringify(prior));
+  const occupied=await import(entry.href+'?acesso-ocupado');
+  assert.deepEqual(occupied.campSites.market,prior.campSites.market);
+  assert.equal(occupied.farm.get(plot.id).x,15);
+  console.log('Mercado na estrada e preservação da lavoura no acesso antigo.');
+ }
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');

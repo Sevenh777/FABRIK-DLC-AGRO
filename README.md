@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.153
+# FABRIK Agro · LAB 0.1.154
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.154 — Mercado Agrícola
+
+A cooperativa no noroeste tem interior visitável e acesso pela estrada de terra nos dois modos. [Visitar no Sandbox](./index.html?visita=mercado). A Carreira mantém os serviços de compra e entrega. Consulte o [relatório](MERCADO-0.1.154.md).
 
 ## LAB 0.1.153 — Arado velho do trator velho
 

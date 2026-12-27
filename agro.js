@@ -49,7 +49,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=024';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=025';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=020';
 import {makeGranularView} from './granular-visual-001.js?v=004';
@@ -114,6 +114,7 @@ import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBloc
 import {createLands} from './campaign-lands-001.js?v=001';
 import {createLandsVisual} from './campaign-lands-visual-001.js?v=001';
 import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=006';
+import {marketSite,buildMarket,marketRoad,roadsideMarket,roadside,driveway} from './market-001.js?v=004';
 import {addCampaignCounter,addCampaignWell,makeHandTools,addCampaignPress} from './campaign-visual-001.js?v=004';
 
 let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNotice='',exitNoticeUntil=0;
@@ -227,6 +228,41 @@ const hasVehicleView=()=>isTractor()||isCombine()||isTruck()||isCompact()||isRap
 const woodGroups=[];
 let flourContract,shopOrders=null,orderNote='';
 const orderButton=el('flourOrder');
+let marketView=null;
+function placeMarket(point,saved){
+ const p=marketSite(point,isCampaign);
+ const extension=roadside(point)?marketRoad(world,(i,x,z)=>farm.contains(i)||logistics.exists(i)||
+  world.land[i]!=null||world.waterAt(i)||world.agroSolids.has(i)||world.publicRoads.buildings[i]||
+  env.agricultureBlocked(i,x,z)||Math.abs(earth.height(x,z))>.16||sandboxRoads?.strength(x,z)>.12||
+  (riverTrial?.depth(x,z)??0)>.055):null;
+ if(roadside(point)&&!extension)return false;
+ // Existing player structures take precedence over the larger shop.
+ for(let z=Math.ceil(p.z-9.3);z<=p.z+(p.road??p.apron)+.45;z++)for(let x=Math.ceil(p.x-4.42);x<=p.x+8.45;x++){
+  if(z>p.z+p.apron+.45&&!driveway(p,x,z,.45))continue;
+  const i=world.idx(x,z);
+  if(i<0||farm.contains(i)||logistics.exists(i)||world.agroSolids.has(i)||world.land[i]!=null||
+   world.publicRoads.buildings[i]||world.waterAt(i)||env.agricultureBlocked(i,x,z)||
+   Math.abs(earth.height(x,z))>.16||sandboxRoads?.strength(x,z)>.12||
+   campHome&&houseBlocks(campHome,x,z,true))return false;
+ }
+ if(saved&&(!saved.marketHall||p.road&&!roadside(saved.campSites?.market??{}))&&[...Object.values(saved.fleetPos??{}),saved.haul?.pose,saved.lastManualCombine,
+  saved.compact?.pose,saved.raptor,saved.millTrial?.mill,saved.airplane,saved.fleetPos?.medium?.fertilizer,
+  saved.fleetPos?.medium?.seed,saved.fleetPos?.medium?.plow]
+  .some(q=>q&&q.x>p.x-4.5&&q.x<p.x+6&&q.z>p.z-9&&q.z<p.z+1.45))return false;
+ if(extension){
+  const area={x:0,z:0,width:42,depth:36};
+  const apron=extension.connect();
+  env.refreshPublicRoads(area,apron);
+  env.refreshAgriculture(area);
+ }
+ marketView=buildMarket(scene,p);
+ if(extension){
+  const yard=marketView.yard;
+  marketView.yard=(x,z,r=0)=>yard(x,z,r)||extension.tiles.has(world.idx(Math.round(x),Math.round(z)));
+ }
+ env.refreshAgriculture({x:p.x-6,z:p.z-11,width:16,depth:p.road?23:19});
+ return true;
+}
 let millTrial,trialStops=[],trialFocus=null,millView=null,millRunning=false,millDemolitionId=null;
 let mudPatches=[],sandboxMudVisuals=new Map(),truckTraction,compactTraction,bigTraction,truckMud=null,compactMud=null;
 let haul=null,truckMesh=null,truckDrive=null,truckNotice='',truckNoticeTime=0,truckPulse=0,truckGuide=[],truckGuidePoint=null;
@@ -278,7 +314,7 @@ function loadProgress(){
 }
 function snapshotProgress(){
  const p=tractorDrive?.pose??tractorPose;
- return JSON.stringify({version:1,run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),garage:garageSite?{site:garageSite,stored:garage?.snapshot()??[],transit:garageTransit}:null,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot()}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+ return JSON.stringify({version:1,run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),garage:garageSite?{site:garageSite,stored:garage?.snapshot()??[],transit:garageTransit}:null,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot()}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 // Devolve se a partida ficou mesmo gravada.
@@ -352,8 +388,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01153',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01153',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01154',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01154',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -555,7 +591,7 @@ function careerAction(){
  if(careerHint.stage==='grow'){campaignGuide();return;}
  inspectAhead();
 }
-const campNear=(point,r=2.2)=>!!(walk&&point&&Math.hypot(walk.x-point.x,walk.z-point.z)<=r);
+const campNear=(point,r=2.2)=>!!(walk&&point&&(Math.hypot(walk.x-point.x,walk.z-point.z)<=r||point===campSites?.market&&marketView?.service(walk.x,walk.z)));
 const campLessons={
   createField:['field','Demarque um campo','Escolha dois cantos de um terreno livre e confirme a nova área.'],
   seeds:['market','Compre sementes','Vá ao Mercado Agrícola e toque em Comprar sementes. Cada semente planta uma célula.'],
@@ -1173,6 +1209,7 @@ function parkWideTractor(id,anchor,previous){
 // The pedestrian collision mask includes the whole trunk and remains in
 // force for walking/light vehicles. Heavy equipment uses physical support.
 function heavyPointClear(kind,x,z,r=.16,allowStanding=false){
+ if(marketView?.blocks(x,z,true))return false;
  if(!isSandbox||!heavyGround)return canWalk(x,z);
  const i=world.idx(Math.round(x),Math.round(z));
  if(i<0||garageAlive()&&garageModel?.blocks(x,z)||baseAgroBlock(i)||campHome&&houseBlocks(campHome,x,z)||
@@ -2534,6 +2571,7 @@ function setupHoliday(saved){
 // Same catalogue and direction convention as FABRIK 3D, with Agro-native saves.
 // Pedras, grama e arbustos não impedem a obra: somem sob a estrutura.
 function structureCovers(x,z,r=0){
+ if(marketView?.yard(x,z,r))return true;
  if(garageSite&&!garageDestroyed&&garageContains(garageSite,x,z,r))return true;
  const mill=isCampaign?null:millTrial?.state().mill;
  if(!logistics?.owners.size&&!mill)return false;
@@ -2583,6 +2621,7 @@ function buyLand(){
 const SPRINKLER_TICKS=5;
 const logisticsFree=i=>!logisticsBlock(i);
 function logisticsBlock(i){
+ if(i>=0&&marketView){const q=world.coords(i);if(marketView.yard(q.x,q.z,.49))return 'Área do Mercado Agrícola.';}
  if(i<0)return 'Fora do mapa.';
  if(farm.contains(i))return 'Há uma plantação aqui.';
  if(world.waterAt(i))return 'Há água aqui.';
@@ -2822,6 +2861,7 @@ function roadBuildAllowed(x,z){
  return [[-.5,-.5],[-.5,.5],[.5,-.5],[.5,.5]].every(([a,b])=>Math.abs(earth.height(x+a,z+b)-h)<.32);
 }
 function worksBlocked(i,x,z){
+ if(marketView?.yard(x,z,.5))return 'Área do Mercado Agrícola.';
  if(garageAlive()&&garageModel?.blocks(x,z))return 'Remova a estrutura da garagem antes de trabalhar.';
  if(isSandbox){
   if(i<0||env?.agricultureBlocked(i,x,z)||world.agroSolids.has(i)||sandboxTrees?.blocks(x,z,.5,env?.treePresent,false))return 'Remova o obstáculo físico antes de trabalhar.';
@@ -2841,6 +2881,7 @@ function worksBlocked(i,x,z){
  return null;
 }
 function riverTrialBlocked(i,x,z,placed=true){
+ if(marketView?.yard(x,z,.5))return true;
  if(isSandbox)return i<0||!!(env?.agricultureBlocked(i,x,z)||world.agroSolids.has(i));
  return i<0||!!(world.publicRoads.mask[i]||world.publicRoads.buildings[i]||world.protectedCells.has(i)||
   world.grid[i]||world.land[i]!=null||baseAgroBlock(i)||env.agricultureBlocked(i,x,z)||
@@ -3517,14 +3558,15 @@ function startWalk(spawnPose=null){
  enter('walk',isCampaign?'Campanha · A pé':'Exploração a pé');uiText(el('operationInfo'),'Analógico para andar · Arraste a visão para olhar');applyWalkCamera();if(isCampaign)campaignWalkStatus();else if(isSandbox)syncSandboxHand();updateBoardButton();
 }
 function canWalk(x,z){
+ if(marketView?.blocks(x,z))return false;
  if(garageAlive()&&garageModel?.blocks(x,z))return false;
  if(sandboxTrees?.blocks(x,z,.18,env.treePresent)||env?.movedStoneObstacles(x,z,.18).some(q=>Math.hypot(x-q.a.x,z-q.a.z)<q.radius+.12))return false;
  const i=world.idx(Math.round(x),Math.round(z));
- if(i<0||(!isSandbox&&(world.grid[i]||world.publicRoads.buildings[i]))||(campHome?world.agroSolids.has(i):baseAgroBlock(i))||env.blocksCamera(x,z)||campHome&&houseBlocks(campHome,x,z))return false;
+ if(i<0||(!isSandbox&&(world.grid[i]||world.publicRoads.buildings[i]))||(campHome||isSandbox?world.agroSolids.has(i):baseAgroBlock(i))||env.blocksCamera(x,z)||campHome&&houseBlocks(campHome,x,z))return false;
  return ((isSandbox||!world.waterAt(i))&&(riverTrial?.depth(x,z)??0)<.38)||(!isSandbox&&!!world.publicRoads.mask[i]);
 }
 function applyWalkCamera(){
- const {x,z,yaw,pitch}=walk,y=.92+(earth?.height(x,z)??0)+(campHome?houseFloor(campHome,x,z):0);
+ const {x,z,yaw,pitch}=walk,y=.92+(earth?.height(x,z)??0)+(campHome?houseFloor(campHome,x,z):0)+(marketView?.floor(x,z)??0);
  camera.position.set(x,y,z);
  walkLook.set(x+Math.sin(yaw)*Math.cos(pitch),y+Math.sin(pitch),z-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(walkLook);
 }
@@ -3540,7 +3582,7 @@ function moveWalk(dt,dirs){
   campaignHand();handMotion=Math.max(0,handMotion-dt);
   handTools?.use(handMotion?handShown:handActive?handTask(farm.get(starterId)):null,handShown==='water'?Math.min(1,handMotion*6):Math.sin(handMotion/.25*Math.PI));
   campRefresh-=dt;if(campRefresh<=0){campRefresh=.12;campaignWalkStatus();}}
- if(isSandbox){sandboxHand();handMotion=Math.max(0,handMotion-dt);handTools?.use(handMotion?handShown:handActive?sandboxHandMode:null,Math.sin(handMotion/.25*Math.PI));}
+ if(isSandbox){uiText(el('inspectWalk'),marketView?.service(walk.x,walk.z)?'Abrir loja agrícola':'Inspecionar');sandboxHand();handMotion=Math.max(0,handMotion-dt);handTools?.use(handMotion?handShown:handActive?sandboxHandMode:null,Math.sin(handMotion/.25*Math.PI));}
 
 }
 // Objetos com texto nas ruínas: de perto, surge o botão Ler. Sem aviso, registro nem marcador.
@@ -3583,6 +3625,7 @@ function inspectAhead(){
   const field=farm.at(Math.round(walk.x),Math.round(walk.z));if(field){campaignField(field.id);return;}
   campaignGuide();return;
  }
+ if(isSandbox&&marketView?.service(walk.x,walk.z)){showTrial('shop');return;}
  const vehicle=campWalkVehicle();
  if(vehicle){campStart(vehicle);return;}
  camera.getWorldDirection(walkAim);
@@ -3671,6 +3714,7 @@ function towSource(){
   tractorDrive?{id:'tractor',pose:tractorDrive.pose,offset:-1.05}:null;
 }
 function towClear(x,z,obstacles){
+ if(marketView?.blocks(x,z,true))return false;
  const i=world.idx(Math.round(x),Math.round(z));
  if(i<0||x<.25||z<.25||x>world.W-1.25||z>world.H-1.25||env.blocksCamera(x,z)||demolition?.blocks(x,z,.16)||(riverTrial?.depth(x,z)??0)>.6)return false;
  return !obstacles.some(t=>t.contains(x,z));
@@ -4455,7 +4499,7 @@ function updatePlane(dt){
 function trialPointAt(x,z,range){
  const mill=millTrial?.state().mill;
  if(mill&&Math.hypot(x-mill.x,z-mill.z)<=range)return {...mill,kind:'mill'};
- return trialStops.find(p=>Math.hypot(x-p.x,z-p.z)<=range);
+ return trialStops.find(p=>Math.hypot(x-p.x,z-p.z)<=range||p.kind==='shop'&&marketView?.service(x,z));
 }
 function locateTrial(kind){
  const point=trialStops.find(p=>p.kind===kind);
@@ -5690,7 +5734,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01153';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01154';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5745,6 +5789,7 @@ function drawFrame(now,dt){
  else if(walk||tractorCam?.first)focus.copy(camera.position);
  else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}
  else focus.copy(orbit.target);
+ marketView?.update(camera.position,walk,dt);
  holidayVisual?.update(dt,focus);
  env.update(walk||tractorCam?.first?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
  logisticsView?.update(Math.min(1,timeCarry/.4),dt,spraying);
@@ -5839,7 +5884,7 @@ async function boot(){
  const ambient=new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5);scene.add(ambient);
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
  weather=createWeather(saveLocked?null:saveData?.weather);
- weatherView=createWeatherView(scene,sun,ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)));
+ weatherView=createWeatherView(scene,sun,ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)||y<2.6&&marketView?.service(x,z)));
  if(isSandbox){snowView=createSnowView(scene);snowActive=christmasSnow();setSeasonalSnowCover(snowActive?.32:0);}else setSeasonalSnowCover(0);
  const floor=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshBasicMaterial()),grid=new T.GridHelper(192,192);
  floor.rotation.x=-Math.PI/2;grid.position.set(95.5,.014,95.5);scene.add(floor,grid);
@@ -5851,7 +5896,7 @@ async function boot(){
  if(isSandbox)heavyGround=makeHeavyGround(earth.height,(x,z,r)=>[...sandboxTrees.wheelObstacles(x,z,r),...(env?.movedStoneObstacles(x,z,r)??[])],(x,z,r)=>demolition.rubbleObstacles(x,z,r));
  env=createEnvironment(scene,floor,grid,{movedStones:saveLocked?[]:saveData?.movedStones,vortexCleared:isSandbox&&!saveLocked?saveData?.vortexCleared:[],sandboxBed,sandboxTrees,demolition,fineTerrain:isSandbox,treeHeight:earth.height,coverCleared:earth.vegetationCleared,onTreesExpired:ids=>{if(towing.cable?.target.id.startsWith('log:')&&ids.includes(Number(towing.cable.target.id.slice(4))))releaseTow();save();},sandboxRoadPaint:isSandbox?(x,z)=>Math.max(sandboxRoads.paint(x,z),sandboxSurfaces.paint(x,z),circuitAt(raptorCircuit,x,z).track&&!earth.hasGround(x,z)? .78:0):null,footprintClears:structureCovers,villageTaken:(...q)=>!saveLocked&&!!saveData&&oldVillageTaken(saveData,...q),villageSaved:saveLocked?null:saveData?.oldVillage,agricultureClears:(w,i)=>{
   if(farm?.contains(i)||logistics?.exists(i))return true;
-  const {x,z}=w.coords(i);if(garageSite&&!garageDestroyed&&garageContains(garageSite,x,z))return true;
+  const {x,z}=w.coords(i);if(marketView?.yard(x,z,.32))return true;if(garageSite&&!garageDestroyed&&garageContains(garageSite,x,z))return true;
   if(sandboxRoads?.strength(x,z)>.12)return true;
   if(isSandbox&&x>=map.starter.x&&x<map.starter.x+map.starter.width&&z>=map.starter.z&&z<map.starter.z+map.starter.depth)return true;
   if(campHome){const p=worldPoint(campHome,x,z);if(p.x>=-5&&p.x<=2&&p.z>=-2&&p.z<=4)return true;}
@@ -5869,6 +5914,7 @@ async function boot(){
  else addRoadMud(scene,mudPatches);
  truckTraction=createMudTraction(mudPatches,'truck');
  farm=createAgriculture(world,{freeform:isSandbox,watering:isCampaign,seeds:isCampaign?{left:crop=>campaign.seedStock(crop),use:(crop,n)=>campaign.takeSeeds(crop,n)}:null,fertilizer:isCampaign?{left:()=>campaign.fertilizerStock(),use:n=>campaign.takeFertilizer(n)}:null,yieldQuarter:isWaterMap?(p,j)=>irrigation?.yieldQuarter(p,j)??4:null,protectedCell:(i,loading)=>{const {x,z}=world.coords(i);
+ if(!loading&&marketView?.yard(x,z,.49))return true;
  if(!isSandbox&&!loading&&garageAlive()&&garageContains(garageSite,x,z))return true;
  if(isSandbox)return !loading&&(env.agricultureBlocked(i,x,z)||world.agroSolids.has(i)||sandboxTrees.blocks(x,z,.36,env.treePresent)||(riverTrial?.depth(x,z)??0)>.055);
  return world.protectedCells.has(i)||(!loading&&((isCampaign&&campSites&&walkingVehicleBlocked(x,z))||(!isSandbox&&circuitAt(raptorCircuit,x,z).track)||(compactYard&&Math.hypot(x-compactYard.x,z-compactYard.z)<3.35)||(largeYard&&Math.hypot(x-largeYard.x,z-largeYard.z)<3.35)||(raptorYard&&Math.hypot(x-raptorYard.x,z-raptorYard.z)<2.7)||raptorTrail?.rocks.some(r=>Math.hypot(r.x-x,r.z-z)<r.r)||onAirstrip(airstrip,x,z)||(isSandbox&&sandboxTrees.blocks(x,z,.36,env.treePresent))||(isWaterMap?(riverTrial?.depth(x,z)??0)>.055:earth.hasGround(x,z))||(earth.stand&&Math.abs(x-earth.stand.x)<2&&z>=earth.stand.z-3&&z<=earth.stand.z+4)||world.agroBlockAt(i)||env.agricultureBlocked(i,x,z)));}});
@@ -5913,7 +5959,13 @@ async function boot(){
    return value;
   }},saveLocked||!campOwned('truck')?null:saveData?.haul);
  if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene,{item:()=>haul?.item});truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);}
- for(const stop of trialStops){stop.marker=addTrialMarker(scene,stop);}
+ for(const stop of trialStops){
+  if(isSandbox&&stop.kind==='shop'){
+   if(placeMarket(roadsideMarket,saveData)){Object.assign(stop,roadsideMarket);continue;}
+   if(placeMarket(stop,saveData))continue;
+  }
+  stop.marker=addTrialMarker(scene,stop);
+ }
  const ownedMill=millTrial.state().mill;
  if(ownedMill){
   if(farm.get(ownedMill.id)&&farm.check({x:ownedMill.x,z:ownedMill.z,width:1,depth:1},true).ok)displayMill(ownedMill);
@@ -5935,8 +5987,10 @@ async function boot(){
  }
  const originalSolid=(i)=>{
   if(world.agroSolids.has(i))return true;
-  if(!campHome||i<0)return false;
+  if(i<0||!campHome&&!marketView)return false;
   const {x,z}=world.coords(i);
+  if(marketView?.blocks(x,z,true))return true;
+  if(!campHome)return false;
   // Driving and walking differ: only the latter can use the house doorway.
   return houseBlocks(campHome,x,z,true);
  };
@@ -6143,8 +6197,14 @@ async function boot(){
   addCampaignCounter(scene,campSites.shop);world.agroSolids.add(world.idx(campSites.shop.x,campSites.shop.z));
   addTrialMarker(scene,{...campSites.mill,sign:'MOENDA MANUAL',kind:'mill'});
   addTrialMarker(scene,{...campSites.shop,sign:'CONCESSIONÁRIA SET7',kind:'shop'});
-  addCampaignCounter(scene,campSites.market,"market");world.agroSolids.add(world.idx(campSites.market.x,campSites.market.z));
-  addTrialMarker(scene,{...campSites.market,sign:'MERCADO AGRÍCOLA',kind:'shop'});
+  // Update the saved destination only if both building and driveway fit.
+  if(placeMarket(roadsideMarket,saveData)){
+   campSites={...campSites,market:{...roadsideMarket}};
+  }else if(roadside(campSites.market)||!placeMarket(campSites.market,saveData)){
+   addCampaignCounter(scene,campSites.market,'market');
+   world.agroSolids.add(world.idx(campSites.market.x,campSites.market.z));
+   addTrialMarker(scene,{...campSites.market,sign:'MERCADO AGRÍCOLA',kind:'shop'});
+  }
   if(!campaign.state().tractor){
    campDisplay=findCompactStart(world,null,campSites.shop,campTractorSpace);
    if(campDisplay){
@@ -6160,7 +6220,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.153 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.154 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6182,7 +6242,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.153 · SANDBOX':'LAB 0.1.153 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.154 · SANDBOX':'LAB 0.1.154 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
@@ -6192,6 +6252,11 @@ async function boot(){
  }else if(campArrival==='house'){
   startWalk();
  }else if(isCampaign&&!saveLocked){if(saveData?.campaign)startWalk();else campaignGuide(true);}
+ if(isSandbox&&marketView&&new URLSearchParams(location.search).get('visita')==='mercado'){
+  const {x,z}=marketView.root.position;
+  viewAt(x,z,12);
+  startWalk({x,z:z+5.65,yaw:0,pitch:.11});
+ }
  world.releaseRetired();env.releaseGlade();document.body.dataset.ready='true';requestAnimationFrame(loop);
 }
 bindAgroFullscreen(document,el('fullscreen'));
