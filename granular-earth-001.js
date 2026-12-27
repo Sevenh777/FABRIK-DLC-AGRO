@@ -1,5 +1,5 @@
 import {Vector3,Quaternion} from 'three';
-import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=005';
+import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=006';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 // MAX_GRAINS is the initial rendering allocation, not a world soil limit.
@@ -263,6 +263,15 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   while(moved<n&&changeAt(x,z,-1,true,(a,b)=>!protect(a,b),true))moved++;
   return moved;
  }
+ function mineCollect(x,z,n,protect=()=>false){
+  if(!sandbox||!fine||![x,z].every(finite)||!Number.isSafeInteger(n)||n<=0||protect(x,z)||!allowed(iv(x),iv(z)))return 0;
+  let moved=0;
+  for(let i=loose.length-1;i>=0&&moved<n;i--){const g=loose[i];
+   if(Math.hypot(g.x-x,g.z-z)<.65&&g.y<=height(x,z)+1.2&&!protect(g.x,g.z)&&allowed(iv(g.x),iv(g.z))){loose.splice(i,1);moved++;}
+  }
+  if(moved<n)moved+=fine.takeFill(x,z,n-moved,allowed,(a,b,d)=>{onChange(a,b,d);clearCover(a,b);},(a,b)=>!protect(a,b));
+  if(moved)revision++;return moved;
+ }
  function wheelDeposit(x,z,n,protect=()=>false,serial=0){
   if(!sandbox||!Number.isFinite(x)||!Number.isFinite(z))return 0;
   let placed=0;
@@ -274,7 +283,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   return placed;
  }
  return {
-  wheelCut,wheelDeposit,height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
+  wheelCut,wheelDeposit,mineCollect,height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
   resolution:fine?FINE_RESOLUTION:1,fireCrater,
   pressure(a,b,units=8){
    if(Math.hypot(a.x-b.x,a.z-b.z)<.25||!allowed(iv(a.x),iv(a.z))||!allowed(iv(b.x),iv(b.z)))return false;

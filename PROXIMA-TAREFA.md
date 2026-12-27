@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.155** acrescenta o MAMMOTH H-797 ao Sandbox, com coleta de solo deslocado e caçamba basculante.
 - **LAB 0.1.154** integra o [mercado e a estrada](MERCADO-0.1.154.md) na Carreira e no Sandbox.
 - **LAB 0.1.153** traz o [arado velho de três discos](ARADO-VELHO-0.1.153.md) do trator velho: faixa estreita e falhas quando o quadro pula.
 - **LAB 0.1.152** corrige faixas de terra residuais em escavações, com reavaliação de solo que ficou protegido por obstáculos temporários.

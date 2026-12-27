@@ -458,3 +458,10 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 @keyframes enginePulse{50%{box-shadow:0 0 0 4px #f2c75c88,0 3px 12px #0008}}
 
 #operate[data-engine="off"] #wheelControls{opacity:.38} #operate[data-engine="off"] #wheelControls :is(.exc-pad,button){pointer-events:none}
+
+/* Mammoth controls occupy the clear centre between the existing driving pads. */
+#mineControls{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;pointer-events:none;z-index:5}
+#mineControls[hidden]{display:none!important}#mineControls small{color:#fff;background:#1d352fe8;border-radius:10px;padding:5px 8px;font-weight:bold;font-size:11px;white-space:nowrap}
+#mineControls button{font-size:12px;min-width:104px;pointer-events:auto;touch-action:manipulation;padding:9px 10px}
+#mineControls button[aria-pressed=true]{background:#bf8223;color:#fff}#operate[data-engine=off] #mineControls{opacity:.45}#operate[data-engine=off] #mineControls button{pointer-events:none}
+@media(max-width:500px) and (orientation:portrait){#mineControls{bottom:clamp(115px,18vh,168px);}}

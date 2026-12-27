@@ -88,6 +88,25 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   for(const s of touched){const [a,b]=s.split(':').map(Number);onCell(a,b,d);}
   return true;
  }
+ // Suction scoops only deposited fine soil above its original baseline.
+ // Whole parcels are withdrawn atomically; no negative vertices are created.
+ function takeFill(x,z,n,allowed,onCell=()=>{},vertexAllowed=()=>true){
+  const ix=(x+.5)*R,iz=(z+.5)*R,r=.62*R,points=[];
+  if(!Number.isSafeInteger(n)||n<=0)return 0;
+  for(let j=Math.floor(iz-r);j<=Math.ceil(iz+r);j++)for(let i=Math.floor(ix-r);i<=Math.ceil(ix+r);i++){
+   if(!valid(i,j)||Math.hypot(i-ix,j-iz)>r)continue;
+   const h=at(i,j),wx=i*S-.5,wz=j*S-.5;
+   if(h<=0||!vertexAllowed(wx,wz)||!cellsAt(i,j).every(([a,b])=>allowed(a,b)))continue;
+   points.push({i,j,h});
+  }
+  const taken=Math.min(n,Math.floor(points.reduce((sum,p)=>sum+p.h,0)/FINE_PARCEL));
+  let left=taken*FINE_PARCEL;
+  points.sort((a,b)=>b.h-a.h);
+  for(const p of points){if(!left)break;const units=Math.min(left,p.h);left-=units;
+   set(p.i,p.j,p.h-units);enqueue(p.i,p.j);for(const [a,b] of cellsAt(p.i,p.j))onCell(a,b,-1);
+  }
+  return taken;
+ }
  // Relax only work-induced slopes. Move signed integer height units from
  // high vertices to lower neighbors; equal vertex areas conserve volume.
  // Baseline differences are retained so old ramps and riverbeds do not
@@ -208,5 +227,5 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   if(count>=limit)for(const p of candidates)if(p.excess>0)overflow.add(key(p.x,p.z));
   return count;
  }
- return {sample,hasCell,change,settle,spillOverflow,retryBlocked,get pending(){return pending.size||overflow.size;},get size(){return values.size;},snapshot:()=>({fineResolution:R,fineSlopeVersion:SLOPE_VERSION,...((pending.size||overflow.size||deferred.size)?{finePending:true}:{}),fineVertices:[...values].sort((a,b)=>a[0]-b[0])})};
+ return {sample,hasCell,change,takeFill,settle,spillOverflow,retryBlocked,get pending(){return pending.size||overflow.size;},get size(){return values.size;},snapshot:()=>({fineResolution:R,fineSlopeVersion:SLOPE_VERSION,...((pending.size||overflow.size||deferred.size)?{finePending:true}:{}),fineVertices:[...values].sort((a,b)=>a[0]-b[0])})};
 }
