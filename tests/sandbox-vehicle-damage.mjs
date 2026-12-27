@@ -17,8 +17,9 @@ import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {createFarmImplementModels} from '../farm-implement-models-001.js';
 import {createMeca} from '../meca-model-001.js';
 import {createMedium} from '../medium-fabse7-001.js';
+import {createBucketWheel} from '../bucketwheel-model-001.js';
 import {SET7_NAMES} from '../set7-identity-001.js';
-const atlas={meca:s=>createMeca(s).root,utv:s=>{const m=createUTV(s);m.render({x:0,z:0,yaw:0,ground:0});return m.root;},
+const atlas={bucketwheel:s=>createBucketWheel(s).root,meca:s=>createMeca(s).root,utv:s=>{const m=createUTV(s);m.render({x:0,z:0,yaw:0,ground:0});return m.root;},
  tractor:s=>createAgroTractor(s).root,medium:s=>createMedium(s).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.25}).root,
  compact:s=>createCompactRig(s).root,trailer:s=>createCompactRig(s).cart,bike:s=>createTrailBike(s).root,
  backhoe:s=>createBackhoe(s).root,excavator:s=>createBatExcavator(s).root,grader:s=>createMotorGrader(s).root,truck:s=>createAgroTruck(s).root,

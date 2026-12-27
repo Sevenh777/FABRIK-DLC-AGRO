@@ -446,6 +446,8 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #mecaEtherBoost[hidden]{display:none!important}
 @media(max-width:350px) and (orientation:portrait){#mecaEtherBoost{width:72px}}
 
+#wheelControls{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none;--exc-stick:clamp(90px,26vmin,130px);gap:4px}
+#wheelControls[hidden]{display:none!important} #wheelControls .exc-pad,#wheelCenter button{pointer-events:auto;touch-action:none} #wheelCenter{align-self:flex-end;pointer-events:none;text-align:center;display:grid;gap:5px;max-width:130px;min-width:82px;margin-bottom:10px} #wheelState{font-size:10px;line-height:1.2;background:#203427dc;padding:4px;border-radius:6px} #wheelPower{min-height:48px;padding:6px;font-size:13px;background:#394d32;border-color:#d2b66a} #wheelPower[aria-pressed=true]{background:#7d4e28;color:#ffe3ad} body[data-menu-open] #wheelControls{visibility:hidden}
 /* Partida do trator velho, ao lado de Sair. */
 #engineStart{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 160px);width:52px;height:48px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#213c2df2;color:#f2db8d;border:2px solid #e1b951;border-radius:10px;box-shadow:0 3px 12px #0008;font-size:11px;font-weight:800;pointer-events:auto;touch-action:manipulation}
 #engineStart[aria-pressed="true"]{background:#5b4a1df2;color:#ffe9a8}
@@ -454,3 +456,5 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #operate[data-engine="off"] :is(#driveTouch,#earthJoystick,#excControls,#planeControls,#mecaArms,#mecaJump,#mecaEtherBoost,#implement,#unload,#scoop,#largeHitch,#largeWork,#compactHitch,#compactWork,#compactTip,#compactSwitch,#cartUnload,#truckLoad,#truckDrop,#truckItem,#fabHitch,#mediumWarning,#auxTool,#loaderHitch,#planeTools,#planeSpray,#planeSwap,#excSetup,#excScoop,#backhoeMode,#backhoeLegs,#raptorTraction,#raptorHeadlights,#raptorHandbrake,#towCable,#quickDetach,#quickDetachLoader,#mecaEquip,#mecaSawEquip,#mecaVortexEquip,#mecaFireEquip,#mecaEtherEquip,#careerAction,#careerCrop,#handTool,#handChoose){opacity:.38;pointer-events:none}
 #operate[data-engine="off"] #engineStart{animation:enginePulse 1.4s ease-in-out infinite}
 @keyframes enginePulse{50%{box-shadow:0 0 0 4px #f2c75c88,0 3px 12px #0008}}
+
+#operate[data-engine="off"] #wheelControls{opacity:.38} #operate[data-engine="off"] #wheelControls :is(.exc-pad,button){pointer-events:none}
