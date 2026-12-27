@@ -4,6 +4,7 @@ import * as T from 'three';
 import {createAgroCombine} from '../combine-model-001.js';
 import {createAgriculture,harvestTankCapacity} from '../agriculture-001.js';
 import {buildGrainHeader,grainWork,grainCut,headerApproach,headerContains,parkedHeader} from '../grain-header-001.js';
+import {buildCornHeader,cornCut,cornWork,cornContains} from '../corn-header-001.js';
 
 function field(crop,plantedAt=0){
  const w={W:40,H:40,idx:(x,z)=>x+40*z,grid:Array(1600).fill(null),land:Array(1600).fill(null),unlocked:()=>true,waterAt:()=>false,getClock:()=>1800};
@@ -45,4 +46,40 @@ test('Cereais · engate em curva, área ocupada, animação e descarte',()=>{
  assert(v.root.getObjectByName('combine_platform'));
  assert(v.stats.triangles<11500&&v.stats.batches<=22);
  v.dispose();assert.equal(scene.children.length,0);
+});
+
+test('M8 · rolos colhem milho maduro até a capacidade e descarregam só milho',()=>{
+ const f=field('corn'),id=1;
+ for(const wrong of [field('wheat'),field('canola'),field('corn',1799)]){
+  assert.equal(cornWork(wrong,id,13,10-cornCut.offset,0,1).changed??0,0);
+  assert.equal(wrong.get(id).tank,0);
+ }
+ assert.equal(cornWork(f,id,13,10-cornCut.offset-.55,0,1).changed,0);
+ assert.equal(cornWork(f,id,13,10-cornCut.offset,0,1).changed,3);
+ assert.equal(f.get(id).cover.slice(0,8),'22000222');
+ for(let z=10;z<18;z++)for(const x of [13,16,10])cornWork(f,id,x,z-cornCut.offset,0,1);
+ const n=harvestTankCapacity(f.get(id));assert.equal(f.get(id).tank,n);
+ assert.equal(f.coverage(f.get(id)).seeded,64-n);
+ assert(f.unload(id).ok);assert.deepEqual(f.get(id).stockCrops,{corn:n});
+});
+test('M8 · colisão das pontas, trava no engate, garras, rosca e troca sem acumular geometria',()=>{
+ const scene=new T.Scene(),v=createAgroCombine(scene,null,buildCornHeader);
+ const q={x:4,z:7,yaw:Math.PI/2},loose=parkedHeader(q);
+ assert(cornContains(loose,loose.x+1.24,loose.z+1.37));
+ assert(!cornContains(loose,loose.x+1.4,loose.z));
+ const screw=scene.getObjectByName('corn_screw');
+ const g=scene.getObjectByName('corn_gathering_chains').children[0].geometry;
+ const pos=g.attributes.position.array,before=pos.slice(),cost=v.stats;
+ assert(!v.exchange(buildGrainHeader,loose));
+ for(let i=0;i<12;i++)v.render({...q,dt:.05,speed:1,down:true,working:true});
+ assert(v.lowered&&screw.rotation.x>0);
+ assert(pos.some((value,i)=>value!==before[i]));
+ const angle=screw.rotation.x;v.park(loose);v.render({...q,working:true,down:true});
+ assert.equal(screw.rotation.x,angle);
+ for(let i=0;i<3;i++){
+  assert(v.exchange(buildGrainHeader,loose));assert(!scene.getObjectByName('corn_platform'));
+  assert(v.exchange(buildCornHeader,loose));assert.deepEqual(v.stats,cost);
+ }
+ v.park(null);assert(v.root.getObjectByName('corn_platform'));
+ assert(cost.triangles<11500&&cost.batches<=22);v.dispose();assert.equal(scene.children.length,0);
 });

@@ -3,9 +3,10 @@
 Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.160** — [Plataforma de milho M8](PLATAFORMA-MILHO-0.1.160.md) da SET7 na Carreira e no Sandbox. [Testar com milho maduro](./index.html?visita=milho).
 - **LAB 0.1.159** traz a [plantadora velha de duas linhas](PLANTADORA-VELHA-0.1.159.md) do trator velho: o dosador emperra e deixa falhas.
 - **LAB 0.1.158** refina o MAMMOTH no Sandbox: caçamba de 10.000 parcelas, tampa articulada e acabamento com chanfros.
-- **LAB 0.1.157** — [Plataforma removível da SET7](PLATAFORMA-CEREAIS-0.1.157.md) para trigo e canola na Carreira e no Sandbox. A colheita manual de milho aguarda uma plataforma própria.
+- **LAB 0.1.157** — [Plataforma removível da SET7](PLATAFORMA-CEREAIS-0.1.157.md) para trigo e canola na Carreira e no Sandbox.
 - **LAB 0.1.155** acrescenta o MAMMOTH H-797 ao Sandbox, com coleta de solo deslocado e caçamba basculante.
 - **LAB 0.1.154** integra o [mercado e a estrada](MERCADO-0.1.154.md) na Carreira e no Sandbox.
 - **LAB 0.1.153** traz o [arado velho de três discos](ARADO-VELHO-0.1.153.md) do trator velho: faixa estreita e falhas quando o quadro pula.

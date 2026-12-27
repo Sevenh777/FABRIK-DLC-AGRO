@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.159
+# FABRIK Agro · LAB 0.1.160
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.160 — Plataforma de milho SET7 M8
+
+[Testar no milharal](./index.html?visita=milho) · [Operação e testes](PLATAFORMA-MILHO-0.1.160.md)
+
+O atalho abre um Sandbox com save próprio, milho maduro e a M8 engatada. Ligue o motor, baixe a plataforma e avance. Na partida normal, solte a plataforma levantada com a máquina parada. Recue, pare, abra **Menu → Máquina** e peça a M8. Avance alinhado para engatar automaticamente.
 
 ## LAB 0.1.159 — Plantadora velha do trator velho
 

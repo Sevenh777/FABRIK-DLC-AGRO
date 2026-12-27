@@ -221,7 +221,8 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  const lift=new T.Group(),coupler=new T.Group();
  lift.name='feeder_lift';lift.position.set(0,90,83);
  coupler.position.set(0,-90,-83);lift.add(coupler);shell.add(lift);
- const header=headerFactory?.({box,cyl,beam,polygons,panel});
+ const kit={box,cyl,beam,polygons,panel};
+ let header=headerFactory?.(kit);
  if(header)coupler.add(header.frame);
  const raised=-.219;
  lift.rotation.x=header?raised:0;
@@ -321,9 +322,28 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  }
  setDock(dock);
  const flow=new T.InstancedMesh(new T.TetrahedronGeometry(.024),wheat,45);flow.name='grain_stream';flow.frustumCulled=false;flow.visible=false;scene.add(flow);meshes.push(flow);
- for(const [p,sets] of batches)sets.forEach((a,i)=>{
-  if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
- });
+ function bake(){
+  for(const [p,sets] of batches)sets.forEach((a,i)=>{
+   if(!a.length)return;
+   const m=new T.Mesh(mergeGeometries(a),i?glass:shared);
+   a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
+  });
+  batches.clear();
+  header?.init?.();
+ }
+ bake();
+ // Só a plataforma apoiada é substituída. A cabine e o tubo mantêm seus pivôs.
+ function exchange(factory,q){
+  if(!q||!header||header.frame.parent!==scene)return false;
+  header.frame.traverse(m=>{
+   if(!m.isMesh)return;
+   meshes.splice(meshes.indexOf(m),1);
+   m.geometry.dispose();
+  });
+  header.frame.removeFromParent();
+  header=factory(kit);bake();park(q);
+  return true;
+ }
  // The shared badge generator offsets its lettering in cells, not drawing units.
  const badge=set7Sides(shell,{x:100*U,y:192*U,z:55*U,width:46*U,height:12*U});
  badge.geometry.scale(1/U,1/U,1/U);
@@ -401,8 +421,8 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
   grain.visible=level>0;grain.position.y=251+level*35;
   grain.scale.x=grain.scale.z=.94+.25*level;
  }
- return {root,render,park,get lowered(){return !!header&&header.frame.parent===coupler&&lift.rotation.x===0;},get aligned(){return aligned;},setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on ? .08 : .42;},
-  stats:{batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.isInstancedMesh?m.count:1)*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)},
+ return {root,render,park,exchange,get lowered(){return !!header&&header.frame.parent===coupler&&lift.rotation.x===0;},get aligned(){return aligned;},setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on ? .08 : .42;},
+  get stats(){return {batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.isInstancedMesh?m.count:1)*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)};},
   dispose(){header?.frame.removeFromParent();straw?.dispose();flow.dispose();root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
 }
 // Choose the closest point to the centre that the swivel and sleeve can reach.
