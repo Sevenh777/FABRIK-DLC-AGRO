@@ -47,3 +47,27 @@ test('modelo: rodas giram, só traseiras esterçam, molinete e descarga animam; 
  assert(v.eye(new T.Vector3()).y>1.8);assert(v.stats.batches<=16);assert(v.stats.triangles<8000);console.log('Colheitadeira + grade:',v.stats);
  v.dispose();assert.equal(scene.children.length,0);
 });
+
+test('SET7 · corte, luzes, separação e descarga acompanham a operação',()=>{
+ const scene=new T.Scene(),v=createAgroCombine(scene),node=name=>scene.getObjectByName(name);
+ const step=opts=>v.render({x:2,z:3,dt:.1,...opts});
+ step({working:true,down:true,load:.26,lightsOn:true});
+ const low=node('tank_fill').position.y;
+ assert(v.root.children.find(o=>o.isSpotLight).visible);
+ assert(!node('chopped_straw').visible);
+ assert(node('grain_screw').rotation.x<0&&node('grain_knife').position.x!==0);
+ step({cut:true,load:.84,pipe:true});
+ assert(node('chopped_straw').visible&&node('tank_fill').position.y>low);
+ assert(node('unload_pipe').rotation.y>1);
+ assert(!v.root.children.find(o=>o.isSpotLight).visible);
+ for(let i=0;i<5;i++)step({unloading:true,unloadTo:{centerX:0,centerZ:3}});
+ assert(node('grain_stream').visible&&!node('chopped_straw').visible);
+ assert(node('tank_fill').position.y<2);
+ v.park({x:2,z:3.7,yaw:0});
+ const spin=node('combine_reel').rotation.x;
+ step({working:true});
+ assert.equal(node('combine_reel').rotation.x,spin);
+ assert.equal(node('combine_platform').parent,scene);
+ assert(!node('grain_stream').visible&&!node('tank_fill').visible);
+ v.dispose();assert.equal(scene.children.length,0);
+});
