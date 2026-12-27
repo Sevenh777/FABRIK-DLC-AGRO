@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.155** — [Colheitadeira SET7 e plataforma de cereais](COLHEITADEIRA-0.1.155.md) em avaliação na branch feat/colheitadeira-fabse7.
+- **LAB 0.1.156** — [Colheitadeira SET7 sem plataforma](COLHEITADEIRA-0.1.156.md) em avaliação na branch feat/colheitadeira-fabse7. As plataformas por cultura ficam para outra etapa.
 - **LAB 0.1.154** integra o [mercado e a estrada](MERCADO-0.1.154.md) na Carreira e no Sandbox.
 - **LAB 0.1.153** traz o [arado velho de três discos](ARADO-VELHO-0.1.153.md) do trator velho: faixa estreita e falhas quando o quadro pula.
 - **LAB 0.1.152** corrige faixas de terra residuais em escavações, com reavaliação de solo que ficou protegido por obstáculos temporários.

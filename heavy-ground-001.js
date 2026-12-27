@@ -1,3 +1,4 @@
+import {combinePlane,runningGear} from './combine-running-001.js?v=001';
 import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=006';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
 // real settled trunks and rubble supply a separate, finite support surface.
@@ -15,7 +16,7 @@ export const HEAVY_GROUND=Object.freeze({
  medium:{limit:.53,wheels:wheels([[.605,.591,.339,.36]],[[.534,-.591,.447,.44]]),belly:.25,range:2},
  compact:{limit:.38,wheels:wheels([[.365,.44,.222,.135]],[[.40,-.38,.381,.192]]),belly:.20,range:1.7},
  truck:{limit:.40,wheels:wheels([[.58,.95,.265,.17]],[[.58,-.90,.265,.17]]),belly:.25,range:2.5},
- combine:{limit:.53,wheels:wheels([[.556,.459,.458,.28]],[[.483,-.871,.282,.20]]),belly:.30,range:2.4}
+ combine:{limit:.53,wheels:runningGear,belly:.30,range:2.4}
 });
 const at=(p,u,v)=>[p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw)];
 // Upper surface of a rounded, oriented log, matching the existing physical
@@ -63,7 +64,7 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
   let touched=false;
   const samples=[];
   function add(u,v,r=0,w=0,rest=0){
-   const [x,z]=at(p,u,v);let h=(kind==='backhoe'?fallback.supports?.find(q=>q.u===u&&q.v===v)?.h??terrain(x,z):terrain(x,z))-rest;
+   const [x,z]=at(p,u,v);let h=(kind==='combine'&&fallback.contacts?fallback.contacts[samples.length]:kind==='backhoe'?fallback.supports?.find(q=>q.u===u&&q.v===v)?.h??terrain(x,z):terrain(x,z))-rest;
    // A round tire or idler climbs before its center reaches the object.
    // Sample the real surface over the contact arc and tread width.
    for(const dv of r?[-.9,-.65,-.4,-.2,0,.2,.4,.65,.9].map(n=>n*r):[0]){
@@ -101,6 +102,11 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
    if(Number.isFinite(top)&&top-terrain(x,z)<=spec.limit+.001)ground=Math.max(ground,top-spec.belly-off(u,v));
   }
   if(!touched&&ground<=originalGround+.0001)return fallback;
+  if(kind==='combine'){
+   const fit=combinePlane({...fallback,contacts:samples.map(q=>q.h),obstacleSupport:true});
+   fit.ground+=ground-originalGround;
+   return fit;
+  }
   if(kind==='medium'&&touched) return {...fallback,ground,pitch,roll,obstacleSupport:true,contacts:samples.map(q=>q.h),bellyLift:ground-originalGround};
   const wheelLift=kind==='backhoe'?samples.map(q=>clamp((q.h-ground-off(q.u,q.v))/Math.max(.57,Math.cos(pitch)*Math.cos(roll)),-.42,.30)):undefined;
   return {...fallback,ground,pitch,roll,obstacleSupport:true,...(wheelLift?{wheelLift}:{})};

@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.155
+# FABRIK Agro · LAB 0.1.156
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.156 — Colheitadeira SET7 sem plataforma
+
+[Prévia da máquina](COLHEITADEIRA-0.1.156.md) refeita pelas quatro vistas, com rodado dianteiro duplo, eixo traseiro oscilante e tubo de descarga progressivo. [Dirigir no Sandbox](./index.html?visita=colheitadeira). O corte manual da colheitadeira fica indisponível até a chegada das plataformas.
 
 ## LAB 0.1.155 — Colheitadeira SET7
 
