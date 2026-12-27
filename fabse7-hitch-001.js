@@ -4,6 +4,7 @@ import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from '.
 import {UNIT} from './medium-fabse7-001.js?v=002';
 import {buildPlow} from './fabse7-plow-001.js?v=004';
 import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
+import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=001';
 
 // CAD dimensions from the two lower eyes. +Z faces the tractor.
 const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;
@@ -11,8 +12,11 @@ const reach=angle=>58+19*Math.cos(angle);
 const models={
  plow:{build:buildPlow,label:'Arado',tip:37,half:76,depth:52,width:80},
  fertilizer:{build:buildFertilizer,label:'Adubadora',tip:AXLE,half:120,depth:128,width:120},
- seed:{build:buildSeeder,label:'Semeadeira',tip:DROP,half:Math.max(...ROWS),depth:90,width:73}
+ seed:{build:buildSeeder,label:'Semeadeira',tip:DROP,half:Math.max(...ROWS),depth:90,width:73},
+ // Só do trator velho: faixa estreita e o quadro pula de vez em quando, deixando falhas.
+ oldPlow:{build:buildOldPlow,label:'Arado velho',work:'plow',hops:true,...OLD_PLOW}
 };
+export const FAB_KIT=Object.freeze(['plow','seed','fertilizer']);
 export function pinAt(p,angle=HIGH){
  const d=reach(angle)*unit;
  return {x:p.x-d*Math.sin(p.yaw),z:p.z-d*Math.cos(p.yaw),yaw:p.yaw};
@@ -75,11 +79,12 @@ function placement(p,free){
  }
  return null;
 }
-export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
+export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random}){
  const tractor=v.visual,auto=createAutoHitch({armed:true});
- const items=['plow','seed','fertilizer'].map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
+ const items=kit.map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
   cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
- const [plow,seed,fertilizer]=items;
+ const pick=id=>items.find(i=>i.id===id),plow=pick('plow'),seed=pick('seed'),fertilizer=pick('fertilizer');
+ let hop=0,hopIn=0;
  let bend=0,axle=null;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // Project the axle behind the swivel without mutating state during collision probes.
@@ -116,7 +121,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
  }
  function clear(item,pin,delivery=false){
   if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
-  if(delivery&&item!==plow){
+  if(delivery&&item.id!=='plow'&&item.id!=='oldPlow'){
    // Preserve the departure lane for the tractor with the plow fitted.
    for(const z of [75,120,165,210,255])for(const x of [-50,0,50]){
     const p=world(v.pose,x,z);
@@ -209,6 +214,11 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
    return;
   }
   lowered=!cycle&&v.down&&tractor.lift.rotation.x<=LOW+.015;
+  // O arado velho pula: por meio segundo o quadro sobe e não corta.
+  if(mounted.hops){
+   if(lowered&&travel){if(hop>0)hop-=dt;else if((hopIn-=dt)<=0){hop=.5+.4*random();hopIn=1.2+1.6*random();}}else{hop=0;hopIn=Math.max(hopIn,.6);}
+   if(hop>0)lowered=false;
+  }
   if(mounted===fertilizer){
    const pin=hitchPose(v.pose),next=world(pin,0,-AXLE);
    const turn=wrap(pin.yaw-previousYaw+delta-bend);
@@ -222,14 +232,14 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
    const turn=travel?Math.atan2(Math.sin(delta),Math.cos(delta)):0;
    seed.animate(dt,travel,lowered,height,unit,turn);return;
   }
-  let target=0;
+  let target=0;const tool=mounted;
   if(lowered){
-   plow.deck.localToWorld(h.set(0,0,0));
-   const end=world(pinAt(v.pose,LOW),0,-plow.tip);
-   target=T.MathUtils.clamp(Math.atan2(height(end.x,end.z)+DEPTH*unit-h.y,(plow.tip-14)*unit)-tractor.root.rotation.x,-.3,.3);
-  }
-  plow.deck.rotation.x+=(target-plow.deck.rotation.x)*(dt?1-Math.exp(-dt*16):1);
-  if(lowered)for(const {part,r} of plow.rollers)part.rotation.x+=travel/(unit*r);
+   tool.deck.localToWorld(h.set(0,0,0));
+   const end=world(pinAt(v.pose,LOW),0,-tool.tip);
+   target=T.MathUtils.clamp(Math.atan2(height(end.x,end.z)+DEPTH*unit-h.y,(tool.tip-14)*unit)-tractor.root.rotation.x,-.3,.3);
+  }else if(hop>0)target=-.2;
+  tool.deck.rotation.x+=(target-tool.deck.rotation.x)*(dt?1-Math.exp(-dt*16):1);
+  if(lowered||hop>0)for(const {part,r} of tool.rollers)part.rotation.x+=travel/(unit*r);
  }
  // One sample per physical boot. The farm owns validation, inventory and crop changes.
  function sow(work){
@@ -261,7 +271,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false}){
  function attachedAt(x,z,pad=0){
   return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,fertilizer,straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
   get cut(){return mounted?.cut;},get label(){return mounted?.label;},

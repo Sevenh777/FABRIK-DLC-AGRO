@@ -68,9 +68,9 @@ import {growTime,keepGrowth,GROWTH_PACE,FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cr
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=005';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
-import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=003';
+import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=004';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
-import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE} from './old-tractor-model-001.js?v=001';
+import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE} from './old-tractor-model-001.js?v=002';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
 import {createTractorDrive} from './tractor-drive-001.js?v=005';
 import {retireTitan} from './retire-titan-001.js?v=001';
@@ -1050,8 +1050,10 @@ function prepareCampaignVehicle(id,saved=null){
  }
  return parkWideTractor(id,anchor,saved?.fleetPos?.[id]);
 }
-function fabSpace(pin,id,parking=false,delivery=false){
- const v=campAux.medium;
+// Tratores com engate de três pontos e implementos próprios.
+const fabKits=()=>[campAux.medium,campAux.old].filter(a=>a?.fab);
+const fabContains=(x,z,pad)=>fabKits().some(a=>a.fab.contains(x,z,pad));
+function fabSpace(pin,id,parking=false,delivery=false,v=campAux.medium){
  // Discard distant machines once per pose, before probing the implement.
  const nearby=(p)=>p&&Math.abs(p.x-pin.x)<5&&Math.abs(p.z-pin.z)<5;
  const obstacles=[['tractor',campOwned('tractor')?tractorDrive?.pose??tractorPose:null],
@@ -1064,7 +1066,7 @@ function fabSpace(pin,id,parking=false,delivery=false){
   const c=Math.cos(pin.yaw),s=Math.sin(pin.yaw);
   for(let d=1.1;d<=2.61;d+=.1){
    const x=pin.x+s*d,z=pin.z+c*d;
-   if(!canTractor(x,z,pin.yaw,false,'medium'))return false;
+   if(!canTractor(x,z,pin.yaw,false,v.id))return false;
    for(const a of [-.72,0,.72])for(const b of [-.85,0,1.06]){
     const u=x+a*c+b*s,w=z-a*s+b*c;
     if(obstacles.some(([kind,p])=>vehicleCovers(kind,p,u,w,.12))||trailerOccupies(compactHaul?.trailer,u,w,.1)||
@@ -1073,22 +1075,23 @@ function fabSpace(pin,id,parking=false,delivery=false){
   }
  }
  const y=parking?earth.height(pin.x,pin.z):0;
- return !fabFootprint(pin,(x,z)=>!heavyPointClear('medium',x,z,.12)||
+ const others=fabKits().filter(a=>a!==v);
+ return !fabFootprint(pin,(x,z)=>!heavyPointClear(v.id,x,z,.12)||others.some(a=>a.fab.contains(x,z,.10))||
   !parking&&v.fab?.parkedAt(x,z,.10,id)||
-  parking&&(Math.abs(earth.height(x,z)-y)>.16||vehicleCovers('medium',v.pose,x,z,.04))||
+  parking&&(Math.abs(earth.height(x,z)-y)>.16||vehicleCovers(v.id,v.pose,x,z,.04))||
   obstacles.some(([id,p])=>vehicleCovers(id,p,x,z,.06))||
   trailerOccupies(compactHaul?.trailer,x,z,.08)||compactRack?.ownOccupies(x,z)||largeRack?.ownOccupies(x,z),id);
 }
 // Na Carreira o adubo é comprado; no Sandbox é livre.
 const noFertilizer=()=>isCampaign&&!campaign.fertilizerStock();
 const NO_FERTILIZER='Sem adubo. Compre no Mercado Agrícola.';
-function mountFabHitch(v,previous){
- v.fab=createFabHitch(scene,v,previous,{height:earth.height,dry:noFertilizer,free:(p,id,delivery)=>fabSpace(p,id,true,delivery),
+function mountFabHitch(v,previous,kit){
+ v.fab=createFabHitch(scene,v,previous,{kit,height:earth.height,dry:noFertilizer,free:(p,id,delivery)=>fabSpace(p,id,true,delivery,v),
   valid:(p,id)=>world.idx(Math.round(p.x),Math.round(p.z))>=0&&!fabFootprint(p,(x,z)=>world.idx(Math.round(x),Math.round(z))<0,id)});
  drawAux(v,0,0);
 }
 function fabHitch(){
- if(aux?.id!=='medium'||!aux.tool||!aux.fab)return;
+ if(aux?.id!=='medium'&&aux?.id!=='old'||!aux.tool||!aux.fab)return;
  const note=aux.fab.release(!!towing.cable);
  syncAux(note);vehicleQuickNotice(note);
  if(aux.fab.busy)setQuickMenu(false);
@@ -1145,7 +1148,9 @@ function parkOldTractor(previous){
  const pos=campaignParking('old',near,previous);
  if(!pos)return false;
  const v=campAux.old={id:'old',spec:OLD_TRACTOR,pose:pos,visual:createOldTractor(scene,OLD_TRACTOR.scale),tool:null,down:false,controller:null,warning:false,lights:0};
- v.visual.root.name=OLD_TRACTOR.name;drawAux(v,0,0);return true;
+ v.visual.root.name=OLD_TRACTOR.name;
+ // O arado velho fica estacionado atrás do trator.
+ mountFabHitch(v,previous,['oldPlow']);return true;
 }
 function parkWideTractor(id,anchor,previous){
  if(id!=='medium'&&id!=='tracked')return false;
@@ -1862,8 +1867,8 @@ function drawAux(v,dt,travel,groundTravel=travel){
  if(v.id==='bike'){v.visual.render(v.pose.bikePhysics?v.pose:gradeTractor(v.pose,null),travel,v.controller?.lean??0);return;}
  if(v.id==='old'){
   v.visual.render({...gradeTractor(v.pose,'old'),occupied:aux===v&&mode==='old'&&!!v.controller,engine:aux===v&&mode==='old'&&!!v.controller&&!!v.engine,throttle:v.throttle??0,
-   braking:v.braking,lights:v.lights,warning:v.warning,down:v.down,dt,travel});
-  return;
+   braking:v.braking,lights:v.lights,warning:v.warning,down:v.fab?.lower??v.down,dt,travel});
+  v.fab?.update(dt,groundTravel);return;
  }
  if(v.id==='medium'){
   v.visual.render({...gradeTractor(v.pose,'medium'),occupied:aux===v&&mode==='medium'&&!!v.controller,
@@ -1965,7 +1970,7 @@ async function startAux(id){
   closePanel();setMark(false);storeView();aux=v;v.pose=v.controller.pose;
   enter('bike',v.spec.name);v.visual.setOccupied(true);drawAux(v,.04,0);syncAux();beginTractorView();return;
  }
- closePanel();setMark(false);storeView();aux=v;if(!v.tool||id!=='medium')aux.down=false;
+ closePanel();setMark(false);storeView();aux=v;if(!v.tool||id!=='medium'&&id!=='old')aux.down=false;
  if(id==='old'){v.engine=false;v.crank=v.failIn=0;v.warned=false;}
  v.traction=createMudTraction(mudPatches,id==='tracked'?'raptor':'tractor');
  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>{fellVehicleTrees(v.id,v.pose,{x,z,yaw});return canTractor(x,z,yaw,v.id==='tracked'&&isSandbox,v.id)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw},v.pose))&&
@@ -1998,12 +2003,12 @@ async function startAux(id){
     }
     const offset=v.fab?.cut.offset??-1.26*v.spec.scale,span=v.fab?.cut.halfWidth??v.spec.width;
     if(isCampaign){
-     const worked=farm.work(starterId,v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span});
+     const worked=farm.work(starterId,v.fab?.work??v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span});
      compactDirty||=!!worked.changed;
      if(worked.needSeeds)vehicleQuickNotice(worked.reason);
      return;
     }
-    if(isSandbox){noteFreeWork(farm.manualWork(v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span}));return;}
+    if(isSandbox){noteFreeWork(farm.manualWork(v.fab?.work??v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span}));return;}
     // A wide implement may straddle adjacent fields in the Laboratory.
     const plots=new Set();
     for(const cross of [-span,-span*.5,0,span*.5,span]){
@@ -2011,7 +2016,7 @@ async function startAux(id){
      if(plot)plots.add(plot.id);
     }
     for(const field of plots){
-     const worked=farm.work(field,v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span});
+     const worked=farm.work(field,v.fab?.work??v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span});
      compactDirty||=!!worked.changed;
     }
    }});
@@ -2021,11 +2026,13 @@ async function startAux(id){
 }
 function syncAux(note=''){
  if(aux.id==='old'){
-  uiText(implement,aux.down?'Levantar engate':'Baixar engate');implement.setAttribute('aria-pressed',String(aux.down));
+  const kit=aux.fab;
+  uiText(implement,(aux.down?'Levantar ':'Baixar ')+(kit?.label?.toLowerCase()??'engate'));implement.setAttribute('aria-pressed',String(aux.down));
+  el('fabHitch').hidden=!aux.tool;if(aux.tool)uiText(el('fabHitch'),'Soltar '+kit.label.toLowerCase());el('fabHitch').disabled=!!kit?.busy;
   uiText(el('auxTool'),['Faróis desligados','Faróis ligados','Luzes de trabalho'][aux.lights]);
   uiText(el('mediumWarning'),aux.warning?'Pisca-alerta ligado':'Pisca-alerta desligado');el('mediumWarning').setAttribute('aria-pressed',String(aux.warning));
   syncEngine();
-  uiText(el('operationInfo'),note||(aux.engine?'Trator velho':'Motor desligado · toque em Ligar')+' · engate '+(aux.down?'baixado':'levantado'));
+  uiText(el('operationInfo'),note||(aux.engine?kit?.message()??'Engate livre':'Motor desligado · toque em Ligar'));
   return;
  }
  if(aux.id==='medium'){
@@ -2191,7 +2198,7 @@ function detachableOptions(){
  }else if(mode==='tractor'){
   if(largeRack?.attached)options.push({kind:'large',name:IMPLEMENTS[largeRack.attached].name});
   if(earth?.mounted)options.push({kind:'loader',name:'Pá'});
- }else if(mode==='medium'&&aux?.tool&&!aux.fab.busy){
+ }else if((mode==='medium'||mode==='old')&&aux?.tool&&!aux.fab.busy){
   options.push({kind:'medium',name:aux.fab.label});
  }else if(mode==='meca'&&aux?.grip.attachment){
   options.push({kind:'meca',name:aux.grip.attachment==='saw'?'Serra':aux.grip.attachment==='vortex'?'Vórtice V-01':aux.grip.attachment==='fire'?'Núcleo JFB-01':'Garra'});
@@ -2283,7 +2290,7 @@ function placeCampaignWell(field){
  addCampaignWell(scene,campSites.well);world.agroSolids.add(world.idx(x,z));env.refreshAgriculture({x:x-1,z:z-1,width:3,depth:3});
 }
 function walkingVehicleBlocked(x,z){
- if(campAux.medium?.fab?.contains(x,z,.16))return true;
+ if(fabContains(x,z,.16))return true;
  if(walkingVehicles().some(v=>vehicleCovers(v.id,v.pose,x,z,.18)))return true;
  return !!(compactMesh?.cart?.visible&&trailerOccupies(compactHaul?.trailer,x,z,.18))||
    !!(compactTools?.root.visible&&compactRack?.ownOccupies(x,z))||!!(largeTools?.root.visible&&largeRack?.ownOccupies(x,z));
@@ -3525,12 +3532,12 @@ function heavyDriveWorld(kind){
  }});
 }
 function canTractor(x,z,yaw,ignoreDemolition=false,kind='tractor'){
- const kit=campAux.medium?.fab;
+ const self=kind==='medium'||kind==='old'?campAux[kind]:null,kits=fabKits();
  // Ao abrir o save, as vagas são testadas antes de o engate existir: aí só conta o corpo do trator.
- const carrying=kind==='medium'&&!!kit&&!!campAux.medium.tool;
- if(carrying&&!fabSpace(kit.hitchPose({x,z,yaw}),campAux.medium.tool))return false;
+ const carrying=!!self?.fab&&!!self.tool;
+ if(carrying&&!fabSpace(self.fab.hitchPose({x,z,yaw}),self.tool,false,false,self))return false;
  return canTractorOccupy(world,x,z,yaw,(i,a,b)=>{
-  if(kit?.parkedAt(a,b,.07)||!carrying&&kit?.attachedAt(a,b,.07))return true;
+  if(kits.some(k=>k.fab.parkedAt(a,b,.07)||!(k===self&&carrying)&&k.fab.attachedAt(a,b,.07)))return true;
   if(tractorObstacles(i,ignoreDemolition))return true;
   if(!isSandbox||!heavyGround)return !ignoreDemolition&&!!demolition?.blocks(a,b,.16);
   // Only the tracked bulldozer bypasses intact structure checks for its
@@ -5176,7 +5183,7 @@ function garageBayFree(id,q){
  for(let u=-radius;u<=radius+.001;u+=radius/2)for(let v=-tail;v<=nose+.01;v+=(tail+nose)/6){
   if(id==='plane'&&!vehicleCovers(id,q,q.x+u*Math.cos(q.yaw)+v*Math.sin(q.yaw),q.z-u*Math.sin(q.yaw)+v*Math.cos(q.yaw),.08))continue;
   const x=q.x+u*Math.cos(q.yaw)+v*Math.sin(q.yaw),z=q.z-u*Math.sin(q.yaw)+v*Math.cos(q.yaw),i=world.idx(Math.round(x),Math.round(z));
-  if(i<0||!canWalk(x,z)||campAux.medium?.fab?.contains(x,z,.12)||farm.contains(i)||Math.abs(earth.height(x,z)-h)>.35||trailerOccupies(compactHaul?.trailer,x,z,.12)||compactRack?.ownOccupies(x,z)||largeRack?.ownOccupies(x,z)||parked.some(([k,p])=>vehicleCovers(k,p,x,z,.22)))return false;
+  if(i<0||!canWalk(x,z)||fabContains(x,z,.12)||farm.contains(i)||Math.abs(earth.height(x,z)-h)>.35||trailerOccupies(compactHaul?.trailer,x,z,.12)||compactRack?.ownOccupies(x,z)||largeRack?.ownOccupies(x,z)||parked.some(([k,p])=>vehicleCovers(k,p,x,z,.22)))return false;
  }
  return true;
 }

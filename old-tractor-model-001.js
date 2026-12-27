@@ -466,3 +466,4 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
   }
  };
 }
+export {textures as rustTextures};

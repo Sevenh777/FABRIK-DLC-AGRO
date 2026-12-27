@@ -365,12 +365,12 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 /* In the cab, actions share the top row with Menu, away from all touch sticks. */
 #operate:not([data-mode="walk"]) #boardVehicle{top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 102px);bottom:auto;width:52px;height:48px;min-height:48px;border-radius:10px;padding:2px;font-size:11px;gap:0}
 #operate:not([data-mode="walk"]) #boardVehicle svg{width:25px;height:25px}
-.vehicle-quick-detach{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 160px);width:92px;height:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:#2a3e30f5;color:#f2db8d;border:1px solid #cbb46a;font-size:10px;border-radius:9px;box-shadow:0 3px 10px #0006}
-.vehicle-quick-detach.second{right:calc(max(10px,env(safe-area-inset-right)) + 258px);width:48px}
+.vehicle-quick-detach{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 218px);width:92px;height:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:#2a3e30f5;color:#f2db8d;border:1px solid #cbb46a;font-size:10px;border-radius:9px;box-shadow:0 3px 10px #0006}
+.vehicle-quick-detach.second{right:calc(max(10px,env(safe-area-inset-right)) + 316px);width:48px}
 #vehicleQuickNotice{position:absolute;z-index:5;top:calc(max(10px,env(safe-area-inset-top)) + 57px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(350px,calc(100vw - 22px));padding:8px 12px;background:#1c3028f2;border:1px solid #c7ae68;border-radius:9px;box-shadow:0 3px 10px #0008;text-align:center;color:#fff0c4;font-size:13px;pointer-events:none}
 #operate[data-mode="meca"] #mecaVisor .meca-right{top:calc(max(10px,env(safe-area-inset-top)) + 59px);right:max(12px,env(safe-area-inset-right))}
 #operate[data-mode="meca"] #vehicleQuickNotice{top:calc(max(10px,env(safe-area-inset-top)) + 142px)}
-@media(max-width:330px){.vehicle-quick-detach{width:78px}.vehicle-quick-detach.second{right:calc(max(10px,env(safe-area-inset-right)) + 244px);width:44px}}
+@media(max-width:330px){.vehicle-quick-detach{width:78px}.vehicle-quick-detach.second{right:calc(max(10px,env(safe-area-inset-right)) + 302px);width:44px}}
 
 #fieldMarkGuide{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;max-width:calc(100vw - 106px);display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1b3027ee;border-radius:10px;border:1px solid #b8ae6d;color:#ffe4a1;box-shadow:0 3px 10px #0006;font-size:13px}
 #fieldMarkGuide button{min-height:44px;font-size:12px;padding:5px 7px}

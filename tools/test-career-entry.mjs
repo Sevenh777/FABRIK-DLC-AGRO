@@ -31,7 +31,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
 assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {syncAux,keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -129,7 +129,14 @@ try {
   t.stallIn=.01;g.moveAux(1/30,new Set(['up']));assert(!t.engine);assert.match(els.get('vehicleQuickNotice').textContent,/motor morreu/);
   Math.random=()=>.1;els.get('engineStart').onclick();for(let i=0;i<40;i++)g.moveAux(1/30,new Set());assert(!t.engine);assert.match(els.get('vehicleQuickNotice').textContent,/Não pegou/);
   els.get('engineStart').onclick();Math.random=chance;for(let i=0;i<40;i++)g.moveAux(1/30,new Set());assert(t.engine,'religa e não falha duas vezes seguidas');
-  g.toggleAux();assert(t.down);assert.match(els.get('operationInfo').textContent,/engate baixado/);g.toggleAux();
+  g.toggleAux();assert(t.down);assert.match(els.get('operationInfo').textContent,/Levante o engate/);g.toggleAux();
+  // Arado velho: estacionado atrás do trator; ré com os pinos alinhados engata.
+  assert(t.fab&&t.fab.items.length===1&&t.fab.items[0].id==='oldPlow'&&t.fab.items[0].parked,'arado velho estacionado');assert(!t.tool);
+  for(let i=0;i<40;i++)g.moveAux(1/30,new Set());
+  for(let i=0;i<400&&!t.tool;i++)g.moveAux(1/30,new Set(t.fab.busy?[]:['down']));
+  for(let i=0;i<90&&t.fab.busy;i++)g.moveAux(1/30,new Set());
+  assert.equal(t.tool,'oldPlow','engatou o arado velho');assert.equal(t.fab.work,'plow');
+  g.syncAux();assert.equal(els.get('implement').textContent,'Baixar arado velho');assert.equal(els.get('fabHitch').textContent,'Soltar arado velho');
   g.swapAuxTool();assert.equal(t.lights,1);assert.equal(els.get('auxTool').textContent,'Faróis ligados');
   for(let i=0;i<60;i++)g.moveAux(1/30,new Set());assert(Math.abs(t.pose.speed)<.05,'freia sozinho');
   const parked={x:t.pose.x,z:t.pose.z};els.get('boardVehicle').onclick();assert.equal(g.mode,'walk');g.frames(420);
