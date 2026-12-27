@@ -44,9 +44,8 @@ export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefres
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
 export function positionCombineForTest(p){
- const g=drive,plot=farm.get(g.id);
- g.d=createCombineDrive(p,(x,z,yaw)=>combineFieldSpace(plot,x,z,yaw),(x,z,dx,dz,foot)=>farm.work(g.id,'harvest',x,z,dx,dz,foot),g.dock);
- syncDrive(plot,0);
+ drive.d.relocate(p);
+ syncDrive(farm.get(drive.id),0);
 }
 export function combineFrames(n,dir){for(let i=0;i<n;i++)moveDrive(1/60,new Set([dir]));}
 export function gameFrames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}
@@ -478,9 +477,13 @@ try{
  const safe=[];
  for(let z=p.z-1;z<=p.z+p.depth;z+=.5)for(let x=p.x-1;x<=p.x+p.width;x+=.5)
   for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2])if(c.combineFieldSpace(p,x,z,yaw))safe.push({x,z,yaw});
+ assert(!els.get('implement').hidden);
+ els.get('engineStart').onclick();c.gameFrames(52);
+ c.combineFrames(29,'up');assert.equal(c.farm.get(p.id).tank,0);
  let harvested=0;
  for(const start of safe){
-  c.positionCombineForTest(start);els.get('implement').onclick();c.combineFrames(29,'up');
+  c.positionCombineForTest(start);els.get('implement').onclick();
+  c.combineFrames(34,'');c.combineFrames(29,'up');
   harvested=c.farm.get(p.id).tank;if(harvested)break;
  }
  assert(harvested>0,'colheitadeira deve colher fisicamente trigo maduro');
@@ -489,14 +492,14 @@ try{
   if(!els.get('unload').disabled)break;
  }
  assert(!els.get('unload').disabled,'deve existir uma posição para descarregar');
- els.get('unload').onclick();assert.equal(c.farm.get(p.id).tank,0);assert.equal(c.farm.get(p.id).stock,harvested);
+ els.get('unload').onclick();assert.equal(c.farm.get(p.id).tank,harvested);c.combineFrames(206,'');assert.equal(c.farm.get(p.id).tank,0);assert.equal(c.farm.get(p.id).stock,harvested);
  c.gameFrames(66);els.get('exit').onclick();assert.equal(c.mode,'walk');
  const pad=c.campaignDockPoint();c.locateWalker(pad.x,pad.z);assert.equal(els.get('inspectWalk').textContent,'Recolher trigo');els.get('inspectWalk').onclick();
  assert.equal(c.farm.get(p.id).stock,0);assert.equal(c.farm.baggedCrops().wheat,harvested);
  const harvestSave=await import(options.href+'?campaign-combine-reopen');assert(harvestSave.parkedManual);
  assert.equal(harvestSave.campaign.state().cash,16);assert(harvestSave.campaign.state().combine);
  assert.equal(harvestSave.farm.baggedCrops().wheat,harvested);assert.equal(storage.get(active),labState);
- console.log('Campanha: compra única da colheitadeira, condução, colheita, doca e save validados.');
+ console.log('Campanha: compra única da colheitadeira, condução, corte pela plataforma, tubo, doca e save validados.');
  // Skip restores exactly the same spawn and does not grant the tools.
  const savedFarm=storage.get(campaignStorage);
  storage.set(campaignStorage,freshCamp);

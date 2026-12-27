@@ -1,19 +1,26 @@
+import {runningGear} from './combine-running-001.js?v=001';
 import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-const C={red:0x426f43,ruby:0x304a35,top:0x5d8452,ivory:0x4e7748,trim:0xd6a645,grey:0x687575,black:0x273333,
- tread:0x343c3a,tire:0x262929,rim:0xceaa5c,glass:0xa3c5ce,gold:0xd6ad49,grain:0xdab661,lamp:0xffd595,signal:0xd66736};
-export const COMBINE_EYE=Object.freeze([-.13,1.911,.22]);
+// SET7. Dimensions below follow the side elevation, in drawing units.
+// +Z points at the feeder. The complete model uses just one conversion to cells.
+const U=.0054,PI=Math.PI;
+const C={green:0x397837,leaf:0x528f43,edge:0x78a951,deep:0x224c2c,forest:0x183922,
+ dark:0x192122,black:0x101719,metal:0x505757,steel:0x9baca2,seat:0x887e65,
+ tread:0x2a2c2b,tire:0x1b1e1f,rim:0xe5ae21,gold:0xffd341,glass:0x69888a,
+ grain:0xdab661,red:0xbb2820,grey:0x687575};
+export const COMBINE_EYE=Object.freeze([0,224*U,143*U]);
 
-export function createAgroCombine(scene,dock=null){
- const root=new T.Group(),platform=new T.Group(),reel=new T.Group(),steering=new T.Group(),arm=new T.Group();
+export function createAgroCombine(scene,dock=null,headerFactory=null){
+ const root=new T.Group(),shell=new T.Group(),steering=new T.Group(),arm=new T.Group();
+ shell.scale.setScalar(U);root.add(shell);shell.name='SET7 S · chassis';
  root.name='agro_combine';set7Identity(root,'combine');scene.add(root);
  const batches=new Map(),meshes=[],shared=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:.065});
- const glass=new T.MeshStandardMaterial({color:C.glass,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide,roughness:.22});
+ const glass=new T.MeshStandardMaterial({color:C.glass,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,roughness:.22});
  const wheat=new T.MeshStandardMaterial({color:C.grain,flatShading:true,roughness:.96});
- const axis=new T.Vector3(0,1,0),tint=new T.Color(),origin=new T.Vector3(),end=new T.Vector3(),line=new T.Vector3(),eye=new T.Vector3(...COMBINE_EYE);
- let spin=0,angle=0,roll=0,armYaw=0;
+ const axis=new T.Vector3(0,1,0),tint=new T.Color(),origin=new T.Vector3(),end=new T.Vector3(),eye=new T.Vector3(...COMBINE_EYE);
+ let armYaw=0,aligned=false;
  const add=(p,key,g,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
   if(g.index){const u=g.toNonIndexed();g.dispose();g=u;}
   g.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x,y,z);
@@ -37,104 +44,271 @@ export function createAgroCombine(scene,dock=null){
   g.setAttribute('uv',new T.Float32BufferAttribute(Array.from({length:v.length/3},(_,i)=>i%3===0?[0,0]:i%3===1?[1,0]:[1,1]).flat(),2));
   g.computeVertexNormals();add(p,k,g);
  }
- function bevelBody(y,z,w,h,d,k){
-  const row=e=>[[-w*.5,y,e],[w*.5,y,e],[w*.5,y+h-.12,e],[w*.5-.13,y+h,e],[-w*.5+.13,y+h,e],[-w*.5,y+h-.12,e]];
-  const A=row(z+d*.5),B=row(z-d*.5),out=[];
-  for(let i=1;i<5;i++){out.push([A[0],A[i],A[i+1]],[B[0],B[i+1],B[i]]);}
-  for(let i=0;i<6;i++){const j=(i+1)%6;out.push([A[i],B[i],B[j]],[A[i],B[j],A[j]]);}
-  polygons(root,k,out);
+ const B=(k,...a)=>box(shell,k,...a),L=(k,...a)=>beam(shell,k,...a),D=(k,...a)=>cyl(shell,k,...a);
+ // Polygon in the side elevation, extruded across the width.
+ function panel(p,k,x,w,points){
+  const shape=new T.Shape(points.map(([z,y])=>new T.Vector2(-z,y)));
+  add(p,k,new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false,steps:1}),x-w/2,0,0,0,PI/2);
  }
- // Threshing body, contrasting panels, engine rear and service ladder.
- box(root,'black',0,.489,-.15,1.02,.29,1.98);
- bevelBody(.59,-.38,1.26,.92,1.63,'red');bevelBody(1.53,-.53,1.23,.306,1.32,'ivory');
- box(root,'ruby',0,.615,-1.20,1.19,.307,.073);
- box(root,'black',0,1.125,-1.207,.91,.317,.025);
- for(let i=0;i<6;i++)box(root,'grey',0,1.002+i*.045,-1.229,.86,.015,.016);
+ function quad(k,a,b,c,d){
+  polygons(shell,k,[[a,b,c],[a,c,d],[c,b,a],[d,c,a]]);
+ }
+ function deck(k,y,h,outline){
+  const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
+  add(shell,k,new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),0,y,0,-PI/2);
+ }
+ const lights=[];
+ function lens(kind,x,y,z,w,h,d){
+  const start=batches.get(shell)[0].reduce((n,g)=>n+g.attributes.position.count,0);
+  B('black',x,y,z,w,h,d);lights.push({kind,start});
+ }
+ // Backbone, transmission housings and rear straw spreader.
+ B('forest',0,83,-33,115,48,342);
+ B('deep',0,66,-32,136,44,98);
+ D('dark',0,65,80,13,274,9,0,PI/2);
+ const axle=new T.Group();axle.name='oscillating_rear_axle';shell.add(axle);
+ axle.position.set(0,50,-154);cyl(axle,'dark',0,0,0,11,207,8,0,PI/2);
+ panel(shell,'deep',0,141,[[-277,132],[-255,78],[-219,65],[-155,106],[56,103],[95,134]]);
+ B('black',0,81,-249,133,41,20);
  for(const s of [-1,1]){
-  box(root,'red',s*.65,.981,-.444,.072,.464,1.18);
-  box(root,'top',s*.697,1.272,-.53,.042,.141,1.08);
-  box(root,'trim',s*.703,1.232,-.55,.044,.04,1.103);
-  box(root,'black',s*.713,1.109,-.679,.031,.146,.535);
-  for(let i=0;i<10;i++)box(root,'top',s*.731,1.108,-.899+i*.049,.012,.132,.016,-.22);
-  box(root,'signal',s*.49,.708,-1.259,.126,.072,.041);
-  box(root,'black',s*.587,.69,.519,.25,.062,.637);
+  L('deep',[65*s,110,-249],[65*s,73,-270],6);
+  L('metal',[59*s,58,-208],[57*s,77,-268],4);
  }
- for(let i=0;i<4;i++)box(root,'grey',-.743,.383+i*.16,.218,.26,.039,.172);
- beam(root,'black',[-.85,.37,.32],[-.738,1.16,.29],.034);beam(root,'black',[-.86,.36,.126],[-.737,1.17,.137],.035);
- cyl(root,'black',.49,1.67,-.833,.049,.38,8);box(root,'grey',.49,1.847,-.79,.1,.047,.13);
- // Grain tank is open, with sloped walls and a real fill-level surface.
+ B('green',0,82,-266,155,4,62,.08);
+ B('dark',0,72,-282,145,15,15);
+ for(let i=-4;i<=4;i++)B('metal',i*16,72,-287,2,14,13,0,i*.065);
+ // Curved lower edge formed by a short sequence of straight folds over each axle.
+ const skirt=[[109,219],[109,147],[87,144],[59,141],[37,132],[12,113],[-16,94],[-31,91],[-56,101],[-90,119],[-126,130],[-160,133],[-188,128],[-213,115],[-254,120],[-273,136],[-278,202],[-269,219]];
+ panel(shell,'green',0,192,skirt);
+ deck('leaf',208,9,[[-93,106],[93,106],[97,-245],[86,-281],[-86,-281],[-97,-245]]);
  for(const s of [-1,1]){
-  box(root,'grey',s*.47,1.719,-.49,.046,.272,1.10,0,0,-s*.31);
-  box(root,'ivory',0,1.724,-.49+s*.531,.95,.272,.051,s*.28);
-  box(root,'top',s*.297,1.874,-.55,.34,.046,1.01,0,0,-s*.25);
-  for(const z of [-.98,-.14])box(root,'grey',s*.37,1.878,z,.041,.019,.049);
+  const x=s*97;
+  panel(shell,'leaf',x,2,[[103,215],[-76,215],[-76,181],[102,155]]);
+  panel(shell,'leaf',x,2,[[-79,215],[-263,215],[-263,188],[-79,181]]);
+  panel(shell,'deep',x,2.3,[[104,151],[-67,174],[-248,184],[-251,169],[-67,161],[104,147]]);
+  panel(shell,'gold',x,3,[[102,150],[-70,171],[-248,181],[-249,172],[-70,164],[102,148]]);
+  B('deep',x,164,-77,3,108,1.6);
+  for(const z of [-68,-86])D('metal',s*99,122,z,1.7,2,5,0,PI/2);
+  B('deep',s*70,70,-39,9,52,78);
+  B('green',s*75,70,-37,3,43,66);
+  B('forest',s*77,70,-39,3,44,2);
+  L('forest',[s*52,73,-139],[s*61,46,-157],7);
  }
- const grain=new T.Mesh(new T.BoxGeometry(.792,.049,.858),wheat);grain.position.set(0,1.59,-.49);grain.visible=false;root.add(grain);meshes.push(grain);
- // Panoramic cabin, wheel and side console.
- const A=[[-.46,1.10,.078],[.37,1.10,.078],[.37,1.10,.858],[-.46,1.10,.858]];
- const B=[[-.426,2.119,.118],[.331,2.119,.118],[.331,2.119,.722],[-.426,2.119,.722]];
- box(root,'black',-.046,1.095,.43,.894,.089,.894);
- for(let i=0;i<4;i++){const j=(i+1)%4;beam(root,'black',A[i],B[i],.046);beam(root,'black',B[i],B[j],.045);
-  polygons(root,'glass',[[A[i],A[j],B[j]],[A[i],B[j],B[i]]]);}
- box(root,'ivory',-.046,2.157,.408,.974,.094,.826);box(root,'top',-.046,2.21,.38,.55,.031,.53);
- box(root,'red',-.046,1.115,.89,.844,.102,.045);
- for(const x of [-.356,.28])box(root,'lamp',x,1.125,.917,.073,.044,.021);
- beam(root,'grey',[-.78,1.12,.41],[-.78,1.56,.41],.024);
- beam(root,'grey',[-.78,1.56,.41],[-.78,1.56,.06],.024);
- beam(root,'grey',[-.78,1.56,.06],[-.78,1.12,.06],.024);
- for(const x of [-.414,-.262,.15,.303])box(root,'lamp',x,2.211,.807,.103,.061,.029);
- cyl(root,'signal',.349,2.265,.041,.051,.091,8);
- box(root,'grey',-.139,1.373,.245,.252,.107,.281);box(root,'grey',-.139,1.578,.119,.255,.325,.074,-.12);
- box(root,'black',-.113,1.553,.745,.642,.135,.335,-.18);
- box(root,'grey',.187,1.57,.511,.159,.132,.322,-.10);box(root,'gold',.176,1.652,.52,.077,.012,.104);
- beam(root,'black',[.214,1.61,.436],[.232,1.776,.491],.034);
- const column=new T.Group();column.position.set(-.131,1.707,.667);column.rotation.x=.72;root.add(column);column.add(steering);steering.name='combine_steering_wheel';
- add(steering,'black',new T.TorusGeometry(.14,.015,5,16),0,0,0,Math.PI/2);
- cyl(steering,'grey',0,0,0,.036,.023,8);
- for(let i=0;i<3;i++){const a=i*Math.PI*2/3;beam(steering,'black',[0,0,0],[Math.sin(a)*.134,0,Math.cos(a)*.134],.016);}
- for(const s of [-1,1]){beam(root,'black',[s*.397,2.02,.64],[s*.63,2.018,.794],.024);box(root,'black',s*.63,1.939,.794,.072,.147,.048);}
- beam(root,'black',[.287,2.006,.739],[.145,1.517,.833],.013,.012);
- // Larger front-drive axle, smaller rear-steering axle.
- const wheels=[];
- for(const [rear,r,width,x,z] of [[false,.458,.28,.556,.459],[true,.282,.20,.483,-.871]])for(const side of [-1,1]){
-  const pivot=new T.Group(),wheel=new T.Group();pivot.position.set(side*x,r,z);pivot.add(wheel);root.add(pivot);
-  pivot.name=rear?'combine_rear_steering':'combine_front_axle';wheel.name='combine_wheel_roll';wheels.push({pivot,wheel,r,rear,side});
-  const profile=[[-width*.5,r*.66],[-width*.5,r*.78],[-width*.39,r*.939],[width*.39,r*.939],[width*.5,r*.78],[width*.5,r*.66]];
-  add(wheel,'tire',new T.LatheGeometry(profile.map(([u,v])=>new T.Vector2(v,u)),16),0,0,0,0,0,Math.PI*.5);
-  for(let i=0;i<(rear?12:14);i++)for(const s of [-1,1]){
-   const a=i*2*Math.PI/(rear?12:14)+s*.076;
-   const g=new T.BoxGeometry(width*.60,r*.13,r*.23).rotateY(s*.47).translate(width*s*.235,r*.925,0).rotateX(a);add(wheel,'tread',g);
+ // Tail hatch, crease, recessed lights and exhaust.
+ B('green',0,164,-276,159,102,8);
+ B('green',0,218,-271,78,23,18);
+ B('deep',0,222,-281,14,10,5);
+ lens('beacon',0,222,-285,8,8,5);
+ B('deep',0,165,-281,170,2,2);
+ B('forest',0,159,-284,31,28,6);
+ B('gold',0,159,-288,22,3,2);
+ for(const s of [-1,1]){
+  B('forest',s*69,129,-282,28,12,5);
+  lens('stop',s*69,129,-286,21,7,4);
+  lens('hazard',s*69,145,-283,18,5,4);
+  lens('reverse',s*60,108,-270,13,5,6);
+  L('deep',[s*82,128,-265],[s*135,132,-289],2);
+  L('deep',[s*135,132,-289],[s*135,149,-289],2);
+  B('gold',s*135,151,-289,12,7,6);
+ }
+ B('deep',0,228,-149,168,21,113);
+ B('green',0,241,-149,153,5,112);
+ B('black',-46,245,-157,55,4,99);
+ for(let j=0;j<10;j++)B('metal',-46,248,-201+10*j,51,2,4);
+ B('forest',0,222,-233,120,14,56);
+ D('dark',-51,231,-232,11,35,10);D('metal',-51,250,-232,7,12,9);
+ L('metal',[-51,253,-232],[-70,260,-251],11);
+ D('black',-70,260,-252,5,5,8,PI/2);
+ // Tank throat, folding side extensions and black gussets with inspection windows.
+ B('deep',0,229,0,163,33,191);
+ B('forest',0,249,0,141,7,140);
+ D('deep',0,258,0,16,17,8);
+ B('gold',0,268,0,23,4,23);
+ for(const s of [-1,1])for(const t of [-1,1])L('metal',[s*12,264,t*11],[s*64,259,t*62],2.5);
+ for(const s of [-1,1]){
+  B('green',s*88,237,0,16,44,186);
+  B('leaf',s*95,257,0,5,4,194);
+  B('green',0,250,s*88,173,23,9);
+  L('deep',[s*46,225,-268],[s*46,242,-194],5);
+  quad('deep',[s*62,242,-58],[s*62,242,58],[s*88,265,87],[s*88,265,-87]);
+  quad('green',[-62,242,s*58],[62,242,s*58],[88,265,s*87],[-88,265,s*87]);
+  B('green',s*116,291,0,4,85,161,0,0,-s*.77);
+  B('leaf',s*145,321,0,5,4,163);
+  B('leaf',0,283,s*93,91,42,4,s*.28);
+  for(const t of [-1,1]){
+   const a=[s*45,261,t*85],b=[s*87,262,t*81],c=[s*132,302,t*81],d=[s*45,302,t*99];
+   quad('dark',a,b,c,d);
+   B('metal',s*83,284,t*94,19,11,2,t*.27,s*t*.19);
+   L('forest',[s*50,247,t*58],[s*98,267,t*63],3);
   }
-  cyl(wheel,'rim',side*width*.51,0,0,r*.58,.038,12,0,Math.PI/2);
-  cyl(wheel,'grey',side*width*.65,0,0,r*.27,.045,10,0,Math.PI/2);
-  for(let i=0;i<6;i++){const a=i*2*Math.PI/6;cyl(wheel,'black',side*width*.71,r*.36*Math.cos(a),r*.36*Math.sin(a),r*.041,.018,5,0,Math.PI/2);}
  }
- // Feeder throat, knife and five-bar reel. The physical cutting edge sits
- // at COMBINE_HEADER.offset and is also what the field simulation samples.
- root.add(platform);platform.position.set(0,.414,.70);platform.name='combine_platform';
- box(platform,'grey',0,-.015,.094,.607,.32,.636,.28);
- box(platform,'red',0,-.256,.489,2.12,.151,.455,.064);
- box(platform,'black',0,-.153,.348,2.06,.178,.129);
- box(platform,'grey',0,-.325,.676,2.16,.041,.053);
- for(let i=-10;i<=10;i++)box(platform,'grey',i*.099,-.331,.705,.052,.023,.065);
+ const grain=new T.Mesh(new T.CylinderGeometry(55,89,21,4).rotateY(PI/4),wheat);
+ grain.name='tank_fill';grain.visible=false;shell.add(grain);meshes.push(grain);
+ // Panoramic cab, tapered windscreen with narrow corner panes.
+ const base=[[-52,107],[52,107],[62,127],[62,173],[51,186],[-51,186],[-62,173],[-62,127]];
+ const roof=[[-54,99],[54,99],[64,114],[64,192],[53,207],[-53,207],[-64,192],[-64,114]];
+ B('forest',0,118,131,104,36,81);
+ deck('forest',132,8,base);deck('green',139,12,base);
+ deck('dark',245,8,roof);deck('green',253,8,roof.map(([x,z])=>[x*1.12,z+3]));
+ deck('leaf',261,4,roof.map(([x,z])=>[x*.91,z*.77+37]));
  for(const s of [-1,1]){
-  beam(platform,'red',[s*.974,-.168,.331],[s*.958,.236,.493],.089,.101);
-  beam(platform,'gold',[s*1.024,-.276,.383],[s*1.068,-.316,.743],.102,.16);
-  cyl(platform,'gold',s*.981,.224,.493,.069,.086,8,0,Math.PI/2);
+  L('green',[s*45,265,132],[s*45,265,170],1.7);
+  L('green',[s*45,265,170],[s*21,265,187],1.7);
+  L('green',[s*21,265,187],[0,265,187],1.7);
+  B('deep',s*18,245,-161,1.5,1.5,75);
+  L('green',[s*133,308,-62],[s*133,308,62],2);
  }
- platform.add(reel);reel.position.set(0,.224,.493);reel.name='combine_reel';
- cyl(reel,'grey',0,0,0,.036,1.945,8,0,Math.PI/2);
- for(let i=0;i<5;i++){
-  const a=i*2*Math.PI/5,ys=Math.cos(a)*.174,zs=Math.sin(a)*.174;
-  for(const x of [-.91,0,.91])beam(reel,'gold',[x,0,0],[x,ys,zs],.029);
-  beam(reel,'gold',[-.923,ys,zs],[.923,ys,zs],.027,.031);
-  for(let j=-5;j<=5;j++)beam(reel,'black',[j*.167,ys,zs],[j*.167,ys*1.26,zs*1.26],.012);
+ B('deep',0,245,-200,34,1.5,1.5);
+ B('green',0,246,-161,33,2,75);
+ const corners=(a,y)=>a.map(([x,z])=>[x,y,z]),lo=corners(base,151),hi=corners(roof,245);
+ for(let i=0;i<8;i++){
+  const j=(i+1)%8;
+  polygons(shell,'glass',[[lo[i],lo[j],hi[j]],[lo[i],hi[j],hi[i]]]);
+  L('dark',lo[i],hi[i],i===4||i===5?3:4);
+  L('dark',lo[i],lo[j],3);
  }
- // Folding unload auger and discharge flow to the actual apron.
- root.add(arm);arm.position.set(-.574,1.631,-.276);
- beam(arm,'gold',[0,0,0],[0,.095,-1.04],.123);
- box(arm,'grey',0,.063,-.71,.138,.14,.045,.085);
- box(arm,'black',0,.031,-1.047,.147,.117,.143);
+ L('black',[44,244,208],[-20,187,197],1.6);
+ L('black',[-37,176,193],[0,202,200],1.5);
+ B('black',0,251,209,120,11,6);
+ for(const s of [-1,1]){
+  B('deep',s*55,196,106,5,91,5);
+  L('deep',[s*62,145,129],[s*63,112,81],6);
+ }
+ for(const s of [-1,1]){
+  for(let i=0;i<4;i++)lens('front',s*(21+i*9),252,213,6,5,3);
+  lens('front',s*45,144,188,12,5,3);
+  D('dark',s*79,259,122,6,6,8);
+  lens('beacon',s*79,266,122,8,10,8);
+  L('black',[s*52,245,175],[s*111,242,179],3);
+  L('black',[s*111,242,179],[s*113,215,179],3);
+  B('dark',s*114,223,179,13,26,9);
+  B('steel',s*114,223,174,10,21,2);
+  // Safety rails and front signals.
+  B('green',s*83,140,146,44,8,77);
+  for(const z of [113,178])L('green',[s*99,143,z],[s*99,212,z],2.5);
+  L('green',[s*99,212,113],[s*99,212,178],2.5);
+  L('green',[s*99,179,113],[s*99,179,178],2.5);
+  L('green',[s*99,212,178],[s*72,212,178],2.5);
+  L('green',[s*72,212,178],[s*72,142,178],2.5);
+  L('green',[s*84,136,179],[s*147,143,182],2.5);
+  L('green',[s*147,143,182],[s*147,158,182],2);
+  lens('hazard',s*147,159,182,13,7,7);
+ }
+ D('gold',0,266,207,9,9);D('green',0,260,207,10,5);
+ B('forest',0,163,127,29,26,24);B('seat',0,178,128,36,8,34);
+ B('seat',0,197,112,34,38,8,-.09);B('dark',0,221,108,21,10,8);
+ L('metal',[0,150,166],[0,193,161],6);
+ steering.position.set(0,195,161);steering.rotation.x=.47;shell.add(steering);
+ add(steering,'dark',new T.TorusGeometry(13,1.6,4,14),0,0,0,PI/2);
+ for(let i=0;i<3;i++)beam(steering,'metal',[0,0,0],[12*Math.cos(i*2.094),0,12*Math.sin(i*2.094)],2);
+ B('dark',-32,173,145,19,37,41);B('seat',-32,193,144,19,4,41);
+ L('black',[-32,194,152],[-30,207,154],3);
+ B('dark',-39,207,170,19,14,4);B('edge',-39,207,167,15,10,1);
+ // Outboard boarding ladder sits in front of the dual tires.
+ B('green',125,140,133,60,7,41);
+ for(const z of [116,151]){
+  L('green',[111,143,z],[121,205,z],3);L('green',[121,205,z],[154,205,z],3);
+  L('green',[154,205,z],[166,137,z],3);
+  L('green',[169,153,z],[188,99,z],3);
+  L('green',[188,99,z],[188,83,z],3);
+  L('green',[188,83,z],[176,80,z],3);
+  L('deep',[168,136,z],[183,27,z],5);
+ }
+ for(let i=0;i<6;i++)B(i<2?'dark':'green',181-i*2.5,28+19*i,133,13,3,39);
+ L('green',[169,153,116],[169,153,151],3);
+ D('red',181,129,154,5,27,8);D('steel',181,129,154,5.2,5,8);B('dark',181,145,154,6,4,8);
+ // Integrated feederhouse, bare quick coupler and visible drive roller.
+ const lift=new T.Group(),coupler=new T.Group();
+ lift.name='feeder_lift';lift.position.set(0,90,83);
+ coupler.position.set(0,-90,-83);lift.add(coupler);shell.add(lift);
+ const header=headerFactory?.({box,cyl,beam,polygons,panel});
+ if(header)coupler.add(header.frame);
+ const raised=-.219;
+ lift.rotation.x=header?raised:0;
+ function park(q){
+  if(!header)return;
+  const f=header.frame;
+  if(q){
+   scene.add(f);f.scale.setScalar(U);
+   f.rotation.set(q.pitch||0,q.yaw,q.roll||0,'YXZ');
+   f.position.set(q.x,q.ground||0,q.z);
+   f.translateZ(-250*U);
+  }else{
+   coupler.add(f);f.scale.setScalar(1);f.position.set(0,0,0);f.rotation.set(0,0,0);
+  }
+  lift.rotation.x=0;
+ }
+ panel(coupler,'green',0,112,[[83,72],[88,118],[154,110],[222,101],[240,58],[211,51]]);
+ for(const s of [-1,1]){
+  beam(coupler,'deep',[s*45,62,83],[s*45,39,149],7);
+  beam(coupler,'steel',[s*45,39,149],[s*45,60,215],5);
+  cyl(coupler,'forest',s*58,67,217,11,7,10,0,PI/2);
+  cyl(coupler,'metal',s*62,67,217,5,3,8,0,PI/2);
+  box(coupler,'green',s*55,72,239,10,58,11,-.07);
+  box(coupler,'gold',s*36,106,203,8,2,10,.135);
+ }
+ box(coupler,'dark',0,72,242,100,38,6);
+ box(coupler,'leaf',0,97,241,116,8,9);box(coupler,'deep',0,48,243,116,8,10);
+ box(coupler,'forest',0,48,149,99,13,13);
+ cyl(coupler,'metal',0,71,248,9,87,10,0,PI/2);
+ for(const x of [-42,-16,16,42])cyl(coupler,'black',x,71,248,10,3,8,0,PI/2);
+ // Paired front tires share an axle. Only the rear knuckles steer.
+ const wheels=[];
+ for(const [i,w] of runningGear.entries()){
+  const {u,v,r:radius,w:width}=w,side=Math.sign(u),rear=i>=4;
+  const pivot=new T.Group(),wheel=new T.Group(),r=radius/U,h=width/(2*U);
+  pivot.position.set(u/U,r,v/U);shell.add(pivot);pivot.add(wheel);
+  pivot.name=rear?'combine_rear_steering':'combine_front_axle';wheel.name='combine_wheel_roll';
+  wheels.push({pivot,wheel,radius,rear,side,u,v});
+  const profile=[[.51,-1],[.78,-1],[.938,-.78],[.938,.78],[.78,1],[.51,1]];
+  add(wheel,'tire',new T.LatheGeometry(profile.map(([a,b])=>new T.Vector2(a*r,b*h)),16),0,0,0,0,0,PI/2);
+  // One open underside per lug. No hidden tread faces inside the carcass.
+  const lugs=[];
+  const n=rear?11:14;
+  for(let j=0;j<n;j++)for(const s of [-1,1]){
+   const a=j*2*PI/n+s*.028;
+   const point=(x,b,y)=>{const t=a+x*.17+b*.065;return [s*h*x,r*y*Math.cos(t),r*y*Math.sin(t)];};
+   const ring=y=>[point(.01,-1,y),point(.91,-1,y),point(.91,1,y),point(.01,1,y)];
+   const lower=ring(.905),upper=ring(.998);
+   const face=(a,b,c,d)=>lugs.push(s===1?[a,c,b]:[a,b,c],s===1?[a,d,c]:[a,c,d]);
+   face(...upper);
+   for(const f of [0,2]){const m=f+1;face(lower[f],lower[m],upper[m],upper[f]);}
+   face(lower[1],lower[2],upper[2],upper[1]);
+  }
+  polygons(wheel,'tread',lugs);
+  cyl(wheel,'rim',0,0,0,r*.554,h*1.95,14,0,PI/2);
+  if(i>=2){
+   cyl(wheel,'gold',side*h*.989,0,0,r*.433,2,12,0,PI/2);
+   cyl(wheel,'rim',side*(h+2),0,0,r*.215,6,10,0,PI/2);
+   // Low-relief fasteners, four exposed facets rather than capped cylinders.
+   const nuts=[];
+   for(let j=0;j<8;j++){
+    const y=r*.301*Math.cos(j*PI/4),z=r*.301*Math.sin(j*PI/4);
+    const pt=a=>[side*(h+1.1),y+r*.036*Math.cos(a),z+r*.036*Math.sin(a)];
+    for(let i=0;i<4;i++)nuts.push([[side*(h+2.6),y,z],pt(side*i*PI/2),pt(side*(i+1)*PI/2)]);
+   }
+   polygons(wheel,'steel',nuts);
+  }
+ }
+ // Auger hinge is on the ladder side. The black beak travels with the sleeve.
+ const sleeve=new T.Group();
+ shell.add(arm);arm.add(sleeve);arm.position.set(105,232,19);
+ arm.name='unload_pipe';sleeve.name='unload_sleeve';
+ D('deep',105,220,19,13,29,10);B('green',91,222,19,18,28,26);
+ cyl(arm,'green',0,3,-100,12,207,10,PI/2-.03);
+ for(const z of [-21,-134,-200])cyl(arm,'leaf',0,-.03*z,z,13,5,10,PI/2-.03);
+ cyl(sleeve,'green',0,-3,103,10.8,207,10,PI/2-.03);
+ cyl(sleeve,'deep',0,0,4,12,5,10,PI/2);
+ panel(sleeve,'dark',0,23,[[2,17],[-11,14],[-26,2],[-38,-25],[-19,-25],[-1,-6]]);
+ const head=new T.SpotLight(0xfff3d6,0,7,.67,.58,1.4);
+ head.position.set(0,1.36,1.17);head.target.position.set(0,0,4.1);head.visible=false;
+ root.add(head,head.target);
+ const bit=new T.Object3D();
+ let time=0,last='',level=0,discharge=0,reach=335;
+ sleeve.position.set(0,4,-reach);
+ const straw=header?new T.InstancedMesh(new T.BoxGeometry(.014,.011,.105),wheat,28):null;
+ let tail=0;
+ if(straw){straw.name='chopped_straw';straw.visible=false;straw.frustumCulled=false;root.add(straw);meshes.push(straw);}
  const pad=new T.Group();scene.add(pad);
  const signal=new T.Mesh(new T.RingGeometry(.42,.48,22).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xa1f07d}));
  box(pad,'grey',0,0,0,1,.035,1);
@@ -146,37 +320,106 @@ export function createAgroCombine(scene,dock=null){
   if(dock){pad.position.set(dock.centerX,.039,dock.centerZ);pad.scale.set(dock.width-.12,1,dock.depth-.12);}
  }
  setDock(dock);
- const flow=new T.Mesh(new T.CylinderGeometry(.018,.051,1,7),wheat);flow.visible=false;scene.add(flow);meshes.push(flow);
+ const flow=new T.InstancedMesh(new T.TetrahedronGeometry(.024),wheat,45);flow.name='grain_stream';flow.frustumCulled=false;flow.visible=false;scene.add(flow);meshes.push(flow);
  for(const [p,sets] of batches)sets.forEach((a,i)=>{
   if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
  });
- bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===shared),set7Sides(root,{x:.688,y:.947,z:-.37,width:.64,height:.15}));
- function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false,unloadTo=null,ground=0,pitch=0,roll:gradeRoll=0}){
-  root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,gradeRoll,'YXZ');roll+=travel;
-  for(const w of wheels){w.pivot.rotation.y=w.rear?-steer*(1+w.side*steer*.16):0;w.wheel.rotation.x=roll/w.r;}
+ // The shared badge generator offsets its lettering in cells, not drawing units.
+ const badge=set7Sides(shell,{x:100*U,y:192*U,z:55*U,width:46*U,height:12*U});
+ badge.geometry.scale(1/U,1/U,1/U);
+ const body=bakeSet7Badge(meshes.find(m=>m.parent===shell&&m.material===shared),badge);
+ function render({x,z,down=false,working=false,cut=false,lightsOn=false,hazard=false,beacon=false,braking=false,speed=0,pipe=false,yaw=0,steer=0,travel=0,dt=.016,load=0,unloading=false,aimOnly=false,unloadTo=null,ground=0,pitch=0,roll=0,contacts}){
+  root.position.set(x,ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
+  const cp=Math.cos(pitch),cr=Math.cos(roll);
+  for(let i=0;i<wheels.length;i++){
+   const {pivot,wheel,rear,side,u,v,radius}=wheels[i];
+   const steerAngle=rear?-steer*(1+side*steer*.16):0;
+   pivot.rotation.y=steerAngle;
+   const off=u*Math.sin(roll)*cp-v*Math.sin(pitch);
+   const delta=contacts?(contacts[i]-ground-off+radius*(1-cr*cp))/(cr*cp):0;
+   pivot.position.y=(radius+T.MathUtils.clamp(delta,-.16,.14))/U;
+   wheel.rotation.x+=travel*(1-u*Math.tan(steer)/1.264)/(radius*Math.cos(steerAngle));
+  }
+  const left=wheels[4].pivot.position.y,right=wheels[5].pivot.position.y;
+  axle.position.y=(left+right)/2;
+  axle.rotation.z=Math.atan2(right-left,204);
+  wheels[4].pivot.rotation.z=wheels[5].pivot.rotation.z=axle.rotation.z;
   steering.rotation.y=-steer*3.6;
-  angle+=((down?0:-.28)-angle)*Math.min(1,dt*8);platform.rotation.x=angle;
-  if(working)spin+=dt*6.1;reel.rotation.x=spin;
-  grain.visible=load>0;grain.position.y=1.55+Math.max(0,Math.min(1,load))*.22;
-  let aim=0,extension=1;
+  dt=T.MathUtils.clamp(dt,0,.1);time+=dt;
+  if(header){
+   const mounted=header.frame.parent===coupler;
+   const aim=mounted&&!down?raised:0;
+   lift.rotation.x+=T.MathUtils.clamp(aim-lift.rotation.x,-dt*.48,dt*.48);
+   if(working&&mounted&&down)header.rotate(dt,speed);
+   tail=cut&&mounted ? .42:Math.max(0,tail-dt);
+   straw.visible=tail>0;
+   if(straw.visible){
+    for(let i=0;i<straw.count;i++){
+     const t=(time*2.2+i/straw.count)%1;
+     bit.position.set(Math.sin(37*i)*(.29+.46*t),.39+.20*t-.56*t*t,-1.58-(.84+.21*Math.sin(i))*t);
+     bit.rotation.set(9*t,i,7*t);bit.updateMatrix();straw.setMatrixAt(i,bit.matrix);
+    }
+    straw.instanceMatrix.needsUpdate=true;
+   }
+  }
+  const blink=hazard&&time%1<.5,flash=beacon&&time%.52<.23,reverse=speed<-.035;
+  const signature=+lightsOn|blink<<1|flash<<2|reverse<<3|braking<<4;
+  if(last!==signature){
+   last=signature;head.visible=lightsOn;head.intensity=lightsOn?10:0;
+   const rgb={front:lightsOn?[5,4.7,3.7]:[.49,.54,.52],reverse:reverse?[5,5,5]:[.39,.38,.36],
+    hazard:blink?[6,1.25,.01]:[.43,.105,.01],beacon:flash?[8,2,.02]:[.6,.16,.01],stop:braking?[6,.015,.01]:[.49,.008,.005]};
+   const attr=body.geometry.attributes.color;
+   for(const {kind,start} of lights)for(let j=start;j<start+36;j++)attr.setXYZ(j,...rgb[kind]);
+   attr.needsUpdate=true;
+  }
   const target=unloadTo??dock;
   const deliveryHeight=unloadTo?.height??.087;
+  let aim=pipe?PI/2:0,length=335;
   if(unloading&&target){
-   const point=root.worldToLocal(end.set(target.centerX,deliveryHeight,target.centerZ));
+   const point=shell.worldToLocal(end.set(target.centerX,deliveryHeight,target.centerZ));
    const dx=point.x-arm.position.x,dz=point.z-arm.position.z;
-   aim=Math.atan2(-dx,-dz);
-   extension=Math.min(1.65,Math.max(.72,Math.hypot(dx,dz)/1.06));
+   aim=T.MathUtils.clamp(Math.atan2(Math.max(0,dx),-dz),0,2.15);
+   length=T.MathUtils.clamp(Math.hypot(dx,dz)-28,213,393);
   }
-  const wind=Math.min(1,dt*9);
-  armYaw+=Math.atan2(Math.sin(aim-armYaw),Math.cos(aim-armYaw))*wind;arm.rotation.y=armYaw;
-  arm.scale.z+=(extension-arm.scale.z)*wind;
-  flow.visible=!!target&&unloading;
+  // Rate limits apply during stutters, target changes, and folding on exit.
+  armYaw+=T.MathUtils.clamp(aim-armYaw,-dt*1.06,dt*1.06);
+  reach+=T.MathUtils.clamp(length-reach,-dt*104,dt*104);
+  arm.rotation.y=-armYaw;sleeve.position.set(0,reach*.03,-reach);
+  aligned=Math.abs(aim-armYaw)<.015&&Math.abs(reach-length)<2;
+  flow.visible=!!target&&unloading&&!aimOnly&&aligned;
   if(flow.visible){
-   arm.localToWorld(origin.set(0,.021,-1.07));end.set(target.centerX,deliveryHeight,target.centerZ);line.copy(origin).sub(end);
-   flow.scale.y=line.length();flow.quaternion.setFromUnitVectors(axis,line.normalize());flow.position.copy(end).lerp(origin,.5);
-  }
+   discharge+=dt;
+   sleeve.localToWorld(origin.set(0,-25,-28));end.set(target.centerX,deliveryHeight,target.centerZ);
+   for(let i=0;i<flow.count;i++){
+    const t=(i/flow.count+discharge*1.9)%1;
+    bit.position.lerpVectors(origin,end,t*t);bit.position.x+=.02*Math.sin(i*15);bit.position.z+=.02*Math.cos(i*11);
+    bit.rotation.set(t*7,i,t);bit.updateMatrix();flow.setMatrixAt(i,bit.matrix);
+   }
+   flow.instanceMatrix.needsUpdate=true;
+   level=Math.max(load,level-dt*1.1);
+  }else if(!unloading){discharge=0;level=T.MathUtils.clamp(load,0,1);}
+  grain.visible=level>0;grain.position.y=251+level*35;
+  grain.scale.x=grain.scale.z=.94+.25*level;
  }
- return {root,render,setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on?.08:.17;},
-  stats:{batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)},
-  dispose(){root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
+ return {root,render,park,get lowered(){return !!header&&header.frame.parent===coupler&&lift.rotation.x===0;},get aligned(){return aligned;},setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on ? .08 : .42;},
+  stats:{batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.isInstancedMesh?m.count:1)*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)},
+  dispose(){header?.frame.removeFromParent();straw?.dispose();flow.dispose();root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
+}
+// Choose the closest point to the centre that the swivel and sleeve can reach.
+export function dischargePoint(p,target){
+ if(!target)return null;
+ const s=Math.sin(p.yaw),c=Math.cos(p.yaw);
+ const a=Math.max(0,(target.width||0)*.5-.09),b=Math.max(0,(target.depth||0)*.5-.09);
+ const x=target.centerX-p.x,z=target.centerZ-p.z;
+ let best=null,cost=Infinity;
+ for(const i of [0,-.5,.5,-1,1])for(const j of [0,-.5,.5,-1,1]){
+  const dx=x+i*a,dz=z+j*b;
+  const side=dx*c-dz*s-105*U,forward=dx*s+dz*c-19*U;
+  const angle=Math.atan2(side,-forward),r=Math.hypot(side,forward)/U;
+  if(angle<0||angle>2.15||r<241||r>421)continue;
+  const d=i*i+j*j;
+  if(d<cost){cost=d;best={centerX:p.x+dx,centerZ:p.z+dz,height:target.height};}
+  if(!cost)return best;
+ }
+ return best;
 }

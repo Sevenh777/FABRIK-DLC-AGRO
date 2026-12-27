@@ -1,8 +1,22 @@
-# FABRIK Agro · LAB 0.1.155
+# FABRIK Agro · LAB 0.1.157
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.157 — Plataforma de cereais SET7
+
+[Dirigir no Sandbox](./index.html?visita=colheitadeira) · [Operação e testes](PLATAFORMA-CEREAIS-0.1.157.md)
+
+A SET7 recebe uma plataforma frontal removível para trigo e canola. Ligue o motor, baixe a plataforma e avance sobre a lavoura madura. Para reengatar, alinhe o alimentador com o centro do implemento no chão e avance devagar.
+
+## Prévia 0.1.156 — Colheitadeira SET7 sem plataforma
+
+[Prévia da máquina](COLHEITADEIRA-0.1.156.md) refeita pelas quatro vistas, com rodado dianteiro duplo, eixo traseiro oscilante e tubo de descarga progressivo. [Dirigir no Sandbox](./index.html?visita=colheitadeira). O corte manual da colheitadeira fica indisponível até a chegada das plataformas.
+
+## Prévia 0.1.155 — Colheitadeira SET7
+
+A [colheitadeira](COLHEITADEIRA-0.1.155.md) ganhou plataforma removível, engate frontal automático, iluminação, silo com nível visível, tubo articulado e ejeção de palha. [Testar no Sandbox](./index.html?visita=colheitadeira). Abra Menu e escolha Máquina para ver os comandos.
 
 ## LAB 0.1.155 — SET7 MAMMOTH H-797
 

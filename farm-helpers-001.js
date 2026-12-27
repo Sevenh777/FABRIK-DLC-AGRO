@@ -1,3 +1,4 @@
+import {grainCompatible,grainCut} from './grain-header-001.js?v=001';
 // Field jobs run on the same world clock, implement footprints and silo as manual play.
 import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=012';
 import {COMBINE_HEADER,TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=010';
@@ -274,7 +275,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
     for(const q of candidates){const path=route(q);if(path){r.path=path;r.target=q;break;}}
    }else{
     const prev={plow:'0',seed:'1',harvest:'2'}[job];
-    const cut=job==='harvest'?COMBINE_HEADER:tractorCut(job);
+    const cut=job==='harvest'?(grainCompatible(p.crop)?grainCut:COMBINE_HEADER):tractorCut(job);
     // Skip completed stripes in O(n) total, not by rescanning the whole map.
     while(r.cursor<r.lanes.length&&p.cover[r.lanes[r.cursor].index]!==prev)r.cursor++;
     const cell=r.lanes[r.cursor];

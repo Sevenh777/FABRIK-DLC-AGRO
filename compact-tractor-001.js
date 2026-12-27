@@ -79,7 +79,13 @@ export function trailerReceiveStatus(field,driver,trailer,cargo,unloading=0,crop
  if(cargo>=CART_LIMIT)return msg(false,'Carretinha cheia. Leve a carga ao silo ou à moenda.');
  if(Math.abs(driver?.speed??0)>.12)return msg(false,'Pare para descarregar.');
  const dx=trailer.x-driver.x,dz=trailer.z-driver.z,s=Math.sin(driver.yaw),c=Math.cos(driver.yaw);
- const side=dx*c-dz*s,long=dx*s+dz*c;
+ const side=(dx*c-dz*s)*(driver.pipeSide===1?-1:1),long=dx*s+dz*c;
+ if(driver.pipeSide===1){
+  const lateral=-side-.567,forward=long-.1026,r=Math.hypot(lateral,forward);
+  if(lateral<0||Math.atan2(lateral,-forward)>2.15||r<1.302||r>2.273)
+   return msg(false,'Alinhe a carretinha no lado da escada, a cerca de 2,3 células.');
+  return msg(true,'Carretinha ao alcance do tubo.');
+ }
  if(side> -1.16||side< -2.45||Math.abs(long)>1.27)return msg(false,'Alinhe a carretinha no lado do tubo.');
  return msg(true,'Carretinha ao alcance do tubo.');
 }
