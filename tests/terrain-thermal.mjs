@@ -42,3 +42,23 @@ test('mobile economy defaults to 30 FPS, cadence caps 60/90/120 Hz without slowi
  assert(Math.abs(n-target*10)<=2,[source,target,n]);assert(last-first>9900);}
  assert(AGRO_PERFORMANCE.economy.ratio<AGRO_PERFORMANCE.quality.ratio);
 });
+test('deep cut around a former obstruction across chunk seam updates every vertex and rendered triangle after release',()=>{
+ const R=4,stride=W*R+1,values=[];
+ // A narrow ridge initially blocked at the sector boundary.
+ for(let j=70;j<=90;j++)for(let i=116;i<=140;i++)if(i!==128)values.push([j*stride+i,-500]);
+ let blocked=true;
+ const e=createGranularEarth(w,{version:2,fineResolution:R,fineSlopeVersion:1,fineVertices:values},(_i,x)=>blocked&&(x===31||x===32),()=>true,{sandbox:true,fineTerrain:true});
+ const a=makeMesh(0,0),b=makeMesh(32,0),aa=adaptiveEarthMesh(a),bb=adaptiveEarthMesh(b);
+ function refresh(){for(const rect of e.dirtyRegions())for(const [g,m] of [[a,aa],[b,bb]])m.update(rect,e.height,g.attributes.color.array.slice());}
+ e.settleTerrain(40000);refresh();const before=e.height(31.5,19.5);blocked=false;
+ for(let i=0;i<360;i++){e.tick(1/60,null);refresh();}
+ assert(e.height(31.5,19.5)<before-.5);
+ const n=129,ap=a.attributes.position,bp=b.attributes.position;
+ for(let j=0;j<n;j++)assert.equal(ap.getY(j*n+n-1),bp.getY(j*n));
+ const ma=new T.Mesh(a,new T.MeshBasicMaterial({side:T.DoubleSide})),mb=new T.Mesh(b,ma.material),ray=new T.Raycaster();
+ for(let z=18;z<22;z+=.31)for(let x=29;x<34;x+=.19){
+  ray.set(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+  const hit=ray.intersectObjects([ma,mb])[0];assert(hit&&Math.abs(hit.point.y-e.height(x,z))<2e-5,'malha divergiu em '+x+','+z);
+ }
+ assert.equal(sum(e.snapshot().fineVertices),sum(values));
+});

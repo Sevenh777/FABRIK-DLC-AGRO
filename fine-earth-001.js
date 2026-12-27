@@ -6,7 +6,7 @@ const R=FINE_RESOLUTION, S=1/R, EPS=1e-6, KERNEL_RADIUS=.54;
 // Loose fill settles near 32 degrees; a fresh cut can retain steeper banks.
 // This is a repose approximation, not a maximum depth or height of the world.
 export const SOIL_REPOSE_SLOPE=.65,SOIL_CUT_SLOPE=1;
-const SLOPE_VERSION=1;
+const SLOPE_VERSION=2;
 const DIR=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];
 export function fineKey(x,z,resolution=R){
  return [Math.floor((x+.5)*resolution),Math.floor((z+.5)*resolution)].join(':');
@@ -15,7 +15,7 @@ export function fineCenter(x,z){
  return {x:(Math.floor((x+.5)*R)+.5)*S-.5,z:(Math.floor((z+.5)*R)+.5)*S-.5};
 }
 export function createFineEarth(world,raw,onDirty=()=>{}){
- const W=world.W*R+1,H=world.H*R+1,values=new Map(),pending=new Set(),overflow=new Set();
+ const W=world.W*R+1,H=world.H*R+1,values=new Map(),pending=new Set(),overflow=new Set(),deferred=new Set();
  const key=(x,z)=>z*W+x,at=(x,z)=>values.get(key(x,z))??0;
  const valid=(x,z)=>x>0&&z>0&&x<W-1&&z<H-1;
  const enqueue=(x,z)=>{
@@ -125,8 +125,13 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
     // Do not excavate under obstacles as a side effect. Already deposited
     // soil can flow out of a newly occupied cell, and an old depression can
     // be restored toward its baseline without digging underneath a body.
-    if(!free(sx,sz))amount=Math.min(amount,Math.max(0,high));
+    if(!free(sx,sz)){
+     // Bare pillars left behind a parked machine or a fallen obstacle
+     // must be reconsidered when its footprint clears.
+     deferred.add(key(sx,sz));amount=Math.min(amount,Math.max(0,high));
+    }
     if(!free(dx,dz)){
+     deferred.add(key(dx,dz));
      if(high>0)overflow.add(key(sx,sz));
      amount=Math.min(amount,Math.max(0,-low));
     }
@@ -137,6 +142,17 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   }
   for(const p of cellChanges.values())onCell(p.a,p.b,Math.sign(p.d)||1);
   return moved;
+ }
+ // Recheck only previously blocked vertices on a slow cadence. Do not
+ // spin on permanently occupied foundations; preserve the volume and queue
+ // their neighbors as soon as the physical obstruction has gone.
+ function retryBlocked(allowed,budget=256){
+  let n=Math.min(budget,deferred.size);
+  while(n--){const k=deferred.values().next().value;deferred.delete(k);
+   const x=k%W,z=Math.floor(k/W);
+   if(cellsAt(x,z).every(([a,b])=>allowed(a,b)))enqueue(x,z);
+   else deferred.add(k);
+  }
  }
  // A pile confined by physical obstacles must not become a needle simply
  // because its neighboring ground cannot be edited. Convert unsupported
@@ -192,5 +208,5 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   if(count>=limit)for(const p of candidates)if(p.excess>0)overflow.add(key(p.x,p.z));
   return count;
  }
- return {sample,hasCell,change,settle,spillOverflow,get pending(){return pending.size||overflow.size;},get size(){return values.size;},snapshot:()=>({fineResolution:R,fineSlopeVersion:SLOPE_VERSION,...((pending.size||overflow.size)?{finePending:true}:{}),fineVertices:[...values].sort((a,b)=>a[0]-b[0])})};
+ return {sample,hasCell,change,settle,spillOverflow,retryBlocked,get pending(){return pending.size||overflow.size;},get size(){return values.size;},snapshot:()=>({fineResolution:R,fineSlopeVersion:SLOPE_VERSION,...((pending.size||overflow.size||deferred.size)?{finePending:true}:{}),fineVertices:[...values].sort((a,b)=>a[0]-b[0])})};
 }
