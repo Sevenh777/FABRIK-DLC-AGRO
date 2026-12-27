@@ -10,7 +10,7 @@ function field(){
  const n=40,grid=Array(n*n).fill(null),land=grid.slice(),clock=900;
  const w={W:n,H:n,idx:(x,z)=>x+z*n,grid,land,unlocked:()=>true,waterAt:()=>0,getClock:()=>clock};
  const a=createAgriculture(w);
- a.load({version:4,nextId:2,bagged:0,plots:[{id:1,x:10,z:10,width:8,depth:8,area:64,state:'prepared',axis:'z',stock:0,tank:0,cover:'2'.repeat(64),plantedAt:0}]});
+ a.load({version:4,nextId:2,bagged:0,plots:[{id:1,x:10,z:10,width:16,depth:8,area:128,state:'prepared',axis:'z',stock:0,tank:0,cover:'2'.repeat(128),plantedAt:0}]});
  return a;
 }
 test('plataforma corta apenas na passada à frente, coleta uma vez e preserva o restante com o tanque cheio',()=>{
@@ -22,11 +22,26 @@ test('plataforma corta apenas na passada à frente, coleta uma vez e preserva o 
  push(drive,0,18);drive.toggle();push(drive,-1,35);assert.equal(a.get(1).tank,0);
  push(drive,1,105);assert(a.get(1).tank>=12);assert(a.get(1).tank<=24);
  const cap=harvestTankCapacity(p);
- const second=createCombineDrive({x:13.53,z:8.31,yaw:0},()=>true,work,dock);second.toggle();push(second,1,110);
- assert.equal(a.get(1).tank,cap);assert.equal(a.coverage(a.get(1)).seeded,64-cap);
+ assert.equal(cap,96);
+ const pass=x=>{
+  const d=createCombineDrive({x,z:8.31,yaw:0},()=>true,work,dock);d.toggle();push(d,1,110);
+ };
+ for(let x=12;x<26;x+=2)pass(x);
+ assert.equal(a.get(1).tank,cap);assert.equal(a.coverage(a.get(1)).seeded,p.area-cap);
  assert.equal(a.get(1).stock,0);
- const saved=JSON.stringify(a.snapshot());push(second,1,60);assert.equal(JSON.stringify(a.snapshot()),saved);
+ const saved=JSON.stringify(a.snapshot());pass(24);assert.equal(JSON.stringify(a.snapshot()),saved);
  assert.equal(a.unload(1).quantity,cap);assert.equal(a.get(1).stock,cap);
+});
+test('SET7 · capacidade mínima, campos grandes e retomada da colheita após descarga',()=>{
+ for(const [area,cap] of [[1,96],[24,96],[64,96],[144,96],[256,172],[900,600]]){
+  assert.equal(harvestTankCapacity({area}),cap);
+ }
+ const a=field();
+ const cut=()=>{for(let x=10;x<26;x++)for(let z=10;z<18;z++)a.work(1,'harvest',x,z,0,1,{offset:0,single:true});};
+ cut();assert.equal(a.get(1).tank,96);
+ assert.equal(a.unload(1).quantity,96);cut();
+ assert.equal(a.unload(1).quantity,32);assert.equal(a.get(1).stock,128);
+ assert.equal(a.coverage(a.get(1)).seeded,0);
 });
 test('direção, colisão e presença na grade não confundem giro com deslocamento',()=>{
  const d=createCombineDrive({x:8,z:8,yaw:0},(x,z)=>x<13&&z<13,()=>({changed:0}),{centerX:8,centerZ:8,width:2,depth:2,external:true});

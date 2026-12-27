@@ -47,7 +47,7 @@ test('engate só é alterado parado e a carretinha estacionada não acompanha o 
 });
 test('a carretinha só recebe grãos parada no lado do tubo e entrega na moenda sem duplicação',()=>{
  const {rig,w}=setup(),f=farmWithTank(w);
- assert.equal(harvestTankCapacity(f.get(1)),CART_LIMIT);
+ assert.equal(harvestTankCapacity(f.get(1)),4*CART_LIMIT);
  assert(!rig.intake(f,1,{...combine,speed:1},0).ok);
  assert(!rig.intake(f,1,{...combine,x:18},0).ok);
  assert(!trailerReceiveStatus(f.get(1),combine,rig.trailer,0,1).ok);
@@ -57,6 +57,16 @@ test('a carretinha só recebe grãos parada no lado do tubo e entrega na moenda 
  assert.equal(resumed.cargo,24);
  assert(resumed.deposit(f,{x:20,z:22}).ok);assert.equal(f.baggedCrops().wheat,24);assert.equal(resumed.cargo,0);
  assert(!resumed.deposit(f,{x:20,z:22}).ok);
+});
+test('SET7 · descarga parcial de milho preserva o saldo no graneleiro e no save',()=>{
+ const {rig,w}=setup(),f=farmWithTank(w,'corn',64);
+ assert(rig.intake(f,1,combine,0).ok);
+ assert.equal(rig.cargo,24);assert.equal(f.get(1).tank,40);
+ assert(!rig.intake(f,1,combine,0).ok);
+ const restored=createAgriculture(w);restored.load(JSON.parse(JSON.stringify(f.snapshot())));
+ assert.equal(restored.get(1).tank,40);
+ assert.equal(restored.unload(1).quantity,40);
+ assert.equal(restored.get(1).stockCrops.corn+rig.cargo,64);
 });
 test('milho e canola: um grão por vez, sem mistura, com o tipo preservado no save e na entrega',()=>{
  for(const [crop,other] of [['corn','wheat'],['canola','corn'],['wheat','canola']]){

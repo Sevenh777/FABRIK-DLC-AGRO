@@ -5,7 +5,8 @@ export const AGRICULTURE_ENABLED=true;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
 // No gameplay limit in the Agro lab; only guard exact integer accounting.
 export const MAX_FIELD_STOCK=Number.MAX_SAFE_INTEGER;
-export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(plot.area/3)));
+// SET7: quatro carretinhas no mínimo. Em talhões maiores, o dobro do volume anterior.
+export const harvestTankCapacity=plot=>Math.max(96,2*Math.ceil(plot.area/3));
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
 const no=reason=>({ok:false,reason});
