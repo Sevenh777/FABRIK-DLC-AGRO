@@ -1,5 +1,5 @@
 import {Vector3,Quaternion} from 'three';
-import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=004';
+import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=005';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 // MAX_GRAINS is the initial rendering allocation, not a world soil limit.
@@ -20,7 +20,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 // a simulated parcel with conserved volume, not an untracked particle effect.
 export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{},onCoverClear=()=>{}}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],backhoeFront=[],backhoeRear=[],loose=[];
- let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;const dirtyRegions=new Map();
+ let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null,retryClock=0;const dirtyRegions=new Map();
  const excavated=new Set();
  if(sandbox&&Array.isArray(raw?.excavatedCells))for(const i of raw.excavatedCells)if(Number.isSafeInteger(i)&&i>=0&&i<world.W*world.H)excavated.add(i);
  function clearCover(x,z){if(!sandbox)return;const i=world.idx(x,z);if(i<0||excavated.has(i))return;excavated.add(i);onCoverClear(x,z);}
@@ -303,6 +303,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    mounted=!mounted;return {ok:true,message:mounted?'Pá engatada.':'Pá deixada no pátio.'};
   },
   tick(dt,bucket,motion=ZERO_MOTION,digBucket=null,digMotion=ZERO_MOTION,extra=[]){
+   retryClock+=clamp(dt,0,.1);if(retryClock>=.5){retryClock=0;fine?.retryBlocked(allowed);}
    if(!held.length&&!excavator.length&&!backhoeFront.length&&!backhoeRear.length&&!loose.length){carry=0;settleTerrain();return;}
    carry+=clamp(dt,0,.092);
    while(carry>=STEP){

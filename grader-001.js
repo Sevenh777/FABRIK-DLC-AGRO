@@ -1,5 +1,5 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=001';
-import {fineCenter,fineKey} from './fine-earth-001.js?v=003';
+import {fineCenter,fineKey} from './fine-earth-001.js?v=005';
 export const GRADER={name:SET7_NAMES.grader,help:'Nivele o solo com a lâmina central.',width:1.18,front:2.85,rear:2.75};
 export const BLADE_WIDTH=2.24;
 export const BLADE_Z=.64;

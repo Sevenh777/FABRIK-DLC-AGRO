@@ -89,3 +89,14 @@ test('fallen trees expire globally, clear every collision and persist without re
  const reopened=createSandboxTrees(world,re.snapshot(),()=>0,re.removedSnapshot());reopened.register(p);
  assert(reopened.isFallen(p.id));assert(!reopened.blocks(20,20));assert.equal(reopened.hit(20,19,20,20,{force:99}).felled.length,0);
 });
+
+test('roda em rotação derruba árvore em contato lateral mesmo com lança parada',()=>{
+ const w={W:64,H:64,idx:(x,z)=>x>=0&&z>=0&&x<64&&z<64?z*64+x:-1};
+ const t=createSandboxTrees(w,[],()=>0);
+ const target={id:w.idx(19,20),i:19,j:20,x:19,z:20,r:.23,sy:1.2};
+ const outside={id:w.idx(23,20),i:23,j:20,x:23,z:20,r:.23,sy:1.2};
+ t.register(target);t.register(outside);
+ assert.equal(t.hitWheel([{x:19.15,y:.55,z:20}],0).length,1);
+ assert(t.isFallen(target.id));assert(!t.isFallen(outside.id));
+ assert(t.blocks(19,20,.5,()=>true));assert(!t.blocks(19,20,.5,()=>true,false));
+});

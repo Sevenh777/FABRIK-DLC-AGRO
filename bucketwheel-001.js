@@ -23,8 +23,10 @@ export function wheelEdge(p,arm){
  const g=WHEEL_GEOMETRY,points=[];
  // Sweep envelope of the rotating buckets: actual radius and width,
  // including the front working face, not an arbitrary circle on the map.
- for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){
-  const a=-.70+2.0*i/10,x=g.halfWidth*(j/5-1);
+ // Keep the arc sample separation below one fine terrain parcel kernel,
+ // so alternating teeth cannot leave isolated missed strips.
+ for(let i=0;i<=24;i++)for(let j=0;j<=12;j++){
+  const a=-.70+2.0*i/24,x=g.halfWidth*(j/6-1);
   points.push(wheelWorld(p,arm,wheelLocal(arm,x,-g.radius*Math.cos(a),g.length+g.radius*Math.sin(a))));
  }
  return points;

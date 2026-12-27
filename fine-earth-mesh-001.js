@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {FINE_RESOLUTION} from './fine-earth-001.js?v=004';
+import {FINE_RESOLUTION} from './fine-earth-001.js?v=005';
 // Refine the existing two triangles in every terrain quad without changing
 // the original surface or colors. The new grid uses the same diagonal as the
 // heightfield; neighbors share exactly the same world-space vertices.

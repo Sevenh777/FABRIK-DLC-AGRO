@@ -3,6 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.152** corrige faixas de terra residuais em escavações, com reavaliação de solo que ficou protegido por obstáculos temporários.
 - **LAB 0.1.151** acrescenta o [GOLIATH R-01](GOLIATH-0.1.151.md), roda de caçambas com transporte e descarte reais, exclusivamente no Sandbox.
 
 - **LAB 0.1.150** cria o [botão de partida em todos os veículos](TRATOR-VELHO-MOTOR-0.1.150.md) e dá ao trator velho motor que falha, morre sozinho e perde força na subida.
