@@ -253,8 +253,28 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    g.vx=g.vy=g.vz=0;g.rest=true;
   }
  }
+ // Internal counted transfer for the wheel excavator. The process owns
+ // the in-transit parcels; each subtraction/addition is the same real
+ // terrain parcel handled by conventional equipment.
+ function wheelCut(x,z,n,protect=()=>false){
+  if(!sandbox||!Number.isFinite(x)||!Number.isFinite(z)||protect(x,z)||!allowed(iv(x),iv(z)))return 0;
+  let moved=0;
+  for(let i=loose.length-1;i>=0&&moved<n;i--){const g=loose[i];if(g.rest&&Math.hypot(g.x-x,g.z-z)<.45){loose.splice(i,1);moved++;}}
+  while(moved<n&&changeAt(x,z,-1,true,(a,b)=>!protect(a,b),true))moved++;
+  return moved;
+ }
+ function wheelDeposit(x,z,n,protect=()=>false,serial=0){
+  if(!sandbox||!Number.isFinite(x)||!Number.isFinite(z))return 0;
+  let placed=0;
+  for(let i=0;i<n;i++){
+   const a=(serial+i)*2.3999632297,r=.28+.065*((serial+i)%23),u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;
+   if(protect(u,v)||!allowed(iv(u),iv(v)))continue;
+   if(changeAt(u,v,1,true,(a,b)=>!protect(a,b)))placed++;
+  }
+  return placed;
+ }
  return {
-  height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
+  wheelCut,wheelDeposit,height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
   resolution:fine?FINE_RESOLUTION:1,fireCrater,
   pressure(a,b,units=8){
    if(Math.hypot(a.x-b.x,a.z-b.z)<.25||!allowed(iv(a.x),iv(a.z))||!allowed(iv(b.x),iv(b.z)))return false;

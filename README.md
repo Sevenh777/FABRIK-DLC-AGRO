@@ -1,8 +1,16 @@
-# FABRIK Agro · LAB 0.1.150
+# FABRIK Agro · LAB 0.1.152
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.152 — Arado velho do trator velho
+
+Na Carreira, um arado velho de três discos, vermelho e enferrujado, fica estacionado atrás do trator velho. Levante o engate e dê ré com os pinos alinhados para engatar; baixe o arado e avance para arar. Ele ara uma faixa de cerca de 2 células, contra 3 do arado do FABSE7, e o quadro pula de vez em quando, deixando falhas que pedem uma segunda passada. O trator velho não engata os implementos do FABSE7. Veja o [relatório](ARADO-VELHO-0.1.152.md).
+
+## LAB 0.1.151 — SET7 GOLIATH R-01
+
+Roda de caçambas mineradora exclusiva do Sandbox, com quatro unidades de esteiras, torre e lança treliçada, correias transportadoras e descarga real do solo na traseira. Dois analógicos e acionamento independente da roda. Terra permanece contabilizada durante todo o transporte. Consulte [GOLIATH-0.1.151.md](GOLIATH-0.1.151.md).
 
 ## LAB 0.1.150 — Partida em todos os veículos e motor fraco no trator velho
 
