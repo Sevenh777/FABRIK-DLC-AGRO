@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.150** cria o [botão de partida em todos os veículos](TRATOR-VELHO-MOTOR-0.1.150.md) e dá ao trator velho motor que falha, morre sozinho e perde força na subida.
+- **LAB 0.1.150** cria o [botão de partida em todos os veículos](TRATOR-VELHO-MOTOR-0.1.150.md) e dá ao trator velho motor que falha, morre sozinho e perde força na subida. Testado com sucesso num celular.
 - **LAB 0.1.149** retira a prototipagem TITAN X-9000 da LAB 0.1.148, conforme avaliação do jogador; mantém todas as demais funcionalidades.
 - **LAB 0.1.147** põe o [trator velho ao lado da cabana](TRATOR-VELHO-CABANA-0.1.147.md) na Carreira: anda, treme, solta fumaça, acende faróis. Testado com sucesso num celular. Ainda sem implementos.
 - **LAB 0.1.146** acrescenta o Núcleo do Éter fictício no Sandbox e corrige o braço direito do JFB após o pouso.
@@ -24,7 +24,7 @@ Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Aguardar o teste da partida no celular. Depois, conforme pedido: implementos velhos do trator velho e o lugar dele no tutorial.
+Partida aprovada no celular. Próximo, conforme pedido: implementos velhos do trator velho e o lugar dele no tutorial.
 
 ## Trator velho — decisões do proprietário
 - Não puxa os implementos do FABSE7. Terá implementos próprios, velhos e enferrujados, que trabalham pior que os novos (arar, colher etc.). Fazer depois, quando pedido. Por enquanto fica sem implemento.

@@ -30,7 +30,7 @@
 ## Testes
 - Os 425 testes de regras e os três roteiros completos (Carreira, Sandbox e terraplanagem) passaram.
 - No navegador simulado com tela de celular, o botão Ligar aparece ao lado de Sair, o volante e o pedal ficam esmaecidos, o trator não anda desligado e anda depois da partida, sem erros.
-- Falta testar no celular os outros veículos, principalmente o avião, a colheitadeira e o caminhão.
+- O proprietário testou a partida num celular e ela funcionou.
 
 ## Ainda não feito
 - Progressão mais lenta antes do trator pequeno: depende dos implementos velhos e do lugar do trator velho no tutorial. Fica para quando eles forem feitos.
