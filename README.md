@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.150
+# FABRIK Agro · LAB 0.1.151
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.151 — SET7 GOLIATH R-01
+
+Roda de caçambas mineradora exclusiva do Sandbox, com quatro unidades de esteiras, torre e lança treliçada, correias transportadoras e descarga real do solo na traseira. Dois analógicos e acionamento independente da roda. Terra permanece contabilizada durante todo o transporte. Consulte [GOLIATH-0.1.151.md](GOLIATH-0.1.151.md).
 
 ## LAB 0.1.150 — Partida em todos os veículos e motor fraco no trator velho
 

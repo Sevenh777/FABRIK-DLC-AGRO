@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SET7_BRAND,SET7_NAMES,SET7_GLYPHS} from './set7-identity-001.js?v=001';
+import {SET7_BRAND,SET7_NAMES,SET7_GLYPHS} from './set7-identity-001.js?v=005';
 
 // One batched, vertex-colored mesh per animated body. No canvas textures,
 // no additional lights, no per-frame rebuilding; badges move with the panel.
