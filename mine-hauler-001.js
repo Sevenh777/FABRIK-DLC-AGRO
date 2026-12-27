@@ -1,8 +1,10 @@
 // Fictional SET7 mining hauler. All quantities are existing granular parcels;
 // the intake transfers only displaced soil, never untouched ground.
-export const MINE_HAULER=Object.freeze({name:'SET7 MAMMOTH H-797',width:3.45,nose:6.35,tail:5.6,capacity:3600,front:2.75,rear:-2.85,radius:1.55,track:2.48});
+export const MINE_HAULER=Object.freeze({name:'SET7 MAMMOTH H-797',width:3.45,nose:6.35,tail:5.6,capacity:10000,front:2.75,rear:-2.85,radius:1.55,track:2.48});
 export const MINE_DUMP_ANGLE=1.02;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Top-hinged tailgate opens progressively with the bed, retaining its pose on power loss.
+export function mineGateAngle(angle){const t=clamp((angle-.10)/.68,0,1);return 2.35*t*t*(3-2*t);}
 export function minePoint(p,x,z){const c=Math.cos(p.yaw),s=Math.sin(p.yaw);return {x:p.x+x*c+z*s,z:p.z-x*s+z*c};}
 export function mineGround(p,height){
  const g=MINE_HAULER,h=(u,v)=>{const q=minePoint(p,u,v);return height(q.x,q.z);};
@@ -28,7 +30,7 @@ export function createMineHauler(raw={}){
    dt=clamp(dt,0,.10);lastIn=lastOut=0;flow=Math.max(0,flow-dt*3);
    if(!enabled){intake=dumping=false;credit=0;return;}
    angle+=clamp((dumping?MINE_DUMP_ANGLE:0)-angle,-dt*.43,dt*.43);
-   if(dumping&&angle>.40){
+   if(dumping&&angle>.40&&mineGateAngle(angle)>.55){
     credit=Math.min(96,credit+dt*(180+angle*220));
     if(credit>=12&&amount){
      const out=minePoint(p,0,-6.65),n=earth.wheelDeposit(out.x,out.z,Math.min(amount,Math.floor(credit)),protect,serial++);
