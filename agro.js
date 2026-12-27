@@ -1096,7 +1096,7 @@ function fabHitch(){
 // Motor fraco: perde força na subida, às vezes morre e precisa de nova partida.
 const oldStallDelay=()=>45+Math.random()*75;
 function oldTractorStep(v,dt,throttle){
- if(v.failIn>0){v.failIn-=dt;if(v.failIn<=0){v.engine=false;v.crank=0;syncAux();vehicleQuickNotice('Não pegou. Tente de novo.');}return 0;}
+ if(v.failIn>0){v.failIn-=dt;if(v.failIn<=0){v.engine=false;v.crank=0;cutInputs();syncAux();vehicleQuickNotice('Não pegou. Tente de novo.');}return 0;}
  if(v.crank>0){v.crank-=dt;return 0;}
  if(!v.engine){if(throttle&&!v.warned){v.warned=true;vehicleQuickNotice('Motor desligado. Toque em Ligar.');}return 0;}
  v.warned=false;
@@ -1104,12 +1104,36 @@ function oldTractorStep(v,dt,throttle){
  const rise=(earth.height(v.pose.x+a,v.pose.z+b)-earth.height(v.pose.x-a,v.pose.z-b))/1.6;
  const pull=Math.max(.22,Math.min(1,1-Math.max(0,rise)*5.5));
  v.stallIn=(v.stallIn??oldStallDelay())-dt*(1+2.5*(1-pull)+Math.abs(throttle)*.5);
- if(v.stallIn<=0){v.engine=false;v.stallIn=oldStallDelay();syncAux();vehicleQuickNotice('O motor morreu. Toque em Ligar.');return 0;}
+ if(v.stallIn<=0){v.engine=false;v.stallIn=oldStallDelay();cutInputs();syncAux();vehicleQuickNotice('O motor morreu. Toque em Ligar.');return 0;}
  return throttle*pull;
+}
+// Partida: todo veículo entra desligado e só anda e usa as funções depois de ligar.
+// Os novos pegam sempre; só o trator velho falha e morre sozinho.
+let engineOn=false,engineCrank=0;
+const ENGINE_CRANK=.6;
+const driving=()=>mode!=='map'&&mode!=='walk';
+const engineRunning=()=>!driving()||(mode==='old'?!!aux?.engine&&!(aux.crank>0)&&!(aux.failIn>0):engineOn&&engineCrank<=0);
+function cutInputs(){
+ keys.clear();drivingTouch.reset();raptorPedals.reset();raptorHeld.clear();raptorPointers.clear();loaderTouch.reset();loaderKeys.clear();
+ resetExcInputs();resetFlightTouch();mecaLeft.reset?.();mecaRight.reset?.();
+}
+function syncEngine(){
+ const on=mode==='old'?!!aux?.engine:engineOn,busy=mode==='old'?aux?.crank>0||aux?.failIn>0:engineCrank>0;
+ el('engineStart').hidden=!driving();
+ uiText(el('engineLabel'),busy?'Ligando':on?'Desligar':'Ligar');
+ el('engineStart').setAttribute('aria-pressed',String(on));
+ op.dataset.engine=engineRunning()?'on':'off';
+}
+function ignition(){
+ if(!driving())return;
+ if(mode==='old'){oldIgnition();syncEngine();return;}
+ if(engineCrank>0)return;
+ if(engineOn){engineOn=false;cutInputs();}else{engineOn=true;engineCrank=ENGINE_CRANK;}
+ syncEngine();
 }
 function oldIgnition(){
  const v=aux;if(v?.id!=='old'||v.crank>0||v.failIn>0)return;
- if(v.engine){v.engine=false;syncAux();return;}
+ if(v.engine){v.engine=false;cutInputs();syncAux();return;}
  // Pega quase sempre; nunca falha duas vezes seguidas.
  v.engine=true;v.crank=1.2;const fail=!v.failed&&Math.random()<.25;v.failed=fail;v.failIn=fail?1:0;
  v.stallIn??=oldStallDelay();syncAux();
@@ -2000,7 +2024,7 @@ function syncAux(note=''){
   uiText(implement,aux.down?'Levantar engate':'Baixar engate');implement.setAttribute('aria-pressed',String(aux.down));
   uiText(el('auxTool'),['Faróis desligados','Faróis ligados','Luzes de trabalho'][aux.lights]);
   uiText(el('mediumWarning'),aux.warning?'Pisca-alerta ligado':'Pisca-alerta desligado');el('mediumWarning').setAttribute('aria-pressed',String(aux.warning));
-  uiText(el('engineLabel'),aux.engine?'Desligar':'Ligar');el('engineStart').setAttribute('aria-pressed',String(!!aux.engine));
+  syncEngine();
   uiText(el('operationInfo'),note||(aux.engine?'Trator velho':'Motor desligado · toque em Ligar')+' · engate '+(aux.down?'baixado':'levantado'));
   return;
  }
@@ -3278,12 +3302,14 @@ function enter(name,title){
  uiText(el('vehicleRecover'),name==='meca'?'Resetar MECA na garagem':'Recuperar veículo');
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
  setQuickMenu(false);
- el('fabHitch').hidden=true;el('mediumWarning').hidden=name!=='medium'&&name!=='old';el('engineStart').hidden=name!=='old';
+ el('fabHitch').hidden=true;el('mediumWarning').hidden=name!=='medium'&&name!=='old';
  mode=name;op.dataset.mode=name;quickNoticeUntil=0;el('vehicleQuickNotice').hidden=true;exitNoticeUntil=0;
  uiText(el('exit'),name==='walk'?'Ver mapa da fazenda':name==='plane'?'Sair do avião':'Sair do veículo');orbit.enabled=false;drivingTouch.splitPedals(name==='raptor'||name==='utv');raptorPedals.reset();
  el('handChoose').hidden=true;el('backhoeMode').hidden=el('backhoeLegs').hidden=true;el('excSetup').hidden=name!=='excavator';el('auxTool').hidden=true;el('handTool').hidden=true;el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane'||name==='excavator';planeControls.hidden=name!=='plane';el('planeTools').hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;for(const b of worksButtons)b.hidden=true;loaderTouch.reset();loaderKeys.clear();
  walkingTouch.reset();keys.clear();updateBoardButton();
+ engineOn=false;engineCrank=0;syncEngine();
+ if(driving())vehicleQuickNotice('Toque em Ligar para dar a partida.');
 }
 function leave(reopen=false,parkOnFoot=false){
  if(aux?.fab?.busy){vehicleQuickNotice('Aguarde o engate terminar.');return;}
@@ -4232,6 +4258,8 @@ function startPlane(){
  setMark(false);closePanel();storeView();
  planeView={first:false,yaw:0,pitch:0};planeChanged=0;planeCells=0;planeFertTime=0;planeSprayLast=null;planeSpraying=false;
  resetFlightTouch();enter('plane',SET7_NAMES.plane);
+ // Em voo o motor já está ligado.
+ if(!planeState.ground){engineOn=true;syncEngine();}
  uiText(el('exit'),'Sair do avião');uiText(planeCamera,'Câmera: 3ª pessoa');planeCamera.setAttribute('aria-pressed','false');
  planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');
  flightFace();applyPlaneCamera(.04,true);
@@ -5424,6 +5452,9 @@ function bind(){
   if(mode==='map'&&buildType&&e.code==='Escape'){endLogisticsBuild();return;}
   if(mode==='map'&&!panel.open&&e.code==='Escape'){setQuickMenu(false);return;}
   if(mode==='map'||panel.open)return;
+  if(driving()&&e.code==='KeyR'){e.preventDefault();if(!e.repeat)ignition();return;}
+  // Motor desligado: só a câmera, o menu e a saída respondem.
+  if(driving()&&!engineRunning()&&e.code!=='Escape'&&e.code!=='KeyC'&&e.code!=='KeyV')return;
   if(aux?.id==='meca'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)toggleMecaGrip();return;}
   if(aux?.id==='meca'&&e.code==='KeyB'){e.preventDefault();if(!e.repeat)activateMecaEther();return;}
   if(aux?.id==='meca'&&e.code==='Space'){e.preventDefault();if(!e.repeat)mecaJump();return;}
@@ -5477,7 +5508,7 @@ function bind(){
  el('operationPerformance').onclick=showPerformance;el('vehicleRecover').onclick=recoverActiveVehicle;
  el('garageAccess').onclick=()=>{if(mode!=='map'&&mode!=='walk'){const p=mode==='plane'?planeState:tractorState();if(!p||Math.abs(p.speed??0)>.24||mode==='plane'&&!p.ground||p.airborne){uiText(el('operationInfo'),'Pare em solo firme antes de acessar a garagem.');return;}exitOperation();if(mode!=='walk')return;}showGarage();};
  el('fabHitch').onclick=fabHitch;
- el('engineStart').onclick=oldIgnition;
+ el('engineStart').onclick=ignition;
  el('mediumWarning').onclick=()=>{if(aux?.id==='medium'){aux.warning=!aux.warning;syncAux();}};
  el('auxTool').onclick=swapAuxTool;el('towCable').onclick=openTow;
  bikeRecover().onclick=()=>{
@@ -5646,7 +5677,9 @@ function loop(now){
  el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const showTruckYard=!isCampaign&&raptorYard&&mode==='map'&&!panel.open&&!marking&&Math.hypot(orbit.target.x-raptorYard.x,orbit.target.z-raptorYard.z)<2.4;
  el('raptorYardAccess').hidden=!showTruckYard;
- const dirs=new Set(keys.values());
+ if(engineCrank>0){engineCrank-=dt;if(engineCrank<=0)syncEngine();}
+ if(driving()&&op.dataset.engine!==(engineRunning()?'on':'off'))syncEngine();
+ const dirs=engineRunning()?new Set(keys.values()):new Set();
  compactTipTime=Math.max(0,compactTipTime-dt);
  const groundKind=machineGround&&(aux?.id??(tractorDrive?'tractor':null));
  const groundPose=groundKind?(aux?.pose??tractorDrive?.pose):null;

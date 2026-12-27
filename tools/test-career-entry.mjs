@@ -31,7 +31,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
 assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -147,7 +147,16 @@ try {
  const yaw=Math.atan2(v.pose.x-near.x,-(v.pose.z-near.z));g.walk.yaw=yaw;
  for(let i=0;i<25;i++)g.moveWalk(.05,new Set(['up']));
  assert(!vehicleCovers('compact',v.pose,g.walk.x,g.walk.z,.17));assert(Math.hypot(g.walk.x-near.x,g.walk.z-near.z)>.05,'caminhada aproximou do veículo antes de bloquear');
- move(near);g.frames(8);els.get('boardVehicle').onclick();assert.equal(g.mode,'compact');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Sair');
+ move(near);g.frames(8);els.get('boardVehicle').onclick();assert.equal(g.mode,'compact');
+ {
+  // Partida: entra desligado; acelerar não move até tocar em Ligar.
+  assert.equal(els.get('operate').dataset.engine,'off');assert(!els.get('engineStart').hidden);assert.equal(els.get('engineLabel').textContent,'Ligar');
+  const at={x:g.compactHaul.pose.x,z:g.compactHaul.pose.z};g.keys.set('ArrowUp','up');g.frames(30);
+  assert(Math.hypot(g.compactHaul.pose.x-at.x,g.compactHaul.pose.z-at.z)<1e-6,'parado com o motor desligado');
+  g.keys.clear();els.get('engineStart').onclick();assert.equal(els.get('engineLabel').textContent,'Ligando');g.frames(60);
+  assert(g.engineRunning()&&els.get('operate').dataset.engine==='on');assert.equal(els.get('engineLabel').textContent,'Desligar');
+  els.get('engineStart').onclick();assert(!g.engineRunning());els.get('engineStart').onclick();g.frames(60);assert(g.engineRunning(),'o novo pega sempre');
+ }assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Sair');
  g.frames(4);assert.match(els.get('careerStep').textContent,/1\/4 · Solte a carretinha/);assert.equal(els.get('careerAction').textContent,'Desengatar carretinha');
  assert(!doc.body.dataset.menuOpen);assert(g.compactHaul.attached);assert(!els.get('quickDetach').hidden);
  const trailerBefore={...g.compactHaul.trailer},cargoBefore=g.compactHaul.cargo;
