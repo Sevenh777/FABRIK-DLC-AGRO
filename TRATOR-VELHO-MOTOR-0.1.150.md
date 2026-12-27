@@ -1,4 +1,4 @@
-# LAB 0.1.148 — Partida e motor fraco no trator velho
+# LAB 0.1.150 — Partida e motor fraco no trator velho
 
 ## Como testar
 1. Na Carreira, entre no trator velho ao lado da cabana. Ele entra **desligado**: acelerar não faz nada e aparece "Motor desligado. Toque em Ligar."
