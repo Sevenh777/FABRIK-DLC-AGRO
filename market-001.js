@@ -17,7 +17,7 @@ export function marketRoad(world,blocked){
  const {mask,clear,spine}=world.publicRoads;
  const path=[],tiles=new Set();
  let x=roadsideMarket.x,z=roadsideMarket.z;
- for(const [X,Z] of [[4,23],[17,23],[17,29],[38,29],[38,33]]){
+ for(const [X,Z] of [[4,23],[17,23],[17,30],[33,30],[33,33],[37,33]]){
   while(x!==X||z!==Z){
    path.push(world.idx(x,z));
    for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
@@ -28,21 +28,15 @@ export function marketRoad(world,blocked){
    x+=Math.sign(X-x);z+=Math.sign(Z-z);
   }
  }
- if(!spine.includes(world.idx(x,z)))return null;
- return {tiles,connect(scene){
-  const surface=new T.InstancedMesh(new T.BoxGeometry(1,.046,1),
-   new T.MeshStandardMaterial({roughness:1}),tiles.size);
-  surface.name='Estrada da cooperativa';
-  let n=0;
-  for(const i of tiles){
-   const q=world.coords(i);
-   surface.setMatrixAt(n,new T.Matrix4().makeTranslation(q.x,-.007,q.z));
-   surface.setColorAt(n++,new T.Color(i%3===0?0xb39a79:0xb69e7b));
-   mask[i]=clear[i]=1;
-  }
+ // Finish on the last cell of the original road, heading east down its axis.
+ const end=world.idx(x,z);
+ if(!spine.includes(end)||!spine.includes(end+1)||path.some(i=>spine.includes(i)))return null;
+ return {tiles,connect(){
+  for(const i of tiles)mask[i]=clear[i]=1;
   for(const i of path)mask[i]=clear[i]=1;
   world.publicRoads.spine=[...spine,...path];
-  scene.add(surface);
+  // Keep the guide running to the doors, but stop the road material at the apron.
+  return path.filter(i=>world.coords(i).z<19);
  }};
 }
 export function buildMarket(scene,p){

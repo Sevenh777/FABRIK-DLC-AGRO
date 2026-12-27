@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.142 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.143 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -76,6 +76,17 @@ try {
   const path=haulRoadGuide(g.world,g.campSites.mill,g.campSites.market);
   const junction=path.findIndex(q=>q.x===38&&q.z===33);
   assert(junction>0&&path.length>140,'rede contínua desde a moenda');
+  assert.deepEqual(path.slice(junction,junction+4),[38,37,36,35].map(x=>({x,z:33})));
+  assert(!g.world.publicRoads.mask[g.world.idx(38,29)],'sem sobra do antigo ramal');
+  const road=g.scene.getObjectByName('village_roads');
+  assert(road.children.some(m=>m.userData.terrain&&m.geometry.boundingSphere.center.x<24&&m.geometry.boundingSphere.center.z<24));
+  assert(!g.scene.getObjectByName('Estrada da cooperativa'));
+  const surfaces=road.children.filter(m=>m.userData.terrain);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(let u=34;u<40;u+=.25){
+   ray.ray.origin.set(u,1,33);
+   assert(ray.intersectObjects(surfaces,false).length,'piso contínuo na junção '+u);
+  }
   for(const q of path.slice(junction)){
    assert(g.world.publicRoads.mask[g.world.idx(q.x,q.z)],JSON.stringify(q));
    assert(g.pedestrianClear(q.x,q.z),'livre para caminhar');
