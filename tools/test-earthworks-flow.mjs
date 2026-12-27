@@ -841,12 +841,12 @@ try{
   const freeId=p.id,freeCover=sand.farm.get(p.id).cover;
   const crawler=sand.campAux.tracked;
   assert(crawler);
-  let lane=null;
+  let lane=null;const parked=sand.fleetTargets('tracked');
   for(let z=40;z<150&&!lane;z++)for(let x=40;x<150&&!lane;x++){
    if(Math.hypot(x-clear.x,z-clear.z)<10)continue;
    let safe=true;
    for(let a=-3;a<=3&&safe;a++)for(let b=-3;b<=9&&safe;b++)
-    if(!sand.canWalk(x+a,z+b)||!sand.farm.check({x:x+a,z:z+b,width:1,depth:1}).ok)safe=false;
+    if(!sand.canWalk(x+a,z+b)||parked.some(t=>t.contains(x+a,z+b))||!sand.farm.check({x:x+a,z:z+b,width:1,depth:1}).ok)safe=false;
    if(safe)lane={x,z,yaw:0};
   }
   assert(lane,'faixa livre para trator de esteiras');

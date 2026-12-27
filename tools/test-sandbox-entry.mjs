@@ -40,8 +40,8 @@ try{
   const g=await import(entry.href+'?test='+i);lastGame=g;
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
-  assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.147 · SANDBOX');
+  assert(g.campAux.megaExcavator,'TITAN nasce em espaço livre');assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.148 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -63,6 +63,26 @@ try{
     console.log('Clima natalino: flocos no cenário e cobertura por material, sem modificar o relevo.');
    }else assert(!snow.visible&&g.snowView.cover<.001);
    assert.equal(g.earth.revision,originalEarth);assert.equal(JSON.stringify(g.farm.snapshot()),originalFarm);
+   // New mining machine shares the real controls and camera, never the
+   // other excavator's payload. Check the live entry point before the rest.
+   {
+    const v=g.campAux.megaExcavator,initial={...v.pose};assert(g.excavatorClear(v.pose,null,'megaExcavator'));
+    await g.startAux('megaExcavator');assert.equal(g.mode,'megaExcavator');assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+    assert(g.camera.position.distanceTo(v.visual.root.position)>17);
+    els.get('tractorCamera').onclick();assert(g.tractorCam.first);assert(g.camera.position.y>g.earth.height(v.pose.x,v.pose.z)+7);
+    const on=v.lights;els.get('megaLights').onclick();assert.equal(v.lights,!on);
+    const l=els.get('excTrackLeft'),r=els.get('excTrackRight');
+    // Exercise the two controls that are actually bound by the page.
+    for(const [id,node] of [[51,l],[52,r]])for(const fn of node.listeners.pointerdown??[])fn({pointerId:id,clientX:30,clientY:30,button:0,preventDefault:noop,stopPropagation:noop});
+    g.frames(10);
+    for(const [id,node] of [[51,l],[52,r]])for(const fn of node.listeners.pointerup??[])fn({pointerId:id,preventDefault:noop,stopPropagation:noop});
+    g.frames(12);
+    assert(Math.hypot(v.pose.x-initial.x,v.pose.z-initial.z)>.005,'deslocamento real pelos sliders da TITAN');
+    assert(!g.earth.megaExcavator.length&&!g.earth.excavator.length);
+    els.get('tractorCamera').onclick();els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();assert.equal(g.mode,'map');
+    g.save();assert.equal(JSON.parse(storage.get(key)).fleetPos.megaExcavator.lights,!on);
+    console.log('TITAN: presença no Sandbox, operação, sliders, luzes, câmera na cabine elevada e save.');
+   }
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
     let stop=false;const event={pointerType:'touch',pointerId:id,clientX:x,clientY:y,button:0,preventDefault:noop,stopImmediatePropagation(){stop=true;}};
@@ -515,7 +535,7 @@ try{
 
 
   }
-  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);if(i===0){natalSaved=state.holiday;assert(natalSaved.opened);mecaPark=state.fleetPos.meca;movedStones=state.movedStones;assert(movedStones.length);run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.holiday,natalSaved);assert(g.holidayVisual.celebration.visible&&g.holidayBadge.visible);assert.deepEqual(state.fleetPos.meca,mecaPark);assert.deepEqual(state.movedStones,movedStones);assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
+  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);assert(state.fleetPos.megaExcavator?.arm);if(i===0){natalSaved=state.holiday;assert(natalSaved.opened);mecaPark=state.fleetPos.meca;movedStones=state.movedStones;assert(movedStones.length);run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.holiday,natalSaved);assert(g.holidayVisual.celebration.visible&&g.holidayBadge.visible);assert.deepEqual(state.fleetPos.meca,mecaPark);assert.deepEqual(state.movedStones,movedStones);assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
   for(const k of legacy)assert.equal(storage.get(k),savedLegacy.get(k));
   for(const id of ['gameMenu','earthMenu']){
    els.get(id).onclick();
@@ -538,7 +558,7 @@ try{
   failActiveWrite=false;card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01147']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01148']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }

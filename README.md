@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.147
+# FABRIK Agro · LAB 0.1.148
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.148 — Megaescavadeira SET7 TITAN X-9000
+
+Exclusiva do Sandbox. Uma escavadeira industrial de cerca de 9 células de altura, 8 de largura e 17 de comprimento visual, com cabine elevada, passarelas, escadas sem atravessar esteiras, concha de ataque frontal e braços e esteiras articulados, iluminação de trabalho e concha 12 vezes maior em capacidade. Escava, carrega e despeja no terreno persistente. Menu → Veículos → Obras e máquinas pesadas. Veja [TITAN-0.1.148.md](TITAN-0.1.148.md).
 
 ## LAB 0.1.147 — Trator velho ao lado da cabana
 

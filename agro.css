@@ -208,17 +208,17 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 
 /* Larger tractors have three work/camera controls. Keep their hit areas
    separate from the live steering wheel and pedal, not merely behind them. */
-#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"],[data-mode="megaExcavator"]) #actions{
  left:max(12px,env(safe-area-inset-left));
  right:max(12px,env(safe-area-inset-right));
  bottom:calc(max(12px,env(safe-area-inset-bottom)) + max(var(--pedal-height),var(--wheel-size)) + 10px);
  display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;
 }
-#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions button{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"],[data-mode="megaExcavator"]) #actions button{
  min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:6px 9px;
 }
 @media (orientation:landscape) and (min-width:560px){
- #operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions{
+ #operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"],[data-mode="megaExcavator"]) #actions{
   left:auto;
   right:calc(max(12px,env(safe-area-inset-right)) + 72px + 12px);
   bottom:max(12px,env(safe-area-inset-bottom));
@@ -257,7 +257,7 @@ body[data-coop] #operate #actions button{min-height:44px}
 .exc-track .track-slot em{top:var(--lever-position,50%);left:-6px;right:-6px;height:18px;transform:translateY(-50%);background:#bb9156;border:1px solid #eadba9;border-radius:5px}
 @media (orientation:portrait) and (max-width:340px){#excControls{--exc-stick:82px;--exc-track:44px;gap:4px}.exc-pair{gap:5px}}
 @media (orientation:landscape){#excControls{--exc-stick:clamp(78px,26dvh,128px);--exc-track:clamp(44px,13dvh,57px)}}
-#operate[data-mode=excavator] #operationMenu{max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 52px - clamp(110px,33vmin,155px) - 28px - env(safe-area-inset-bottom))}
+#operate:is([data-mode=excavator],[data-mode=megaExcavator]) #operationMenu{max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 52px - clamp(110px,33vmin,155px) - 28px - env(safe-area-inset-bottom))}
 .operation-buttons{display:flex;gap:5px;flex-shrink:0}.operation-buttons #excSetup{max-width:76px;line-height:1.15}
 
 /* Compact gameplay: one menu toggle, while the active driving/working
