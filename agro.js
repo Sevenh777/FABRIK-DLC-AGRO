@@ -113,7 +113,7 @@ import {createAutoHitch,hitchMatch,rearCandidates} from './auto-hitch-001.js?v=0
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
 import {createImplementHelper} from './implement-helper-001.js?v=004';
 import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies as physicalTrailerOccupies,findCompactStart,grain} from './compact-tractor-001.js?v=011';
-import {createCompactRig} from './compact-tractor-model-001.js?v=007';
+import {createCompactRig} from './compact-tractor-model-001.js?v=008';
 
 import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED_PRICES,STARTER_SEEDS,seedNeed,createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=027';
 
@@ -212,7 +212,8 @@ const lip=new T.Vector3(),loaderEdgeA=Array.from({length:10},()=>new T.Vector3()
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 const cornVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='milho';
 const q4Visit=isSandbox&&new URLSearchParams(location.search).get('visita')==='q4';
-const AGRO_SAVE_KEY=q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const compactVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='pequeno';
+const AGRO_SAVE_KEY=compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -464,8 +465,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01162',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01162',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01163',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01163',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -5152,7 +5153,17 @@ function startCompact(id=null){
  if(fleetGuard('compact'))return;
  if(isCampaign&&(!campaign.state().tractor||(!walk||vehicleDistance('compact',compactHaul.pose,walk.x,walk.z)>1.1)))return;
  const p=farm.get(Number.isSafeInteger(id)?id:starterId)??farm.list()[0];
- const vacant=(a,b)=>!compactRack.movementBlock(a)&&!compactRack.occupies(b.x,b.z)&&[tractorPose,haul?.pose,lastManualCombine,planeState?.ground?planeState:null].every(other=>
+ // Verifica as duas carrocerias e o corredor de saída só na primeira entrega.
+ const parked=compactHaul.pose?[]:fleetTargets('compact');
+ const clearLane=(a,b)=>{
+  const c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+  for(const center of [a,b])for(const u of [-.5,0,.5])for(const v of center===a?[-.65,0,.7,1.4]:[-.61,0,.56]){
+   const x=center.x+c*u+s*v,z=center.z-s*u+c*v;
+   if(parked.some(t=>t.contains(x,z))||fabContains(x,z,.12))return false;
+  }
+  return true;
+ };
+ const vacant=(a,b)=>clearLane(a,b)&&!compactRack.movementBlock(a)&&!compactRack.occupies(b.x,b.z)&&[tractorPose,haul?.pose,lastManualCombine,planeState?.ground?planeState:null].every(other=>
   !other||(Math.hypot(a.x-other.x,a.z-other.z)>2.45&&Math.hypot(b.x-other.x,b.z-other.z)>2.43));
  if(!compactHaul.ensure(p,map.spawn,vacant)){
   if(panel.open)lines('Não há espaço livre para estacionar o trator perto da fazenda.');
@@ -5943,7 +5954,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01162';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01163';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6442,7 +6453,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.162 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.163 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6472,7 +6483,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.162 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.162 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.163 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.163 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
@@ -6486,6 +6497,7 @@ async function boot(){
   const field=farm.get(lastManualCombine?.id)??farm.list()[0];
   if(field)startDrive(field.id,'harvest');
  }
+ if(compactVisit&&!garage?.stored('compact'))startCompact();
  if(q4Visit&&campAux.q4&&!garage?.stored('q4'))await startAux('q4');
  if(isSandbox&&marketView&&new URLSearchParams(location.search).get('visita')==='mercado'){
   const {x,z}=marketView.root.position;

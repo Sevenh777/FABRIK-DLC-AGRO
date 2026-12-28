@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.162
+# FABRIK Agro · LAB 0.1.163
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.163 — Trator pequeno SET7 e carretinha
+
+[Dirigir o conjunto em uma partida de teste](./index.html?visita=pequeno) · [Detalhes da atualização](SET7-PEQUENO-0.1.163.md)
+
+O trator laranja recebeu capô chanfrado, pneus com garras, cubos, escapamento e painel. A carretinha ganhou para-lamas, reforços e um cilindro telescópico que acompanha a caçamba. A tampa abre para fora na descarga.
 
 ## LAB 0.1.162 — SET7 MTZ Q4
 

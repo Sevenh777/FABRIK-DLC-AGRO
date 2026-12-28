@@ -1,8 +1,9 @@
 # FABRIK Agro — estado e próxima tarefa
 
-Atualizado em 27/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
+Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.163** — [Trator pequeno SET7 e carretinha](SET7-PEQUENO-0.1.163.md). [Avaliar o conjunto](./index.html?visita=pequeno).
 - **LAB 0.1.162** — [SET7 MTZ Q4](MTZ-Q4-0.1.162.md) na Carreira e no Sandbox. [Testar as quatro esteiras e o engate](./index.html?visita=q4).
 - **LAB 0.1.161** — [Graneleiro da SET7](GRANELEIRO-0.1.161.md) com mínimo de 96 unidades na Carreira e no Sandbox.
 - **LAB 0.1.160** — [Plataforma de milho M8](PLATAFORMA-MILHO-0.1.160.md) da SET7 na Carreira e no Sandbox. [Testar com milho maduro](./index.html?visita=milho).
