@@ -22,7 +22,7 @@ test('mixed plots taper at boundaries and holes without a crate on empty ground'
  assert.deepEqual([...a.rim.array.slice(0,4)],[0,0,1,1]);
  assert.equal(a.corners.getW(0),1);assert.equal(bin.visible,false);
  visual.sync([{...plot,cover:'1122',stock:2}]);
- assert.equal(layer.count,2);assert.equal(a.rim.getW(0),0);assert.equal(a.corners.getW(0),0);
+ assert.equal(layer.count,2);assert.equal(a.rim.getW(0),2);assert.equal(a.corners.getW(0),2);
  assert.equal(bin.visible,true);visual.setDriving(1);assert.equal(bin.visible,false);
  visual.dispose();
 });
@@ -37,5 +37,17 @@ test('free soil follows terrain edits only near the plot, including rotated rows
  assert(Math.abs(bed.getX(0)+.15)<1e-6);
  visual.terrainChanged([{x:4,z:5,width:1,depth:1}]);
  assert(Math.abs(bed.getX(0)+.25)<1e-6);
+ visual.dispose();
+});
+test('fixed fields have no underlying plate and only fade towards grass',()=>{
+ const visual=createAgricultureVisual(new T.Scene());
+ visual.sync([{...plot,cover:'1100'}]);
+ const field=visual.root.children[0],raw=field.getObjectByName('agro-soil-raw');
+ assert(field.isGroup);assert.equal(raw.count,2);
+ const soil=field.getObjectByName('agro-soil-tilled');
+ assert.equal(soil.material.transparent,true);
+ assert.deepEqual([...soil.geometry.attributes.rim.array.slice(0,4)],[0,0,1,2]);
+ visual.sync([plot]);
+ assert(!raw.visible);assert.equal(raw.count,0);
  visual.dispose();
 });

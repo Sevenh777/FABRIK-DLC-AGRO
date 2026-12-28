@@ -34,7 +34,7 @@ test('camadas distintas em instâncias, trigo cresce sem recriar malha por está
  const {w,a,set}=make(),p=a.add({x:3,z:3,width:8,depth:8}).plot,scene=new T.Scene(),visual=createAgricultureVisual(scene);
  const draw=()=>visual.sync(a.list(),w.getClock());draw();
  const field=visual.root.children[0],get=n=>field.getObjectByName(n);
- assert.equal(field.material.map.name,'soil-raw');
+ assert.equal(get('agro-soil-raw').material.map.name,'soil-raw');
  plant(w,a,p,'plow',p.x,p.x+p.width);draw();
  assert.equal(get('agro-soil-tilled').count,64);
  plant(w,a,p,'seed',p.x,p.x+2);draw();

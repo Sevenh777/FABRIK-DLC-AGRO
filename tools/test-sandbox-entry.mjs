@@ -20,7 +20,7 @@ try{
   assert(!g.marketView.blocks(market.x+6.86,market.z-2,true));
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(!g.campAux.megaExcavator,'TITAN retirada do Sandbox');assert(g.campAux.bucketwheel,'GOLIATH disponível no Sandbox');assert(g.campAux.mineHauler,'MAMMOTH disponível no Sandbox');assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.164 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.165 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -517,7 +517,7 @@ try{
   failWrites(false);card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01164']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01165']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -572,12 +572,20 @@ try{
  const {findVehicleExit}=await import('../vehicle-exit-001.js');
  const spot=findVehicleExit('excavator',excavator.pose,damaged.pedestrianClear);assert(spot);
  damaged.startWalk(spot);damaged.frames(8);
+ const avatar=damaged.scene.getObjectByName('Fazendeiro'),floorY=avatar.position.y;
+ els.get('walkCamera').onclick();assert(!avatar.visible);els.get('walkCamera').onclick();
+ els.get('walkJump').onclick();
+ for(let j=0;j<16;j++)damaged.moveWalk(.02,new Set());
+ assert(avatar.position.y>floorY+.5);els.get('walkJump').onclick();
+ for(let j=0;j<20;j++)damaged.moveWalk(.02,new Set());
+ assert.equal(avatar.position.y,floorY);
  assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Reparar');
  const originalPose={...excavator.pose},originalArm=JSON.stringify(excavator.arm);
  els.get('boardVehicle').onclick();assert(!damaged.fleetDamage.broken('excavator'));
  assert.equal(els.get('boardVehicleLabel').textContent,'Entrar');assert.equal(JSON.stringify(excavator.arm),originalArm);
  assert.equal(excavator.pose.x,originalPose.x);assert.equal(excavator.pose.z,originalPose.z);
  els.get('boardVehicle').onclick();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(damaged.mode,'excavator');
+ assert(!avatar.visible);
  els.get('boardVehicle').onclick();assert.equal(damaged.mode,'walk');
  damaged.save();assert(!JSON.parse(storage.get(key)).fleetDamage.some(r=>r[0]==='excavator'));
  console.log('Escavadeira avariada: Reparar por proximidade restaura máquina, Entrar e Sair, sem mover ou alterar braço; persistência confirmada.');

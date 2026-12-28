@@ -1,10 +1,18 @@
-# FABRIK Agro · LAB 0.1.164
+# FABRIK Agro · LAB 0.1.165
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## LAB 0.1.164 — Terra arada
+## LAB 0.1.165 — Encontro da terra com a grama
+
+[Ver a borda do campo no Sandbox](./index.html?visita=arado). O relevo desce até o chão e se mistura à grama com sombra suave e contorno irregular. A textura arada permanece igual. [Validação](SOLO-ARADO-0.1.165.md).
+
+## LAB 0.1.164 — Fazendeiro
+
+A pé na Carreira e no Sandbox, alterne a câmera com C e pule com J ou use os botões na tela. O fazendeiro respira em repouso, anda e flexiona as pernas ao pousar. [Detalhes](FAZENDEIRO-0.1.164.md)
+
+### Prévia de terra arada
 
 [Ver o campo a pé no Sandbox](./index.html?visita=arado) em uma partida separada. Os sulcos perdem altura nas bordas e ganham torrões irregulares. Nos campos livres, a superfície acompanha o terreno editado. A caixa de estoque aparece quando há produto. [Detalhes e validação](SOLO-ARADO-0.1.164.md).
 

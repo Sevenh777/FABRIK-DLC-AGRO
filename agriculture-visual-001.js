@@ -67,7 +67,7 @@ function patchGeometry(base,count,free){
  return g;
 }
 function workedMaterial(map,tilled,free){
- const m=new T.MeshStandardMaterial({map,roughness:1,flatShading:true});
+ const m=new T.MeshStandardMaterial({map,roughness:1,flatShading:true,transparent:true});
  m.customProgramCacheKey=()=>'soil-'+Number(tilled)+'-'+Number(free);
  m.onBeforeCompile=shader=>{
   const bed=free?`
@@ -91,14 +91,24 @@ function workedMaterial(map,tilled,free){
     return f.x+f.y<=1.?sampleBed(i)*(1.-f.x-f.y)+a*f.x+b*f.y:
      sampleBed(i+6)*(f.x+f.y-1.)+a*(1.-f.y)+b*(1.-f.x);
    }`:'';
-  shader.vertexShader='attribute vec4 rim,corners;\n'+bed+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  // Vizinho 0 = gramado, 1 = mesma cobertura, 2 = outra etapa do cultivo.
+  // A sombra e a mistura só aparecem junto à grama. Entre etapas, só baixa o sulco.
+  const edge='varying vec3 vMargin;\n';
+  shader.vertexShader=edge+'attribute vec4 rim,corners;\n'+bed+`
+   float nearestEdge(vec4 d,vec4 diag,vec4 sides,vec4 tips){
+    vec4 r=min(d+sides,diag+tips);
+    return min(min(r.x,r.y),min(r.z,r.w));
+   }
+  `+shader.vertexShader.replace('#include <begin_vertex>',`
    vec3 transformed=position;
    vec2 cell=(instanceMatrix*vec4(position.x,0.,position.z,0.)).xz+.5;
    vec2 worldXZ=(modelMatrix*instanceMatrix*vec4(position,1.)).xz;
-   vec4 distances=vec4(cell,1.-cell)+rim;
-   distances=min(distances,vec4(cell.x+cell.y,1.-cell.x+cell.y,cell.x+1.-cell.y,2.-cell.x-cell.y)+corners);
-   float border=min(min(distances.x,distances.y),min(distances.z,distances.w));
-   float fade=smoothstep(0.,.18,border);
+   vec4 d=vec4(cell,1.-cell);
+   vec4 diag=vec4(cell.x+cell.y,1.-cell.x+cell.y,cell.x+1.-cell.y,2.-cell.x-cell.y);
+   float outerEdge=nearestEdge(d,diag,rim,corners);
+   float border=nearestEdge(d,diag,1.-abs(rim-1.),1.-abs(corners-1.));
+   vMargin=vec3(worldXZ,outerEdge);
+   float fade=smoothstep(0.,.18,border)*smoothstep(.06,.3,outerEdge);
    ${tilled?`
     vec3 h=fract(vec3(worldXZ.xyx)*vec3(5.3983,5.4427,6.9371));
     h+=dot(h,h.yzx+19.19);
@@ -109,7 +119,22 @@ function workedMaterial(map,tilled,free){
     vMapUv=worldXZ*.25;
     vColor.rgb*=.65+rise*5.5+grit*.14;
    `:'transformed.y=mix(.001,position.y,fade);'}
-   ${free?'transformed.y+=bedHeight(cell)-.016*(1.-fade);':'transformed.y-=.005*(1.-fade);'}
+   ${free?'transformed.y+=bedHeight(cell);':''}
+   transformed.y-=.016*(1.-fade);
+  `);
+  shader.fragmentShader=edge+shader.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   if(vMargin.z<.36){
+    // Ruído ancorado no mundo. Borda quebrada, terra escura e sombra de contato.
+    vec2 p=vMargin.xy;
+    float grain=texture2D(map,p*.63).r;
+    float irregular=.023*sin(11.*p.x+14.*p.y)+.016*sin(31.*p.x-26.*p.y);
+    float dist=vMargin.z+irregular+clamp((grain-.14)*.55,-.07,.07);
+    float core=smoothstep(.035,.21,dist);
+    float contact=smoothstep(0.,.095,vMargin.z);
+    diffuseColor.rgb*=mix(.12,1.,core);
+    diffuseColor.a*=contact*mix(.36,1.,smoothstep(.015,.145,dist));
+   }
   `);
  };
  return m;
@@ -192,16 +217,23 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
    const cap=Math.min(view.p.area,2**Math.ceil(Math.log2(ids.length)));
    const geometry=kind==='raw'?tile:patchGeometry(soilTiles.get(kind),cap,view.p.free);
    m=new T.InstancedMesh(geometry,material(kind,view.p.free),cap);
+   if(kind!=='raw')m.renderOrder=-1;
    m.name='agro-soil-'+kind;m.receiveShadow=true;view.mesh.add(m);view.layers[kind]=m;
   }
   const p=view.p,attr=m.geometry.attributes;m.count=ids.length;m.visible=true;
-  const same=(x,z)=>x>=0&&x<p.width&&z>=0&&z<p.depth&&p.cover[z*p.width+x]===(kind==='tilled'?'1':'2');
+  const neighbor=(x,z)=>{
+   if(x<0||x>=p.width||z<0||z>=p.depth)return 0;
+   const c=p.cover[z*p.width+x];
+   return c==='.'?0:c===(kind==='tilled'?'1':'2')?1:2;
+  };
   let extent=0;
   for(let k=0;k<ids.length;k++){
-   const i=ids[k],x=i%p.width,z=Math.floor(i/p.width);dummy.position.set(x-(p.width-1)/2,p.free?height(p.x+x,p.z+z)+.018:.006,z-(p.depth-1)/2);
+   const i=ids[k],x=i%p.width,z=Math.floor(i/p.width);
+   const y=p.free?height(p.x+x,p.z+z)+.018:(kind==='raw'?.003:.018);
+   dummy.position.set(x-(p.width-1)/2,y,z-(p.depth-1)/2);
    if(attr.rim){
-    attr.rim.setXYZW(k,+same(x-1,z),+same(x,z-1),+same(x+1,z),+same(x,z+1));
-    attr.corners.setXYZW(k,+same(x-1,z-1),+same(x+1,z-1),+same(x-1,z+1),+same(x+1,z+1));
+    attr.rim.setXYZW(k,neighbor(x-1,z),neighbor(x,z-1),neighbor(x+1,z),neighbor(x,z+1));
+    attr.corners.setXYZW(k,neighbor(x-1,z-1),neighbor(x+1,z-1),neighbor(x-1,z+1),neighbor(x+1,z+1));
     if(p.free){
      const center=dummy.position.y-.018;
      for(let j=0;j<25;j++){
@@ -230,8 +262,8 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
  }
  function updateSoil(view){
   const tilled=[],sown=[],raw=[];
-  for(let i=0;i<view.p.cover.length;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);else if(c==='0'&&view.p.free)raw.push(i);}
-  if(view.p.free)overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
+  for(let i=0;i<view.p.cover.length;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);else if(c==='0')raw.push(i);}
+  overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
  }
  function crop(view,phase,changed){
   const species=view.p.crop??'wheat';
@@ -281,15 +313,11 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
   bin.add(crate,grain);view.mesh.add(bin);view.bin=bin;bin.visible=driving!==view.p.id&&view.p.stock>0;
  }
  function add(p){
-  if(p.free){
-   const mesh=new T.Group();mesh.name='agro-soil-free';mesh.position.set(p.x+(p.width-1)/2,0,p.z+(p.depth-1)/2);
-   root.add(mesh);views.set(p.id,{p,mesh,phase:null,crop:null,bin:null,layers:{},sown:[]});return;
-  }
-  const inset=.035,w=p.width-inset*2,d=p.depth-inset*2;
-  const g=new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),uv=g.attributes.uv;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/4,uv.getY(i)*d/4);
-  const mesh=new T.Mesh(g,material('raw'));mesh.name='agro-soil-raw';mesh.position.set(p.x+(p.width-1)/2,.026,p.z+(p.depth-1)/2);
-  mesh.receiveShadow=true;root.add(mesh);views.set(p.id,{p,mesh,phase:null,crop:null,bin:null,layers:{},sown:[]});
+  // Só desenhar terra crua nas células ainda sem trabalho. Uma placa contínua
+  // apareceria por baixo da borda translúcida, acima da grama.
+  const mesh=new T.Group();mesh.name=p.free?'agro-soil-free':'agro-field';
+  mesh.position.set(p.x+(p.width-1)/2,0,p.z+(p.depth-1)/2);
+  root.add(mesh);views.set(p.id,{p,mesh,phase:null,crop:null,bin:null,layers:{},sown:[]});
  }
  function remove(id){
   const view=views.get(id);if(!view)return;
