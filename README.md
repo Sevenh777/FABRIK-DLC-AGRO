@@ -1,4 +1,8 @@
-# FABRIK Agro · LAB 0.1.163
+# FABRIK Agro · LAB 0.1.164
+
+## LAB 0.1.164 — Fazendeiro
+
+A pé na Carreira e no Sandbox, alterne a câmera com C e pule com J ou use os botões na tela. O fazendeiro respira em repouso, anda e flexiona as pernas ao pousar. [Detalhes](FAZENDEIRO-0.1.164.md)
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 

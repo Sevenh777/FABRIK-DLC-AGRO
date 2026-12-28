@@ -465,3 +465,7 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #mineControls button{font-size:12px;min-width:104px;pointer-events:auto;touch-action:manipulation;padding:9px 10px}
 #mineControls button[aria-pressed=true]{background:#bf8223;color:#fff}#operate[data-engine=off] #mineControls{opacity:.45}#operate[data-engine=off] #mineControls button{pointer-events:none}
 @media(max-width:500px) and (orientation:portrait){#mineControls{bottom:clamp(115px,18vh,168px);}}
+#walkExtras{display:none}
+#operate[data-mode="walk"] #walkExtras{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:6px;pointer-events:auto}
+#walkExtras button{min-height:44px;padding:6px 10px}
+@media(max-width:540px){#operate[data-mode="walk"] #walkExtras{flex-direction:column;bottom:92px}}
