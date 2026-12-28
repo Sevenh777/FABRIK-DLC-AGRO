@@ -63,7 +63,7 @@ test('watering updates soil without rebuilding the field, and clears after harve
  assert.deepEqual([c.getY(0),c.getY(1)],[4,1]);
  assert.equal(layer.instanceMatrix.version,version);
  v.sync([watered],100000);
- assert.equal(layer.material.map.name,'soil-planted');assert.equal(c.getZ(0),1);
+ assert.equal(layer.material.name,'soil-planted');assert.equal(c.getZ(0),1);
  v.sync([{...plot,cover:'0000'}]);v.sync([p]);
  assert.equal(c.getZ(0),0);assert.equal(c.getY(1),0);
  v.dispose();
@@ -80,5 +80,37 @@ test('map water reaches worked cells, drains away and suppresses puddles on slop
  slope=.25;v.terrainChanged([{x:4,z:5,width:1,depth:1}]);
  assert.equal(c.getZ(0),.5);
  wet=false;v.waterChanged();assert.equal(c.getZ(0),0);
+ v.dispose();
+});
+test('one loam texture survives the crop cycle, including compact soil and the return after harvest',()=>{
+ const v=createAgricultureVisual(new T.Scene()),soil=k=>v.root.getObjectByName('agro-soil-'+k);
+ v.sync([{...plot,cover:'0122'}]);
+ const map=soil('tilled').material.map;
+ assert.equal(map.image.width,512);
+ assert.equal(soil('raw').material.map,map);assert.equal(soil('sown').material.map,map);
+ const range=k=>{const b=soil(k).geometry.boundingBox;return b.max.y-b.min.y;};
+ assert(range('raw')>0&&range('raw')<range('sown')&&range('sown')<range('tilled'));
+ const planted={...plot,cover:'2222',plantedAt:0,crop:'wheat',watered:'1001'};
+ for(const t of [0,120,300,900]){
+  v.sync([planted],t);
+  assert.equal(soil('sown').material.map,map);
+  assert.equal(soil('sown').material.name,t?'soil-planted':'soil-sown');
+  assert.equal(soil('sown').instanceColor.getZ(0),1);
+ }
+ v.sync([{...plot,cover:'0000'}]);assert.equal(soil('raw').material.map,map);
+ let disposed=0;map.addEventListener('dispose',()=>disposed++);v.dispose();assert.equal(disposed,1);
+});
+test('sprouts follow the two seeded ridges on either axis and sample height at their roots',()=>{
+ const height=(x,z)=>.1*x+.04*z,v=createAgricultureVisual(new T.Scene(),{height});
+ for(const axis of ['x','z']){
+  v.sync([{...plot,axis,free:true,cover:'2222',plantedAt:0,crop:'wheat'}],120);
+  const shoots=v.root.getObjectByName('agro-wheat'),m=new T.Matrix4();
+  for(let i=0;i<shoots.count;i++){
+   shoots.getMatrixAt(i,m);
+   const x=m.elements[12]+4.5,z=m.elements[14]+5.5,u=axis==='x'?z:x;
+   assert(Math.abs(Math.abs(u-Math.round(u))-.25)<.02);
+   assert(Math.abs(m.elements[13]-height(x,z)-.028)<1e-5);
+  }
+ }
  v.dispose();
 });

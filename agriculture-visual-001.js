@@ -2,7 +2,7 @@ import * as T from 'three';
 import {wheatStage} from './crop-stages-001.js?v=004';
 
 // Periodic textures are shared by all plots; soil states are grouped into
-// two instance batches, not a mesh/material per cell.
+// instance batches, not a mesh/material per cell.
 // Terra revolvida. O ruído periódico cobre quatro células e os torrões
 // recebem uma face iluminada e uma sombra curta na própria textura.
 function loam(){
@@ -34,27 +34,23 @@ function loam(){
  }
  return data;
 }
-function makeSoil(kind){
- const n=kind==='tilled'?512:256,data=kind==='tilled'?loam():new Uint8Array(n*n*4),tau=2*Math.PI;
- const palette=kind==='raw'?[143,121,89]:kind==='planted'?[95,70,47]:[120,80,50],grain=[221,177,108];
- if(kind!=='tilled')for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const u=x/n*tau,v=y/n*tau;
-  let h=Math.imul(x+73,374761393)^Math.imul(y+19,668265263);
-  h=Math.imul(h^(h>>>13),1274126177);const grit=((h^(h>>>16))>>>0)/4294967295-.5;
-  const m=.10*Math.sin(u*3+v*2)+.06*Math.cos(u*5-v*3);
-  let light=1+m+.19*grit,seedMark=0;
-  if(kind==='sown'||kind==='planted'){
-   // Regular narrow seed lines laid by the drill, with small grains visible
-   // at walking distance. Distinct texture even before the first sprout.
-   const row=Math.cos(u*8+.045*Math.sin(v*2));
-   light+=.21*row+.047*Math.cos(u*16);
-   seedMark=kind==='sown'&&row>.77?Math.pow(Math.max(0,Math.cos(v*28+.38*Math.sin(u*9))),11)*.79:0;
+// O RGB fica ancorado no mundo durante a safra inteira. O alfa guarda
+// grãos dispersos em duas linhas por célula, lidos só na semeadura.
+function makeSoil(){
+ const n=512,data=loam();
+ for(let i=3;i<data.length;i+=4)data[i]=0;
+ let seed=9723;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let row=0;row<8;row++){
+  for(let y=4;y<n;y+=10+Math.floor(rnd()*10)){
+   const cx=row*64+32+Math.round(6*rnd()-3),tilt=rnd()-.5;
+   for(let j=-3;j<=3;j++)for(let i=-2;i<=2;i++){
+    const r=(i+tilt*j)**2/2.4+j*j/8;
+    if(r<1)data[((y+j)%n*n+cx+i)*4+3]=Math.round(205*(1-r*r));
+   }
   }
-  const i=(y*n+x)*4;
-  for(let k=0;k<3;k++)data[i+k]=Math.min(255,palette[k]*light*(1-seedMark)+grain[k]*seedMark);
-  data[i+3]=255;
  }
- const t=new T.DataTexture(data,n,n);t.name='soil-'+kind;t.colorSpace=T.SRGBColorSpace;
+ const t=new T.DataTexture(data,n,n);t.name='soil-loam';t.colorSpace=T.SRGBColorSpace;
  t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;
  t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;
 }
@@ -66,9 +62,11 @@ function patchGeometry(base,count,free){
  if(free)for(let i=0;i<6;i++)g.setAttribute('bed'+i,new T.InstancedBufferAttribute(new Float32Array(count*4),4));
  return g;
 }
-function workedMaterial(map,tilled,free){
+function workedMaterial(map,kind,free){
+ const tilled=kind==='tilled',raw=kind==='raw',seeds=kind==='sown';
  const m=new T.MeshStandardMaterial({map,roughness:1,flatShading:true,transparent:true});
- m.customProgramCacheKey=()=>'soil-'+Number(tilled)+'-'+Number(free);
+ m.name='soil-'+kind;
+ m.customProgramCacheKey=()=>m.name+'-'+Number(free);
  m.onBeforeCompile=shader=>{
   const bed=free?`
    attribute vec4 bed0,bed1,bed2,bed3,bed4,bed5;
@@ -93,7 +91,7 @@ function workedMaterial(map,tilled,free){
    }`:'';
   // Vizinho 0 = gramado, 1 = mesma cobertura, 2 = outra etapa do cultivo.
   // A sombra e a mistura só aparecem junto à grama. Entre etapas, só baixa o sulco.
-  const edge='varying vec3 vMargin,vMud;\n';
+  const edge='varying vec3 vMargin,vMud;\n'+(seeds?'varying vec2 vSeedUv;\n':'');
   shader.vertexShader=edge+'attribute vec4 rim,corners;\n'+bed+`
    float soilHash(vec2 p){
     vec3 h=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -120,17 +118,15 @@ function workedMaterial(map,tilled,free){
    float border=nearestEdge(d,diag,1.-abs(rim-1.),1.-abs(corners-1.));
    vMargin=vec3(worldXZ,outerEdge);
    float fade=smoothstep(0.,.18,border)*smoothstep(.06,.3,outerEdge);
-   ${tilled?`
-    vec3 h=fract(vec3(worldXZ.xyx)*vec3(5.3983,5.4427,6.9371));
-    h+=dot(h,h.yzx+19.19);
-    float grit=fract((h.x+h.y)*h.z);
-    float variation=sin(dot(worldXZ,vec2(9.7,3.8)))+sin(dot(worldXZ,vec2(3.2,13.1)));
-    float rise=max(.002,position.y*(.86+.14*variation+.43*(grit-.5))+.019*(grit-.47));
-    transformed.y=mix(.001,rise,fade);
-    vMapUv=worldXZ*.25;
-    vColor.rgb*=.65+rise*5.5+grit*.14;
-   `:'transformed.y=mix(.001,position.y,fade);'}
-   // Reutilizar os canais da instância evita ultrapassar os 16 atributos no celular.
+   vMapUv=worldXZ*.25;
+   ${seeds?'vSeedUv=(abs(instanceMatrix[0].x)>.5?worldXZ:worldXZ.yx)*.25;':''}
+   vec3 h=fract(vec3(worldXZ.xyx)*vec3(5.3983,5.4427,6.9371));
+   h+=dot(h,h.yzx+19.19);
+   float grit=fract((h.x+h.y)*h.z);
+   float variation=sin(dot(worldXZ,vec2(9.7,3.8)))+sin(dot(worldXZ,vec2(3.2,13.1)));
+   float rise=max(.002,position.y*(.86+.14*variation+.43*(grit-.5))+${raw?'.011':tilled?'.019':'.015'}*(grit-.47));
+   transformed.y=mix(.001,rise,fade);
+   // O arado mantém a cor original. Solo em repouso um pouco mais claro.
    vColor.rgb=vec3(instanceColor.r);
    vMud=vec3(0.);
    if(instanceColor.b>0.){
@@ -149,7 +145,9 @@ function workedMaterial(map,tilled,free){
    transformed.y-=.016*(1.-fade);
   `);
   shader.fragmentShader=edge+shader.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
+   diffuseColor.rgb*=texture2D(map,vMapUv).rgb;
+   ${seeds?`float kernel=texture2D(map,vSeedUv).a*smoothstep(.04,.18,vMargin.z);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.59,.33,.105),kernel);`:''}
    float mud=0.,puddle=0.,ripple=0.;
    if(vMud.x>0.){
     float speckle=texture2D(map,vMargin.xy*.47).r;
@@ -197,14 +195,17 @@ function workedMaterial(map,tilled,free){
  return m;
 }
 export function makeSoilRelief(kind){
- const tilled=kind==='tilled',rows=tilled?3:2,g=new T.PlaneGeometry(1,1,24,8).rotateX(-Math.PI/2);
+ const tilled=kind==='tilled',raw=kind==='raw',rows=tilled?3:2,g=new T.PlaneGeometry(1,1,raw?8:24,8).rotateX(-Math.PI/2);
  const pos=g.attributes.position,uv=g.attributes.uv;
  for(let i=0;i<pos.count;i++){
   const u=uv.getX(i),v=uv.getY(i),phase=2*Math.PI*(u*rows+.027*Math.sin(v*2*Math.PI));
-  const wave=phase+(tilled?.31*Math.sin(2*Math.PI*(u*2+v))+.16*Math.sin(v*6*Math.PI):0);
-  const ridge=tilled?Math.max(0,.47+.43*Math.cos(wave)+.18*Math.sin(2*wave)+.08*Math.cos(3*wave)):Math.pow(.5+.5*Math.cos(phase),1.25);
+  const warp=.31*Math.sin(2*Math.PI*(u*2+v))+.16*Math.sin(v*6*Math.PI);
+  const wave=tilled?phase+warp:phase+Math.PI+warp*.68;
+  const ridge=Math.max(0,.47+.43*Math.cos(wave)+.18*Math.sin(2*wave)+.08*Math.cos(3*wave));
   const clod=Math.sin(2*Math.PI*(u*7+v*3))*Math.sin(2*Math.PI*(u*5-v*4));
-  pos.setY(i,.004+ridge*(tilled?.064:.030)+clod*(tilled?.018:.003)*ridge);
+  const height=raw?.009+.004*clod+.003*Math.cos(2*Math.PI*(u+v)):
+   .004+ridge*((tilled?.064:.042)+clod*(tilled?.018:.015));
+  pos.setY(i,height);
   uv.setXY(i,u*.25,v*.25);
  }
  pos.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();return g;
@@ -220,17 +221,12 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
  const soilTiles=new Map();
- let driving=null,tile=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
- const normal=new T.Vector3(),up=new T.Vector3(0,1,0),yawQuat=new T.Quaternion();
+ let driving=null,soilMap=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
  const dummy=new T.Object3D(),leafColor=new T.Color(),earColor=new T.Color();
  function material(kind,free=false){
-  if(kind!=='raw'){
-   const key=kind+Number(free);
-   if(!terrain.has(key))terrain.set(key,workedMaterial(makeSoil(kind),kind==='tilled',free));
-   return terrain.get(key);
-  }
-  if(!terrain.has(kind))terrain.set(kind,new T.MeshStandardMaterial({map:makeSoil(kind),roughness:1,metalness:0}));
-  return terrain.get(kind);
+  const key=kind+Number(free);
+  if(!terrain.has(key))terrain.set(key,workedMaterial(soilMap??=makeSoil(),kind,free));
+  return terrain.get(key);
  }
  function plantForm(type,phase,species){
   const key=species+phase;if(forms.has(key))return forms.get(key);
@@ -294,51 +290,40 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   if(ids.length===0){if(m){m.count=0;m.visible=false;}return;}
   if(!m||m.instanceMatrix.count<ids.length){
    if(m)discard(m);
-   if(!tile){
-    tile=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-    const uv=tile.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.25,uv.getY(i)*.25);
-   }
-   if(kind!=='raw'&&!soilTiles.has(kind))soilTiles.set(kind,makeSoilRelief(kind));
+   if(!soilTiles.has(kind))soilTiles.set(kind,makeSoilRelief(kind));
    const cap=Math.min(view.p.area,2**Math.ceil(Math.log2(ids.length)));
-   const geometry=kind==='raw'?tile:patchGeometry(soilTiles.get(kind),cap,view.p.free);
+   const geometry=patchGeometry(soilTiles.get(kind),cap,view.p.free);
    m=new T.InstancedMesh(geometry,material(kind,view.p.free),cap);
-   if(kind!=='raw')m.renderOrder=-1;
+   m.renderOrder=-1;
    m.name='agro-soil-'+kind;m.receiveShadow=true;view.mesh.add(m);view.layers[kind]=m;
   }
   const p=view.p,attr=m.geometry.attributes;m.count=ids.length;m.visible=true;
   const neighbor=(x,z)=>{
    if(x<0||x>=p.width||z<0||z>=p.depth)return 0;
    const c=p.cover[z*p.width+x];
-   return c==='.'?0:c===(kind==='tilled'?'1':'2')?1:2;
+   return c==='.'?0:c===(kind==='raw'?'0':kind==='tilled'?'1':'2')?1:2;
   };
   let extent=0;
   for(let k=0;k<ids.length;k++){
    const i=ids[k],x=i%p.width,z=Math.floor(i/p.width);
-   const y=p.free?height(p.x+x,p.z+z)+.018:(kind==='raw'?.003:.018);
+   const y=(p.free?height(p.x+x,p.z+z):0)+.018;
    dummy.position.set(x-(p.width-1)/2,y,z-(p.depth-1)/2);
-   if(attr.rim){
-    attr.rim.setXYZW(k,neighbor(x-1,z),neighbor(x,z-1),neighbor(x+1,z),neighbor(x,z+1));
-    attr.corners.setXYZW(k,neighbor(x-1,z-1),neighbor(x+1,z-1),neighbor(x-1,z+1),neighbor(x+1,z+1));
-    if(p.free){
-     const center=dummy.position.y-.018;
-     for(let j=0;j<25;j++){
-      if(j===12)continue;
-      const d=height(p.x+x+(j%5-2)*.25,p.z+z+(Math.floor(j/5)-2)*.25)-center;
-      const n=j>12?j-1:j;
-      attr['bed'+(n>>2)].array[k*4+(n%4)]=d;
-      extent=Math.max(extent,Math.abs(d));
-     }
+   attr.rim.setXYZW(k,neighbor(x-1,z),neighbor(x,z-1),neighbor(x+1,z),neighbor(x,z+1));
+   attr.corners.setXYZW(k,neighbor(x-1,z-1),neighbor(x+1,z-1),neighbor(x-1,z+1),neighbor(x+1,z+1));
+   if(p.free){
+    const center=dummy.position.y-.018;
+    for(let j=0;j<25;j++){
+     if(j===12)continue;
+     const d=height(p.x+x+(j%5-2)*.25,p.z+z+(Math.floor(j/5)-2)*.25)-center;
+     const n=j>12?j-1:j;
+     attr['bed'+(n>>2)].array[k*4+(n%4)]=d;
+     extent=Math.max(extent,Math.abs(d));
     }
    }
-   if(p.free&&!attr.rim){
-    const wx=p.x+x,wz=p.z+z;
-    normal.set(height(wx-.5,wz)-height(wx+.5,wz),1,height(wx,wz-.5)-height(wx,wz+.5)).normalize();
-    dummy.quaternion.setFromUnitVectors(up,normal).multiply(yawQuat.setFromAxisAngle(up,p.axis==='x'?Math.PI/2:0));
-   }else dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
+   dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
    dummy.scale.set(1,1,1);
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
-   const tone=(kind==='tilled'?1:.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970);
-   m.setColorAt(k,kind==='raw'?leafColor.setRGB(tone,tone,tone):leafColor.setRGB(tone,0,0));
+   m.setColorAt(k,leafColor.setRGB(kind==='raw'?1.21:1,0,0));
   }
   for(const a of Object.values(attr))if(a.isInstancedBufferAttribute)a.needsUpdate=true;
   m.instanceColor.needsUpdate=true;
@@ -357,8 +342,9 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   const style=CROP_STYLE[phase],p=view.p;
   if(!style||!view.sown.length){if(view.crop){view.crop.visible=false;view.crop.count=0;}return;}
   plantMaterial??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const places=p.area<=144?[[-.31,-.24],[0,-.13],[.29,-.30],[-.30,.15],[.04,.26],[.32,.20]]:
-   p.area<=576?[[-.26,-.18],[.24,.24]]:[[0,0]];
+  // Duas linhas nos mesmos centros da máscara de sementes. Manter o limite de instâncias.
+  const places=p.area<=144?[[-.25,-.32],[.25,-.32],[-.25,0],[.25,0],[-.25,.32],[.25,.32]]:
+   p.area<=576?[[-.25,-.18],[.25,.24]]:[[.25,0]];
   const stride=Math.max(1,Math.ceil(p.area*places.length/1260));
   const ids=view.sown.filter(i=>(i+Math.floor(i/p.width))%stride===0);
   if(!ids.length)ids.push(view.sown[0]);
@@ -373,10 +359,13 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   m.name='agro-'+species;m.geometry=g;m.visible=true;m.count=count;
   let k=0;
   for(const i of ids)for(let band=0;band<places.length;band++){
-   const [shift,row]=places[band];
+   const [line,row]=places[band];
    const j=((Math.imul(i+1,73856093)^Math.imul(band+3,19349663))>>>0)%997/997-.5;
    const mix=phase==='ripening'?.75+(j+.5)*.43:.93+(j+.5)*.16;
-   dummy.position.set(i%p.width-(p.width-1)/2+(p.axis==='x'?row+j*.16:shift),p.free?height(p.x+i%p.width,p.z+Math.floor(i/p.width))+.02:.011,Math.floor(i/p.width)-(p.depth-1)/2+(p.axis==='x'?shift:row+j*.16));
+   const shift=(places.length===1&&j<0?-line:line)+j*.036;
+   const x=i%p.width+(p.axis==='x'?row+j*.16:shift);
+   const z=Math.floor(i/p.width)+(p.axis==='x'?shift:row+j*.16);
+   dummy.position.set(x-(p.width-1)/2,(p.free?height(p.x+x,p.z+z):0)+.028,z-(p.depth-1)/2);
    dummy.rotation.set(0,j*5,0);
    dummy.scale.set(style.spread*(1+j*.34),style.height*(species==='corn'?1.72:species==='canola'?.83:1)*(1+j*.22),style.spread*(1+j*.34));
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
@@ -427,13 +416,13 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
    const view=views.get(p.id);view.p=p;
    const changed=view.cover!==p.cover;if(changed)updateSoil(view);else if(view.watered!==p.watered)wetColors(view);view.watered=p.watered;
    const phase=wheatStage(p,clock);
-   if(view.layers.sown?.visible)view.layers.sown.material=material(['medium','full','ripening','ripe'].includes(phase)?'planted':'sown',p.free);
+   if(view.layers.sown?.visible)view.layers.sown.material=material(['sprout','medium','full','ripening','ripe'].includes(phase)?'planted':'sown',p.free);
    crop(view,phase,changed);view.cover=p.cover;stock(view);
   }
  },dispose(){
   for(const id of views.keys())remove(id);
-  for(const m of terrain.values()){m.map.dispose();m.dispose();}
-  for(const g of forms.values())g.dispose();tile?.dispose();for(const g of soilTiles.values())g.dispose();plantMaterial?.dispose();
+  for(const m of terrain.values())m.dispose();soilMap?.dispose();
+  for(const g of forms.values())g.dispose();for(const g of soilTiles.values())g.dispose();plantMaterial?.dispose();
   binGeometry?.dispose();binMaterial?.dispose();fillMaterial?.dispose();root.removeFromParent();
  }};
 }

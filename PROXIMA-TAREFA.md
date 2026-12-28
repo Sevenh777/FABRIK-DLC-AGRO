@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.167** — [Textura e relevo do solo em toda a safra](CICLO-DO-SOLO-0.1.167.md). [Avaliar a semeadura e a rega](./index.html?visita=umido) no celular.
 - **LAB 0.1.166** — [Solo úmido](SOLO-UMIDO-0.1.166.md). [Testar a transição seco/molhado](./index.html?visita=umido) e avaliar o brilho em celular.
 - **LAB 0.1.165** — [Borda do campo arado](SOLO-ARADO-0.1.165.md). [Conferir em primeira pessoa](./index.html?visita=arado) e avaliar o desempenho no celular.
 - **LAB 0.1.164** — [Fazendeiro animado](FAZENDEIRO-0.1.164.md) na Carreira e no Sandbox.
