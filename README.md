@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.165
+# FABRIK Agro · LAB 0.1.166
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.166 — Solo úmido
+
+[Comparar solo seco à esquerda e regado à direita](./index.html?visita=umido) em uma partida de teste separada. A lama escurece de forma irregular. Pequenas poças refletem a luz nos sulcos baixos. A Carreira usa a água da rega, da chuva e dos aspersores. O Sandbox acompanha a irrigação do mapa. [Detalhes](SOLO-UMIDO-0.1.166.md).
 
 ## LAB 0.1.165 — Encontro da terra com a grama
 

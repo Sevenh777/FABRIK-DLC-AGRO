@@ -51,3 +51,34 @@ test('fixed fields have no underlying plate and only fade towards grass',()=>{
  assert(!raw.visible);assert.equal(raw.count,0);
  visual.dispose();
 });
+test('watering updates soil without rebuilding the field, and clears after harvesting',()=>{
+ const v=createAgricultureVisual(new T.Scene());
+ const p={...plot,cover:'2222',plantedAt:0,crop:'wheat'};
+ v.sync([p]);
+ const layer=v.root.getObjectByName('agro-soil-sown'),c=layer.instanceColor,version=layer.instanceMatrix.version;
+ assert.equal(c.getZ(0),0);
+ const watered={...p,watered:'1100'};
+ v.sync([watered]);
+ assert.deepEqual([0,1,2,3].map(i=>c.getZ(i)),[1,1,0,0]);
+ assert.deepEqual([c.getY(0),c.getY(1)],[4,1]);
+ assert.equal(layer.instanceMatrix.version,version);
+ v.sync([watered],100000);
+ assert.equal(layer.material.map.name,'soil-planted');assert.equal(c.getZ(0),1);
+ v.sync([{...plot,cover:'0000'}]);v.sync([p]);
+ assert.equal(c.getZ(0),0);assert.equal(c.getY(1),0);
+ v.dispose();
+});
+test('map water reaches worked cells, drains away and suppresses puddles on slopes',()=>{
+ let wet=false,slope=0;
+ const v=createAgricultureVisual(new T.Scene(),{height:x=>slope*x,moisture:x=>wet&&x===4?1:0});
+ v.sync([{...plot,free:true,cover:'11.1'}]);
+ const c=v.root.getObjectByName('agro-soil-tilled').instanceColor;
+ assert.equal(c.getZ(0),0);
+ wet=true;v.waterChanged();
+ assert.deepEqual([0,1,2].map(i=>c.getZ(i)),[1,0,0]);
+ assert.equal(c.getY(0),0);
+ slope=.25;v.terrainChanged([{x:4,z:5,width:1,depth:1}]);
+ assert.equal(c.getZ(0),.5);
+ wet=false;v.waterChanged();assert.equal(c.getZ(0),0);
+ v.dispose();
+});

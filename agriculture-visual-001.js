@@ -93,8 +93,19 @@ function workedMaterial(map,tilled,free){
    }`:'';
   // Vizinho 0 = gramado, 1 = mesma cobertura, 2 = outra etapa do cultivo.
   // A sombra e a mistura só aparecem junto à grama. Entre etapas, só baixa o sulco.
-  const edge='varying vec3 vMargin;\n';
+  const edge='varying vec3 vMargin,vMud;\n';
   shader.vertexShader=edge+'attribute vec4 rim,corners;\n'+bed+`
+   float soilHash(vec2 p){
+    vec3 h=fract(p.xyx*vec3(.1031,.1030,.0973));
+    h+=dot(h,h.yzx+33.33);
+    return fract((h.x+h.y)*h.z);
+   }
+   float pockets(vec2 p){
+    vec2 q=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(soilHash(q),soilHash(q+vec2(1.,0.)),f.x),
+               mix(soilHash(q+vec2(0.,1.)),soilHash(q+1.),f.x),f.y);
+   }
    float nearestEdge(vec4 d,vec4 diag,vec4 sides,vec4 tips){
     vec4 r=min(d+sides,diag+tips);
     return min(min(r.x,r.y),min(r.z,r.w));
@@ -119,11 +130,35 @@ function workedMaterial(map,tilled,free){
     vMapUv=worldXZ*.25;
     vColor.rgb*=.65+rise*5.5+grit*.14;
    `:'transformed.y=mix(.001,position.y,fade);'}
+   // Reutilizar os canais da instância evita ultrapassar os 16 atributos no celular.
+   vColor.rgb=vec3(instanceColor.r);
+   vMud=vec3(0.);
+   if(instanceColor.b>0.){
+    vec4 connected=mod(floor(instanceColor.g/vec4(1.,2.,4.,8.)),2.);
+    vec4 gap=d+connected;
+    float seam=min(min(gap.x,gap.y),min(gap.z,gap.w));
+    float damp=smoothstep(0.,.125,seam)*smoothstep(.02,.2,outerEdge);
+    float patchiness=.77*pockets(worldXZ*2.46)+.23*pockets(worldXZ*6.53);
+    float pool=damp*smoothstep(.5,.79,patchiness)*step(1.,instanceColor.b);
+    float level=${tilled?'.016':'.0095'};
+    vMud=vec3(damp,patchiness,pool*(1.-smoothstep(level*.72,level*1.48,transformed.y)));
+    // Preserva a costura mesmo quando o vizinho tem declive diferente.
+    transformed.y+=pool*smoothstep(0.,.08,min(min(d.x,d.y),min(d.z,d.w)))*max(0.,level-transformed.y);
+   }
    ${free?'transformed.y+=bedHeight(cell);':''}
    transformed.y-=.016*(1.-fade);
   `);
   shader.fragmentShader=edge+shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
+   float mud=0.,puddle=0.,ripple=0.;
+   if(vMud.x>0.){
+    float speckle=texture2D(map,vMargin.xy*.47).r;
+    ripple=speckle-.16;
+    mud=vMud.x*clamp(.64+.52*vMud.y+.45*(.15-speckle),.48,1.);
+    puddle=smoothstep(.24,.68,vMud.z+.70*(.14-speckle));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.38,.42),mud);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.021,.012),puddle*.84);
+   }
    if(vMargin.z<.36){
     // Ruído ancorado no mundo. Borda quebrada, terra escura e sombra de contato.
     vec2 p=vMargin.xy;
@@ -135,6 +170,28 @@ function workedMaterial(map,tilled,free){
     diffuseColor.rgb*=mix(.12,1.,core);
     diffuseColor.a*=contact*mix(.36,1.,smoothstep(.015,.145,dist));
    }
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=mix(1.-.55*mud,.18,puddle);
+  `).replace('#include <normal_fragment_maps>',`
+   #include <normal_fragment_maps>
+   vec3 skyUp=viewMatrix[1].xyz;
+   if(puddle>0.){
+    vec3 waterNormal=normalize(skyUp+ripple*(viewMatrix[0].xyz*.21-viewMatrix[2].xyz*.28));
+    normal=normalize(mix(normal,waterNormal,.98*puddle));
+   }
+  `).replace('#include <opaque_fragment>',`
+   // Reflexo aproximado do céu, mais forte ao olhar rente ao solo.
+   if(puddle>0.){
+    float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+    float haze=smoothstep(.15,.74,sin(ray.x*19.+ray.z*8.)*.35+sin(ray.z*32.+ray.y*21.)*.4+ray.y*.55);
+    vec3 sky=mix(vec3(.26,.44,.59),vec3(.85,.88,.88),haze);
+    sky=mix(vec3(.095,.13,.075),sky,smoothstep(.07,.28,ray.y+.045*sin(ray.x*83.)));
+    float shine=(.064+.39*grazing*grazing*grazing)*puddle;
+    outgoingLight=mix(outgoingLight,sky,shine);
+   }
+   #include <opaque_fragment>
   `);
  };
  return m;
@@ -159,7 +216,7 @@ const CROP_STYLE={
  ripening:{height:1.04,spread:1,leaf:0x929343,ear:0xc0a450,form:'ear'},
  ripe:{height:1.03,spread:1,leaf:0xb99248,ear:0xf1c672,form:'ear'}
 };
-export function createAgricultureVisual(scene,{height=()=>0}={}){
+export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
  const soilTiles=new Map();
@@ -204,6 +261,34 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
   g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();forms.set(key,g);return g;
  }
  function discard(mesh){if(mesh){mesh.removeFromParent();if(mesh.geometry.attributes.rim)mesh.geometry.dispose();mesh.dispose();}}
+ // Mesmo mapa de água do cultivo. Alterar apenas as cores ao regar.
+ function wetColors(view){
+  const {p,layers}=view,wet=view.wet??=new Uint8Array(p.cover.length);
+  for(let i=0;i<p.cover.length;i++){
+   wet[i]=(p.cover[i]==='1'||p.cover[i]==='2')&&
+    (p.watered?.[i]==='1'||moisture?.(p.x+i%p.width,p.z+Math.floor(i/p.width)))?1:0;
+  }
+  for(const kind of ['tilled','sown']){
+   const m=layers[kind];if(!m?.count)continue;
+   const colors=m.instanceColor,ids=view[kind];
+   let dirty=false;
+   for(let k=0;k<m.count;k++){
+    const i=ids[k],x=i%p.width;
+    let mask=0,water=wet[i];
+    if(water){
+     mask=(x&&wet[i-1]?1:0)|(wet[i-p.width]?2:0)|(x+1<p.width&&wet[i+1]?4:0)|(wet[i+p.width]?8:0);
+     if(p.free){
+      const a=m.geometry.attributes;
+      for(let j=0;j<24;j++)if(Math.abs(a['bed'+(j>>2)].array[k*4+(j%4)])>.045){water=.5;break;}
+     }
+    }
+    if(colors.getY(k)!==mask||colors.getZ(k)!==water){
+     colors.setY(k,mask);colors.setZ(k,water);dirty=true;
+    }
+   }
+   if(dirty)colors.needsUpdate=true;
+  }
+ }
  function overlay(view,kind,ids){
   let m=view.layers[kind];
   if(ids.length===0){if(m){m.count=0;m.visible=false;}return;}
@@ -252,8 +337,8 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
    }else dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
    dummy.scale.set(1,1,1);
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
-   const wet=p.watered?.[i]==='1'?.6:1,tone=wet*(kind==='tilled'?1:.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970);
-   m.setColorAt(k,leafColor.setRGB(tone,tone,tone));
+   const tone=(kind==='tilled'?1:.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970);
+   m.setColorAt(k,kind==='raw'?leafColor.setRGB(tone,tone,tone):leafColor.setRGB(tone,0,0));
   }
   for(const a of Object.values(attr))if(a.isInstancedBufferAttribute)a.needsUpdate=true;
   m.instanceColor.needsUpdate=true;
@@ -263,7 +348,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
  function updateSoil(view){
   const tilled=[],sown=[],raw=[];
   for(let i=0;i<view.p.cover.length;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);else if(c==='0')raw.push(i);}
-  overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
+  overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.tilled=tilled;view.sown=sown;wetColors(view);
  }
  function crop(view,phase,changed){
   const species=view.p.crop??'wheat';
@@ -324,7 +409,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
   discard(view.crop);for(const m of Object.values(view.layers))discard(m);
   view.mesh.removeFromParent();view.mesh.geometry?.dispose();views.delete(id);
  }
- return {root,terrainChanged(rects){
+ return {root,waterChanged(){for(const view of views.values())wetColors(view);},terrainChanged(rects){
   for(const view of views.values()){
    const p=view.p;
    if(p.free&&rects.some(r=>r.x<=p.x+p.width&&r.x+r.width>=p.x&&r.z<=p.z+p.depth&&r.z+r.depth>=p.z)){
@@ -340,7 +425,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
   for(const p of plots){
    if(!views.has(p.id))add(p);
    const view=views.get(p.id);view.p=p;
-   const changed=view.cover!==p.cover;if(changed||view.watered!==p.watered)updateSoil(view);view.watered=p.watered;
+   const changed=view.cover!==p.cover;if(changed)updateSoil(view);else if(view.watered!==p.watered)wetColors(view);view.watered=p.watered;
    const phase=wheatStage(p,clock);
    if(view.layers.sown?.visible)view.layers.sown.material=material(['medium','full','ripening','ripe'].includes(phase)?'planted':'sown',p.free);
    crop(view,phase,changed);view.cover=p.cover;stock(view);

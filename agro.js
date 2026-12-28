@@ -62,7 +62,7 @@ import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isS
 import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=009';
 import {planBeltRoute} from './base-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=004';
-import {createAgricultureVisual} from './agriculture-visual-001.js?v=014';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=015';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {agroFootprintBlock} from './tractor-collision-001.js?v=005';
 import {buildCornHeader,cornWork,cornFootprint,cornContains} from './corn-header-001.js?v=001';
@@ -214,8 +214,9 @@ let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=n
 const cornVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='milho';
 const q4Visit=isSandbox&&new URLSearchParams(location.search).get('visita')==='q4';
 const compactVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='pequeno';
-const soilVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='arado';
-const AGRO_SAVE_KEY=soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const wetVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='umido';
+const soilVisit=wetVisit||isSandbox&&new URLSearchParams(location.search).get('visita')==='arado';
+const AGRO_SAVE_KEY=wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -467,8 +468,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01165',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01165',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01166',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01166',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -3040,7 +3041,10 @@ function prepRiverTest(enterBat=false){
 }
 function refreshRiver(dt,force=false){
  if(!riverTrial)return;
- if(riverTrial.tick(dt,force))riverTrialVisual.update(riverTrial.active(),riverTrial.seams());
+ if(riverTrial.tick(dt,force)){
+  riverTrialVisual.update(riverTrial.active(),riverTrial.seams());
+  if(irrigation)visual?.waterChanged();
+ }
  riverTrialVisual.tick(last*.001);
 }
 function clearAlteredMud(){
@@ -6001,7 +6005,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01165';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01166';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6183,7 +6187,7 @@ async function boot(){
  if(isSandbox){clearAlteredMud();for(const p of mudPatches)sandboxMudVisuals.set(p.id,addRoadMud(scene,[p]));}
  else addRoadMud(scene,mudPatches);
  truckTraction=createMudTraction(mudPatches,'truck');
- farm=createAgriculture(world,{freeform:isSandbox,watering:isCampaign,seeds:isCampaign?{left:crop=>campaign.seedStock(crop),use:(crop,n)=>campaign.takeSeeds(crop,n)}:null,fertilizer:isCampaign?{left:()=>campaign.fertilizerStock(),use:n=>campaign.takeFertilizer(n)}:null,yieldQuarter:isWaterMap?(p,j)=>irrigation?.yieldQuarter(p,j)??4:null,protectedCell:(i,loading)=>{const {x,z}=world.coords(i);
+ farm=createAgriculture(world,{freeform:isSandbox,watering:isCampaign||wetVisit,seeds:isCampaign?{left:crop=>campaign.seedStock(crop),use:(crop,n)=>campaign.takeSeeds(crop,n)}:null,fertilizer:isCampaign?{left:()=>campaign.fertilizerStock(),use:n=>campaign.takeFertilizer(n)}:null,yieldQuarter:isWaterMap?(p,j)=>irrigation?.yieldQuarter(p,j)??4:null,protectedCell:(i,loading)=>{const {x,z}=world.coords(i);
  if(!loading&&marketView?.yard(x,z,.49))return true;
  if(!isSandbox&&!loading&&garageAlive()&&garageContains(garageSite,x,z))return true;
  if(isSandbox)return !loading&&(env.agricultureBlocked(i,x,z)||world.agroSolids.has(i)||sandboxTrees.blocks(x,z,.36,env.treePresent)||(riverTrial?.depth(x,z)??0)>.055);
@@ -6203,6 +6207,15 @@ async function boot(){
   if(soilVisit&&!saveLocked){
    const p=made.plot;
    for(let i=0;i<p.area;i++)farm.work(p.id,'plow',p.x+i%p.width,p.z+Math.floor(i/p.width),0,1,{single:true,offset:0});
+   if(wetVisit){
+    const points=[];
+    for(let i=0;i<p.area;i++){
+     const x=p.x+i%p.width,z=p.z+Math.floor(i/p.width);
+     farm.work(p.id,'seed',x,z,0,1,{single:true,offset:0});
+     if(x>=p.x+Math.floor(p.width/2))points.push({x,z});
+    }
+    farm.water(points);
+   }
   }
  }
  try{
@@ -6343,7 +6356,7 @@ async function boot(){
   if(isSandbox){planeMesh.runway.visible=!runwayRemoved;planeMesh.runway.position.y=.045+planeFloor(airstrip.x+2,airstrip.z+2);}
   planeInvert=!saveLocked&&saveData?.planeInvert===true;planeMesh.render(planeState);
  }
- visual=createAgricultureVisual(scene,{height:isSandbox?earth.height:undefined});refresh();
+ visual=createAgricultureVisual(scene,{height:isSandbox?earth.height:undefined,moisture:isWaterMap?(x,z)=>irrigation?.condition(x,z):null});refresh();
  tractor=createAgroTractor(scene);
  const parked=saveData?.tractorPose;
  tractorPose=parked&&[parked.x,parked.z,parked.yaw].every(Number.isFinite)&&canTractor(parked.x,parked.z,parked.yaw)?parked:{...map.spawn,yaw:0};
@@ -6504,7 +6517,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.165 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.166 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6534,7 +6547,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.165 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.165 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.166 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.166 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
@@ -6551,7 +6564,8 @@ async function boot(){
  if(soilVisit&&farm.get(starterId)){
   thirdPerson=false; // Mostrar de perto o encontro do solo com a grama apenas na visita.
   const p=farm.get(starterId);
-  startWalk({x:p.x+p.width+.45,z:p.z+p.depth+1.3,yaw:-.8,pitch:-.29});
+  if(wetVisit)startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+.2,yaw:0,pitch:-.37});
+  else startWalk({x:p.x+p.width+.45,z:p.z+p.depth+1.3,yaw:-.8,pitch:-.29});
  }
  if(compactVisit&&!garage?.stored('compact'))startCompact();
  if(q4Visit&&campAux.q4&&!garage?.stored('q4'))await startAux('q4');
