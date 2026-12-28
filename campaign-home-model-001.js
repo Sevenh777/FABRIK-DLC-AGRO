@@ -1,6 +1,7 @@
+import {criarFazendeiro} from './fazendeiro.js?v=002';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
+import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_EXIT,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
 import {makeCabinShell,mergeInto,paint} from './campaign-cabin-shell-001.js?v=002';
 import {createAgroTruck} from './agro-truck-model-001.js?v=007';
 
@@ -126,25 +127,44 @@ export function makeCampaignHome(scene,site){
  bake(root,[inside]);makeCabinShell(root,surface);mats.forEach(m=>m.dispose());
  return root;
 }
-export function makeArrivalScene(scene,site){
+export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
  const truck=createAgroTruck(scene,{old:true});
- const actor=new T.Group();actor.name='Recém-chegado';scene.add(actor);
- const fabric=new T.MeshStandardMaterial({color:0x695642}),jeans=new T.MeshStandardMaterial({color:0x3c4e50}),
-  boots=new T.MeshStandardMaterial({color:0x433627}),skin=new T.MeshStandardMaterial({color:0xc28f62});
- const block=(parent,mat,x,y,z,w,h,d)=>{
-  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;
- };
- block(actor,fabric,0,.90,0,.35,.45,.22);
- block(actor,skin,0,1.217,0,.22,.23,.20);block(actor,boots,0,1.361,.02,.28,.074,.26);
- const seated=new T.Group();seated.name='Motorista';seated.position.set(-.27,0,.47);truck.root.add(seated);
- block(seated,fabric,0,1.001,0,.30,.28,.18);
- block(seated,skin,0,1.204,.028,.19,.19,.167);block(seated,boots,0,1.313,.048,.235,.055,.205);
- const legs=[],arms=[];
- for(const side of [-1,1]){
-  const leg=new T.Group();actor.add(leg);leg.position.set(side*.088,.69,0);legs.push(leg);
-  block(leg,jeans,0,-.31,0,.14,.62,.145);block(leg,boots,0,-.622,.04,.154,.108,.218);
-  const arm=new T.Group();actor.add(arm);arm.position.set(side*.231,1.045,0);arms.push(arm);
-  block(arm,fabric,0,-.166,0,.115,.33,.126);block(arm,skin,0,-.355,0,.094,.092,.101);
+ const actor=farmer.root,{chest,head,limbs}=farmer.joints;
+ scene.add(actor);
+ const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp;
+ let lastTime=0,lastStep=0,lastTurn=0;
+ function arrive(t,f){
+  actor.visible=!f.done;
+  if(f.done){actor.rotation.set(0,0,0);return;}
+  // Sai pela esquerda, contorna a porta aberta e só então olha para trás.
+  const exit=smooth(t,ARRIVAL_EXIT-.32,ARRIVAL_EXIT+.61);
+  const stand=smooth(t,ARRIVAL_EXIT+.12,ARRIVAL_EXIT+.67);
+  const step=smooth(t,ARRIVAL_EXIT+.48,ARRIVAL_EXIT+2.32);
+  const seatX=f.x-.25*Math.cos(f.yaw)+.45*Math.sin(f.yaw);
+  const seatZ=f.z+.25*Math.sin(f.yaw)+.45*Math.cos(f.yaw);
+  const x=mix(seatX,doorstep.x,step);
+  const z=mix(seatZ+1.29*exit,doorstep.z,step)+.31*Math.sin(step*Math.PI);
+  const a=localPoint(site,x,z);
+  const dt=Math.min(.11,Math.max(0,t-lastTime));
+  const heading=site.yaw+mix(f.yaw,0,exit)+mix(0,1.76,smooth(step,0,.32))+2.31*f.lookBack;
+  const distance=Math.abs(step-lastStep)*2.06+Math.abs(f.lookBack-lastTurn)*.74;
+  farmer.update(dt,dt?distance:0,heading,false,false);
+  lastTime=t;lastStep=step;lastTurn=f.lookBack;
+  actor.position.set(a.x,mix(.244+f.bob,.014,stand),a.z);
+  actor.rotation.set(f.rattle*.37,heading,f.rattle,'YXZ');
+  const seated=1-stand,grip=1-smooth(t,ARRIVAL_EXIT-.57,ARRIVAL_EXIT+.02);
+  chest.rotation.x+=.19*seated+.27*Math.sin(Math.PI*stand);
+  head.rotation.x-=.16*seated;
+  head.rotation.y-=.65*Math.sin(exit*Math.PI);
+  for(const {s,thigh,leg,foot,arm,hand} of limbs){
+   const bent=1-smooth(t,ARRIVAL_EXIT+(s<0?-.04:.23),ARRIVAL_EXIT+(s<0?.53:.76));
+   thigh.rotation.x=mix(thigh.rotation.x,-1.49,bent);
+   leg.rotation.x=mix(leg.rotation.x,1.29,bent);
+   foot.rotation.x=mix(foot.rotation.x,.20,bent);
+   arm.rotation.x=mix(arm.rotation.x,-1.37+s*.56*f.steer,grip);
+   arm.rotation.z=mix(arm.rotation.z,-s*.08,grip);
+   hand.rotation.x=mix(hand.rotation.x,-.69,grip);
+  }
  }
  // A tiny fixed pool of faceted puffs. No per-frame creation or particle physics.
  const smokeSlots=12,smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
@@ -172,16 +192,11 @@ export function makeArrivalScene(scene,site){
   if(count)smoke.instanceMatrix.needsUpdate=true;
  }
  return {truck,render(t,camera){
-  const f=arrivalFrame(t),q=localPoint(site,f.x,f.z),a=localPoint(site,-2.17+1.65*f.step,3.07+.63*f.step);
+  const f=arrivalFrame(t),q=localPoint(site,f.x,f.z);
   const travel=previous===null?0:Math.hypot(q.x-previous.x,q.z-previous.z);previous=q;
   truck.render({...q,yaw:site.yaw+f.yaw,roll:f.rattle,pitch:f.rattle*.37,ground:f.bob,steer:f.steer},travel,0);
   truck.setBreakdown(f);
-  seated.visible=f.driver;
-  actor.visible=f.person;
-  actor.position.set(a.x,.029+.32*Math.max(0,1-f.step*2.65),a.z);
-  actor.rotation.y=site.yaw+Math.PI*.38+f.lookBack*2.89;
-  const gait=Math.sin(f.step*Math.PI*5.8)*.51*Math.min(1,(1-f.step)*4);
-  for(let i=0;i<2;i++){legs[i].rotation.x=gait*(i?1:-1);arms[i].rotation.x=-gait*(i?1:-1);}
+  arrive(t,f);
   exhaust(t);
   if(!camera)return;
   const frame=arrivalCamera(f,camera.aspect);

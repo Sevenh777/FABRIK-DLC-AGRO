@@ -131,5 +131,5 @@ export function criarFazendeiro(){
   }
  }
  update(0,0,0,false,false);
- return {root,update};
+ return {root,update,joints:{hips,chest,head,limbs}};
 }

@@ -1,4 +1,4 @@
-import {criarFazendeiro} from './fazendeiro.js?v=001';
+import {criarFazendeiro} from './fazendeiro.js?v=002';
 import {MINE_HAULER,mineGround,mineFits,createMineHauler} from './mine-hauler-001.js?v=002';
 import {createMineHauler as createMineHaulerModel} from './mine-hauler-model-001.js?v=002';
 import {FIRE_RING,createFireRing} from './meca-fire-001.js?v=001';
@@ -44,7 +44,7 @@ import {createBucketWheel} from './bucketwheel-model-001.js?v=001';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
-import {createTrailBike} from './trail-bike-model-001.js?v=004';
+import {createTrailBike} from './trail-bike-model-001.js?v=005';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=002';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=016';
 import {createWeather} from './weather-agro-001.js?v=002';
@@ -121,7 +121,7 @@ import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED
 import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,houseFloor,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=005';
 import {createLands} from './campaign-lands-001.js?v=001';
 import {createLandsVisual} from './campaign-lands-visual-001.js?v=001';
-import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=006';
+import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=007';
 import {marketSite,buildMarket,marketRoad,roadsideMarket,roadside,driveway} from './market-001.js?v=004';
 import {addCampaignCounter,addCampaignWell,makeHandTools,addCampaignPress} from './campaign-visual-001.js?v=004';
 
@@ -216,7 +216,9 @@ const q4Visit=isSandbox&&new URLSearchParams(location.search).get('visita')==='q
 const compactVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='pequeno';
 const wetVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='umido';
 const soilVisit=wetVisit||isSandbox&&new URLSearchParams(location.search).get('visita')==='arado';
-const AGRO_SAVE_KEY=wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const bikeVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='moto';
+const filmVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='chegada';
+const AGRO_SAVE_KEY=bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -468,8 +470,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01167',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01167',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01168',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01168',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6005,7 +6007,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01167';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01168';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6460,7 +6462,7 @@ async function boot(){
   campTractorTaught=saveData?.tractorTaught===true||campaign.state().combine||Object.keys(campaign.state().fleet).length>0;
   // Quem já comprou a colheitadeira passou por todas as etapas do guia.
   campGuide={done:saveData?.guide?saveData.guide.done===true:campaign.state().combine,offerSeen:saveData?.guide?.offerSeen===true};
-  campArrival=freshArrival(saveData,saveLocked);campKit=introKit(saveData?.introKit,campArrival);
+  campArrival=filmVisit&&!saveLocked?'cinematic':freshArrival(saveData,saveLocked);campKit=introKit(saveData?.introKit,campArrival);
   if(campArrival){
    const home=saveData?.campHome;
    campHome=home&&[home.x,home.z,home.yaw,home.c,home.s].every(Number.isFinite)&&world.idx(Math.round(home.x),Math.round(home.z))>=0&&Math.abs(home.c*home.c+home.s*home.s-1)<.001?home:chooseHome(map.spawn,(x,z)=>!!world.publicRoads.mask[world.idx(x,z)],
@@ -6468,7 +6470,7 @@ async function boot(){
       !(compactYard&&Math.hypot(x-compactYard.x,z-compactYard.z)<3.4),canWalk);
    if(campHome){
     campHomeVisual=makeCampaignHome(scene,campHome);campHomeVisual.userData.setKit(campKit);
-    campFilm=makeArrivalScene(scene,campHome);
+    campFilm=makeArrivalScene(scene,campHome,farmer??=criarFazendeiro());
     env.refreshAgriculture({x:campHome.x-8,z:campHome.z-8,width:17,depth:17});
     if(campArrival!=='cinematic')campFilm.park();
    }else campArrival=null;
@@ -6517,7 +6519,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.167 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.168 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6547,7 +6549,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.167 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.167 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.168 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.168 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
@@ -6567,6 +6569,7 @@ async function boot(){
   if(wetVisit)startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+.2,yaw:0,pitch:-.37});
   else startWalk({x:p.x+p.width+.45,z:p.z+p.depth+1.3,yaw:-.8,pitch:-.29});
  }
+ if(bikeVisit&&campAux.bike&&!garage?.stored('bike'))await startAux('bike');
  if(compactVisit&&!garage?.stored('compact'))startCompact();
  if(q4Visit&&campAux.q4&&!garage?.stored('q4'))await startAux('q4');
  if(isSandbox&&marketView&&new URLSearchParams(location.search).get('visita')==='mercado'){

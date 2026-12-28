@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.167
+# FABRIK Agro · LAB 0.1.168
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.168 — Fazendeiro na moto e na abertura
+
+[Entrar na Serra 250](./index.html?visita=moto) ou [rever a chegada à fazenda](./index.html?modo=carreira&visita=chegada). As duas visitas têm saves próprios. O fazendeiro da caminhada também aparece pilotando a moto e dirigindo o caminhão antes de descer e seguir até a cabana. [Detalhes](FAZENDEIRO-MOTO-0.1.168.md).
 
 ## LAB 0.1.167 — A mesma terra em toda a safra
 

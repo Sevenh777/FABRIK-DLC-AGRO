@@ -1,3 +1,4 @@
+import {criarFazendeiro} from './fazendeiro.js?v=002';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,7 +9,6 @@ export function createTrailBike(scene){
  const rear=new T.Group(),front=new T.Group();rear.position.set(0,.285,-.55);front.position.set(0,-.535,.29);
  rear.name='Roda traseira';front.name='Roda dianteira';root.add(rear);bars.add(front);
  const stand=new T.Group();root.add(stand);
- const rider=new T.Group();root.add(rider);rider.name='Piloto da moto';rider.visible=false;
  const palette=[0xb62329,0xf5eee1,0x232527,0x545959,0xaeb8b8,0xd53932,0xe6bf43,0xb83324,0x344746,0x696052,0x282725,0x343231,0x8d7864,0x313531,0xe0e6e1,0x831c23];
  const mats=palette.map((color,i)=>new T.MeshStandardMaterial({color,roughness:i===4?.43:i===0||i===5?.62:.86,flatShading:true,metalness:i===4?.29:.04}));
  const batches=new Map(),wheelAxis=new T.Vector3(0,1,0);
@@ -161,35 +161,27 @@ export function createTrailBike(scene){
  for(let n=-3;n<=3;n++)box(badge,1,n*.016,-.101,.168,.006,.031,.004,.31);
  const mudguard=named(bars,'Para-lama dianteiro curvo');
  shell(mudguard,0,[[.113,.060,-.201,.021,.024],[.225,.094,-.163,.023,.031],[.315,.104,-.145,.022,.035],[.407,.105,-.157,.024,.035],[.508,.089,-.201,.023,.030],[.613,.062,-.260,.020,.024],[.677,.024,-.298,.012,.011]]);
- // Stylised rider: hide torso/head in first person, keep hands on the bar.
- box(rider,8,0,1.009,-.22,.26,.31,.159,-.23);
- box(rider,2,0,1.24,-.144,.185,.186,.18,-.09);
- box(rider,6,0,1.237,-.036,.161,.050,.049);
- for(const x of [-.105,.105]){
-  bar(rider,9,[x,.856,-.32],[x*1.46,.663,-.073],.063);
-  bar(rider,9,[x*1.46,.663,-.073],[x*1.49,.44,-.087],.057);
-  box(rider,2,x*1.49,.428,-.051,.112,.121,.174);
- }
- const arms=new T.Group();arms.name='Luvas e braços';bars.add(arms);
- for(const x of [-.26,.26]){
-  bar(arms,8,[x*.45,.282,-.35],[x*.73,.16,-.151],.046);
-  bar(arms,8,[x*.73,.16,-.15],[x,.181,-.034],.042);
-  box(arms,10,x,.181,-.026,.074,.060,.074);
- }
- arms.visible=false;
+ let pilot=null;
  for(const [p,m] of batches)for(const [k,gs] of m){
   for(const g of gs)g.deleteAttribute('uv');
   const g=mergeGeometries(gs);gs.forEach(geo=>geo.dispose());if(g)p.add(new T.Mesh(g,mats[k]));
  }
- const eye=new T.Vector3(0,1.22,-.11);
+ const eye=new T.Vector3(0,1.32,.022);
  let occupied=false,inside=false,spin=0;
  return {root,front,rear,bars,eye:out=>root.localToWorld(out.copy(eye)),
-  setOccupied(on){occupied=on;stand.visible=!on;rider.visible=on&&!inside;arms.visible=on;},
-  setInterior(on){inside=on;rider.visible=occupied&&!inside;},
+  setOccupied(on){
+   occupied=on;stand.visible=!on;
+   // A garra do MECA mede todos os filhos, inclusive os invisíveis.
+   if(on){pilot??=mountFarmer(bars);root.add(pilot.body);pilot.pose(0);}
+   else pilot?.body.removeFromParent();
+   pilot?.show(on,inside);
+  },
+  setInterior(on){inside=on;pilot?.show(occupied,on);},
   render(p,travel,lean=0){
    root.position.set(p.x,.020+(p.ground??0),p.z);
    root.rotation.set(p.pitch??0,p.yaw,(p.roll??0)*.35+(occupied?lean:.055),'YXZ');
    bars.rotation.y=p.steer??0;spin+=travel;
+   if(occupied)pilot.pose(p.bikePhysics?p.wheelOffset[0]:0);
    if(p.bikePhysics){
     root.position.y=p.bodyY;root.quaternion.copy(p.q);
     const [f,r]=p.wheelOffset;
@@ -201,4 +193,53 @@ export function createTrailBike(scene){
    }
   }
  };
+}
+
+// Todas as medidas da pose são locais à moto. A suspensão e o rolamento
+// do chassi já são herdados pelo piloto e pelo guidão.
+function mountFarmer(bars){
+ const farmer=criarFazendeiro(),body=farmer.root,{hips,chest,head,limbs}=farmer.joints;
+ const scale=.0088;
+ chest.position.y=7;head.position.y=48;
+ body.scale.setScalar(scale);body.position.set(0,.896-74*scale,-.159);
+ const rider=new T.Group(),arms=new T.Group();
+ rider.name='Piloto da moto';arms.name='Luvas e braços';
+ body.add(rider,arms);rider.add(hips);
+ const down=new T.Vector3(0,-1,0),dir=new T.Vector3(),bend=new T.Vector3(),end=new T.Vector3();
+ const target=new T.Vector3(),inverse=new T.Quaternion();
+ // Triângulo de dois segmentos no espaço do ombro ou do quadril.
+ // A direção do cotovelo/joelho escolhe em que lado dobrar a articulação.
+ function reach(upper,lower,length,poleX,poleY,poleZ){
+  const a=-lower.position.y;
+  dir.copy(target).sub(upper.position);
+  const span=Math.max(.001,dir.length());dir.divideScalar(span);
+  const along=Math.min(a,(span*span+a*a-length*length)/(2*span));
+  bend.set(poleX,poleY,poleZ);
+  bend.addScaledVector(dir,-bend.dot(dir)).setLength(Math.sqrt(Math.max(0,a*a-along*along))).addScaledVector(dir,along);
+  end.copy(target).sub(upper.position).sub(bend);
+  upper.quaternion.setFromUnitVectors(down,bend.normalize());
+  inverse.copy(upper.quaternion).invert();
+  lower.quaternion.setFromUnitVectors(down,end.applyQuaternion(inverse).normalize());
+ }
+ for(const {s,arm,hand,thigh,leg,foot} of limbs){
+  arms.add(arm);
+  hand.name='Luva '+s;foot.name='Bota '+s;
+  target.set(s*.196,.418+10*scale,-.155).sub(body.position).divideScalar(scale).sub(hips.position);
+  reach(thigh,leg,31,s*.48,0,1);
+  foot.quaternion.copy(thigh.quaternion).multiply(leg.quaternion).invert();
+ }
+ function pose(compression){
+  const angle=bars.rotation.y;
+  chest.rotation.set(.62+.26*Math.abs(angle)+Math.max(-.032,Math.min(.032,compression*.35)),angle*.65,0,'YXZ');
+  head.rotation.set(-chest.rotation.x+.07,angle*.28,0);
+  // Os mesmos braços permanecem visíveis quando a câmera esconde o corpo.
+  arms.position.copy(hips.position).add(chest.position);arms.quaternion.copy(chest.quaternion);
+  for(const {s,arm,hand} of limbs){
+   inverse.copy(arms.quaternion).invert();
+   target.set(s*.264,.183,-.026).applyQuaternion(bars.quaternion).add(bars.position)
+    .sub(body.position).divideScalar(scale).sub(arms.position).applyQuaternion(inverse);
+   reach(arm,hand,27,s*.75,-1,-.15);
+  }
+ }
+ return {body,pose,show(occupied,inside){rider.visible=occupied&&!inside;arms.visible=occupied;}};
 }
