@@ -469,3 +469,5 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #operate[data-mode="walk"] #walkExtras{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:6px;pointer-events:auto}
 #walkExtras button{min-height:44px;padding:6px 10px}
 @media(max-width:540px){#operate[data-mode="walk"] #walkExtras{flex-direction:column;bottom:92px}}
+/* O arraste pode começar em qualquer botão do menu a pé, inclusive em Gestão. */
+#operate[data-mode="walk"] #operationMenu button{touch-action:pan-y}

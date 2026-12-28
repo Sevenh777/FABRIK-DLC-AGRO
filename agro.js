@@ -466,8 +466,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01164',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?v=01164',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01165',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?v=01165',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -5898,7 +5898,15 @@ function bind(){
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  compactHitch.onclick=smallHitch;compactTip.onclick=smallTip;compactWork.onclick=smallWork;compactSwitch.onclick=switchSmall;cartUnload.onclick=unloadCart;
- el('walkCamera').onclick=switchWalkView;el('walkJump').onclick=jumpWalk;
+ el('walkCamera').onclick=switchWalkView;
+ // O segundo dedo pode não gerar click enquanto o analógico captura o primeiro.
+ const jumpButton=el('walkJump');
+ jumpButton.onpointerdown=e=>{
+  if(e.button!==0)return;
+  e.preventDefault();jumpWalk();
+ };
+ // Teclado e acessibilidade. Soltar um toque longo não inicia outro salto.
+ jumpButton.onclick=e=>{if(!e?.detail)jumpWalk();};
  tractorCamera.onclick=toggleTractorCamera;el('mecaJump').onclick=mecaJump;el('mecaEquip').onclick=toggleMecaEquip;el('mecaSawEquip').onclick=toggleMecaSawEquip;el('mecaVortexEquip').onclick=toggleMecaVortexEquip;el('mecaFireEquip').onclick=toggleMecaFireEquip;el('mecaEtherEquip').onclick=toggleMecaEtherEquip;el('mecaEtherBoost').onclick=activateMecaEther;el('mecaGrip').onclick=toggleMecaGrip;el('mecaWrist').onclick=()=>{if(aux?.id==='meca'&&!aux.controller.jumping&&!aux.grip.held?.drop){mecaRight.reset();aux.grip.toggleWrist();syncMeca();}};
  loaderHitch.onclick=applyLoaderHitch;guidanceEarth.onclick=earthHint;
  scoopButton.onclick=()=>workEarth(true);el('excScoop').onclick=()=>aux?.id==='backhoe'?scoopBackhoe(aux):scooping(aux,true);el('backhoeMode').onclick=switchBackhoe;el('backhoeLegs').onclick=backhoeLegs;el('excSetup').onclick=showExcControls;
@@ -5999,7 +6007,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01164';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01165';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6498,7 +6506,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.164 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.165 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6528,7 +6536,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.164 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.164 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.165 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.165 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

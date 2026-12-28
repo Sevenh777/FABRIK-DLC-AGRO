@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.165** — [Pulo em movimento e rolagem do menu a pé](TOQUES-0.1.165.md).
 - **LAB 0.1.164** — [Fazendeiro animado](FAZENDEIRO-0.1.164.md) na Carreira e no Sandbox.
 - **LAB 0.1.163** — [Trator pequeno SET7 e carretinha](SET7-PEQUENO-0.1.163.md). [Avaliar o conjunto](./index.html?visita=pequeno).
 - **LAB 0.1.162** — [SET7 MTZ Q4](MTZ-Q4-0.1.162.md) na Carreira e no Sandbox. [Testar as quatro esteiras e o engate](./index.html?visita=q4).
