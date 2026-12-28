@@ -39,6 +39,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 - Campos novos no save devem ser opcionais: partidas antigas precisam abrir.
 
 ## Design
+- Diretriz permanente de identidade e logística: [DIRETRIZES-DE-DESIGN-AGRO.md](DIRETRIZES-DE-DESIGN-AGRO.md). Consultar ao trabalhar em Carreira, automação, produção e logística. Esteiras internas à propriedade; entregas comerciais externas por veículos. O documento não autoriza antecipar tarefas.
 - Celular primeiro: controles intuitivos, interface limpa, desempenho.
 - Low poly com materiais variados, proporções coerentes e articulações convincentes. Máquina nova: peças móveis separadas do corpo, com hierarquia e pivôs.
 - Sem objetos flutuantes, interseções, colisões invisíveis ou teletransporte de veículos.
