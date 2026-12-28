@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.168
+# FABRIK Agro · LAB 0.1.169
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.169 — Início na Carreira em paisagem
+
+[Abrir o jogo](./index.html) inicia ou retoma a Carreira. Para jogar no [Sandbox](./index.html?modo=sandbox), use **Menu → Trocar modo de jogo**. O jogo pede orientação horizontal ao abrir e ao entrar em tela cheia. [Detalhes](INICIO-0.1.169.md).
 
 ## LAB 0.1.168 — Fazendeiro na moto e na abertura
 
@@ -200,7 +204,7 @@ No Sandbox, abra **Menu → Veículos → Lavoura → Trator médio FABSE7**. Na
 
 ## Jogar
 
-A partir da 0.1.104, a nova Carreira usa ?modo=carreira e save independente .career; o Sandbox permanece no endereço original. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
+A Carreira abre por padrão e usa o save independente `.career`. O Sandbox usa `?modo=sandbox`. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
 
 Abra `index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
 

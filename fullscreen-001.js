@@ -6,9 +6,21 @@ export function bindAgroFullscreen(doc,button){
  const enabled=typeof request==='function'&&(doc.fullscreenEnabled??doc.webkitFullscreenEnabled??true);
  const installed=()=>win.matchMedia?.('(display-mode: fullscreen)')?.matches===true;
  const active=()=>!!(doc.fullscreenElement??doc.webkitFullscreenElement)||installed();
+ // Alguns navegadores só aceitam a orientação após entrar em tela cheia.
+ function landscape(){
+  try{Promise.resolve(win.screen?.orientation?.lock?.('landscape')).catch(()=>{});}
+  catch{} // Sem suporte ou sem permissão, mantém os controles disponíveis.
+ }
+ landscape();
  if(!enabled||installed()){button.hidden=true;return;}
  let attempted=false,pending=false;
- const draw=()=>{button.hidden=active()||pending||!attempted;};
+ let wasActive=active();
+ const draw=()=>{
+  const full=active();
+  if(full&&!wasActive)landscape();
+  wasActive=full;
+  button.hidden=full||pending||!attempted;
+ };
  function start(){
   if(pending||active())return;
   attempted=true;pending=true;draw();

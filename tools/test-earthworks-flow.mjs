@@ -10,7 +10,7 @@ const dir=new URL('../',import.meta.url);
 const file=n=>new URL(n,dir);
 // Exercita também o código dos modos arquivados, sem oferecer essa seleção em produção.
 const agroSource=readFileSync(file('agro.js'),'utf8');
-const modeLine="const gameMode=new URLSearchParams(location.search).get('modo')==='carreira'?'campanha':'sandbox';";
+const modeLine="const gameMode=['sandbox','campanha','rios','coop'].includes(launch.get('modo'))||sandboxVisit?'sandbox':'campanha';";
 assert(agroSource.includes(modeLine),'a seleção de modo do agro.js mudou: atualize modeLine neste teste');
 const src=agroSource.replace(modeLine,"const gameMode=new URLSearchParams(location.search).get('modo');");
 const map=JSON.parse(readFileSync(file('mapa-fabrik.json'),'utf8'));
