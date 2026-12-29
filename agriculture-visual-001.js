@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {wheatStage} from './crop-stages-001.js?v=004';
+import {wheatStage} from './crop-stages-001.js?v=005';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // instance batches, not a mesh/material per cell.
@@ -382,7 +382,7 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   const bin=new T.Group(),crate=new T.Mesh(binGeometry,binMaterial),grain=new T.Mesh(binGeometry,fillMaterial);
   crate.scale.set(.54,.31,.46);crate.position.y=.155;
   grain.scale.set(.45,.067,.37);grain.position.y=.328;grain.visible=view.p.stock>0;
-  const p=view.p,last=p.free?Math.max(p.cover.lastIndexOf('0'),p.cover.lastIndexOf('1'),p.cover.lastIndexOf('2')):p.area-1;
+  const p=view.p,last=p.free||p.expanded?Math.max(p.cover.lastIndexOf('0'),p.cover.lastIndexOf('1'),p.cover.lastIndexOf('2')):p.area-1;
   bin.position.set(last%p.width-(p.width-1)/2,p.free?height(p.x+last%p.width,p.z+Math.floor(last/p.width)):0,Math.floor(last/p.width)-(p.depth-1)/2);
   bin.add(crate,grain);view.mesh.add(bin);view.bin=bin;bin.visible=driving!==view.p.id&&view.p.stock>0;
  }

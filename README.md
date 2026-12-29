@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.169
+# FABRIK Agro · LAB 0.1.170
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.170 — Ampliação de campos
+
+Em **Demarcar campo**, marque uma faixa livre encostada na lateral da lavoura. Confira o número do campo e a área final antes de tocar em **Ampliar**. A faixa pode ocupar só parte da lateral. [Regras e testes](AMPLIAR-CAMPO-0.1.170.md).
 
 ## LAB 0.1.169 — Início na Carreira em paisagem
 

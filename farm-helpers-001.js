@@ -1,10 +1,10 @@
 import {cornCut} from './corn-header-001.js?v=001';
 import {grainCut} from './grain-header-001.js?v=001';
 // Field jobs run on the same world clock, implement footprints and silo as manual play.
-import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=024';
-import {TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=011';
-import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=007';
-import {CROPS} from './crop-stages-001.js?v=003';
+import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=025';
+import {TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=012';
+import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=008';
+import {CROPS} from './crop-stages-001.js?v=005';
 export {CROPS};
 export const MACHINES=Object.freeze({tractor:'Trator do Agro',combine:'Colheitadeira do Agro'});
 export const HELPER_LABELS=Object.freeze({paused:'Pausado',plow:'Arando',seed:'Semeando',grow:'Aguardando amadurecer',
@@ -325,6 +325,10 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
   return present(job,true);
  }
  return {configure,enable,remove,frame,setSequence,enableSequence,
+  resize(id){
+   if(runner?.id===id)cancelRoute();
+   for(const kind of ['tractor','combine'])if(sequenceRunners[kind]?.id===id)sequenceRunners[kind]=null;
+  },
   itinerary:()=>sequence?{...sequence,stops:sequence.stops.map(v=>({...v}))}:null,
   itineraryStatus:kind=>{
    if(!sequence)return null;

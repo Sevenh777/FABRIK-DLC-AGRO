@@ -1,6 +1,6 @@
 // Agro logistics only: same footprint, direction and 2–6 cell tunnel convention
 // as FABRIK 3D. No factory recipes, economy or industrial simulation imported.
-import {CROPS} from './crop-stages-001.js?v=003';
+import {CROPS} from './crop-stages-001.js?v=005';
 export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa',silo:'Silo agrícola',depot:'Depósito logístico',sprinkler:'Aspersor'});
 // Preço por peça. A subterrânea é cobrada por terminal: o par custa R$ 30.
 export const BUILD_COST=Object.freeze({belt:4,split:20,merge:20,tunnel:15,mill:240,press:240,silo:200,depot:160,sprinkler:120});
