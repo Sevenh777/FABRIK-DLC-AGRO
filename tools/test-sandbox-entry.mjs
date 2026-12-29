@@ -9,7 +9,7 @@ legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
 const savedLegacy=new Map(storage);
 try{
  let run,terrain,cleared,removed,mecaPark,natalSaved,lastGame,movedStones;
- for(const [i,query] of ['', '?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
+ for(const [i,query] of ['?modo=sandbox','?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
   location.search=query;location.hash=query.includes('coop')?'#old-room':'';
   const g=await import(entry.href+'?test='+i);lastGame=g;
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
@@ -20,7 +20,7 @@ try{
   assert(!g.marketView.blocks(market.x+6.86,market.z-2,true));
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(!g.campAux.megaExcavator,'TITAN retirada do Sandbox');assert(g.campAux.bucketwheel,'GOLIATH disponível no Sandbox');assert(g.campAux.mineHauler,'MAMMOTH disponível no Sandbox');assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.168 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.169 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -517,7 +517,7 @@ try{
   failWrites(false);card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01168']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01169']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -540,7 +540,7 @@ try{
  for(const [k,h] of layer.snapshot().fineVertices)data.set(k,(data.get(k)??0)+h);
  legacySave.earth.fineVertices=[...data].sort((a,b)=>a[0]-b[0]);delete legacySave.earth.fineSlopeVersion;delete legacySave.earth.finePending;
  const volume=legacySave.earth.fineVertices.reduce((n,p)=>n+p[1],0)/FINE_PARCEL+legacySave.earth.held.length+(legacySave.earth.excavator?.length??0)+legacySave.earth.loose.length;
- storage.set(key,JSON.stringify(legacySave));location.search='';
+ storage.set(key,JSON.stringify(legacySave));location.search='?modo=sandbox';
  const repaired=await import(entry.href+'?old-spike');
  const q=box[1];assert(repaired.earth.height(q.x+.25,q.z+.25)<1.25);
  const after=repaired.earth.snapshot();assert.equal(after.fineSlopeVersion,2);
@@ -591,7 +591,7 @@ try{
  console.log('Escavadeira avariada: Reparar por proximidade restaura máquina, Entrar e Sair, sem mover ou alterar braço; persistência confirmada.');
 
  // FABSE7 with a fresh Sandbox, including the actual operation buttons.
- storage.clear();location.search='';
+ storage.clear();location.search='?modo=sandbox';
  const agro=await import(entry.href+'?plow');
  await agro.startAux('medium');
  const v=agro.campAux.medium,field=agro.farm.list()[0];
@@ -674,7 +674,7 @@ try{
  assert.equal(older.farm.get(saved.farm.plots[0].id).x,Math.round(mx)-1);assert(!older.demolition.objects.has('povoado:capela')&&older.demolition.objects.has('povoado:poco'));
  console.log('Povoado antigo: demolição, reabertura e campo de save anterior preservado.');
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?fertilizer');await game.startAux('medium');
   const v=game.campAux.medium,q=v.fab.fertilizer.parked;assert(q);
   Object.assign(v.pose,{x:q.x,z:q.z+2.25,yaw:0,speed:0});
@@ -697,7 +697,7 @@ try{
  // Regression: a saved machine overlapping a hard cell previously
  // rejected every substep, even in an otherwise free area.
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?meca-overlap');
   const m=game.campAux.meca,p={x:m.pose.x,z:m.pose.z,yaw:0};
   await game.startAux('meca');
@@ -724,7 +724,7 @@ try{
  // Garage reset must move far away from a stuck position to a real
  // open aisle with room to drive in both directions, preserving save and tool.
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?meca-reset'),m=game.campAux.meca;
   await game.startAux('meca');els.get('mecaSawEquip').onclick();
   m.controller.relocate({x:30,z:30,yaw:0});
@@ -746,7 +746,7 @@ try{
  // V-01: invoke real UI buttons, charge in the MECA update loop, then
  // advance the same fictional map effect loop. Synthetic placement isolates contacts.
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?vortex-test');
   const v=game.campAux.meca;assert(v);
   game.garageMove('meca',{x:60,z:60,yaw:0});
@@ -781,7 +781,7 @@ try{
  // JFB-01 fires only upon contact after the higher jump. Real Sandbox
  // objects disappear as the circular wave arrives, including persisted soil.
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?jump-fire-test');const m=game.campAux.meca;
   game.garageMove('meca',{x:60,z:60,yaw:0});await game.startAux('meca');
   assert(!els.get('mecaFireEquip').hidden);
@@ -807,7 +807,7 @@ try{
  // Ether is separate from the hand implement. A simulated mobile
  // button activates it and accelerates local controls, never the clock.
  {
-  storage.clear();location.search='';
+  storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?ether');const m=game.campAux.meca;
   await game.startAux('meca');els.get('mecaSawEquip').onclick();els.get('mecaEtherEquip').onclick();
   assert(m.grip.etherEquipped&&m.visual.etherCore.root.visible&&m.grip.attachment==='saw');
@@ -846,7 +846,7 @@ try{
  }
  {
   storage.clear();location.search='?visita=colheitadeira';
-  const g=await import(entry.href+'?grain');location.search='';
+  const g=await import(entry.href+'?grain');location.search='?modo=sandbox';
   const field=g.farm.list()[0];
   assert.equal(g.mode,'combine');
   els.get('engineStart').onclick();g.frames(48);
@@ -901,7 +901,7 @@ try{
   move(62,['up']);assert(m.farm.get(f.id).tank>0);
   m.save();assert.equal(storage.get(key),original);
   const saved=JSON.parse(storage.get(m.AGRO_SAVE_KEY));assert.equal(saved.combineHeader,'corn');
-  const r=await import(entry.href+'?m8again');location.search='';
+  const r=await import(entry.href+'?m8again');location.search='?modo=sandbox';
   assert(r.drive.visual.root.getObjectByName('corn_platform'));
   assert.equal(r.farm.get(f.id).tank,m.farm.get(f.id).tank);
   console.log('SET7 M8: troca, engate, corte de milho, chave isolada e reabertura.');

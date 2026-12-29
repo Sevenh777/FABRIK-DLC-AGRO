@@ -469,3 +469,17 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 #operate[data-mode="walk"] #walkExtras{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:6px;pointer-events:auto}
 #walkExtras button{min-height:44px;padding:6px 10px}
 @media(max-width:540px){#operate[data-mode="walk"] #walkExtras{flex-direction:column;bottom:92px}}
+
+#landscapeHint{display:none}
+@media (orientation:portrait) and (pointer:coarse){
+ body[data-ready="true"] #landscapeHint{
+  display:block;position:fixed;z-index:10000;left:50%;top:35%;transform:translateX(-50%);
+  width:max-content;max-width:85vw;text-align:center;pointer-events:none;
+  padding:10px 15px;border-radius:12px;background:#132b20ed;color:#fff;font:600 14px system-ui;
+  animation:landscapeHintFade 4s 1s both;
+ }
+}
+@keyframes landscapeHintFade{
+ 0%,100%{opacity:0;visibility:hidden}
+ 10%,90%{opacity:1;visibility:visible}
+}

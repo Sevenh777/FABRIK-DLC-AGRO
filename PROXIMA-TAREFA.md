@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.169** — [Início na Carreira em paisagem](INICIO-0.1.169.md). Verificar em celular na aba e pelo ícone instalado.
 - **LAB 0.1.168** — [Fazendeiro na moto e na abertura](FAZENDEIRO-MOTO-0.1.168.md). [Testar as câmeras da moto](./index.html?visita=moto) e [rever a chegada](./index.html?modo=carreira&visita=chegada).
 - **LAB 0.1.167** — [Textura e relevo do solo em toda a safra](CICLO-DO-SOLO-0.1.167.md). [Avaliar a semeadura e a rega](./index.html?visita=umido) no celular.
 - **LAB 0.1.166** — [Solo úmido](SOLO-UMIDO-0.1.166.md). [Testar a transição seco/molhado](./index.html?visita=umido) e avaliar o brilho em celular.

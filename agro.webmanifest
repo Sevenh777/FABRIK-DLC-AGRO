@@ -1,8 +1,9 @@
 {
  "id":"./",
- "name":"FABRIK Agro Sandbox",
- "short_name":"Agro Sandbox",
- "start_url":"./?v=01168",
+ "name":"FABRIK Agro",
+ "short_name":"Agro",
+ "start_url":"./?modo=carreira&v=01169",
+ "orientation":"landscape",
  "scope":"./",
  "display":"fullscreen",
  "background_color":"#19281e",

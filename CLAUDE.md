@@ -33,7 +33,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 `base-3d/` guarda cópias dos arquivos do FABRIK 3D que o Agro usa (esteiras, estradas, cenário). São independentes do original: se faltar uma peça, copie só ela e suas dependências, adapte e teste. O gerador do mapa ficou no repositório FABRIK.
 
 ## Modos e saves
-- `?modo=carreira` → `fabrik.agro.lab.save.v1.career`. Qualquer outro endereço → Sandbox, `fabrik.agro.lab.save.v1.sandbox`. Backup: mesma chave + `.previous`.
+- Abertura padrão ou `?modo=carreira` → `fabrik.agro.lab.save.v1.career`. `?modo=sandbox`, links legados de Campanha, Rios e Cooperativo e visitas de teste do Sandbox → `fabrik.agro.lab.save.v1.sandbox`. Backup: mesma chave + `.previous`.
 - Não ler, migrar nem sobrescrever as chaves antigas (`...save.v1`, `.campaign`, `.rios`).
 - Em `agro.js`, a Carreira é `isCampaign`. Rios e Cooperativo são modos arquivados, sem acesso no jogo; o código permanece e é testado.
 - Campos novos no save devem ser opcionais: partidas antigas precisam abrir.
