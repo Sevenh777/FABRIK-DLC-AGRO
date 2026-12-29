@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.169 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.170 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -235,7 +235,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01169';
+ location.search='?modo=carreira&v=01170';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
@@ -301,6 +301,13 @@ try {
   g.farm.takeBags('corn',g.farm.baggedCrops().corn??0);g.farm.takeBags('wheat',(g.farm.baggedCrops().wheat??0));
  }
  assert.notEqual(newId,p.id);assert.equal(reload.farm.get(newId).width,4);
+ const strip=[{x:rect.x-1,z:rect.z},{x:rect.x+4,z:rect.z},{x:rect.x,z:rect.z-1},{x:rect.x,z:rect.z+4}]
+  .map(q=>({...q,width:1,depth:1})).find(r=>reload.farm.check(r).ok&&reload.lands.covers(r));
+ assert(strip);mark(reload,strip);
+ assert.equal(els.get('confirm').textContent,'Ampliar');
+ assert.equal(reload.farm.list().length,2);assert.equal(reload.farm.at(strip.x,strip.z).id,newId);
+ assert.equal(reload.farm.get(newId).area,17);assert.equal(reload.starterId,newId);
+ assert.match(els.get('panelTitle').textContent,/17 células/);
  reload.campaignField(p.id);click(/^Desmarcar campo$/);click(/^Cancelar$/);assert(reload.farm.get(p.id));
  reload.campaignField(p.id);click(/^Desmarcar campo$/);click(/^Desmarcar$/);assert(!reload.farm.get(p.id));assert(!reload.farm.contains(reload.world.idx(p.x,p.z)));
  reload.campaignField(newId);click(/^Desmarcar campo$/);click(/^Desmarcar$/);assert.equal(reload.farm.list().length,0);assert.equal(reload.starterId,0);reload.save();

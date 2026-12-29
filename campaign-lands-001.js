@@ -33,7 +33,7 @@ export function createLands(world,starter,saved){
  return {count:cols*rows,lotAt,info,owns:(x,z)=>owned.has(lotAt(x,z)),
   covers(q){for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++)if(!owned.has(lotAt(x,z)))return false;return true;},
   // Terra que já tem uso (saves antigos, cabana) passa a ser do jogador, sem cobrança.
-  claim(q){for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++){const id=lotAt(x,z);if(id>=0)owned.add(id);}},
+  claim(q){for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++){if(q.cover?.[(z-q.z)*q.width+x-q.x]==='.')continue;const id=lotAt(x,z);if(id>=0)owned.add(id);}},
   buy(id,ledger){
    const lot=info(id);
    if(!lot?.forSale)return {ok:false,reason:lot?.owned?'Este lote já é seu.':'Compre antes um lote vizinho a ele.'};

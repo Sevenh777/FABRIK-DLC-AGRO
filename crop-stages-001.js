@@ -15,7 +15,7 @@ export const SOIL_PHASES=Object.freeze({
 export const FIELD_LOOKUP=Object.freeze({...SOIL_PHASES,...Object.fromEntries(WHEAT_PHASES.map(p=>[p.id,p]))});
 export const WHEAT_MATURE_TICKS=WHEAT_PHASES.at(-1).tick;
 export function wheatStage(plot,clock){
- if(plot.plantedAt===null)return plot.cover.includes('2')?'planting':plot.cover.includes('0')?'raw':'prepared';
+ if(plot.plantedAt===null)return plot.cover.includes('0')?'raw':plot.cover.includes('2')?'planting':'prepared';
  const age=clock-plot.plantedAt;
  for(let i=WHEAT_PHASES.length-1;i>0;i--)if(age>=cropTick(WHEAT_PHASES[i],plot))return WHEAT_PHASES[i].id;
  return 'sown';
@@ -33,7 +33,7 @@ export const CROPS=Object.freeze({wheat:'Trigo',canola:'Canola',corn:'Milho'});
 const CROP_TICKS=Object.freeze({wheat:900,canola:1080,corn:1350});
 export const cropTicks=p=>{
  const base=CROP_TICKS[p.crop]??WHEAT_MATURE_TICKS;
- return p.fertilized>0&&p.fertilized>=Math.ceil(p.area*.5)?Math.ceil(base*.85):base;
+ return p.fertilized>0&&p.fertilized>=Math.ceil((p.seasonArea??p.area)*.5)?Math.ceil(base*.85):base;
 };
 export const cropName=p=>CROPS[p.crop]??CROPS.wheat;
 const cropTick=(stage,p)=>Math.ceil(stage.tick*cropTicks(p)/WHEAT_MATURE_TICKS);

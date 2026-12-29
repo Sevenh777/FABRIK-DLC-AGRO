@@ -1,4 +1,4 @@
-import {cropTicks} from './crop-stages-001.js?v=004';
+import {cropTicks} from './crop-stages-001.js?v=005';
 import {riverLevel} from './river-trial-001.js?v=002';
 
 // Uma medição a cada 48 tiques: até 28 por safra, dentro do limite de 35 do save.
@@ -44,6 +44,15 @@ export function createMapIrrigation(world,water,height,raw){
   plots.set(key(p),a);return a;
  }
  return {condition,
+  resize(old,p){
+   if(old.plantedAt===null)return;
+   const a=track(old);
+   for(const name of ['wet','flood']){
+    const next=new Uint8Array(p.cover.length);
+    for(let z=0;z<old.depth;z++)next.set(a[name].subarray(z*old.width,(z+1)*old.width),(old.z-p.z+z)*p.width+old.x-p.x);
+    a[name]=next;
+   }
+  },
   tick(farm,clock){
    if(clock%PULSE)return;
    const fields=farm.list(),live=new Set();

@@ -1,7 +1,7 @@
 import {agroFootprintBlock} from './tractor-collision-001.js?v=005';
 
 // Light experimental tractor with a single-axle passive grain trailer.
-import {CROPS} from './crop-stages-001.js?v=003';
+import {CROPS} from './crop-stages-001.js?v=005';
 export const CART_LIMIT=24,COMPACT_CUT=Object.freeze({offset:-.82,halfWidth:.34});
 const HITCH=.79,DRAWBAR=1.02;
 const STOP=.24,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

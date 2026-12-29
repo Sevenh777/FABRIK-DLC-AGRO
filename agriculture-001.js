@@ -1,5 +1,5 @@
 // Agricultural plots are independent of the industrial grid and save schema.
-import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=004';
+import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=005';
 export {wheatStage,WHEAT_MATURE_TICKS};
 export const AGRICULTURE_ENABLED=true;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
@@ -43,7 +43,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   const road=world.publicRoads;
   // Vehicle and reservation checks share the same occupancy as ordinary construction.
   for(let z=r.z;z<r.z+r.depth;z++)for(let x=r.x;x<r.x+r.width;x++){
-   if(loading&&freeform&&r.free&&r.cover[(z-r.z)*r.width+x-r.x]==='.')continue;
+   if(loading&&(r.free||r.expanded)&&r.cover[(z-r.z)*r.width+x-r.x]==='.')continue;
    const i=world.idx(x,z);
    if(cells[i])return no('Já existe um terreno agrícola nessa área');
    if(!world.unlocked(i))return no('A região precisa estar desbloqueada');
@@ -56,19 +56,51 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   }
   return {ok:true};
  }
+ // Conta só lados compartilhados com células reais, inclusive em campos em L.
+ function adjacent(r,preferred){
+  const sides=new Map();
+  function touch(x,z){
+   if(x<0||z<0||x>=world.W||z>=world.H)return;
+   const id=cells[world.idx(x,z)];
+   if(id)sides.set(id,(sides.get(id)??0)+1);
+  }
+  for(let x=r.x;x<r.x+r.width;x++){touch(x,r.z-1);touch(x,r.z+r.depth);}
+  for(let z=r.z;z<r.z+r.depth;z++){touch(r.x-1,z);touch(r.x+r.width,z);}
+  const id=sides.has(preferred)?preferred:[...sides.keys()].sort((a,b)=>sides.get(b)-sides.get(a)||a-b)[0];
+  return plots.get(id)??null;
+ }
+ function extend(p,r){
+  const x=Math.min(p.x,r.x),z=Math.min(p.z,r.z);
+  const width=Math.max(p.x+p.width,r.x+r.width)-x,depth=Math.max(p.z+p.depth,r.z+r.depth)-z;
+  function remap(source,empty){
+   if(source==null)return null;
+   const out=Array(width*depth).fill(empty);
+   for(let j=0;j<source.length;j++)out[(p.z-z+Math.floor(j/p.width))*width+p.x-x+j%p.width]=source[j];
+   if(empty==='.')for(let row=0;row<r.depth;row++){
+    const start=(r.z-z+row)*width+r.x-x;
+    out.fill('0',start,start+r.width);
+   }
+   return out.join('');
+  }
+  const plot=replace(p,{x,z,width,depth,area:p.area+r.width*r.depth,expanded:true,
+   seasonArea:p.plantedAt===null?null:p.seasonArea??p.area,
+   cover:remap(p.cover,'.'),treated:remap(p.treated,'0'),watered:remap(p.watered,'0')});
+  fill(r,p.id);
+  return {ok:true,plot,previous:p};
+ }
  function fill(r,id){
   for(let z=r.z;z<r.z+r.depth;z++){
    const i=world.idx(r.x,z);
-   if(!r.free)cells.fill(id,i,i+r.width);
+   if(!r.free&&!r.expanded)cells.fill(id,i,i+r.width);
    else for(let x=0;x<r.width;x++)if(r.cover[(z-r.z)*r.width+x]!=='.')cells[i+x]=id;
   }
  }
  function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth),tank=0,crop='wheat',stockCrops=stock?{wheat:stock}:{},treated=null,fertilized=0,portionRemainder=0,watered=null){
-  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.free?cover.replaceAll('.','').length:r.width*r.depth,...(r.free?{free:true}:{}),state:'prepared',axis,plantedAt,stock,cover,tank,crop,stockCrops:Object.freeze({...stockCrops}),treated,fertilized,...(watering?{watered}:{}),...(yieldQuarter?{portionRemainder}:{})});
+  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.free||r.expanded?cover.replaceAll('.','').length:r.width*r.depth,...(r.free?{free:true}:{}),...(r.expanded?{expanded:true,seasonArea:r.seasonArea??null}:{}),state:'prepared',axis,plantedAt,stock,cover,tank,crop,stockCrops:Object.freeze({...stockCrops}),treated,fertilized,...(watering?{watered}:{}),...(yieldQuarter?{portionRemainder}:{})});
   plots.set(id,p);fill(p,id);plan(p,now());return p;
  }
  function replace(p,changes){
-  const next=Object.freeze({...p,...changes});
+  const next=Object.freeze({...p,...changes,...(p.expanded&&changes.plantedAt===null?{seasonArea:null}:{})});
   plots.set(p.id,next);plan(next,now());return next;
  }
  const validAxis=axis=>axis==='x'||axis==='z';
@@ -175,8 +207,15 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   get:id=>plots.get(id)??null,bagged:()=>bagged,baggedCrops:()=>bags,updateClock,stage:p=>wheatStage(p,now()),work,manualWork,
   coverage:p=>{let raw=0,tilled=0,seeded=0;for(const v of p.cover){if(v==='0')raw++;else if(v==='1')tilled++;else if(v==='2')seeded++;}return {raw,tilled,seeded};},
   secondsLeft:p=>p.plantedAt===null?0:Math.ceil(Math.max(0,p.plantedAt+cropTicks(p)-now())*2/5),
+  adjacent,
+  demarcate(r,preferred){
+   if(r?.free||r?.expanded)return no('Demarcação inválida');
+   const c=check(r);if(!c.ok)return c;
+   const p=adjacent(r,preferred);
+   return p?extend(p,r):this.add(r);
+  },
   add(r,axis='z'){
-   if(r?.free)return no('Use ferramentas para criar um campo livre');
+   if(r?.free||r?.expanded)return no('Use ferramentas para criar um campo livre');
    const c=check(r);if(!c.ok)return c;
    if(!validAxis(axis)||nextId>=0xffffffff)return no('Dados de terreno inválidos');
    return {ok:true,plot:record(r,nextId++,axis)};
@@ -218,7 +257,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    return changed;
   },
   // Quantas células em crescimento ainda não foram regadas nesta safra.
-  waterLeft:p=>!watering||!p||p.plantedAt===null||wheatStage(p,now())==='ripe'?0:p.watered?p.watered.replaceAll('1','').length:p.area,
+  waterLeft:p=>!watering||!p||p.plantedAt===null||wheatStage(p,now())==='ripe'?0:(p.seasonArea??p.area)-(p.watered?.replaceAll('0','').length??0),
   // Cada célula precisa de água uma vez por safra. Devolve quantas foram regadas.
   water(points,left=Infinity){
    let changed=0;
@@ -226,7 +265,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
     if(changed>=left)break;
     const p=plots.get(cells[world.idx(x,z)]);if(!this.waterLeft(p))continue;
     const j=(z-p.z)*p.width+x-p.x,marks=p.watered??'0'.repeat(p.cover.length);
-    if(marks[j]==='1')continue;
+    if(p.cover[j]!=='2'||marks[j]==='1')continue;
     replace(p,{watered:marks.slice(0,j)+'1'+marks.slice(j+1)});changed++;
    }
    return changed;
@@ -259,7 +298,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   dryByHand(p){
    if(!this.waterLeft(p))return 0;
    let n=0;
-   for(let j=0;j<p.cover.length;j++)if(p.cover[j]!=='.'&&p.watered?.[j]!=='1'&&!sprayed.has(world.idx(p.x+j%p.width,p.z+Math.floor(j/p.width))))n++;
+   for(let j=0;j<p.cover.length;j++)if(p.cover[j]==='2'&&p.watered?.[j]!=='1'&&!sprayed.has(world.idx(p.x+j%p.width,p.z+Math.floor(j/p.width))))n++;
    return n;
   },
   rain(){
@@ -268,7 +307,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    for(const p of plots.values()){
     if(!this.waterLeft(p))continue;
     const old=p.watered??'0'.repeat(p.cover.length);
-    const watered=[...old].map((v,j)=>(p.x+j%p.width+p.z+Math.floor(j/p.width))%2?v:'1').join('');
+    const watered=[...old].map((v,j)=>p.cover[j]!=='2'||(p.x+j%p.width+p.z+Math.floor(j/p.width))%2?v:'1').join('');
     if(watered!==old){replace(p,{watered});changed=true;}
    }
    return changed;
@@ -320,14 +359,16 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
     for(const p of data.plots){
      if(!Number.isSafeInteger(p?.id)||p.id<1||p.id>=data.nextId||plots.has(p.id)||
       !validAxis(p.axis)||p.state!=='prepared'||
-      (p.free?(!freeform||data.version!==6||typeof p.cover!=='string'||p.cover.length!==p.width*p.depth||p.area!==p.cover.replaceAll('.','').length||p.area<1):p.area!==p.width*p.depth)||!check(p,true).ok)throw Error('Terreno agrícola inválido ou sobreposto');
+      (p.free&&(!freeform||data.version!==6))||
+      (p.expanded&&(p.expanded!==true||data.version<5||p.seasonArea!=null&&(!Number.isSafeInteger(p.seasonArea)||p.seasonArea<1||p.seasonArea>p.area||p.plantedAt===null)))||
+      (p.free||p.expanded?(typeof p.cover!=='string'||p.cover.length!==p.width*p.depth||p.area!==p.cover.replaceAll('.','').length||p.area<1):p.area!==p.width*p.depth)||!check(p,true).ok)throw Error('Terreno agrícola inválido ou sobreposto');
      const plantedAt=legacy?null:p.plantedAt,stock=legacy?0:p.stock;
      const tank=data.version<4?0:p.tank;
      const cover=data.version<3?(plantedAt===null?'1':'2').repeat(p.area):p.cover;
      if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt>now()))||
       !Number.isSafeInteger(stock)||stock<0||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.width*p.depth||
-      (p.free?/[^012.]/:/[^012]/).test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
-      (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
+      (p.free||p.expanded?/[^012.]/:/[^012]/).test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
+      (!p.expanded&&plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
      const crop=data.version>=5?p.crop:'wheat',stockCrops=data.version>=5?p.stockCrops:stock?{wheat:stock}:{};
      if(!Object.hasOwn(CROPS,crop)||!validCounts(stockCrops,stock))throw Error('Cultura ou estoque inválido');
      const treated=data.version>=5?p.treated??null:null;

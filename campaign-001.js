@@ -26,8 +26,8 @@ export const FERTILIZER_PACK=24,FERTILIZER_PRICE=10,STARTER_FERTILIZER=48;
 // Um regador cheio molha 24 células: o campo inicial inteiro.
 export const WATER_CAN=24;
 // Metade do campo adubado já acelera a safra; é o que vale a pena comprar.
-export const fertilizerNeed=p=>p&&p.plantedAt!==null?Math.max(0,Math.ceil(p.area*.5)-(p.fertilized??0)):0;
-export const seedNeed=p=>p?.plantedAt===null?p.cover.replaceAll('2','').length:0;
+export const fertilizerNeed=p=>p&&p.plantedAt!==null?Math.max(0,Math.ceil((p.seasonArea??p.area)*.5)-(p.fertilized??0)):0;
+export const seedNeed=p=>p?.plantedAt===null?p.cover.replace(/[2.]/g,'').length:0;
 export const CAREER_ORDERS=Object.freeze([
  {id:'flour2',item:'flour',name:'Farinha para a vila',quantity:24,bonus:96},
  {id:'corn1',item:'cornmeal',name:'Fubá para o mercado',quantity:24,bonus:120},
