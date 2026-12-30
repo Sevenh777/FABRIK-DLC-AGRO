@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {WEATHER_LOOK} from './weather-agro-001.js?v=002';
 const MAX=288,HEIGHT=18,AREA=15;
-export function createWeatherView(scene,sun,ambient,shelter){
+export function createWeatherView(scene,sun,ambient,shelter,look=scene){
  const geometry=new T.BufferGeometry(),points=new Float32Array(MAX*6),data=[];
  const positions=new T.BufferAttribute(points,3).setUsage(T.DynamicDrawUsage);
  geometry.setAttribute('position',positions);geometry.setDrawRange(0,0);
@@ -14,8 +14,8 @@ export function createWeatherView(scene,sun,ambient,shelter){
  let sunlight=sun.intensity;
  return {update(dt,weather,camera){
   const {target,intensity,glow}=weather,blend=1-Math.exp(-dt*1.29);
-  mix.lerp(sky.setHex(target.sky),blend);scene.background.copy(mix);scene.fog.color.copy(mix);
-  scene.fog.density+=(target.fog-scene.fog.density)*blend;
+  mix.lerp(sky.setHex(target.sky),blend);look.background.copy(mix);look.fog.color.copy(mix);
+  look.fog.density+=(target.fog-look.fog.density)*blend;
   sunlight+=(target.sun-sunlight)*blend;sun.intensity=sunlight+glow;
   ambient.intensity+=(target.hemi-ambient.intensity)*blend;
   drops.visible=intensity>.025;
