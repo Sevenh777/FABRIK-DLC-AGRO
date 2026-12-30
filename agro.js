@@ -56,7 +56,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=029';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=030';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
 import {makeGranularView} from './granular-visual-001.js?v=004';

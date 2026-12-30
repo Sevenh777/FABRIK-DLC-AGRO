@@ -1,3 +1,4 @@
+import {campo01} from './campo-01.js';
 import {riverLevel} from './river-trial-001.js?v=001';
 import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=005';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
@@ -600,11 +601,11 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    if(!items.length)return;
    const mesh=new T.InstancedMesh(shapes[k],rock,items.length);
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   chunk.batches.push({mesh,items,k,band:new Uint8Array(items.length)});
+   chunk.batches.push({mesh,items,k,campo:k===1?new Uint8Array(items.length):null,band:new Uint8Array(items.length)});
   });
  }
  function refresh(chunk,core){
-  for(const {mesh,items,k} of chunk.batches){
+  for(const {mesh,items,k,campo} of chunk.batches){
    let n=0;
    for(const p of items){
     if(k===4&&suppressStone(p.id)||cleared(core,p,k<2)||(sandboxTrees&&(k===2||k===3)&&p.id>=0&&coverCleared(p.m.elements[12],p.m.elements[14])))continue;
@@ -614,6 +615,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
      dummy.matrix.copy(p.m);dummy.matrix.elements[13]+=treeHeight(p.m.elements[12],p.m.elements[14]);
      mesh.setMatrixAt(n,dummy.matrix);
     }else mesh.setMatrixAt(n,p.m);
+    if(campo)campo[n]=isCampo(p);
     mesh.setColorAt(n++,p.color);
    }
    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
@@ -622,7 +624,8 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  }
  // Split each cached sector into distance bands only when the view crosses a
  // two-cell boundary or changes visible sectors. Keep per-frame traversal short.
- const pools=[],totals=new Uint32Array(12);
+ function isCampo(p){return hash(p.i,p.j,738)<.32;}
+ const pools=[],totals=new Uint32Array(13);
  const closeLeaf=snowTopMaterial(windMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass'),.32,true);
  const detailRock=new T.MeshStandardMaterial({roughness:1,flatShading:true,vertexColors:true});
  const looseStoneMaterial=new T.MeshStandardMaterial({flatShading:true,roughness:1});
@@ -648,15 +651,15 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  function takeStone(id){const q=stoneRecords.get(id);if(!q||clearedByVortex.has(id)||stoneHeld.has(id)||stoneCovered(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
  function refreshAgricultureStone(q){for(const ch of chunks)if(ch.X<=q.i&&ch.X+32>q.i&&ch.Z<=q.j&&ch.Z+32>q.j){ch.dirty=true;dirty=true;}}
  function dropStone(id,x,z){const q=stoneRecords.get(id);if(!q||!stoneHeld.has(id)||current.idx(Math.round(x),Math.round(z))<0)return false;stoneMoves.set(id,{x,z});stoneHeld.delete(id);stoneRevision++;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);return true;}
- function treeCarryModel(q,upright){const m=new T.InstancedMesh(models[q.type+6],fallMaterial,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,shade.setHex(q.tint));const g=new T.Group();g.add(m);root.add(g);g.position.set(q.x,treeHeight(q.x,q.z)+(upright?0:.18*q.sx),q.z);g.rotation.set(upright?0:Math.PI/2,q.yaw,0,'YXZ');return g;}
+ function treeCarryModel(q,upright){const m=new T.InstancedMesh(models[q.type===1&&isCampo(q)?12:q.type+6],fallMaterial,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,shade.setHex(q.tint));const g=new T.Group();g.add(m);root.add(g);g.position.set(q.x,treeHeight(q.x,q.z)+(upright?0:.18*q.sx),q.z);g.rotation.set(upright?0:Math.PI/2,q.yaw,0,'YXZ');return g;}
  const contact=new T.MeshBasicMaterial({color:0x17251a,transparent:true,opacity:.61,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  contact.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 patchUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npatchUV=uv*2.0-1.0;');
   s.fragmentShader='varying vec2 patchUV;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat r2=dot(patchUV,patchUV);diffuseColor.a*=max(0.0,1.0-r2)/(1.0+6.0*r2);');
  };
  const contactPlane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
- const models=[...shapes,distant,specimen(0),specimen(1),specimen(2),specimen(3),specimen(4),contactPlane];
- const finishes=[trees,trees,leaf,leaf,rock,farLeaves,trees,trees,closeLeaf,closeLeaf,detailRock,contact];
+ const models=[...shapes,distant,specimen(0),specimen(1),specimen(2),specimen(3),specimen(4),contactPlane,campo01(T)];
+ const finishes=[trees,trees,leaf,leaf,rock,farLeaves,trees,trees,closeLeaf,closeLeaf,detailRock,contact,trees];
  function pool(k,n){
   const old=pools[k];if(old&&old.instanceMatrix.count>=n)return old;
   if(old){old.removeFromParent();old.dispose();}
@@ -664,7 +667,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   if(k!==11){m.setColorAt(0,shade);m.instanceColor.setUsage(T.DynamicDrawUsage);}
   if([2,3,8,9].includes(k))m.userData.groundCover=true;
-  m.frustumCulled=false;m.castShadow=k<2||k===6||k===7||k===10;m.receiveShadow=k!==11;
+  m.frustumCulled=false;m.castShadow=k<2||k===6||k===7||k===10||k===12;m.receiveShadow=k!==11;
   m.count=0;root.add(m);return pools[k]=m;
  }
  let dirty=true,fx=Infinity,fz=Infinity,closeRange=0,midRange=0,farRange=0;
@@ -712,14 +715,14 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     }
     // Retain nearby shadow casters behind the viewer. Pad the cone for turns.
     const hidden=cone>=0&&d>100&&dx*viewX+dz*viewZ<Math.sqrt(d)*cone-4;
-    const band=hidden||obscuresSight(a,i*16,k)?255:d<closeRange?k+6:d<midRange?k:d<farRange&&k<2?5:255;
+    const band=hidden||obscuresSight(a,i*16,k)?255:d<closeRange?(b.campo?.[i]?12:k+6):d<midRange?k:d<farRange&&k<2?5:255;
     b.band[i]=band;
     if(band===255)continue;
     totals[band]++;
     if(contacts&&k<3&&d<midRange&&a[i*16+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H)totals[11]++;
    }
   }
-  for(let k=0;k<12;k++){
+  for(let k=0;k<totals.length;k++){
    const m=pool(k,totals[k]);m.count=0;m.visible=totals[k]>0;
   }
   for(const ch of chunks)if(ch.state)for(const b of ch.batches){
@@ -806,15 +809,15 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   if(!moving&&fallCount===sandboxTrees.revision&&x===fallX&&z===fallZ&&fallDensity===treesDensity&&fallClock<.5)return;
   fallClock=0;fallCount=sandboxTrees.revision;fallX=x;fallZ=z;fallDensity=treesDensity;
   // Query local map cells, not the entire forest or past destruction history.
-  const lists=[[],[]],radius=36;
+  const lists=[[],[],[]],radius=36;
   for(const q of sandboxTrees.query(focus.x,focus.z,radius)){
-   if(treesDensity>0&&(q.x-focus.x)**2+(q.z-focus.z)**2<radius*radius)lists[q.type].push(q);
+   if(treesDensity>0&&(q.x-focus.x)**2+(q.z-focus.z)**2<radius*radius)lists[q.type===1&&isCampo(q)?2:q.type].push(q);
   }
-  for(let k=0;k<2;k++){
+  for(let k=0;k<lists.length;k++){
    let mesh=fallenPools[k],n=lists[k].length;
    if(!mesh||mesh.instanceMatrix.count<n){
     if(mesh){mesh.removeFromParent();mesh.dispose();}
-    mesh=new T.InstancedMesh(models[k+6],fallMaterial,Math.max(16,2**Math.ceil(Math.log2(Math.max(1,n)))));
+    mesh=new T.InstancedMesh(models[k===2?12:k+6],fallMaterial,Math.max(16,2**Math.ceil(Math.log2(Math.max(1,n)))));
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;root.add(mesh);fallenPools[k]=mesh;
    }
    mesh.count=n;mesh.visible=n>0;
