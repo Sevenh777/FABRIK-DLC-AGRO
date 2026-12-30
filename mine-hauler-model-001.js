@@ -90,7 +90,7 @@ export function createMineHauler(scene){
  chamfer(bed,0,.30,2.80,4.73,.38,6.90,inside,.085);
  solidPlate(bed,[[bl,.38,back],[tl,2.48,-.78],[tl,2.48,fore],[bl,.38,fore]],gold,.15);
  solidPlate(bed,[[br,.38,fore],[tr,2.48,fore],[tr,2.48,-.78],[br,.38,back]],gold,.15);
- solidPlate(bed,[[bl,.38,fore],[tl,2.48,fore],[tr,2.48,fore],[br,.38,fore]],inside,.18);
+ solidPlate(bed,[[bl,.38,fore],[tl,2.48,fore],[tr,2.48,fore],[br,.38,fore]],inside,.165);
  // Rear sill and full-width real tailgate. The upper transverse hinge
  // stays fixed to the bed; the lower edge swings rearward to discharge.
  const jaw=2.53;

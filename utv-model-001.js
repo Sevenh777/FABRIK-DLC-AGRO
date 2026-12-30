@@ -41,7 +41,7 @@ export function createUTV(scene){
    for(let k=0;k<f.length-1;k++){
     link(body,dark,[s*.72,.69+f[k][1],z+f[k][0]],[s*.72,.69+f[k+1][1],z+f[k+1][0]],.078);
     const dz=f[k+1][0]-f[k][0],dy=f[k+1][1]-f[k][1];
-    const flare=box(body,k===2?blue:dark,s*.745,.69+(f[k][1]+f[k+1][1])*.5,z+(f[k][0]+f[k+1][0])*.5,.18,.055,Math.hypot(dz,dy)+.015);flare.rotation.x=-Math.atan2(dy,dz);
+    const flare=box(body,k===2?blue:dark,s*.745,.69+(f[k][1]+f[k+1][1])*.5,z+(f[k][0]+f[k+1][0])*.5,k===2?.192:.18,.055,Math.hypot(dz,dy)+.015);flare.rotation.x=-Math.atan2(dy,dz);
    }}
   link(body,dark,[s*.55,.38,-1.27],[s*.55,.38,1.21],.073);
   // Separate side panels with sloped edges; no opaque slab across cockpit.

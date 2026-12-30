@@ -274,11 +274,11 @@ export function addRaptorRocks(scene,rocks){
 export function addRaptorYard(scene,p){
  const yard=new T.Group();yard.name='Pátio de veículos · Loja Agrícola';yard.position.set(p.x,0,p.z);yard.rotation.y=p.yaw;
  const gravel=new T.MeshStandardMaterial({color:0x716754,roughness:1}),paint=new T.MeshBasicMaterial({color:0xc4bfa5});
- const ground=new T.Mesh(new T.BoxGeometry(2.76,.021,5.18),gravel);ground.position.y=.008;yard.add(ground);
+ const ground=new T.Mesh(new T.BoxGeometry(2.76,.021,5.18),gravel);ground.position.y=.013;yard.add(ground);
  for(const x of [-1.23,1.23]){
-  const line=new T.Mesh(new T.BoxGeometry(.042,.004,4.76),paint);line.position.set(x,.021,0);yard.add(line);
+  const line=new T.Mesh(new T.BoxGeometry(.042,.004,4.76),paint);line.position.set(x,.027,0);yard.add(line);
  }
- const threshold=new T.Mesh(new T.BoxGeometry(2.47,.004,.041),paint);threshold.position.set(0,.021,-2.36);yard.add(threshold);
+ const threshold=new T.Mesh(new T.BoxGeometry(2.47,.004,.041),paint);threshold.position.set(0,.027,-2.36);yard.add(threshold);
  const stop=new T.Mesh(new T.BoxGeometry(2.39,.033,.083),gravel);stop.position.set(0,.035,-2.49);yard.add(stop);
  scene.add(yard);return yard;
 }

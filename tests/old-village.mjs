@@ -50,3 +50,12 @@ test('modelo leve, no chão e com detalhes só de perto',()=>{
  for(const [id,g] of m.groups){const b=new T.Box3().setFromObject(g);assert(b.min.y>-.45&&b.min.y<.08,id+' '+b.min.y);assert([b.min.x,b.max.x,b.min.z,b.max.z].every(n=>Math.abs(n)<12.6),id);}
  m.root.traverse(o=>{if(o.isMesh)assert(o.geometry.attributes.position.array.every(Number.isFinite),o.name);});
 });
+test('nenhuma parede fecha a porta das casas, e cada janela é montada uma vez só',()=>{
+ const scene=new T.Scene(),v=createOldVillage({x:0,z:0}),m=createOldVillageModel(scene,v);scene.updateMatrixWorld(true);
+ const ray=new T.Raycaster(),walls=[];scene.traverse(o=>{if(o.isMesh&&/^povoado:(casa|capela)[^ ]*$/.test(o.name))walls.push(o);});
+ assert.equal(walls.length,3);
+ for(const b of [{x:-4.0,z:-5.5},{x:6.0,z:-5.7}])for(const dx of [-.3,0,.3])for(const y of [.6,1,1.4]){
+  ray.set(new T.Vector3(b.x+dx,y,b.z+.35),new T.Vector3(0,0,-1));ray.far=.7;
+  assert.equal(ray.intersectObjects(walls).length,0,'vão livre em '+[b.x+dx,y]);
+ }
+});

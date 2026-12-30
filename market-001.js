@@ -83,8 +83,8 @@ export function buildMarket(scene,p){
    box(0xab9371,s*.75,.017,z,.26,.006,d);
    for(const u of [p.apron+.42,p.road-.54]){
     box(cream,2.84*s,.24,u,.098,.48,.098);
-    box(green,2.84*s,.346,u,.102,.132,.102);
-    box(gold,2.84*s,.44,u,.103,.045,.103);
+    box(green,2.84*s,.346,u,.11,.132,.11);
+    box(gold,2.84*s,.44,u,.112,.045,.112);
 
    }
   }
@@ -111,7 +111,7 @@ export function buildMarket(scene,p){
  layer=root;
  box(ivory,-3.75,1.31,-3.22,.14,2.52,6.44);box(leaf,0,1.31,-6.4,7.62,2.52,.14);
  for(const [z,d] of [[-1.95,3.9],[-6.15,.5]]){
-  box(leaf,3.75,1.31,z,.14,2.52,d);box(cement,3.76,.31,z,.15,.49,d);
+  box(leaf,3.75,1.31,z,.14,2.52,d);box(cement,3.76,.31,z,.15,.49,d+.016);
   for(let a=z-d/2+.06;a<z+d/2;a+=.14)box(green,3.83,1.54,a,.025,2,.026);
  }
  box(green,3.75,2.38,-4.9,.17,.36,2.08);
@@ -132,7 +132,7 @@ export function buildMarket(scene,p){
   box(white,s*2,1,0,2.4,.95,.016,0,0,glass);
   for(const a of [.79,1.61,2.42,3.21])box(green,s*a,1,0,.058,1.07,.18);
   for(const a of [.52,1.24,1.47])box(green,s*2,a,0,2.5,.057,.185);
-  box(green,s*3.75,1.27,.06,.15,2.55,.16);
+  box(green,s*3.75,1.27,.06,.168,2.55,.16);
   box(green,s*2.38,2.757,.06,.819,.1,.09,-s*.53);
   box(green,s*1.95,2.84,.04,.12,.7,.14);
   box(green,s*.62,3.303,.055,1.34,.11,.1,-s*.62);
@@ -145,9 +145,9 @@ export function buildMarket(scene,p){
  box(green,0,2.52,.12,7.56,.13,.12);box(ivory,0,2.02,0,1.63,1.04,.16);
  box(green,0,1.54,0,1.65,.09,.19);
  box(green,0,2.44,.195,4.04,.9,.11);
- sign('FABRIK AGRO',.24,2.57,.252,3.39,.55);
- sign('COOPERATIVA AGRÍCOLA',.23,2.18,.253,3.22,.23);
- box(gold,-1.56,2.44,.267,.028,.68,.025,-.32);
+ sign('FABRIK AGRO',.24,2.57,.262,3.39,.55);
+ sign('COOPERATIVA AGRÍCOLA',.23,2.18,.262,3.22,.23);
+ box(gold,-1.56,2.44,.27,.028,.68,.025,-.32);
  for(let i=0;i<6;i++)part(fruitGeo,gold,-1.75+.04*i+.164*(i%2),2.29+i*.084,.27,.116,.246,.058,i%2?-.98:.34);
  for(const x of [-1.56,1.56]){
   box(iron,x,3,.25,.047,.047,.47);rod(iron,x,2.93,.46,.05,.15);
@@ -300,9 +300,9 @@ export function buildMarket(scene,p){
  block(4.26,-.59,.82,.93);
  box(iron,3.918,.66,-1.16,.043,.53,.043);box(iron,3.918,.296,-.19,.043,.55,.043);
  for(let i=0;i<7;i++)box(iron,3.918,.916-i*.063,-1.16+i*.16,.05,.055,.19);
- for(let j=0;j<26;j++)box(j%2?gold:dark,5.621,.412,-1.185-j*.202,.025,.119,.203);
+ for(let j=0;j<26;j++)box(j%2?gold:dark,5.621,.412,-1.185-j*.202,.025,.119,.2);
  box(iron,3.89,2.27,-4.5,.14,.085,3.72);
- for(let j=0;j<16;j++)box(j%2?green:leaf,3.91,1.345,-3.84+j*.108,.096,1.704,.109);
+ for(let j=0;j<16;j++)box(j%2?green:leaf,3.91,1.345,-3.84+j*.108,.096,1.704,.107);
  sign('EXPEDIÇÃO',3.851,2.418,-4.89,1.69,.209,green,cream,Math.PI/2);
  layer=detail;
  for(let i=0;i<5;i++){
@@ -347,7 +347,7 @@ export function buildMarket(scene,p){
  for(const s of [-1,1])box(gold,1.69+s*.142,2.45,-7.402,.034,4.85,.046);
  for(let j=0;j<25;j++)box(gold,1.69,j*.192+.13,-7.402,.31,.027,.044);
  // Contact shading on the tiled floor and porch without dynamic shadow maps.
- const shade=new T.MeshBasicMaterial({transparent:true,opacity:.19,depthWrite:false});
+ const shade=new T.MeshBasicMaterial({transparent:true,opacity:.19,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
  for(const [x,z,w,d] of [[0,-2.67,2.65,.89],[-1.84,-1.43,1,1.79],[1.84,-1.43,1,1.79],[-3.4,-2.1,.62,4.05],[3.4,-2.1,.62,4.05],[0,-4.02,7.4,.71],[-2.61,.61,1.88,.84],[2.61,.61,2.19,.85]]){
   box(0x321a0e,x,z>0?.07:.086,z,w,.004,d,0,0,shade);
  }

@@ -17,9 +17,9 @@ export function addRoadMud(scene,patches){
  }
  for(const [i,p] of patches.entries()){
   blob(p,0,0,p.halfLength,p.halfWidth,.043,0x856845,0x553627,i);
-  blob(p,-.30,-p.side*.10,p.halfLength*.69,p.halfWidth*.64,.044,0x664735,0x432b22,i+5);
-  blob(p,.47,p.side*.19,p.halfLength*.55,p.halfWidth*.29,.045,0x433b2e,0x766d54,i+1);
-  blob(p,-.76,-p.side*.28,p.halfLength*.34,p.halfWidth*.20,.046,0x514535,0x9b9074,i+4);
+  blob(p,-.30,-p.side*.10,p.halfLength*.69,p.halfWidth*.64,.046,0x664735,0x432b22,i+5);
+  blob(p,.47,p.side*.19,p.halfLength*.55,p.halfWidth*.29,.049,0x433b2e,0x766d54,i+1);
+  blob(p,-.76,-p.side*.28,p.halfLength*.34,p.halfWidth*.20,.052,0x514535,0x9b9074,i+4);
  }
  if(!patches.length)return null;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));

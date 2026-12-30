@@ -5,7 +5,7 @@ import {createVillageScenery} from './base-3d/village-scenery-001.js?v=012';
 import * as T from 'three';
 import {createForestRelic} from './base-3d/forest-relic-001.js?v=001';
 import {createOldVillage,villageSite,RESERVE,TRAIL} from './old-village-001.js?v=002';
-import {createOldVillageModel} from './old-village-model-001.js?v=002';
+import {createOldVillageModel} from './old-village-model-001.js?v=003';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;

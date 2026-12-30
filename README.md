@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.174
+# FABRIK Agro · LAB 0.1.175
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.175 — Sombra de contato e fim das superfícies piscando
+
+A sombra de contato deixou de criar faixas e manchas pretas no celular. Verts, cooperativa, cabana, povoado e estradas não têm mais peças de cores diferentes coladas no mesmo plano. [Causas, medições e limitações](CORRECAO-VISUAL-0.1.175.md).
 
 ## LAB 0.1.174 — Menu de gráficos
 
