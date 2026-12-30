@@ -2,6 +2,13 @@
 
 [Abrir o campo de teste](./index.html?visita=fazendeiro): trigo maduro para a foice, trigo novo para o regador, terra arada para as sementes e grama livre para a enxada. Usa uma partida própria, separada do Sandbox e da Carreira.
 
+## Testar no celular antes da `main`
+1. Abrir https://raw.githack.com/Sevenh777/FABRIK-DLC-AGRO/feat/fazendeiro-animado/index.html?visita=fazendeiro
+2. Tocar em **Open the page** no aviso do site (é a própria branch, servida por um site gratuito de terceiros).
+3. **Menu → Usar foice** e andar no trigo maduro. Para trocar: **Menu → Ferramenta** e depois **Usar**.
+
+A partida fica guardada só nesse endereço, separada da publicada. Trocando o final por `?modo=carreira`, dá para testar a Carreira desde a abertura. O endereço foi aberto em Chromium e carregou o modelo novo.
+
 ## O que mudou
 - **Personagem a pé:** modelo novo com esqueleto, na Carreira e no Sandbox. Parado, andar e correr se misturam conforme o chão percorrido, para o pé não deslizar. O pulo toca uma vez e amortece ao pousar.
 - **Ferramentas:** enxada, saco de sementes, foice com feixe e regador ficam na mão dele, em terceira pessoa. Em movimento, as pernas correm e o tronco trabalha. Parado, o corpo inteiro faz a ação.
