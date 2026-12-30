@@ -405,7 +405,7 @@ body[data-menu-open] #fieldMarkGuide{display:none}
 .menu-main .mi{color:inherit}
 #mark[aria-pressed=true]{background:#416135;border-color:#c3d992}
 #operate #farmLinks{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-#operationMenu #garageAccess{order:8}#operationMenu #operationPerformance{order:9}
+#operationMenu #operationPerformance{order:9}
 #panel .panel-group:first-child{margin-top:0}
 #panel .panel-group+.rows,#panel .panel-group+.vehicle-list{margin-top:0}
 #hud nav :is(#inventory,#earthMenu){border-color:var(--line);color:inherit}

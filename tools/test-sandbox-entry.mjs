@@ -18,9 +18,9 @@ try{
   assert(g.pedestrianClear(market.x,market.z-.86)&&!g.pedestrianClear(market.x,market.z-2.66));
   assert(g.marketView.blocks(market.x,market.z,true));
   assert(!g.marketView.blocks(market.x+6.86,market.z-2,true));
-  assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
+  assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.verts);
   assert(!g.campAux.megaExcavator,'TITAN retirada do Sandbox');assert(g.campAux.bucketwheel,'GOLIATH disponível no Sandbox');assert(g.campAux.mineHauler,'MAMMOTH disponível no Sandbox');assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.171 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.172 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -401,7 +401,7 @@ try{
    assert(gripLane);m.controller.relocate(gripLane);g.frames(2);
    m.grip.arms[1].lift=.48;m.grip.arms[1].yaw=0;g.frames(2);
    const grasp=m.visual.claw.grip.getWorldPosition(new T.Vector3());
-   assert(g.garageMove('bike',{x:grasp.x,z:grasp.z,yaw:0}));g.frames(2);
+   assert(g.moveParkedVehicle('bike',{x:grasp.x,z:grasp.z,yaw:0}));g.frames(2);
    const bike=g.campAux.bike,bikeOld={...bike.pose};
    els.get('mecaGrip').onclick();g.frames(75);
    assert.equal(m.grip.held?.id,'bike','captura da moto real no jogo');
@@ -517,7 +517,7 @@ try{
   failWrites(false);card(/^Continuar jogando$/).onclick();
   storage.set(key,'{}'.replace('{}',JSON.stringify({...JSON.parse(kept),clock:0})));
   els.get('modeMenu').onclick();card(/^Carreira$/).onclick();
-  assert.deepEqual(went,['./?modo=carreira&v=01170']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
+  assert.deepEqual(went,['./?modo=carreira&v=01172']);assert(JSON.parse(storage.get(key)).clock>0,'partida atual gravada antes da troca');
   assert.equal(storage.get(career),other);storage.delete(career);els.get('close').onclick();
   console.log('Troca de modo: grava a atual, preserva a outra e pergunta quando não consegue salvar.');
  }
@@ -721,7 +721,7 @@ try{
   game.world.agroSolids.add(collision);assert(!game.mecaClear(q,{x:p.x,z:p.z-4,yaw:0}));
   game.world.agroSolids.delete(collision);console.log('MECA: ré/marcha/giro/superpulo recuperados de uma sobreposição nos três engates.');
  }
- // Garage reset must move far away from a stuck position to a real
+ // Verts reset must move far away from a stuck position to a real
  // open aisle with room to drive in both directions, preserving save and tool.
  {
   storage.clear();location.search='?modo=sandbox';
@@ -729,8 +729,8 @@ try{
   await game.startAux('meca');els.get('mecaSawEquip').onclick();
   m.controller.relocate({x:30,z:30,yaw:0});
   const stuckCell=game.world.idx(30,30);game.world.agroSolids.add(stuckCell);
-  const dest=game.mecaGarageResetPose();assert(dest?.nearGarage);
-  assert(!els.get('vehicleRecover').hidden&&els.get('vehicleRecover').textContent==='Resetar MECA na garagem');
+  const dest=game.mecaVertsResetPose();assert(dest?.nearVerts);
+  assert(!els.get('vehicleRecover').hidden&&els.get('vehicleRecover').textContent==='Resetar MECA na Verts');
   const terrain=game.earth.revision,fallen=game.sandboxTrees.snapshot(),demolished=game.demolition.snapshot();
   els.get('vehicleRecover').onclick();
   assert.equal(m.grip.attachment,'saw');assert.equal(m.pose.x,dest.pose.x);assert.equal(m.pose.z,dest.pose.z);
@@ -741,7 +741,7 @@ try{
   const save=JSON.parse(storage.get(key));assert.equal(save.fleetPos.meca.x,p.x);assert.equal(save.fleetPos.meca.z,p.z);
   const reloaded=await import(entry.href+'?meca-reset-reload');
   assert.equal(reloaded.campAux.meca.pose.x,p.x);assert.equal(reloaded.campAux.meca.pose.z,p.z);assert.equal(reloaded.campAux.meca.grip.attachment,'saw');
-  console.log('MECA: reset para o corredor aberto da garagem, marcha e persistência sem alterar o mundo.');
+  console.log('MECA: reset para o acesso da Verts, marcha e persistência sem alterar o mundo.');
  }
  // V-01: invoke real UI buttons, charge in the MECA update loop, then
  // advance the same fictional map effect loop. Synthetic placement isolates contacts.
@@ -749,11 +749,11 @@ try{
   storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?vortex-test');
   const v=game.campAux.meca;assert(v);
-  game.garageMove('meca',{x:60,z:60,yaw:0});
+  game.moveParkedVehicle('meca',{x:60,z:60,yaw:0});
   await game.startAux('meca');assert(!els.get('mecaVortexEquip').hidden);
   els.get('mecaVortexEquip').onclick();assert.equal(v.grip.attachment,'vortex');assert(v.visual.vortex.root.visible);
   const origin=v.visual.vortex.mouth.getWorldPosition(new T.Vector3()),targetX=Math.round(origin.x),targetZ=Math.round(origin.z)+9;
-  game.garageMove('bike',{x:targetX,z:targetZ,yaw:0});
+  game.moveParkedVehicle('bike',{x:targetX,z:targetZ,yaw:0});
   const tree={id:game.world.idx(targetX,targetZ+3),i:targetX,j:targetZ+3,x:targetX,z:targetZ+3,r:.15,sx:1,sy:1,sz:1,type:0,tint:0x447744};
   game.sandboxTrees.register(tree);
   const structure=new T.Group();game.scene.add(structure);
@@ -783,7 +783,7 @@ try{
  {
   storage.clear();location.search='?modo=sandbox';
   const game=await import(entry.href+'?jump-fire-test');const m=game.campAux.meca;
-  game.garageMove('meca',{x:60,z:60,yaw:0});await game.startAux('meca');
+  game.moveParkedVehicle('meca',{x:60,z:60,yaw:0});await game.startAux('meca');
   assert(!els.get('mecaFireEquip').hidden);
   els.get('mecaFireEquip').onclick();assert.equal(m.grip.attachment,'fire');assert(m.visual.core.root.visible);
   els.get('mecaGrip').onclick();assert(m.controller.jumping&&!game.fireRing);
@@ -791,7 +791,7 @@ try{
   for(let i=0;i<150&&!game.fireRing;i++){game.moveAux(.05,new Set());const f=m.controller.frame();max=Math.max(max,...f.feet.map(p=>p.y));}
   assert(game.fireRing,'impact starts the ring');assert(game.fireView.root.visible&&m.controller.frame().jump==='land');assert(max>5);
   const {x,z}=game.fireRing.origin,tx=Math.round(x),tz=Math.round(z+9);
-  game.garageMove('bike',{x:tx,z:tz,yaw:0});const id=game.world.idx(tx+4,tz);
+  game.moveParkedVehicle('bike',{x:tx,z:tz,yaw:0});const id=game.world.idx(tx+4,tz);
   const tree={id,i:tx+4,j:tz,x:tx+4,z:tz,r:.15,sx:1,sy:1,sz:1,type:0,tint:0x447744};game.sandboxTrees.register(tree);
   const propRoot=new T.Group();game.scene.add(propRoot);const obj=game.demolition.register({id:'qa:jfb',nodes:[propRoot],parts:[{x0:tx-7,x1:tx-6,z0:tz,z1:tz+1,y0:0,y1:2,x:tx-6.5,y:1,z:tz+.5,w:1,h:2,d:1,color:0xaaaaaa}]});assert(obj);
   const groundBefore=game.earth.height(x,z);assert(!game.fleetDamage.erased('bike')&&!obj.destroyed);

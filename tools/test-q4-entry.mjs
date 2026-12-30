@@ -28,11 +28,9 @@ try{
  els.get('fabHitch').onclick();assert(q.fab.busy);
  for(let i=0;i<100;i++)again.moveAux(1/60,new Set());
  assert(!q.tool&&q.fab.plow.parked);
- const slot=again.garage.available('q4',()=>true);
- assert(again.garage.park('q4',slot,p=>again.garageMove('q4',p)));
- again.save();
- const parked=await import(entry.href+'?q4-garage');location.search='';
- assert(parked.garage.stored('q4'));assert.equal(parked.garage.slot('q4').id,slot.id);
+ const pos={...q.pose};again.save();
+ const parked=await import(entry.href+'?q4-verts');location.search='';
+ assert(parked.verts);assert.equal(parked.campAux.q4.pose.x,pos.x);assert.equal(parked.campAux.q4.pose.z,pos.z);
  assert.equal(storage.get(key),original);
  console.log('Q4 · ré, engate, trabalho, iluminação, restauração e soltura.');
 }finally{unlinkSync(entry);}
