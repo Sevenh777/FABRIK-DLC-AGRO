@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.175
+# FABRIK Agro · LAB 0.1.176
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.176 — SET7 BRASA X6
+
+[Testar o trator no Sandbox](./index.html?visita=brasa) · [Ver na Verts](./index.html?visita=verts) · [Modelo, compra e testes](BRASA-X6-0.1.176.md)
+
+Trator topo de linha 6×6, preto com neon vermelho, à venda na Verts por R$ 12.400: o dobro do segundo veículo mais caro. Puxa arado, semeadeira e adubadora líquida próprios.
 
 ## LAB 0.1.175 — Sombra de contato e fim das superfícies piscando
 

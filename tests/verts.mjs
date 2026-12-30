@@ -21,7 +21,7 @@ test('Portões abertos, vitrine sólida, acesso ao balcão e passagem na ilha',(
  assert(blocked(4,23.13));assert(!blocked(11.8,-.2));
  assert(!blocked(1,20));assert(!blocked(1,21.81));
  assert.equal(layout.nearest(73,135),null);
- assert.equal(bays.length,12);
+ assert.equal(bays.length,13);
  for(const [id,x,z] of exhibits){
   assert(blocked(x,z));assert.equal(layout.nearest(site.x+x,site.z+z),id);
  }

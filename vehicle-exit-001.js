@@ -1,6 +1,6 @@
 // +Z is forward for all Agro vehicle poses, while walking faces -Z at yaw 0.
 export const VEHICLE_BODY={
- mineHauler:[3.45,6.35,5.60],bucketwheel:[4.25,5.15,5.15],meca:[1.77,1.28,1.07],backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.96,1.68,1.57],bike:[.28,.91,.82],tractor:[.68,.98,.94],q4:[.64,1.12,1.1],medium:[.79,1.23,1.11],old:[.62,1.52,1.17],tracked:[.89,1.24,1.21],drive:[.68,.98,1.1],compact:[.57,.76,.8],
+ mineHauler:[3.45,6.35,5.60],bucketwheel:[4.25,5.15,5.15],meca:[1.77,1.28,1.07],backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.96,1.68,1.57],bike:[.28,.91,.82],tractor:[.68,.98,.94],q4:[.64,1.12,1.1],brasa:[.88,2.5,1.12],medium:[.79,1.23,1.11],old:[.62,1.52,1.17],tracked:[.89,1.24,1.21],drive:[.68,.98,1.1],compact:[.57,.76,.8],
  combine:[1.18,1.76,1.14],truck:[.78,1.5,1.47],raptor:[1.05,1.92,1.88],plane:[.74,1.68,2.9],
 };
 const angle=p=>p?.yaw??0;
@@ -38,7 +38,7 @@ export function findVehicleExit(kind,pose,clear){
  const box=VEHICLE_BODY[kind];
  if(!box||!pose||![pose.x,pose.z,pose.yaw].every(Number.isFinite))return null;
  const [w,nose,tail]=box,c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);
- const lateral=w+.42,door=kind==='plane'?1.14:kind==='truck'||kind==='raptor'?.46:.20;
+ const lateral=w+.42,door=kind==='plane'?1.14:kind==='brasa'?1.02:kind==='truck'||kind==='raptor'?.46:.20;
  // Near the driver's door first; then the other door and other accessible sides.
  for(const [u,v] of [[-lateral,door],[lateral,door],[-lateral,door+.55],[lateral,door+.55],
   [-lateral,-.68],[lateral,-.68],[0,nose+.35],[0,-tail-.35],[-lateral,nose+.24],[lateral,nose+.24]]){

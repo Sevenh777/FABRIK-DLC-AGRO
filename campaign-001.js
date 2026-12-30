@@ -12,6 +12,8 @@ export const CAMP_FLEET=Object.freeze({
  plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
  raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
  q4:{name:'Trator SET7 MTZ Q4',price:6200,help:'Quatro esteiras de alta tração. Levante o engate e dê ré para acoplar o arado, a semeadeira ou a adubadora líquida.',width:1.15,power:5.2,scale:1.03,paint:0xcc2829},
+ // Topo da linha: o dobro do segundo veículo mais caro.
+ brasa:{name:'Trator SET7 BRASA X6',price:12400,help:'Topo de linha 6×6 com neon vermelho, o mais forte e veloz da lavoura. Levante o engate e dê ré para acoplar o arado, a semeadeira ou a adubadora líquida.',width:1.15,power:6,scale:1.03,paint:0x383e46},
 });
 export const CAMP_CHAINS=Object.freeze({
  wheat:{crop:'Trigo',item:'flour',name:'Farinha de trigo',price:FLOUR_UNIT_PRICE,seconds:1.05},
@@ -41,7 +43,7 @@ export function createCampaign(old){
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  const seeds=Object.fromEntries(Object.keys(SEED_PRICES).map(k=>[k,count(old?.seeds?.[k],1e9)]));
  const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
- const spreads=()=>!!(fleet.medium||fleet.q4||fleet.plane);
+ const spreads=()=>!!(fleet.medium||fleet.q4||fleet.brasa||fleet.plane);
  // Partida que já adubava de graça recebe dois tambores para seguir de onde parou.
  let fertilizer=old?.fertilizer===undefined&&spreads()?STARTER_FERTILIZER:count(old?.fertilizer,1e9);
  let water=old?.water===undefined?WATER_CAN:count(old.water,WATER_CAN);

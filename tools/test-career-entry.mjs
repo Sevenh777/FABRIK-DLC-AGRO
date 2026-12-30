@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.175 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.176 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -253,7 +253,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01175';
+ location.search='?modo=carreira&v=01176';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
@@ -594,5 +594,36 @@ try {
   assert(reload.campaign.owns('q4'));assert.equal(reload.campaign.state().cash,100);
   assert.deepEqual(reload.campAux.q4.fab.seed.parked,q.fab.seed.parked);
   console.log('Q4 · compra pela concessionária, entrega junto ao FABSE7 e reabertura.');
+ }
+ {
+  // Topo de linha: comprado no catálogo, entregue inteiro fora do pátio e ainda lá depois de reabrir.
+  const key=g.AGRO_SAVE_KEY,data=JSON.parse(storage.get(key));
+  data.campaign={...data.campaign,cash:12399};storage.set(key,JSON.stringify(data));
+  const short=await import(entry.href+'?loja-brasa-falta');
+  if(!short.walk)short.startWalk();
+  Object.assign(short.walk,{x:short.campSites.shop.x+1,z:short.campSites.shop.z});
+  const offer=()=>desc(els.get('panelBody')).find(n=>n.tag==='button'&&n.children.some(c=>c.textContent?.includes('BRASA X6')));
+  short.campaignShop();click(/^Catálogo de veículos/);
+  assert(offer(),'à venda no catálogo');assert(offer().disabled,'sem saldo não compra');
+  data.campaign.cash=12500;storage.set(key,JSON.stringify(data));
+  const shop=await import(entry.href+'?loja-brasa');
+  if(!shop.walk)shop.startWalk();
+  Object.assign(shop.walk,{x:shop.campSites.shop.x+1,z:shop.campSites.shop.z});
+  shop.campaignShop();click(/^Catálogo de veículos/);
+  assert(!offer().disabled);offer().onclick();
+  assert.equal(shop.campaign.state().cash,100);
+  const b=shop.campAux.brasa;assert(b&&shop.campaign.owns('brasa'));
+  assert(b.fab.plow.parked&&b.fab.seed.parked&&b.fab.fertilizer.parked,'três implementos entregues');
+  const sx=Math.sin(b.pose.yaw),cz=Math.cos(b.pose.yaw);
+  for(const d of [-1.1,0,1.2,2.5])assert(!shop.verts.yard(b.pose.x+sx*d,b.pose.z+cz*d),'fora do pátio');
+  Object.assign(shop.walk,{x:b.pose.x-1.3*cz+sx,z:b.pose.z+1.3*sx+cz});
+  await shop.startAux('brasa');assert.equal(shop.mode,'brasa');
+  const from={...b.pose};for(let i=0;i<50;i++)shop.moveAux(1/60,new Set(['up']));
+  assert(Math.hypot(b.pose.x-from.x,b.pose.z-from.z)>.5,'sai da vaga');
+  const at={x:b.pose.x,z:b.pose.z};shop.save();
+  const reload=await import(entry.href+'?entrega-brasa');
+  assert(reload.campaign.owns('brasa')&&reload.campaign.owns('q4'));assert.equal(reload.campaign.state().cash,100);
+  assert(Math.hypot(reload.campAux.brasa.pose.x-at.x,reload.campAux.brasa.pose.z-at.z)<.001);
+  console.log('BRASA X6 · catálogo, compra por 12.400, entrega fora do pátio, condução e reabertura.');
  }
 } finally {unlinkSync(entry);}

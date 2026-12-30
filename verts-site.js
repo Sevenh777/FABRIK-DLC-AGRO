@@ -30,12 +30,13 @@ export const bays=[
  ['tracked',-9.6,21,Math.PI,1.76,2.6],
  ['tractor',4.4,21,Math.PI,1.52,2.04],
  ['q4',8.1,21,Math.PI,1.28,2.28],
+ ['brasa',12.15,18.6,0,1.77,3.6],
  ['compact',-6.6,9.5,0,1.1,1.66],
  ['combine',11,11,0,3.82,4.28],
  ['trailer',0,9.5,0,1.26,1.95],
  ['delivery',1,20.9,Math.PI,2.56,4.12]
 ];
-// Twelve bays, one reserved for handover. Three full-size tools on the island.
+// Thirteen bays, one reserved for handover. Three full-size tools on the island.
 export const exhibits=[...bays.filter(([id])=>id!=='delivery'),
  ['plow',-.5,15.8,Math.PI,2.32,.78],['seed',3,15.8,Math.PI,2.15,1.34],
  ['fertilizer',7.2,15.8,Math.PI,3.48,1.9]];
