@@ -292,7 +292,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  function attachedAt(x,z,pad=0){
   return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get choked(){return !!mounted?.chokes&&choke>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {plow,seed,fertilizer,items,shiftParked(item,q){if(item.parked&&items.includes(item))park(item,q);},get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get choked(){return !!mounted?.chokes&&choke>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
   get cut(){return mounted?.cut;},fill(amount){mounted?.fill?.(amount);},get label(){return mounted?.label;},

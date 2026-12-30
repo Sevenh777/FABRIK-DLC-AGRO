@@ -1,7 +1,7 @@
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const toward=(value,target,limit)=>value+clamp(target-value,-limit,limit);
 export function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
-export function createTractorDrive(pose,canDrive,{forward=4.8,reverse=2.5,wheelbase=1.24,steeringLimit=.56,neutralBrake=16,afterMove=null,beforeMove=null,deflect=0}={}){
+export function createTractorDrive(pose,canDrive,{forward=4.8,reverse=2.5,wheelbase=1.24,steeringLimit=.56,neutralBrake=16,afterMove=null,contact=null,beforeMove=null,deflect=0}={}){
  const s={x:pose.x,z:pose.z,yaw:pose.yaw,steer:0,speed:0};
  let rest=0; // sem saída, volta a procurar só a cada quatro quadros
  return {pose:s,update(dt,throttle,turn){
@@ -14,6 +14,11 @@ export function createTractorDrive(pose,canDrive,{forward=4.8,reverse=2.5,wheelb
    const h=Math.min(.025,left);left-=h;
    let ds=s.speed*h,yaw,dx,dz;
    const arc=(steer,skid=0,slip=0)=>{yaw=s.yaw+ds*Math.tan(steer)/wheelbase+skid;dx=Math.sin((s.yaw+yaw)*.5)*ds+Math.cos(s.yaw)*slip;dz=Math.cos((s.yaw+yaw)*.5)*ds-Math.sin(s.yaw)*slip;return canDrive(s.x+dx,s.z+dz,yaw);};
+   if(contact&&ds){
+    const heading=s.yaw+ds*Math.tan(s.steer)/wheelbase*.5;
+    if(!contact(s,{x:s.x+Math.sin(heading)*ds,z:s.z+Math.cos(heading)*ds,yaw:2*heading-s.yaw})){s.speed=0;break;}
+    ds=s.speed*h;
+   }
    let free=arc(s.steer);
    if(!free&&deflect&&gas&&ds&&!rest){
     // Raspando numa quina, as rodas cedem para o arco livre mais próximo, devagar;
