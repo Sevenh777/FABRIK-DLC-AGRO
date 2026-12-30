@@ -281,7 +281,9 @@ body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){dis
 #operationMenu .operation-buttons button{max-width:none;flex:1;min-height:44px}
 #operate #operationMenu :is(#actions,#planeTools){position:static!important;inset:auto!important;width:100%!important;max-width:none;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;margin:0;justify-items:stretch;align-items:stretch}
 #operate #operationMenu #planeTools[hidden]{display:none!important}
-#operate #operationMenu :is(#actions,#planeTools) button{width:100%;max-width:none;min-height:44px;font-size:14px;padding:6px;touch-action:manipulation}
+/* Dentro do menu, arrastar começando em um botão rola a lista; os controles de dirigir seguem travados. */
+#operate #operationMenu button{touch-action:pan-y}
+#operate #operationMenu :is(#actions,#planeTools) button{width:100%;max-width:none;min-height:44px;font-size:14px;padding:6px}
 #operate[data-mode=plane] #operationMenu #actions{display:none!important}
 #operationMenu #truckMap,#operationMenu #raptorGpsHUD{position:static!important;inset:auto!important;width:min(100%,220px);height:auto;margin:7px auto 0}
 #operationMenu #raptorGpsHUD{pointer-events:none}
