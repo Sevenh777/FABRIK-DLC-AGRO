@@ -31,7 +31,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
 assert(transformed.includes(',()=>0)'));
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {marketView,syncAux,keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {marketView,syncAux,keys,engineRunning,toggleAux,swapAuxTool,buySprinkler,commitLogistics,endLogisticsBuild,logisticsTap,removeLogistics,moveAux,handJob,toggleHand,campaignHand,lands,landsVisual,openLands,preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,verts,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,moveParkedVehicle,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.171 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.172 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -133,7 +133,25 @@ try {
  click(/^1 saco de trigo · R\$ 12$/);assert.equal(g.campaign.state().cash,372);assert.equal(g.campaign.seedStock('wheat'),24);
  assert.equal(JSON.parse(storage.get(entry.careerKey??[...storage.keys()].find(k=>/career$/.test(k)))).campaign.seeds.wheat,24);
  g.campaign.receiveBonus(12);
- move(g.campSites.shop);g.campaignShop();click(/Comprar trator/);assert(g.campaign.state().tractor);
+ {
+  const v=g.verts,{x,z,end}=v.site;
+  assert.deepEqual([x,z,end],[75,126,156]);assert.deepEqual(g.campSites.shop,v.shop);
+  assert(!g.scene.getObjectByName('Garagem FABRIK AGRO'));
+  for(let j=z+24;j<=end+1;j++)assert(g.world.publicRoads.spine.includes(g.world.idx(x-3,j)));
+  for(let j=z+5;j<end;j+=.125)assert(g.pedestrianClear(x-3,j),'acesso ao balcão em '+j);
+  assert(!g.logisticsFree(g.world.idx(x-3,z+12)));
+  assert(!g.farm.check({x:x-3,z:z+12,width:1,depth:1}).ok);
+  for(const [name,dx] of [['Arado',-.5],['Semeadeira',3],['Adubadora líquida',7.2]]){
+   move({x:x+dx,z:z+14.5});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,name);
+   els.get('panel').close();
+  }
+  assert.equal(g.campaign.state().cash,384);assert(!g.compactHaul.pose);
+  move({x:x-3,z:z+5.1});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,'Concessionária Verts');
+  click(/Comprar trator/);assert(g.campaign.state().tractor);
+  assert.deepEqual([g.compactHaul.pose.x,g.compactHaul.pose.z],[x+1,z+20]);
+  assert.equal(g.campaign.state().cash,64);
+  move(v.shop);
+ }
  // Povoado antigo: leitura de perto, sem aviso, e parede sólida a pé e de trator.
  els.get('panel').close();
  const site=g.scene.getObjectByName('povoado_antigo').position;for(const name of ['ether_project_office_ruins','eter_sign','eter_lab_entrance'])assert(!g.scene.getObjectByName(name),name);assert(!g.world.protectedCells.has(g.world.idx(89,89)),'terreno da placa liberado');
@@ -235,7 +253,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01170';
+ location.search='?modo=carreira&v=01172';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.

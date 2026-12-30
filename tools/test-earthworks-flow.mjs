@@ -38,8 +38,8 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace('createWeather(saveLocked?null:saveData?.weather)','createWeather(saveLocked?null:saveData?.weather,()=>0)');
 assert(transformed.includes(',()=>0)'));
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
-writeFileSync(options,transformed+`\nexport {marketView,baseAgroBlock,garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campKit,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
+writeFileSync(options,transformed+`\nexport {marketView,baseAgroBlock,verts,vehiclePose,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campMarker,campArrival,campHome,campKit,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -393,7 +393,7 @@ try{
  indoors(.54,.78);assert.equal(els.get('inspectWalk').textContent,'Abrir baú e pegar sementes');
  els.get('inspectWalk').onclick();assert(camp.campKit.seeds);assert.equal(camp.campArrival,'farm');
  assert.equal(JSON.parse(storage.get(campaignStorage)).arrival,'farm');
- assert(camp.campDisplay,'trator de vitrine ausente');
+ assert(camp.verts?.stock.getObjectByName('VERTS · compact'),'trator de vitrine ausente');
  const field=camp.farm.list()[0];assert.equal(field.area,24);
  function together(label){return els.get('panelBody').children.find(n=>n.textContent===label)||menu(label);}
  function fieldOperation(job,rows=field.width){
@@ -933,8 +933,8 @@ try{
  // user's campaign is touched; fixture unlocks existing game vehicles.
  {
   const before=new Map(storage),key='fabrik.agro.lab.save.v1.sandbox';storage.delete(key);location.search='?modo=sandbox';
-  let g=await import(options.href+'?garage-fixture');
-  assert(g.garageSite&&g.garage,'garage must be built on the actual map');
+  let g=await import(options.href+'?verts-fixture');
+  assert(g.verts?.site,'Verts must be built on the actual map');
   // Real map tree, no fabricated terrain: approach its settled trunk from the
   // side, using the game entry point and the actual UTV controller.
   const tree=[...g.sandboxTrees.standing.values()].find(t=>{
@@ -983,37 +983,24 @@ try{
   save.haul={version:1,pose:{x:102,z:106,yaw:0},cargo:9,delivered:1};
   if(save.compact)save.compact.attached=false;
   storage.set(key,JSON.stringify(save));
-  g=await import(options.href+'?garage-fleet');
+  g=await import(options.href+'?verts-fleet');
   els.get('vehicles').onclick();
   const compactCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Trator pequeno SET7');
   assert(compactCard&&!compactCard.disabled);compactCard.onclick();assert.equal(g.mode,'compact');if(g.compactHaul.attached)g.compactHaul.hitch();
   els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
   const field=g.farm.list()[0];g.startDrive(field.id,'harvest');assert.equal(g.mode,'combine');els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
-  // No loader or implement is mounted in this dedicated fixture.
-  const ids=['bike','utv','grader','excavator','tracked','medium','tractor','compact','combine','truck','raptor','plane'];
-  for(const id of ids){
-   assert(g.garageOwned(id),id+' owned');assert.equal(g.garageBlockedReason(id),'',id);
-   g.showGarage();const cards=els.get('panelBody').children.flatMap(n=>n.children);
-   const card=cards.find(n=>n.children?.[0]?.textContent?.startsWith('Guardar · ')&&n.onclick&&n.children[0].textContent.includes(({bike:'Serra 250',utv:'UTV SET7 Trail',grader:'Motoniveladora',excavator:'Escavadeira SET7',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'SET7 Raptor',plane:'Avião agrícola'})[id]));
-   assert(card&&!card.disabled,id+' card');card.onclick();assert(g.garage.stored(id),id+' must be parked: '+els.get('panelBody').children.map(n=>n.textContent).join(' '));
-   const p=g.garagePose(id),q=g.garage.slot(id);assert(Math.hypot(p.x-q.x,p.z-q.z)<.01,id+' pose');
-  }
-  assert.equal(g.garage.snapshot().length,12);assert.equal(g.haul.cargo,9);
-  g.saveForTest();const r=await import(options.href+'?garage-reopen');
-  assert.deepEqual(r.garage.snapshot(),g.garage.snapshot(),'all twelve stored poses survive reload');assert.equal(r.haul.cargo,9);
-  r.showGarage();const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent?.startsWith('Retirar · UTV'));
-  assert(card&&!card.disabled);card.onclick();assert(!r.garage.stored('utv'));await r.startAux('utv');assert.equal(r.mode,'utv');els.get('exit').onclick();assert.equal(r.mode,'walk');els.get('exit').onclick();
-  assert.equal(r.garage.snapshot().length,11);
-  for(const id of ids.filter(id=>id!=='utv')){
-   const beforePose={...r.garagePose(id)};
-   r.showGarage();const text=({bike:'Serra 250',grader:'Motoniveladora',excavator:'Escavadeira SET7',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'SET7 Raptor',plane:'Avião agrícola'})[id];
-   const b=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent?.startsWith('Retirar · ')&&n.children[0].textContent.includes(text));
-   assert(b&&!b.disabled,id);b.onclick();assert(!r.garage.stored(id));assert.deepEqual(r.garagePose(id),beforePose);
-  }
-  assert.equal(r.garage.snapshot().length,0);assert.equal(r.haul.cargo,9);
+  // Reopen a legacy save with a physically parked UTV and a loaded truck.
+  g.saveForTest();const old=JSON.parse(storage.get(key));
+  delete old.verts;old.garage={site:{x:57,z:104},stored:[['utv',0]]};
+  old.fleetPos.utv={x:59,z:108,yaw:0};storage.set(key,JSON.stringify(old));
+  const r=await import(options.href+'?verts-reopen');
+  assert.equal(r.haul.cargo,9);assert.equal(r.verts.site.x,75);
+  assert.equal(r.vehiclePose('utv').x,59);assert.equal(r.vehiclePose('utv').z,108);
+  assert(!JSON.parse(storage.get(key)).garage);
+  await r.startAux('utv');assert.equal(r.mode,'utv');els.get('exit').onclick();assert.equal(r.mode,'walk');els.get('exit').onclick();
   r.startDrive(field.id,'harvest');assert.equal(r.mode,'combine');els.get('exit').onclick();assert.equal(r.mode,'walk');els.get('exit').onclick();
   storage.clear();for(const [k,v] of before)storage.set(k,v);
-  console.log('Garagem: doze veículos reais guardados; poses, carga, reabertura, retirada dos 12 e embarque UTV/colheitadeira validadas.');
+  console.log('Verts: migração da vaga, carga, reabertura e embarque UTV/colheitadeira validados.');
  }
  const copies=new Map(storage),h=coopHarness();
  try{

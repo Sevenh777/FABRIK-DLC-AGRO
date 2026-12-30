@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.171
+# FABRIK Agro · LAB 0.1.172
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.172 — Concessionária Verts
+
+[Visitar o pátio no Sandbox](./index.html?visita=verts) · [Localização, compras e testes](VERTS-0.1.172.md)
+
+Na Carreira, escolha **Comércio → Concessionária Verts**. Caminhe até o salão ou inspecione as máquinas no pátio. A vaga amarela junto à entrada recebe o primeiro SET7 com carretinha. A antiga garagem saiu do mapa.
 
 ## LAB 0.1.171 — Colheitadeira velha
 
