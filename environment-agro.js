@@ -664,7 +664,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   if(k!==11){m.setColorAt(0,shade);m.instanceColor.setUsage(T.DynamicDrawUsage);}
   if([2,3,8,9].includes(k))m.userData.groundCover=true;
-  m.frustumCulled=false;m.castShadow=k===6||k===7;m.receiveShadow=k!==11&&k!==5;
+  m.frustumCulled=false;m.castShadow=k<2||k===6||k===7||k===10;m.receiveShadow=k!==11;
   m.count=0;root.add(m);return pools[k]=m;
  }
  let dirty=true,fx=Infinity,fz=Infinity,closeRange=0,midRange=0,farRange=0;

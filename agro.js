@@ -14,6 +14,9 @@ import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=006';
 import {SET7_NAMES} from './set7-identity-001.js?v=005';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
+import {createGraphics} from './graphics-001.js?v=001';
+import {buildGraphicsPanel} from './graphics-panel-001.js?v=001';
+import {readGraphics,writeGraphics,createTrialGuard,GRAPHICS_PRESETS,PLANTS} from './graphics-settings-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
 import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=006';
 import {createBackhoe} from './backhoe-model-001.js?v=008';
@@ -48,12 +51,12 @@ import {createTrailBike} from './trail-bike-model-001.js?v=005';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=002';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=016';
 import {createWeather} from './weather-agro-001.js?v=002';
-import {createWeatherView} from './weather-view-agro-001.js?v=002';
+import {createWeatherView} from './weather-view-agro-001.js?v=003';
 import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=026';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=027';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
 import {makeGranularView} from './granular-visual-001.js?v=004';
@@ -374,7 +377,34 @@ const mobileDisplay=typeof navigator!=='undefined'&&(/Android|iPhone|iPad/i.test
 let perfMode=performanceMode(null,mobileDisplay);
 try{perfMode=performanceMode(localStorage.getItem(AGRO_PERFORMANCE_KEY),mobileDisplay);}catch{}
 const perfGate=createFrameGate();
-function applyPerformance(){renderer?.setPixelRatio(Math.min(devicePixelRatio||1,AGRO_PERFORMANCE[perfMode].ratio));renderer?.setSize(innerWidth,innerHeight);perfGate.reset();}
+// Gráficos: preferência do aparelho, separada dos saves.
+const gfxStore=(()=>{try{return localStorage;}catch{return null;}})();
+let graphics=null,gfx=readGraphics(gfxStore,mobileDisplay),gfxNote='',gfxTrial=0,fpsFrames=0,fpsSince=0;
+const gfxGuard=createTrialGuard(gfxStore);
+function gfxFallback(note){gfx={...GRAPHICS_PRESETS.classic.values};writeGraphics(gfxStore,gfx);gfxGuard.end();gfxNote=note;}
+if(gfxGuard.failed)gfxFallback('Os gráficos voltaram à Clássica porque o jogo fechou logo depois da última mudança.');
+function syncGraphics(){
+ Object.assign(settings,PLANTS[gfx.plants],{water:gfx.water==='on'});env?.configure(settings);
+ // Só protege o que pode travar o aparelho; a marca sai sozinha depois de alguns segundos de jogo.
+ if(gfx.light==='classic'&&gfx.shadows==='off'){gfxGuard.end();gfxTrial=0;}else{gfxGuard.begin();gfxTrial=8;}
+ el('fpsMeter').hidden=gfx.fps!=='on';fpsFrames=fpsSince=0;
+}
+function changeGraphics(next){
+ const scaled=next.scale!==gfx.scale;gfx=next;gfxNote='';writeGraphics(gfxStore,gfx);
+ syncGraphics();if(scaled)applyPerformance();graphics?.configure(gfx);
+}
+function showGraphics(){
+ showPanel('Gráficos');panel.dataset.graphics='true';
+ buildGraphicsPanel(panelBody,{get:()=>gfx,change:changeGraphics,note:gfxNote||(graphics&&!graphics.full?'Este aparelho não oferece os efeitos avançados. Sombras e cenário continuam disponíveis.':'')});
+ panelBody.append(button('Desempenho e temperatura',showPerformance),button('Voltar',mode==='map'?showGameMenu:closePanel));
+}
+function graphicsFrame(now,dt){
+ if(gfxTrial>0&&(gfxTrial-=dt)<=0)gfxGuard.end();
+ if(gfx.fps!=='on')return;
+ fpsFrames++;fpsSince||=now;
+ if(now-fpsSince>=500){uiText(el('fpsMeter'),Math.round((fpsFrames-1)*1000/(now-fpsSince))+' FPS');fpsFrames=1;fpsSince=now;}
+}
+function applyPerformance(){renderer?.setPixelRatio(Math.min(Math.min(devicePixelRatio||1,AGRO_PERFORMANCE[perfMode].ratio)*Number(gfx.scale)/100,2.5));renderer?.setSize(innerWidth,innerHeight);perfGate.reset();}
 function showPerformance(){
  showPanel('Desempenho e temperatura');lines('Economia limita a 30 FPS e reduz a resolução de renderização; a física, as máquinas e o mapa continuam completos. Se o celular aquecer demais, pause o jogo e deixe esfriar.');
  for(const [id,p] of Object.entries(AGRO_PERFORMANCE)){
@@ -474,8 +504,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01173',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01173',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01174',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01174',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -509,7 +539,7 @@ function showModes(){
 function showGameMenu(){
  endLogisticsBuild();
  showPanel('Configurações');
- panelGroup('Aparelho').append(button('Desempenho e temperatura',showPerformance));
+ panelGroup('Aparelho').append(button('Gráficos',showGraphics),button('Desempenho e temperatura',showPerformance));
  const row=panelGroup('Partida'),reset=button('Começar do zero',()=>confirmProgress());reset.className='reset-confirm';
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  row.append(reset);
@@ -3172,7 +3202,7 @@ function showPanel(title){
  if(aux?.id==='excavator'||aux?.id==='backhoe'){resetExcInputs();loaderTouch.reset();drivingTouch.reset();aux.controller?.stop?.();keys.clear();loaderKeys.clear();}
  setQuickMenu(false);
  if(walk){walkingTouch.reset();keys.clear();lookDrag=null;el('boardVehicle').hidden=el('readNote').hidden=true;}
- delete panel.dataset.campMill;delete panel.dataset.raptorSheet;delete panel.dataset.vehicles;delete panel.dataset.flourOrder;delete panel.dataset.shopOrders;delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.routeScreen;delete panel.dataset.trial;panelBody.classList.remove('route-page');
+ delete panel.dataset.graphics;delete panel.dataset.campMill;delete panel.dataset.raptorSheet;delete panel.dataset.vehicles;delete panel.dataset.flourOrder;delete panel.dataset.shopOrders;delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.routeScreen;delete panel.dataset.trial;panelBody.classList.remove('route-page');
  uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
 }
 function lines(...strings){
@@ -3726,7 +3756,7 @@ function startWalk(spawnPose=null){
  closeLands();endLogisticsBuild();setMark(false);closePanel();storeView();
  const x=orbit.target.x,z=orbit.target.z,loc=canWalk(x,z)?{x,z}:map.spawn;
  walk=spawnPose?{...spawnPose}:isCampaign?{...campWalker}:{x:loc.x,z:loc.z,yaw:0,pitch:-.17};
- if(!farmer){farmer=criarFazendeiro();scene.add(farmer.root);}
+ if(!farmer){farmer=criarFazendeiro();farmer.root.userData.wholeShadow=true;scene.add(farmer.root);}
  walk=safeWalkPose(walk);handActive=false;handCell=-1;
  enter('walk',isCampaign?'Campanha · A pé':'Exploração a pé');uiText(el('operationInfo'),'Analógico para andar · Arraste a visão para olhar');applyWalkCamera();if(isCampaign)campaignWalkStatus();else if(isSandbox)syncSandboxHand();updateBoardButton();
 }
@@ -4160,7 +4190,7 @@ function renderMediumView(){
   if(root.position.y+h<aux.visual.root.position.y+(camera.position.y-aux.visual.root.position.y)*t)continue;
   if(Math.hypot(x-t*dx,z-t*dz)<VEHICLE_BODY[id][0]+.9){root.visible=false;hidden.push(root);}
  }
- try{renderer.render(scene,camera);}finally{for(const root of hidden)root.visible=true;}
+ try{graphics.render(scene,camera);}finally{for(const root of hidden)root.visible=true;}
 }
 function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
@@ -5913,7 +5943,7 @@ function bind(){
  el('homePlot').onclick=()=>{routeMark=null;setMark(false);if(isCampaign)campaignFields();else{setQuickMenu(false);goHome();}};el('mark').onclick=()=>{routeMark=null;setMark(!marking);};
  el('earthMenu').onclick=()=>{setMark(false);showEarthMenu();};
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
- el('operationPerformance').onclick=showPerformance;el('vehicleRecover').onclick=recoverActiveVehicle;
+ el('operationPerformance').onclick=showPerformance;el('operationGraphics').onclick=showGraphics;el('vehicleRecover').onclick=recoverActiveVehicle;
  el('fabHitch').onclick=fabHitch;
  el('engineStart').onclick=ignition;
  el('mediumWarning').onclick=()=>{if(fabTractor(aux?.id)){aux.warning=!aux.warning;syncAux();}};
@@ -6008,7 +6038,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01173';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01174';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6056,7 +6086,7 @@ function drawFrame(now,dt){
   if(snowView)setSeasonalSnowCover(snowView.update(dt,snowActive,camera,{economy:perfMode==='economy',reduced:quietWeather}));
  }
  if(mode!=='map'&&mode!=='walk'&&now<exitNoticeUntil)uiText(el('operationInfo'),exitNotice);
- updateVegetationWind(now*.001,true,1);
+ updateVegetationWind(now*.001,gfx.wind==='on'&&!quietWeather?'high':'basic',gfx.soil==='on'?'balanced':'basic');
  camera.updateMatrixWorld();if(isCampaign)updateCareerGuide();updateBoardButton();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
  if(campArrival==='cinematic')focus.set(campHome.x,0,campHome.z);
  else if(planeView)focus.set(planeState.x,0,planeState.z);
@@ -6068,7 +6098,8 @@ function drawFrame(now,dt){
  env.update(walk||tractorCam?.first?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
  logisticsView?.update(Math.min(1,timeCarry/.4),dt,spraying);
  fleetDamage?.hideErased();
- if(aux?.fab&&tractorCam&&!tractorCam.first)renderMediumView();else renderer.render(scene,camera);
+ graphics.update(dt,focus,walk||tractorCam?.first?0:camera.position.distanceTo(focus));graphicsFrame(now,dt);
+ if(aux?.fab&&tractorCam&&!tractorCam.first)renderMediumView();else graphics.render(scene,camera);
  requestAnimationFrame(loop);
 }
 function loop(now){
@@ -6159,7 +6190,12 @@ async function boot(){
  const ambient=new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5);scene.add(ambient);
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
  weather=createWeather(saveLocked?null:saveData?.weather);
- weatherView=createWeatherView(scene,sun,ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)||y<2.6&&(marketView?.service(x,z)||verts?.inside(x,z))));
+ graphics=createGraphics({renderer,scene,camera,sun,ambient,settings:gfx});
+ // Em segundo plano o sistema costuma recolher o vídeo: a escolha do jogador continua valendo.
+ graphics.onLost=()=>{if(!document.hidden)gfxFallback('Os gráficos voltaram à Clássica porque o aparelho ficou sem memória de vídeo.');};
+ graphics.onRestored=()=>{syncGraphics();applyPerformance();graphics.configure(gfx);};
+ addEventListener('pagehide',()=>gfxGuard.end());
+ weatherView=createWeatherView(scene,graphics.look.sun,graphics.look.ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)||y<2.6&&(marketView?.service(x,z)||verts?.inside(x,z))),graphics.look);
  if(isSandbox){snowView=createSnowView(scene);snowActive=christmasSnow();setSeasonalSnowCover(snowActive?.32:0);}else setSeasonalSnowCover(0);
  const floor=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshBasicMaterial()),grid=new T.GridHelper(192,192);
  floor.rotation.x=-Math.PI/2;grid.position.set(95.5,.014,95.5);scene.add(floor,grid);
@@ -6184,7 +6220,7 @@ async function boot(){
   const d=drive?.dock??helperDock??parkedManual?.dock;if(!d?.external)return false;
   return x>=d.x&&x<d.x+d.width&&z>=d.z&&z<d.z+d.depth;
  }});
- env.configure(settings);env.sync(world);if(saveData)env.releaseGlade();demolition?.restoreOrphans();
+ syncGraphics();env.sync(world);if(saveData)env.releaseGlade();demolition?.restoreOrphans();
  if(!demolition)world.scenerySolid=(x,z)=>env.villageBlocks(x,z,.08);
  mudPatches=placeRoadMud(world,map.spawn);
  sandboxSurfaces?.restore();sandboxSurfaces?.markAll();
@@ -6517,7 +6553,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.173 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.174 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6548,7 +6584,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.173 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.173 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.174 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.174 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

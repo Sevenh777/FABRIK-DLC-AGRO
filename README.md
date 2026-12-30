@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.173
+# FABRIK Agro · LAB 0.1.174
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.174 — Menu de gráficos
+
+Configurações → Gráficos, na Carreira e no Sandbox: cinco predefinições, luz realista com céu e nuvens, sombras, sombra de contato, brilho, raios de sol, vento, vegetação, resolução e cores. O celular continua abrindo no visual clássico. A preferência fica no aparelho, fora do save. [Opções, custo e limitações](GRAFICOS-0.1.174.md).
 
 ## LAB 0.1.173 — Estradas de chão
 
