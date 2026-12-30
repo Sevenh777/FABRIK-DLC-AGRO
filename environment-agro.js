@@ -1,7 +1,7 @@
 import {riverLevel} from './river-trial-001.js?v=001';
 import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=005';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
-import {createVillageScenery} from './base-3d/village-scenery-001.js?v=011';
+import {createVillageScenery} from './base-3d/village-scenery-001.js?v=012';
 import * as T from 'three';
 import {createForestRelic} from './base-3d/forest-relic-001.js?v=001';
 import {createOldVillage,villageSite,RESERVE,TRAIL} from './old-village-001.js?v=002';
@@ -745,9 +745,6 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   village.sync(core);
   if(current!==core){
    registerStructures(core);
-   // The Sandbox draws public roads as part of the editable terrain, not
-   // overlapping fixed road meshes that would hang over excavations.
-   if(sandboxTrees)for(const m of scene.getObjectByName('village_roads')?.children??[])if(m.userData.terrain)m.visible=false;
   }
   core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
@@ -866,19 +863,18 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   updateFallen(focus,villageFrame?.dt);drawMovedStones();
   pools[5].geometry=distance>82?skyline:distant;
  }
- function refreshPublicRoads(plot,apron){
-  if(sandboxTrees){paintSandboxRoads(plot);return;}
-  const mask=current.publicRoads.mask.slice();
-  for(const i of apron)mask[i]=0;
-  village.rebuildRoads({...current,publicRoads:{...current.publicRoads,mask}});
+ let apron=new Set();
+ function finishPublicRoads(gate,surfaces){
+  village.rebuildRoads(current,apron,gate,surfaces,sandboxTrees?treeHeight:null);
  }
- return {sync,refreshPublicRoads,update,configure,setVehicleSight,treePresent,eraseScenery,vortexSnapshot:()=>[...clearedByVortex].sort((a,b)=>a-b),nearbyStones,takeStone,dropStone,treeCarryModel,movedStoneObstacles,get stoneRevision(){return stoneRevision;},stoneSnapshot:()=>[...stoneMoves].map(([id,p])=>[id,p.x,p.z]),groundCoverAt(i){
+ return {sync,finishPublicRoads,setMarketApron:cells=>{apron=new Set(cells);},refreshRoadMask:village.refreshMask,update,configure,setVehicleSight,treePresent,eraseScenery,vortexSnapshot:()=>[...clearedByVortex].sort((a,b)=>a-b),nearbyStones,takeStone,dropStone,treeCarryModel,movedStoneObstacles,get stoneRevision(){return stoneRevision;},stoneSnapshot:()=>[...stoneMoves].map(([id,p])=>[id,p.x,p.z]),groundCoverAt(i){
   if(!current||i<0)return null;const p=current.coords(i),ch=chunks.find(c=>c.X===32*Math.floor(p.x/32)&&c.Z===32*Math.floor(p.z/32));
   for(const b of ch?.batches??[])if(b.k===2||b.k===3){const item=b.items.find(t=>t.id===i);if(item)return {x:item.m.elements[12],z:item.m.elements[14],visible:!cleared(current,item,false)&&!(sandboxTrees&&coverCleared(item.m.elements[12],item.m.elements[14]))};}return null;
  },agricultureBlocked(i,x,z){
    return demolition?demolition.blocks(x,z,.71):village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||oldVillage?.reserved(x,z)||gladeHeld&&inGlade(x,z);
   },updateEarthworks(plot,height){
    if(!current||!plot)return;
+   village.fitTerrain(plot,height);
    for(const ch of chunks){
     if(ch.X<0||ch.Z<0||ch.X>=current.W||ch.Z>=current.H||
         ch.X-.5>plot.x+plot.width-.5||ch.X+31.5<plot.x-.5||

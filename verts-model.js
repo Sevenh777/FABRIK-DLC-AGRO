@@ -34,9 +34,6 @@ export function buildVerts(scene,site){
  }
  // A gravel court with inset concrete bays and chamfered planting strips.
  box(0xcdb794,-.5,.022,11.5,30,.04,24);
- const road=site.end-site.z-23.5;
- box(0xc9ab78,-3,.022,23.5+road/2,5,.04,road);
- for(const x of [-4.35,-1.65])box(0xd8b884,x,.044,23.5+road/2,.52,.004,road);
  for(let i=0;i<290;i++){
   const x=(i*7.358)%29-15,z=(i*3.7563)%23;
   box(i%3?0xb39e7f:0xe0ccae,x,.044,z,.03+i%4*.022,.004,.044,0,i);
