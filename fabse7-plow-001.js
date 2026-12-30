@@ -13,7 +13,7 @@ export function buildPlow(){
  for(const z of [-3,-24]){
   box(deck,green,0,0,z,150,4.8,5);
   box(deck,light,0,2.5,z,150,.38,4.8);
-  for(const s of [-1,1])box(deck,dark,75*s,0,z,1.2,4.9,5);
+  for(const s of [-1,1])box(deck,dark,75*s,0,z,1.2,5.6,5.8);
  }
  for(const x of [-65,-32,-10,10,32,65]){
   box(deck,green,x,0,-13,3.3,4,30);
@@ -39,7 +39,7 @@ export function buildPlow(){
  deck.add(shaft);rollers.push({part:shaft,r:8.2});
  for(let i=-3;i<=3;i++){
   const x=i*22;
-  box(deck,dark,x,.4,-23,6,6,7);
+  box(deck,dark,x,.4,-23,6,6,7.7);
   hub(deck,steel,x,.5,-24,1.55,7.8,8);
   link(deck,iron,[x,0,-24],[x,-9,-29],3,4);
   link(deck,iron,[x,-8,-29],[x,-16,-25],3,4);

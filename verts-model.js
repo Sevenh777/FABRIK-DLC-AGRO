@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {exhibits,vertsLayout} from './verts-site.js?v=001';
-import {showroomModel} from './verts-stock.js?v=001';
+import {showroomModel} from './verts-stock.js?v=002';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();
@@ -13,7 +13,8 @@ export function buildVerts(scene,site){
   tire=new T.TorusGeometry(.37,.125,7,20),bush=new T.IcosahedronGeometry(.5),
   matte=new T.MeshStandardMaterial({roughness:.89,flatShading:true}),
   glass=new T.MeshBasicMaterial({transparent:true,opacity:.23,depthWrite:false}),
-  lit=new T.MeshBasicMaterial(),shade=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false});
+  lit=new T.MeshBasicMaterial(),shade=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+ // Duas peças de cores diferentes nunca dividem o mesmo plano: a mais de 5 mm uma da outra, não piscam.
  const batches=[],o=new T.Object3D();
  let layer=root;
  function part(g,c,x,y,z,w,h,d,rz=0,ry=0,m=matte,rx=0){
@@ -40,7 +41,7 @@ export function buildVerts(scene,site){
  }
  function pad(x,z,w,d){
   for(const [y,c,r] of [[.065,0xc1bba9,0],[.092,0x92aa52,.14]]){
-   box(c,x,y,z,w-.8,.042,d-2*r);box(c,x,y-.001,z,w-2*r,.042,d-.8);
+   box(c,x,y,z,w-.8-r*.1,.042,d-2*r);box(c,x,y-.001,z,w-2*r,.042,d-.8-r*.1);
    for(const a of [-1,1])for(const b of [-1,1])
     box(c,x+a*(w/2-.4),y,z+b*(d/2-.4),.565-r*1.42,.04,.565-r*1.42,0,Math.PI/4);
   }
@@ -55,7 +56,7 @@ export function buildVerts(scene,site){
  for(const x of [-.36,2.38])box(gold,x,.066,20.95,.087,.01,4.04);
  box(gold,1,.066,22.84,2.78,.012,.086);
  box(cream,6.25,.064,20.95,.08,.012,4.04);
- for(const x of [-4.3,-3.43,-2.56,-1.69])for(let j=0;j<5;j++)box(0xc8bba4,x,.06,7.86+.79*j,.851,.05,.77);
+ for(const x of [-4.3,-3.43,-2.56,-1.69])for(let j=0;j<5;j++)box(0xc8bba4,x,.069,7.86+.79*j,.851,.05,.77);
  for(const x of [-8.03,-7.74,-5.15,-1,.9,1.3,-9.55,-9.06,12.75,13.3,-13.6,-12.9]){
   const z=x>11?20:x<-12?21.8:x<-8.1?6.35:8.08;
   part(bush,x<0?0x597039:0x68824a,x,.32,z,.86,.72,.83,.12,x);
@@ -80,7 +81,7 @@ export function buildVerts(scene,site){
    box(green,a,y,z,length,.14,d,angle);
    for(let j=0;j<d-.1;j+=.35)box(0x385f3c,a,y+.083,z-d/2+j,length,.038,.033,angle);
    for(const side of [-1,1])box(wood,a,y-.02,z+side*d/2,length,.19,.105,angle);
-   box(edge,x+s*w/2,eave-.04,z,.13,.19,d);
+   box(edge,x+s*w/2,eave-.04,z,.13,.19,d-.03);
   }
   box(pine,x,eave+rise+.074,z,.21,.13,d+.16);
   for(let j=-w/2+.3;j<w/2-.2;j+=.19){
@@ -117,8 +118,8 @@ export function buildVerts(scene,site){
  roof(-3,4.29,10.74,7.45,3.47,1.85,oak);
  box(wood,-3,3.47,7.805,5.29,1.47,.21);
  box(gold,-3,3.47,7.926,5.04,1.29,.06);
- box(pine,-3,3.47,7.978,4.93,1.19,.08);
- sign('VERTS',-3,3.47,8.03,4.82,1.13);
+ box(pine,-3,3.47,7.985,4.93,1.19,.1);
+ sign('VERTS',-3,3.47,8.045,4.82,1.13);
  for(const x of [-6.62,-5.7]){
   box(steel,x,4.267+(x+6.62)*.345,3,.88,.1,1.84,.333);
   box(blue,x,4.331+(x+6.62)*.345,3,.78,.065,1.73,.333);
@@ -141,7 +142,7 @@ export function buildVerts(scene,site){
   for(let j=0;j<4;j++)box(stone,x,.13+j*.175,6.42,.27,.16,.28);
  }
  box(iron,-9,2.17,6.45,2.18,.15,.16);
- box(0x473827,-3,.114,4.26,10,.006,6.68,0,0,shade);
+ box(0x473827,-3,.118,4.26,10,.006,6.68,0,0,shade);
  box(0x3a3023,6.25,.112,4.25,8.49,.005,6.67,0,0,shade);
  for(const x of [-8,-3.98,-2,2,6.25,10.32])cyl(black,x,.052,7.85,.69,.006,.55,0,0,shade);
  for(const x of [-3.95,-2.05]){
@@ -152,12 +153,12 @@ export function buildVerts(scene,site){
   box(wood,x,2.84,7.79,1.36,.113,.12,x<0?.74:-.74);
  }
  // Two open service bays.
- box(cream,6.25,1.58,1,8.55,3,.18);box(cream,10.5,1.58,4.2,.18,3,6.5);
+ box(cream,6.2625,1.58,1,8.525,3,.17);box(cream,10.5,1.58,4.2,.18,3,6.5);
  for(let z=1;z<7.4;z+=.27)box(stone,10.6,1.6,z,.034,2.9,.033);
  roof(6.25,4.18,9.15,7.09,3.08,1.03,cream);
  box(cream,6.25,2.75,7.36,8.64,.78,.22);
  for(const x of [2.27,6.25,10.23]){
-  box(cream,x,1.47,7.36,.55,2.82,.24);box(stone,x,.32,7.36,.63,.53,.3);
+  box(cream,x,1.47,7.36,.55,2.82,.24);box(stone,x,.32,7.36,.63,.53,.33);
  }
  for(const x of [4.25,8.25]){
   for(const s of [-1,1]){
@@ -165,7 +166,7 @@ export function buildVerts(scene,site){
    box(gold,x+1.24*s,.114,4.8,.055,.009,4.3);
   }
   for(let j=0;j<3;j++)box(steel,x,2.38-j*.11,7.36,3.32,.106,.09);
-  box(iron,x,2.79,7.54,.5,.14,.23);box(cream,x,2.73,7.56,.39,.05,.19,0,0,lit);
+  box(iron,x,2.79,7.54,.5,.14,.23);box(cream,x,2.73,7.56,.39,.05,.21,0,0,lit);
  }
  // Sales counter, register, receipt printer, illuminated Vértice service strip.
  layer=inside;
@@ -181,7 +182,7 @@ export function buildVerts(scene,site){
  for(let j=0;j<3;j++)for(let i=0;i<10;i++)box(steel,-4.14+i*.046,.913,4.22+.042*j,.033,.005,.03);
  box(iron,-1.41,.999,4.06,.31,.25,.31);box(cream,-1.41,1.15,4.06,.24,.14,.02);
  box(black,-2.21,.934,4.27,.147,.102,.2);box(led,-2.21,.991,4.23,.115,.01,.084,0,0,lit);
- sign('VERTS',-3,1.82,1.12,3.02,.78);
+ sign('VERTS',-3,1.82,1.122,3.02,.78);
  box(blue,-3,1.82,1.105,3.27,.97,.018);
  for(const x of [-5.61,-.39]){
   box(iron,x,.56,1.4,1.42,.9,.47);box(oak,x,1.02,1.4,1.49,.07,.55);

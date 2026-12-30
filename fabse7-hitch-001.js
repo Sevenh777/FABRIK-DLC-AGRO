@@ -2,7 +2,7 @@ import {buildFertilizer,AXLE,BOOM,NOZZLES} from './fabse7-fertilizer-001.js?v=00
 import * as T from 'three';
 import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from './auto-hitch-001.js?v=002';
 import {UNIT} from './medium-fabse7-001.js?v=002';
-import {buildPlow} from './fabse7-plow-001.js?v=004';
+import {buildPlow} from './fabse7-plow-001.js?v=005';
 import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
 import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=001';
 import {buildOldSeeder,OLD_SEEDER} from './old-seeder-001.js?v=001';

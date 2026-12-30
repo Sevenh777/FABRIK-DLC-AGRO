@@ -174,7 +174,7 @@ export function makeCabinShell(root,{wood,plain,tin}){
   }
   // Cacos opacos presos à moldura: sem transparência, sem custo de ordenação no celular.
   for(const pts of [[[-.29,.31],[-.10,.31],[-.29,.10]],[[.29,-.31],[.05,-.31],[.29,-.08]],[[-.29,-.31],[-.29,-.20],[-.14,-.31]]]){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(([a,b])=>axis==='x'?[u+a,y+b,line]:[line,y+b,u+a]),3));
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(([a,b])=>axis==='x'?[u+a,y+b,line+.007]:[line+.007,y+b,u+a]),3));
    g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1],2));g.computeVertexNormals();R.push(paint(g,0x91a7a8));
   }
  }

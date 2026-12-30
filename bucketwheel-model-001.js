@@ -85,7 +85,7 @@ export function createBucketWheel(scene){
   for(const y of [3.53,3.92]){body.bar('rail',[-3.8,y,z],[-.52,y,z],.065);body.bar('rail',[.52,y,z],[3.8,y,z],.065);if(z<0)body.bar('rail',[-.52,y,z],[.52,y,z],.065);}
  }
  // Upper access bottoms above fixed stair and crawler tracks for every slew angle.
- for(let i=0;i<6;i++){const t=i/5;body.box('steel',0,2.44+.58*t,4.85-.67*t,.91,.07,.19);}
+ for(let i=0;i<6;i++){const t=i/5;body.box('steel',0,2.44+.58*t,4.85-.67*t,.91,.07,.212);}
  for(const x of [-.51,.51]){body.bar('rail',[x,2.44,4.85],[x,3.14,4.16],.08);body.bar('rail',[x,3.11,4.85],[x,3.81,4.16],.068);}
 
  // A fixed lower ladder within the open centre of the front track frames.

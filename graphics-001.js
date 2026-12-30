@@ -43,28 +43,36 @@ void main(){
 }`;
 
 const QUAD='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
-const AO_FRAGMENT=`varying vec2 vUv;uniform sampler2D tDepth;uniform mat4 inv;uniform vec2 px;uniform float radius,scale;
-vec3 at(vec2 uv){vec4 q=inv*vec4(vec3(uv,texture2D(tDepth,uv).r)*2.0-1.0,1.0);return q.xyz/q.w;}
+// Celulares leem texturas em baixa precisão se nada for pedido. Na profundidade isso vira
+// degraus: o chão passa a "fazer sombra em si mesmo", em faixas e manchas pretas.
+const PRECISE='precision highp float;precision highp sampler2D;\n';
+const DEPTH=`uniform sampler2D tDepth;uniform float near,far;
+float dist(vec2 uv){return near*far/(near+(1.0-texture2D(tDepth,uv).r)*(far-near));}`;
+const AO_FRAGMENT=`varying vec2 vUv;${DEPTH}uniform vec2 px,lens;uniform float radius;
+vec3 at(vec2 uv){float z=dist(uv);return vec3((uv*2.0-1.0)*lens*z,-z);}
 void main(){
- float raw=texture2D(tDepth,vUv).r;vec3 p=at(vUv);float z=-p.z;
- if(raw>=.99999||z>70.0){gl_FragColor=vec4(1.0);return;}
+ vec3 p=at(vUv);float z=-p.z;
+ if(z>60.0){gl_FragColor=vec4(1.0);return;}
  vec3 l=p-at(vUv-vec2(px.x,0)),r=at(vUv+vec2(px.x,0))-p,b=p-at(vUv-vec2(0,px.y)),t=at(vUv+vec2(0,px.y))-p;
  vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(t.z)?b:t));
  float turn=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
- float reach=min(radius*scale/z,.13),sum=0.0;
+ float reach=min(radius*.5/(lens.y*z),.11),sum=0.0,used=0.0;
  for(int i=0;i<SAMPLES;i++){
   float k=(float(i)+.5)/float(SAMPLES),a=float(i)*2.3999632+turn;
-  vec3 v=at(vUv+vec2(cos(a)*px.x/px.y,sin(a))*reach*k)-p;
-  float d2=dot(v,v);
-  sum+=max(0.0,dot(v,n)-.012-z*.0016)/(d2+.02)*step(d2,radius*radius)*(1.0-d2/(radius*radius));
+  vec2 uv=vUv+vec2(cos(a)*px.x/px.y,sin(a))*reach*sqrt(k);
+  // Fora da tela não há informação: a amostra não conta, em vez de clarear ou escurecer a borda.
+  if(uv.x<0.0||uv.y<0.0||uv.x>1.0||uv.y>1.0)continue;
+  vec3 v=at(uv)-p;float d=length(v),near1=max(0.0,1.0-d/radius);
+  used+=1.0;sum+=max(0.0,dot(v,n)/max(d,1e-4)-.10-.02*z/(d*60.0+1.0))*near1*near1;
  }
- float ao=clamp(1.0-sum*radius*1.55/float(SAMPLES),0.0,1.0);
- gl_FragColor=vec4(vec3(mix(ao,1.0,smoothstep(38.0,70.0,z))),1.0);
+ float ao=1.0-min(1.0,sum/max(used,1.0)*5.6);
+ gl_FragColor=vec4(vec3(mix(ao,1.0,smoothstep(32.0,60.0,z))),1.0);
 }`;
-const AO_BLUR=`varying vec2 vUv;uniform sampler2D tAO,tDepth;uniform vec2 px,step2;uniform float near,far;
-float lin(vec2 uv){float d=texture2D(tDepth,uv).r;return near*far/(far-d*(far-near));}
-void main(){float z=lin(vUv),s=0.0,w=0.0;
- for(int i=-3;i<=3;i++){vec2 uv=vUv+step2*px*float(i);float k=exp(-float(i*i)*.16)*max(0.0,1.0-abs(lin(uv)-z)/(.05*z+.05))+1e-4;s+=texture2D(tAO,uv).r*k;w+=k;}
+const AO_BLUR=`varying vec2 vUv;uniform sampler2D tAO;${DEPTH}uniform vec2 px,step2;
+void main(){float z=dist(vUv),slope=(dist(vUv+step2*px)-dist(vUv-step2*px))*.5,s=0.0,w=0.0;
+ // A inclinação local entra na conta: o chão visto de lado também é suavizado, e o contorno não vaza.
+ if(abs(slope)>.06*z)slope=0.0;
+ for(int i=-4;i<=4;i++){float o=float(i);vec2 uv=vUv+step2*px*o;float k=exp(-o*o*.11)*max(0.0,1.0-abs(dist(uv)-z-slope*o)/(.015*z+.02))+1e-4;s+=texture2D(tAO,uv).r*k;w+=k;}
  gl_FragColor=vec4(vec3(s/w),1.0);}`;
 const BRIGHT=`varying vec2 vUv;uniform sampler2D tMap;uniform vec2 px;
 vec3 pick(vec2 o){vec3 c=min(texture2D(tMap,vUv+o*px).rgb,vec3(24.0));float l=max(c.r,max(c.g,c.b));return c*max(0.0,l-1.05)/max(l,.001)/(1.0+l*.12);}
@@ -83,7 +91,8 @@ void main(){
  vec3 c=texture2D(tScene,vUv).rgb;
  if(sharp>0.0){vec3 a=texture2D(tScene,vUv+vec2(px.x,0)).rgb,b=texture2D(tScene,vUv-vec2(px.x,0)).rgb,d=texture2D(tScene,vUv+vec2(0,px.y)).rgb,e=texture2D(tScene,vUv-vec2(0,px.y)).rgb;
   c=clamp(c+(c-(a+b+d+e)*.25)*sharp,min(c,min(min(a,b),min(d,e))),max(c,max(max(a,b),max(d,e))));}
- if(useAO>0.0)c*=mix(1.0,texture2D(tAO,vUv).r,useAO);
+ // Escurece no máximo até o limite, e menos onde o sol bate: é uma sombra de luz ambiente.
+ if(useAO>0.0)c*=1.0-(1.0-texture2D(tAO,vUv).r)*useAO*(1.0-.25*smoothstep(.15,.9,dot(c,vec3(.2126,.7152,.0722))));
  if(bloom>0.0)c+=texture2D(tBloom,vUv).rgb*bloom;
  if(rays>0.0)c+=rayColor*texture2D(tRays,vUv).r*rays;
  gl_FragColor=vec4(c,1.0);
@@ -99,10 +108,10 @@ void main(){
 function createEffects(renderer){
  const quad=new T.Mesh(new T.PlaneGeometry(2,2)),stage=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1);
  quad.frustumCulled=false;stage.add(quad);
- const make=(fragmentShader,uniforms,extra={})=>new T.ShaderMaterial({vertexShader:QUAD,fragmentShader,uniforms:Object.fromEntries(Object.entries(uniforms).map(([k,value])=>[k,{value}])),depthTest:false,depthWrite:false,toneMapped:false,...extra});
+ const make=(fragmentShader,uniforms,extra={})=>new T.ShaderMaterial({vertexShader:QUAD,fragmentShader:PRECISE+fragmentShader,uniforms:Object.fromEntries(Object.entries(uniforms).map(([k,value])=>[k,{value}])),depthTest:false,depthWrite:false,toneMapped:false,...extra});
  const v=()=>new T.Vector2();
- const aoShader=n=>make(AO_FRAGMENT,{tDepth:null,inv:new T.Matrix4(),px:v(),radius:.9,scale:1},{defines:{SAMPLES:n}});
- const mats={soft:aoShader(9),high:aoShader(18),blur:make(AO_BLUR,{tAO:null,tDepth:null,px:v(),step2:v(),near:.1,far:100}),bright:make(BRIGHT,{tMap:null,px:v()}),down:make(DOWN,{tMap:null,px:v()}),
+ const aoShader=n=>make(AO_FRAGMENT,{tDepth:null,near:.1,far:100,px:v(),lens:v(),radius:.62},{defines:{SAMPLES:n}});
+ const mats={soft:aoShader(12),high:aoShader(24),blur:make(AO_BLUR,{tAO:null,tDepth:null,px:v(),step2:v(),near:.1,far:100}),bright:make(BRIGHT,{tMap:null,px:v()}),down:make(DOWN,{tMap:null,px:v()}),
   up:make(UP,{tMap:null,px:v()},{blending:T.AdditiveBlending,transparent:true}),rays:make(RAYS,{tDepth:null,sun:v(),aspect:1}),
   final:make(FINAL,{tScene:null,tAO:null,tBloom:null,tRays:null,px:v(),rayColor:new T.Color(),useAO:0,bloom:0,rays:0,sharp:0,sat:1,contrast:0,shade:0},{toneMapped:true})};
  let main=null,ao=null,ao2=null,sunRays=null,mips=[],key='';
@@ -126,8 +135,9 @@ function createEffects(renderer){
   const f=mats.final.uniforms;
   if(ao){
    const m=mats[s.ao],u=m.uniforms,b=mats.blur.uniforms;
-   u.tDepth.value=b.tDepth.value=main.depthTexture;u.inv.value.copy(camera.projectionMatrixInverse);texel(u.px,ao);texel(b.px,ao);
-   u.scale.value=camera.projectionMatrix.elements[5]*.5;b.near.value=camera.near;b.far.value=camera.far;
+   u.tDepth.value=b.tDepth.value=main.depthTexture;texel(u.px,ao);texel(b.px,ao);
+   u.lens.value.set(1/camera.projectionMatrix.elements[0],1/camera.projectionMatrix.elements[5]);
+   u.near.value=b.near.value=camera.near;u.far.value=b.far.value=camera.far;
    pass(m,ao);b.tAO.value=ao.texture;b.step2.value.set(1,0);pass(mats.blur,ao2);b.tAO.value=ao2.texture;b.step2.value.set(0,1);pass(mats.blur,ao);
   }
   if(mips.length){
@@ -137,7 +147,7 @@ function createEffects(renderer){
   }
   if(sunRays){const u=mats.rays.uniforms;u.tDepth.value=main.depthTexture;u.sun.value.copy(sun.at);u.aspect.value=camera.aspect;pass(mats.rays,sunRays);f.rayColor.value.copy(sun.color);}
   f.tScene.value=main.texture;f.tAO.value=ao?.texture??null;f.tBloom.value=mips[0]?.texture??null;f.tRays.value=sunRays?.texture??null;texel(f.px,main);
-  f.useAO.value=ao?(s.ao==='high'?1:.85):0;f.bloom.value=mips.length?.16:0;f.rays.value=sunRays?sun.power:0;f.sharp.value=s.sharp==='on'?.55:0;
+  f.useAO.value=ao?(s.ao==='high'?.82:.55):0;f.bloom.value=mips.length?.16:0;f.rays.value=sunRays?sun.power:0;f.sharp.value=s.sharp==='on'?.55:0;
   f.sat.value=s.color==='vivid'?1.14:s.color==='cinema'?.92:1;f.contrast.value=s.color==='vivid'?.16:s.color==='cinema'?.38:0;f.shade.value=s.color==='cinema'?.42:0;
   pass(mats.final,null);renderer.autoClear=auto;
  }};

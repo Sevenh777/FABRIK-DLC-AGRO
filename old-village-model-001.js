@@ -45,12 +45,12 @@ function walls(B,F,b){
  const others=[[x0,z0],[x1,z0],[x0,z1],[x1,z1]].filter(c=>!corner||c[0]!==corner[0]||c[1]!==corner[1]);
  const tall=(x,z)=>{const d=Math.hypot(x-corner[0],z-corner[1]),e=Math.min(...others.map(c=>Math.hypot(x-c[0],z-c[1])));return Math.max(b.h+.42-d*.62,1.12-e*.62,.44)+Math.sin(x*7.3+z*5.1)*.10;};
  for(const r of wallRuns(b)){
-  const n=OUT[r.side],holes=(b.windows??[]).filter(q=>q[0]===r.side).map(q=>({t:q[1],free:q[2]??0}));
+  const n=OUT[r.side],holes=(b.windows??[]).filter(q=>q[0]===r.side&&q[1]>r.a&&q[1]<r.b).map(q=>({t:q[1],free:q[2]??0}));
   if(ruin){
    masonry(B,r,.205,WALL,tall);
    // Restos de reboco por dentro, pedras soltas no alto e hera.
    const len=r.b-r.a;for(let k=0;k<Math.round(len/.8);k++){const t=r.a+.25+rnd()*Math.max(.01,len-.5),h=tall(r.along?t:r.line,r.along?r.line:t);
-    if(h>.8)onWall(B,r,t,rnd()<.5?WALL/2:-WALL/2,()=>B.wedge(.36+rnd()*.3,.016,Math.min(.6,h-.45),0,.22+(h-.35)/2,0,PLASTER,.75,.8,PI/2));
+    if(h>.8)onWall(B,r,t,rnd()<.5?WALL/2+.007:-WALL/2-.007,()=>B.wedge(.36+rnd()*.3,.034,Math.min(.6,h-.45),0,.22+(h-.35)/2,0,PLASTER,.75,.8,PI/2));
     if(rnd()<.6)onWall(B,r,t,0,()=>B.wedge(.17+rnd()*.1,.11,.17,0,h+.01,0,STONE,.75,.8,0,rnd()*3));
     if(rnd()<.55){const f=n[0]*(WALL/2+.01),g=n[1]*(WALL/2+.01);F.ivy(r.along?t:r.line+f,.02,r.along?r.line+g:t,n[0],n[1],Math.max(.3,h*.8));}}
    continue;
@@ -60,8 +60,8 @@ function walls(B,F,b){
   const base=r.along?x0:z0,pane=(a,c,y0,y1)=>{if(c-a<.02||y1-y0<.02)return;for(let t=a;t<c-.01;){let u=(t-base)/1.6%1;if(u>.99)u=0;const e=Math.min(c,t+(1-u)*1.6),w=e-t,h=y1-y0,m=(t+e)/2,y=(y0+y1)/2;
    r.along?B.box(w+.002,h,WALL-.02,m,y,r.line,PLASTER,0,0,0,1,{u}):B.box(WALL-.02,h,w+.002,r.line,y,m,PLASTER,0,0,0,1,{u});t=e;}};
   let t=r.a;for(const q of holes.sort((a,b)=>a.t-b.t)){pane(t,q.t-.34,.34,b.h);pane(q.t-.34,q.t+.34,.34,.80);pane(q.t-.34,q.t+.34,1.52,b.h);t=q.t+.34;}pane(t,r.b,.34,b.h);
-  // Frechal no alto e uma viga quebrada no canto.
-  r.along?B.box(r.b-r.a,.10,WALL+.05,(r.a+r.b)/2,b.h-.05,r.line,DARK):B.box(WALL+.05,.10,r.b-r.a,r.line,b.h-.05,(r.a+r.b)/2,DARK);
+  // Frechal no alto, um pouco acima do reboco: no mesmo nível, os dois piscariam.
+  r.along?B.box(r.b-r.a,.114,WALL+.05,(r.a+r.b)/2,b.h-.045,r.line,DARK):B.box(WALL+.05,.106,r.b-r.a,r.line,b.h-.047,(r.a+r.b)/2,DARK);
   const clear=t=>holes.every(q=>Math.abs(q.t-t)>.95)&&!(b.side===r.side&&Math.abs(t-b.at)<1.75);
   for(let k=0;k<Math.max(2,Math.round((r.b-r.a)*.9));k++){
    const t=r.a+.4+rnd()*Math.max(0,r.b-r.a-.8),y=.52+rnd()*(b.h-.95),inside=rnd()<.4;
@@ -70,12 +70,12 @@ function walls(B,F,b){
   for(const q of holes)onWall(B,r,q.t,WALL/2,()=>window(B,F,b,q));
   if(b.kind!=='chapel'||r.along)for(const t of [r.a+.22,r.b-.25])if(clear(t)&&rnd()<.75)F.ivy(r.along?t:r.line+n[0]*(WALL/2+.01),.02,r.along?r.line+n[1]*(WALL/2+.01):t,n[0],n[1],.7+rnd()*.8,.4);
  }
- if(!ruin)for(const x of [x0,x1])for(const z of [z0,z1])B.box(WALL+.055,b.h-.34,WALL+.055,x,.34+(b.h-.34)/2,z,OLDWOOD);
+ if(!ruin)for(const x of [x0,x1])for(const z of [z0,z1])B.box(WALL+.066,b.h-.36,WALL+.066,x,.34+(b.h-.36)/2,z,OLDWOOD);
  // Porta: batentes, soleira e degraus.
  const line={n:z0,s:z1,w:x0,e:x1}[b.side],r={side:b.side,along:!!OUT[b.side][1],line};
  onWall(B,r,b.at,0,()=>{
   const post=(x,h)=>B.box(.11,h,WALL+.10,x,h/2,0,WOOD);post(-DOOR/2,ruin?.95:1.62);post(DOOR/2,ruin?.52:1.62);
-  if(!ruin){B.box(DOOR+.26,.13,WALL+.13,0,1.66,0,DARK);B.box(DOOR,b.h-1.72,WALL-.02,0,(b.h+1.72)/2,0,PLASTER,0,0,0,1,{u:.2});}
+  if(!ruin){B.box(DOOR+.26,.13,WALL+.13,0,1.66,0,DARK);B.box(DOOR,b.h-1.72,WALL-.034,0,(b.h+1.72)/2,0,PLASTER,0,0,0,1,{u:.2});}
   B.wedge(DOOR-.08,.045,WALL+.30,0,.018,0,STONE,.98,.94);
   B.wedge(DOOR+.26,.07,.30,0,.03,.42,STONE,.96,.9,0,.02);B.wedge(DOOR+.02,.055,.24,.03,.02,.70,STONE,.96,.9,0,-.03);
  });

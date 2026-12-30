@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {GRAPHICS_KEY,GRAPHICS_GROUPS,GRAPHICS_PRESETS,PLANTS,normalizeGraphics,readGraphics,writeGraphics,presetOf,applyPreset,usesEffects,createTrialGuard} from '../graphics-settings-001.js';
 import {createGraphics} from '../graphics-001.js';
@@ -55,4 +56,8 @@ test('aparelho sem efeitos avançados mantém a luz clássica e aceita sombras',
  const near=sun.target.position.distanceTo(new T.Vector3(40,0,40));assert(near<sun.shadow.camera.right,'a área de sombra acompanha o jogador');
  g.configure({...GRAPHICS_PRESETS.light.values});g.update(.03,new T.Vector3(),0);assert.equal(sun.shadow.mapSize.x,1024);
  g.configure(GRAPHICS_PRESETS.classic.values);g.update(.03,new T.Vector3(),0);assert(!sun.castShadow&&!renderer.shadowMap.enabled);
+});
+test('efeitos leem a profundidade em alta precisão, sem a qual o celular mostra faixas pretas',()=>{
+ const src=readFileSync(new URL('../graphics-001.js',import.meta.url),'utf8');
+ assert(src.includes("PRECISE='precision highp float;precision highp sampler2D;"));assert(src.includes('fragmentShader:PRECISE+fragmentShader'));
 });
