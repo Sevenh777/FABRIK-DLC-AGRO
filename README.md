@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.177
+# FABRIK Agro · LAB 0.1.178
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.178 — Fazendeiro novo e ferramentas em terceira pessoa
+
+[Testar as quatro ferramentas](./index.html?visita=fazendeiro) · [O que mudou, testes e limitações](FAZENDEIRO-FERRAMENTAS-0.1.178.md)
+
+Personagem com esqueleto e animações de andar, correr, pular, arar, semear, colher e regar, na Carreira e no Sandbox. A ferramenta fica na mão dele e a câmera não muda mais para a primeira pessoa. Moto e abertura continuam com o modelo anterior.
 
 ## LAB 0.1.177 — Arrastar o menu a pé e nos veículos
 

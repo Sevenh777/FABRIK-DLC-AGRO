@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {glbBytes} from '../tools/glb-node.mjs';
+import {loadFarmer,createFarmer,TOOLS,FARMER_SCALE} from '../fazendeiro-animado-001.js';
+
+globalThis.self??=globalThis;
+const model=name=>new GLTFLoader().parseAsync(glbBytes(name),'');
+const make=async()=>createFarmer({farmer:await model('fazendeiro'),tools:await model('ferramentas')});
+const V=()=>new T.Vector3(),DT=1/60;
+// Anda para +Z como o jogo: posição primeiro, animação depois.
+function walk(f,speed,frames,each,{air=false}={}){
+ for(let i=0;i<frames;i++){f.root.position.z+=speed*DT;f.update(DT,speed*DT,0,air,false);f.root.updateMatrixWorld(true);each?.(i);}
+}
+function lowest(o){
+ let y=Infinity;const p=o.geometry.attributes.position,v=V();
+ for(let i=0;i<p.count;i++)y=Math.min(y,v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).y);
+ return y;
+}
+
+test('modelo novo tem a altura do antigo e uma única ferramenta por vez',async()=>{
+ const f=await make();
+ assert.equal(f.root.scale.x,FARMER_SCALE);
+ const size=new T.Box3().setFromObject(f.root.getObjectByName('fazendeiro'));
+ assert(Math.abs(size.max.y-size.min.y-1.03)<.06,'altura '+(size.max.y-size.min.y));
+ const names=['enxada','foice','feixe_trigo','regador','saco_sementes'],shown=()=>names.filter(n=>f.root.getObjectByName(n).visible);
+ assert.deepEqual(shown(),[]);
+ for(const [tool,want] of [['plow',['enxada']],['seed',['saco_sementes']],['harvest',['foice','feixe_trigo']],['water',['regador']]]){f.setTool(tool);assert.deepEqual(shown(),want);}
+ f.setTool(null);assert.deepEqual(shown(),[],'guardar esconde na hora, antes de qualquer quadro');
+});
+
+test('o pé apoiado acompanha o chão ao andar, no meio-termo e correndo',async()=>{
+ for(const speed of [.42,1,2,3.1]){
+  const f=await make();walk(f,speed,90);
+  const feet=['ponta_pe_D','ponta_pe_E'].map(n=>f.root.getObjectByName(n)),last=[V(),V()],slips=[];
+  feet.forEach((o,i)=>o.getWorldPosition(last[i]));
+  walk(f,speed,120,()=>{
+   const now=feet.map(o=>o.getWorldPosition(V())),k=now[0].y<now[1].y?0:1;
+   if(now[k].y<.022&&last[k].y<.022)slips.push(Math.abs(now[k].z-last[k].z)/DT/speed);
+   now.forEach((p,i)=>last[i].copy(p));
+  });
+  slips.sort((a,b)=>a-b);const middle=slips[slips.length>>1];
+  assert(slips.length>10,'apoio detectado a '+speed);
+  assert(middle<.30,`deslize ${middle.toFixed(2)} da velocidade a ${speed}`);
+ }
+});
+
+test('trabalhar em movimento mantém as pernas da corrida e leva a ferramenta à altura certa',async()=>{
+ const plain=await make(),busy=await make();
+ walk(plain,3.1,60);busy.setTool('plow');walk(busy,3.1,60);
+ for(const n of ['coxa_D','canela_D','pe_E'])assert(plain.root.getObjectByName(n).quaternion.angleTo(busy.root.getObjectByName(n).quaternion)<.02,n);
+ assert(plain.root.getObjectByName('braco_D').quaternion.angleTo(busy.root.getObjectByName('braco_D').quaternion)>.2);
+ for(const [tool,name,low,high] of [['plow','enxada',-.05,.05],['harvest','foice',.02,.24],['water','regador',.10,.30]]){
+  for(const speed of [0,.5,3.1]){
+   const f=await make();f.setTool(tool);walk(f,speed,90);
+   let y=Infinity;walk(f,speed,180,i=>{if(i%3===0)y=Math.min(y,lowest(f.root.getObjectByName(name)));});
+   assert(y>low&&y<high,`${name} a ${speed}: ponto mais baixo ${y.toFixed(3)}`);
+  }
+ }
+});
+
+test('parado com a ferramenta usa o corpo inteiro; com sementes não marcha no lugar',async()=>{
+ const f=await make();f.setTool('harvest');walk(f,0,90);
+ assert(f.root.getObjectByName('quadril').position.y<.80,'colher abaixa o quadril');
+ const g=await make();g.setTool('seed');walk(g,0,60);
+ const foot=g.root.getObjectByName('ponta_pe_D'),a=foot.getWorldPosition(V());let far=0;
+ walk(g,0,60,()=>far=Math.max(far,foot.getWorldPosition(V()).distanceTo(a)));assert(far<.02);
+});
+
+test('água só com o regador cheio, na hora de despejar, e cai perto do bico',async()=>{
+ const f=await make();f.setTool('water',{water:false});let most=0;walk(f,0,200,()=>most=Math.max(most,f.water.count));
+ assert.equal(most,0,'regador vazio não solta água');
+ f.setTool('water',{water:true});walk(f,0,200,()=>most=Math.max(most,f.water.count));assert(most>8);
+ f.setTool('water',{work:false,water:true});walk(f,0,60);assert.equal(f.water.count,0,'fora do campo só carrega');
+ f.setTool('water',{water:true});walk(f,0,60);assert(f.water.count>0);
+ f.setTool(null);walk(f,0,60);assert.equal(f.water.count,0);
+ f.setTool('water',{water:true});let checked=0;
+ walk(f,3.1,150,()=>{for(let i=0;i<f.water.count;i++){const m=new T.Matrix4();f.water.getMatrixAt(i,m);const z=m.elements[14]-f.root.position.z;assert(z>-.35&&z<.9,'gota a '+z.toFixed(2));checked++;}});assert(checked>50);
+});
+
+test('pulo toca uma vez, segura no ar e volta a andar ao pousar',async()=>{
+ const f=await make();walk(f,0,10);
+ for(let i=0;i<30;i++)f.update(DT,0,0,true,false);
+ assert(f.state().jump>.4&&f.state().jump<.67);
+ for(let i=0;i<30;i++)f.update(DT,0,0,true,false);
+ assert(f.state().jump<=2/3+1e-6,'queda longa espera o chão');
+ f.update(DT,0,0,false,true);walk(f,0,30);assert.equal(f.state().jump,-1);
+ for(let i=0;i<20;i++)f.update(DT,3.1*DT,0,true,false);
+ f.update(DT,3.1*DT,0,false,true);walk(f,3.1,4);assert.equal(f.state().jump,-1);
+ // Repintar sem passar tempo não pode acumular inclinação na coluna.
+ f.setTool('plow');walk(f,3.1,40);const spine=f.root.getObjectByName('coluna'),q=spine.quaternion.clone();
+ for(let i=0;i<50;i++)f.update(0,0,0,false,false);
+ const once=spine.quaternion.clone();for(let i=0;i<50;i++)f.update(0,0,0,false,false);
+ assert(spine.quaternion.angleTo(once)<1e-6);assert(q.angleTo(once)<.6);
+});
+
+test('falha no carregamento avisa quem pediu e permite tentar de novo; sucesso baixa uma vez só',async()=>{
+ let calls=0;const broken=async()=>{calls++;throw Error('sem rede');};
+ await assert.rejects(loadFarmer(broken),/sem rede/);assert.equal(calls,2);
+ const read=async name=>{calls++;return model(name);};
+ const first=loadFarmer(read);assert.equal(loadFarmer(read),first);
+ createFarmer(await first);assert.equal(calls,4);assert.equal(loadFarmer(broken),first);
+ assert.deepEqual(Object.keys(TOOLS),['plow','seed','harvest','water']);
+});
