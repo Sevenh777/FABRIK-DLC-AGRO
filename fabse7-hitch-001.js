@@ -6,6 +6,7 @@ import {buildPlow} from './fabse7-plow-001.js?v=004';
 import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
 import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=001';
 import {buildOldSeeder,OLD_SEEDER} from './old-seeder-001.js?v=001';
+import {buildOldHarvester,OLD_HARVESTER} from './old-harvester-001.js?v=001';
 
 // CAD dimensions from the two lower eyes. +Z faces the tractor.
 const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;
@@ -17,7 +18,9 @@ const models={
  // Só do trator velho: faixa estreita e o quadro pula de vez em quando, deixando falhas.
  oldPlow:{build:buildOldPlow,label:'Arado velho',work:'plow',hops:true,...OLD_PLOW},
  // Só do trator velho: duas linhas, e o dosador de cada uma emperra de vez em quando.
- oldSeed:{build:buildOldSeeder,label:'Plantadora velha',work:'seed',jams:true,...OLD_SEEDER}
+ oldSeed:{build:buildOldSeeder,label:'Plantadora velha',work:'seed',jams:true,...OLD_SEEDER},
+ // Só do trator velho: corta trigo e canola, ensaca o grão e às vezes embucha.
+ oldHarvest:{build:buildOldHarvester,label:'Colheitadeira velha',work:'harvest',chokes:true,...OLD_HARVESTER}
 };
 export const FAB_KIT=Object.freeze(['plow','seed','fertilizer']);
 export function pinAt(p,angle=HIGH){
@@ -89,7 +92,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  const pick=id=>items.find(i=>i.id===id),plow=pick('plow'),seed=pick('seed'),fertilizer=pick('fertilizer');
  const sows=item=>!!item&&(item.work??item.id)==='seed';
  for(const item of items)if(item.jams)for(const row of item.rows){row.jam=0;row.jamIn=1+3*random();}
- let hop=0,hopIn=0;
+ let hop=0,hopIn=0,choke=0,chokeIn=2+3*random();
  let bend=0,axle=null;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // Project the axle behind the swivel without mutating state during collision probes.
@@ -166,7 +169,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  function message(){
   if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
   if(mounted===fertilizer)return dry()?'Adubadora vazia · compre adubo no Mercado Agrícola':v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
-  if(mounted)return mounted.label+(v.down?(sows(mounted)?' baixada · avance para semear':' baixado · avance para arar'):(sows(mounted)?' levantada':' levantado'));
+  if(mounted)return mounted.label+(v.down?(sows(mounted)?' baixada · avance para semear':mounted.chokes?(choke>0?' embuchada · siga em frente e repasse':' baixada · avance para colher'):' baixado · avance para arar'):(sows(mounted)||mounted.chokes?' levantada':' levantado'));
   if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
   return items.map(direction).join(' • ');
  }
@@ -223,6 +226,13 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   if(mounted.hops){
    if(lowered&&travel){if(hop>0)hop-=dt;else if((hopIn-=dt)<=0){hop=.5+.4*random();hopIn=1.2+1.6*random();}}else{hop=0;hopIn=Math.max(hopIn,.6);}
    if(hop>0)lowered=false;
+  }
+  // Embuchada: por um ou dois segundos a máquina passa sem cortar; o pé fica para repassar.
+  if(mounted.chokes){
+   if(lowered&&travel){if(choke>0)choke-=dt;else if((chokeIn-=dt)<=0){choke=.8+1.2*random();chokeIn=3+4*random();}}
+   mounted.animate(dt,travel,lowered,height,unit,choke>0);
+   if(choke>0)lowered=false;
+   return;
   }
   if(mounted===fertilizer){
    const pin=hitchPose(v.pose),next=world(pin,0,-AXLE);
@@ -282,10 +292,10 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  function attachedAt(x,z,pad=0){
   return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {plow,seed,fertilizer,items,get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get choked(){return !!mounted?.chokes&&choke>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
-  get cut(){return mounted?.cut;},get label(){return mounted?.label;},
+  get cut(){return mounted?.cut;},fill(amount){mounted?.fill?.(amount);},get label(){return mounted?.label;},
   parkedAt,attachedAt,contains:(x,z,pad=0)=>parkedAt(x,z,pad)||attachedAt(x,z,pad),
   dispose(){for(const item of items)item.dispose();}
  };

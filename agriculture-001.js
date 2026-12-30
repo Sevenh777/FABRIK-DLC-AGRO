@@ -115,7 +115,8 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   if(!Array.isArray(parts))return no('Implemento inválido');
   const [before,after]=parts,selected=new Set();
   // The cutter is in front of the combine. The plow and seeder trail the tractor.
-  const hand=cut?.hand===true;
+  // Quem ensaca (mão ou colheitadeira velha) não usa o tanque do campo.
+  const hand=cut?.hand===true,bag=hand||cut?.bag===true;
   const offset=hand?0:cut?.offset??(tool==='harvest'?.62:-.48);
   const width=cut?.halfWidth;
   const across=hand||cut?.single?[0]:width?[-width,-width*.5,0,width*.5,width]:[-.6,0,.6];
@@ -129,28 +130,28 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   // Com sementes compradas, cada célula semeada gasta uma. Sem a opção, semear é livre.
   const seedLeft=tool==='seed'&&seeds?seeds.left(p.crop):Infinity;
   if(selected.size&&seedLeft<=0)return {...no('Sem sementes de '+CROPS[p.crop].toLowerCase()+'. Compre no Mercado Agrícola.'),needSeeds:true};
-  let capacity=hand?MAX_BAGGED-bagged:harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,produced=0,
+  let capacity=bag?MAX_BAGGED-bagged:harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,produced=0,
    remainder=p.portionRemainder??0,cover=p.cover,full=false;
   for(const j of selected){
    if(done>=seedLeft)break;
    if(tool==='harvest'){
     const total=remainder+(yieldQuarter?yieldQuarter(p,j):4),qty=Math.floor(total/4);
     if(capacity<=0||qty>capacity){full=true;break;}
-    remainder=total%4;produced+=qty;if(!hand)tank+=qty;capacity-=qty;
+    remainder=total%4;produced+=qty;if(!bag)tank+=qty;capacity-=qty;
    }
    cover=cover.slice(0,j)+after+cover.slice(j+1);
    done++;
   }
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&(full||capacity<=0)};
   if(seedLeft<Infinity)seeds.use(p.crop,done);
-  if(hand&&tool==='harvest'&&produced){bags=addCount(bags,p.crop,produced);bagged+=produced;}
+  if(bag&&tool==='harvest'&&produced){bags=addCount(bags,p.crop,produced);bagged+=produced;}
 
   let plantedAt=p.plantedAt;
   if(tool==='seed'&&!cover.includes('1'))plantedAt=now();
   const reset=tool==='harvest'&&!cover.includes('2');
   if(reset)plantedAt=null;
   const portion=yieldQuarter?{portionRemainder:reset?0:remainder}:{};
-  return {ok:true,changed:done,plot:replace(p,reset?{cover,plantedAt,tank,treated:null,fertilized:0,...(watering?{watered:null}:{}),...portion}:{cover,plantedAt,tank,...portion}),full:tool==='harvest'&&(full||capacity<=0)};
+  return {ok:true,changed:done,produced,plot:replace(p,reset?{cover,plantedAt,tank,treated:null,fertilized:0,...(watering?{watered:null}:{}),...portion}:{cover,plantedAt,tank,...portion}),full:tool==='harvest'&&(full||capacity<=0)};
  }
  function manualWork(tool,x,z,dx,dz,cut=null){
   if(!freeform||![x,z,dx,dz].every(Number.isFinite)||Math.abs(Math.hypot(dx,dz)-1)>1e-7)return no('Percurso inválido');

@@ -57,9 +57,9 @@ import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCo
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
 import {makeGranularView} from './granular-visual-001.js?v=004';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=025';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=026';
 import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isStorage,receivingSilo,turnOrigins,BUILD_COST,buildCost} from './agro-logistics-001.js?v=009';
-import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=010';
+import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=011';
 import {planBeltRoute} from './base-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=005';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=017';
@@ -68,8 +68,8 @@ import {agroFootprintBlock} from './tractor-collision-001.js?v=005';
 import {buildCornHeader,cornWork,cornFootprint,cornContains} from './corn-header-001.js?v=001';
 import {buildGrainHeader,grainWork,grainCompatible,parkedHeader,headerContains,headerApproach,headerFootprint} from './grain-header-001.js?v=001';
 import {createAgroCombine,dischargePoint} from './combine-model-001.js?v=010';
-import {unloadAvailability} from './combine-unload-001.js?v=008';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=012';
+import {unloadAvailability} from './combine-unload-001.js?v=009';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=013';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=002';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch,createPedalTransmission} from './wheel-input-001.js?v=002';
@@ -77,7 +77,7 @@ import {cropTicks,growTime,keepGrowth,GROWTH_PACE,FIELD_LOOKUP,SOIL_PHASES,WHEAT
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=005';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
-import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=005';
+import {createFabHitch,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=006';
 import {createQ4,Q4_BASE} from './mtz-q4-001.js?v=001';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
 import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE} from './old-tractor-model-001.js?v=002';
@@ -86,7 +86,7 @@ import {createTractorDrive} from './tractor-drive-001.js?v=005';
 import {retireTitan} from './retire-titan-001.js?v=001';
 import {createAgroWorld,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=004';
 
-import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=013';
+import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=014';
 
 import {createAgroPlane} from './agro-plane-model-001.js?v=003';
 import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=003';
@@ -1289,8 +1289,8 @@ function parkOldTractor(previous){
  if(!pos)return false;
  const v=campAux.old={id:'old',spec:OLD_TRACTOR,pose:pos,visual:createOldTractor(scene,OLD_TRACTOR.scale),tool:null,down:false,controller:null,warning:false,lights:0};
  v.visual.root.name=OLD_TRACTOR.name;
- // O arado e a plantadora velhos ficam estacionados atrás do trator.
- mountFabHitch(v,previous,['oldPlow','oldSeed']);return true;
+ // O arado, a plantadora e a colheitadeira velhos ficam estacionados perto do trator.
+ mountFabHitch(v,previous,['oldPlow','oldSeed','oldHarvest']);return true;
 }
 function parkWideTractor(id,anchor,previous){
  if(!fabTractor(id)&&id!=='tracked')return false;
@@ -2261,6 +2261,16 @@ async function startAux(id){
      return;
     }
     const offset=v.fab?.cut.offset??-1.26*v.spec.scale,span=v.fab?.cut.halfWidth??v.spec.width;
+    if(v.fab?.work==='harvest'){
+     // Colheitadeira velha: só trigo e canola, e o grão vai direto para os sacos.
+     const field=isCampaign?farm.get(starterId):farm.at(Math.round(p.x+dx*offset),Math.round(p.z+dz*offset));
+     if(!field)return;
+     if(field.crop==='corn'){vehicleQuickNotice('A colheitadeira velha não colhe milho.');return;}
+     const worked=farm.work(field.id,'harvest',p.x,p.z,dx,dz,{offset,halfWidth:span,bag:true});
+     compactDirty||=!!worked.changed;
+     if(worked.changed)v.fab.fill(worked.changed);
+     return;
+    }
     if(isCampaign){
      const worked=farm.work(starterId,v.fab?.work??v.tool,p.x,p.z,dx,dz,{offset,halfWidth:span});
      compactDirty||=!!worked.changed;
@@ -6546,7 +6556,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.170 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.171 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6577,7 +6587,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.170 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.170 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.171 · '+(q4Visit?'TESTE Q4':cornVisit?'TESTE M8':'SANDBOX'):'LAB 0.1.171 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

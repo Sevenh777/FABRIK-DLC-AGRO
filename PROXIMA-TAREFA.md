@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.171** — [Colheitadeira velha](COLHEITADEIRA-VELHA-0.1.171.md) do trator velho. Falta testar no celular.
 - **LAB 0.1.170** — [Ampliar campo adjacente](AMPLIAR-CAMPO-0.1.170.md). Conferir no celular a prévia de uma extensão em L e a retomada da safra.
 - **LAB 0.1.169** — [Início na Carreira em paisagem](INICIO-0.1.169.md). Verificar em celular na aba e pelo ícone instalado.
 - **LAB 0.1.168** — [Fazendeiro na moto e na abertura](FAZENDEIRO-MOTO-0.1.168.md). [Testar as câmeras da moto](./index.html?visita=moto) e [rever a chegada](./index.html?modo=carreira&visita=chegada).
@@ -43,10 +44,10 @@ Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular h
 - **Ordem de trabalho definida pelo proprietário:** primeiro completar o jogo com as mecânicas básicas; balanceamento e bugs pequenos ficam para depois. Corrigir na hora só o que impede o desenvolvimento.
 
 ## Próxima tarefa
-Aguardar o teste da plantadora velha no celular. Depois, conforme pedido: a colheita velha e o lugar do trator velho no tutorial.
+Aguardar o teste da plantadora e da colheitadeira velhas no celular. Depois, conforme pedido: o lugar do trator velho no tutorial.
 
 ## Trator velho — decisões do proprietário
-- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153 e plantadora velha na 0.1.159; a colheita depende de pedido.
+- Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153 e plantadora velha na 0.1.159; colheitadeira velha na 0.1.171.
 - No tutorial vem depois do trabalho manual: o jogador planta e colhe à mão e depois desbloqueia o trator.
 - Ideia a desenvolver: o trator fica numa garagem arruinada pelo tempo, como a cabana; uma cena mostra alguém que consegue consertá-lo. Exige um sistema de cenas. Não implementar sem pedido.
 - O trator pequeno da loja continua à venda pelo mesmo preço, como evolução do trator velho.
