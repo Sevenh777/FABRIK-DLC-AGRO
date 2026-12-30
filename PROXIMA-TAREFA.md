@@ -3,6 +3,7 @@
 Atualizado em 30/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.173** — [Estradas de chão](ESTRADAS-0.1.173.md). [Abrir a curva](./index.html?visita=estrada) e conferir a fluidez no celular ao caminhar e dirigir. Asfalto e desgaste ficam para outra etapa.
 - **LAB 0.1.172** — [Concessionária Verts](VERTS-0.1.172.md). [Abrir o pátio](./index.html?visita=verts) e verificar a fluidez no celular. Conferir caminhada, compra e retirada na Carreira.
 - **LAB 0.1.171** — [Colheitadeira velha](COLHEITADEIRA-VELHA-0.1.171.md) do trator velho. Falta testar no celular.
 - **LAB 0.1.170** — [Ampliar campo adjacente](AMPLIAR-CAMPO-0.1.170.md). Conferir no celular a prévia de uma extensão em L e a retomada da safra.

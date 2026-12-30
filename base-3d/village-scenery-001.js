@@ -5,13 +5,17 @@ import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
 const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
-import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
+import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=003';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
- const grain=new T.DataTexture(roadGrain(),64,64,T.RGBAFormat);
- grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;
- grain.generateMipmaps=true;grain.needsUpdate=true;
- const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
+ const {data,width,height}=roadGrain();
+ const grain=new T.DataTexture(data,width,height,T.RGBAFormat);
+ grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;
+ grain.colorSpace=T.SRGBColorSpace;grain.generateMipmaps=true;grain.anisotropy=4;grain.needsUpdate=true;
+ const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,alphaTest:.42,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
+ const verge=new T.MeshBasicMaterial({vertexColors:true,transparent:true,alphaTest:.018,side:T.DoubleSide});
+ verge.forceSinglePass=true;
+ let coverage=null,surfaces=null,roadMask=null;
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
  let current=null,ferrum=null,activeFit=null,timber=null;
  function syncFerrum(core){
@@ -34,18 +38,64 @@ export function createVillageScenery(scene){
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
   const m=new T.SpriteMaterial({map:tex,depthWrite:false}),label=new T.Sprite(m);label.scale.set(4.4,.96,1);return label;
  }
- function rebuildRoads(core){
+ // UV1 indexes the editable cells independently of the repeating tire marks.
+ function refreshMask(){
+  if(!coverage)return;
+  const bytes=coverage.image.data;
+  for(let i=0;i<roadMask.length;i++)bytes[i*2+1]=roadMask[i]?255:0;
+  // The late driveway can cover cells already cleared in an older game.
+  if(surfaces)for(const i of surfaces.snapshot())bytes[i*2+1]=0;
+  coverage.needsUpdate=true;
+ }
+ function fitTerrain(plot,height){
+  if(!height)return;
+  for(const m of root.children){
+   const {rest}=m.userData;if(!rest)continue;
+   const g=m.geometry,{center,radius}=g.boundingSphere;
+   if(plot&&(center.x+radius<plot.x-2||center.z+radius<plot.z-2||
+     center.x-radius>plot.x+plot.width+2||center.z-radius>plot.z+plot.depth+2))continue;
+   const pos=g.attributes.position,uv=m.material===verge?g.attributes.uv1:null;
+   let lastX,lastZ,dy,changed=false;
+   for(let k=0;k<pos.count;k++){
+    // Move each whole plant with its root. A cut next to it must not stretch its leaves.
+    const x=uv?uv.getX(k)*coverage.image.width-.5:pos.getX(k);
+    const z=uv?uv.getY(k)*coverage.image.height-.5:pos.getZ(k);
+    if(plot&&(x<plot.x-2||x>plot.x+plot.width+2||z<plot.z-2||z>plot.z+plot.depth+2))continue;
+    if(x!==lastX||z!==lastZ){dy=height(x,z);lastX=x;lastZ=z;}
+    const y=Math.fround(rest[k]+dy);
+    if(pos.getY(k)!==y){pos.setY(k,y);changed=true;}
+   }
+   if(!changed)continue;
+   pos.needsUpdate=true;
+   if(m.material===ground)g.computeVertexNormals();
+   g.computeBoundingSphere();
+  }
+ }
+ function rebuildRoads(core,apron,gate,edits,height){
   for(const m of [...root.children])if(m.userData.terrain){
    root.remove(m);m.geometry.dispose();
   }
-  for(const c of buildRoadSurface(core)){
+  coverage?.dispose();surfaces=edits;roadMask=core.publicRoads.mask;
+  coverage=new T.DataTexture(new Uint8Array(core.W*core.H*2),core.W,core.H,T.RGFormat);
+  coverage.channel=1;refreshMask();
+  for(const mat of [ground,verge]){mat.alphaMap=coverage;mat.needsUpdate=true;}
+  for(const c of buildRoadSurface(core,apron,gate)){
    const g=new T.BufferGeometry();
    g.setAttribute('position',new T.Float32BufferAttribute(c.points,3));
-   g.setAttribute('color',new T.Float32BufferAttribute(c.colors.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),3));
-   g.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));
-   g.setIndex(c.tri);g.computeVertexNormals();g.computeBoundingSphere();
-   const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
+   if(c.detail)g.setAttribute('color',new T.BufferAttribute(Uint8Array.from(c.colors,v=>Math.round(v*255)),4,true));
+   else g.setAttribute('color',new T.Float32BufferAttribute(c.colors,3));
+   if(!c.detail)g.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));
+   for(let j=0;j<c.cells.length;j+=2){
+    c.cells[j]=(c.cells[j]+.5)/core.W;c.cells[j+1]=(c.cells[j+1]+.5)/core.H;
+   }
+   g.setAttribute('uv1',new T.Float32BufferAttribute(c.cells,2));
+   g.setIndex(c.tri);if(!c.detail)g.computeVertexNormals();g.computeBoundingSphere();
+   const m=new T.Mesh(g,c.detail?verge:ground);m.userData.terrain=true;m.receiveShadow=!c.detail;
+   m.name=c.detail?'Margem da estrada':'Estrada de chão';
+   if(height)m.userData.rest=Float32Array.from({length:c.points.length/3},(_,k)=>c.points[k*3+1]);
+   root.add(m);
   }
+  fitTerrain(null,height);
  }
  function sync(core){
   syncFerrum(core);
@@ -57,7 +107,6 @@ export function createVillageScenery(scene){
   root.clear();
   const plan=core.publicRoads;if(!plan)return;
   const color=new T.Color(),pose=new T.Object3D();
-  rebuildRoads(core);
   for(const p of plan.sites){
    if(p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
@@ -97,7 +146,10 @@ export function createVillageScenery(scene){
    if(label){label.position.set(x,p.build?3.22:2.35,z+(p.build?2:-1.8));root.add(label);}
   }
  }
- return {sync,rebuildRoads,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
+ return {sync,rebuildRoads,refreshMask,fitTerrain,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
   blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||false,
-  update:(camera,frustum,frame)=>{if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
+  update:(camera,frustum,frame)=>{
+   if(camera)for(const m of root.children)if(m.material===verge)
+    m.visible=m.geometry.boundingSphere.distanceToPoint(camera.position)<29;
+   if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
 }
