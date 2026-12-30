@@ -55,6 +55,6 @@ test('Q4: luzes de serviço, faróis, alerta, ré e freio',()=>{
 });
 test('Q4: topo de preço da frota e adubo habilitado sem outro veículo aplicador',()=>{
  for(const [id,v] of Object.entries(CAMP_FLEET))if(id!=='q4')assert(CAMP_FLEET.q4.price>v.price);
- const c=createCampaign({tractor:true,cash:6200});assert(!c.spreads());
+ const c=createCampaign({tractor:true,cash:CAMP_FLEET.q4.price});assert(!c.spreads());
  assert(c.buyVehicle('q4',()=>true));assert.equal(c.state().cash,0);assert(createCampaign(c.state()).spreads());
 });

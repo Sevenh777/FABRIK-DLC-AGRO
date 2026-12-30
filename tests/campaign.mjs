@@ -20,12 +20,14 @@ test('manual harvest puts wheat in bags, never the combine tank; flour and money
   assert.equal(game.grind(f),0);assert.equal(game.sell(),192);assert.equal(game.sell(),0);
  }
  assert.equal(game.state().cash,384);
- assert.equal(game.buy(()=>false),false);
- assert.equal(game.state().cash,384);
- assert.equal(game.buy(()=>true),true);
- assert.equal(game.buy(()=>true),false);
- assert.equal(game.state().cash,384-FIRST_TRACTOR_PRICE);
- assert.deepEqual(createCampaign(game.state()).state(),game.state());
+ assert.equal(game.buy(()=>true),false,'duas safras não compram o trator');
+ const rich=createCampaign({...game.state(),cash:FIRST_TRACTOR_PRICE+10});
+ assert.equal(rich.buy(()=>false),false);
+ assert.equal(rich.state().cash,FIRST_TRACTOR_PRICE+10);
+ assert.equal(rich.buy(()=>true),true);
+ assert.equal(rich.buy(()=>true),false);
+ assert.equal(rich.state().cash,10);
+ assert.deepEqual(createCampaign(rich.state()).state(),rich.state());
 });
 test('campaign counters choose reachable spots off the field',()=>{
  const p={x:10,z:6,width:4,depth:6};
@@ -46,7 +48,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
  assert.equal(reload.deliverOrder(),144);
  assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0},seeds:{wheat:0,corn:0,canola:0},fleet:{}});
  assert.equal(createCampaign(reload.state()).deliverOrder(),0);
- assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
+ assert.equal(reload.sell(),16);assert(!reload.buy(()=>true));assert(createCampaign({...reload.state(),cash:FIRST_TRACTOR_PRICE}).buy(()=>true));
  assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
 });
 test('guide advances from actual field work, flour and sale rather than UI clicks',()=>{
@@ -114,11 +116,11 @@ test('mill and press preserve inputs, sell individually and keep wheat contracts
 });
 
 test('vehicle catalogue charges once only after first tractor and successful delivery',()=>{
- const result=createCampaign({cash:20000,tractor:true});
- const old=createCampaign({cash:20000});
+ const result=createCampaign({cash:200000,tractor:true});
+ const old=createCampaign({cash:200000});
  assert(!old.buyVehicle('raptor',()=>true));
  assert(CAMP_FLEET.raptor.price>3*CAMP_FLEET.plane.price);
- let cash=20000;
+ let cash=200000;
  for(const [id,spec] of Object.entries(CAMP_FLEET)){
   assert(!result.buyVehicle(id,()=>false));assert.equal(result.state().cash,cash);
   assert(result.buyVehicle(id,()=>true));cash-=spec.price;

@@ -1,17 +1,17 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
-export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
+export const FIRST_TRACTOR_PRICE=1500, FIRST_COMBINE_PRICE=2500, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
- utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
- bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
- medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
- truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha, fubá ou óleo da moenda ou do depósito ao mercado.'},
- tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
- tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
- plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
- raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
- q4:{name:'Trator SET7 MTZ Q4',price:6200,help:'Quatro esteiras de alta tração. Levante o engate e dê ré para acoplar o arado, a semeadeira ou a adubadora líquida.',width:1.15,power:5.2,scale:1.03,paint:0xcc2829},
+ utv:{name:SET7_NAMES.utv,price:14000,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
+ bike:{name:SET7_NAMES.bike,price:900,help:'Leve e ágil para andar pela fazenda e trilhas.'},
+ medium:{name:SET7_NAMES.medium,price:3500,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
+ truck:{name:SET7_NAMES.truck,price:4500,help:'Leva até 32 unidades de farinha, fubá ou óleo da moenda ou do depósito ao mercado.'},
+ tractor:{name:SET7_NAMES.tractor,price:6000,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
+ tracked:{name:SET7_NAMES.tracked,price:8500,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
+ plane:{name:SET7_NAMES.plane,price:9000,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
+ raptor:{name:SET7_NAMES.raptor,price:28000,help:'Picape premium com tração 4×4, suspensão e faróis.'},
+ q4:{name:'Trator SET7 MTZ Q4',price:36000,help:'Quatro esteiras de alta tração. Levante o engate e dê ré para acoplar o arado, a semeadeira ou a adubadora líquida.',width:1.15,power:5.2,scale:1.03,paint:0xcc2829},
 });
 export const CAMP_CHAINS=Object.freeze({
  wheat:{crop:'Trigo',item:'flour',name:'Farinha de trigo',price:FLOUR_UNIT_PRICE,seconds:1.05},

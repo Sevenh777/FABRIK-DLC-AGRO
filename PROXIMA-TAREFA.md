@@ -3,6 +3,7 @@
 Atualizado em 28/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.172** — [Preços dos veículos](PRECOS-VEICULOS-0.1.172.md). Jogar no celular e ajustar se ficar lento demais.
 - **LAB 0.1.171** — [Colheitadeira velha](COLHEITADEIRA-VELHA-0.1.171.md) do trator velho. Falta testar no celular.
 - **LAB 0.1.170** — [Ampliar campo adjacente](AMPLIAR-CAMPO-0.1.170.md). Conferir no celular a prévia de uma extensão em L e a retomada da safra.
 - **LAB 0.1.169** — [Início na Carreira em paisagem](INICIO-0.1.169.md). Verificar em celular na aba e pelo ícone instalado.

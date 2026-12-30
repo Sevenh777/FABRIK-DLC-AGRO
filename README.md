@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.171
+# FABRIK Agro · LAB 0.1.172
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.172 — Preços dos veículos
+
+Veículos mais caros, para o jogador aproveitar o trator velho antes de trocar. [Tabela](PRECOS-VEICULOS-0.1.172.md).
 
 ## LAB 0.1.171 — Colheitadeira velha
 

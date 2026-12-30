@@ -28,6 +28,6 @@ test('compra exige máquina que aduba e dinheiro; o estoque volta no save',()=>{
 });
 test('save antigo com máquina recebe a cota uma vez; máquina nova começa vazia',()=>{
  assert.equal(createCampaign(old).fertilizerStock(),STARTER_FERTILIZER);
- const g=createCampaign({cash:2000,tractor:true});assert(!('fertilizer' in g.state()));
+ const g=createCampaign({cash:10000,tractor:true});assert(!('fertilizer' in g.state()));
  assert(g.buyVehicle('medium',()=>true));assert.equal(g.state().fertilizer,0);
 });

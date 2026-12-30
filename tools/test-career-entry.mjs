@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.171 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.172 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -122,7 +122,7 @@ try {
   if(!n)assert.match(els.get('panelBody').children.map(c=>c.textContent).join(' '),/Tutorial completo/);
   els.get('panel').close();
   if(!n){assert.equal(g.campaign.state().order,'available');move({x:p.x-1,z:p.z});g.campaignWalkStatus();g.frames(4);
-   assert.match(els.get('operationTitle').textContent,/^Prepare a terra/);assert.equal(els.get('careerLabel').textContent,'RUMO AO TRATOR · R$ 192 DE R$ 320');}
+   assert.match(els.get('operationTitle').textContent,/^Prepare a terra/);assert.equal(els.get('careerLabel').textContent,'RUMO AO TRATOR · R$ 192 DE R$ 1.500');}
   move(g.campSites.market);
  }
  assert.equal(g.campaign.state().cash,384);
@@ -132,7 +132,7 @@ try {
  g.campaignMarket();click(/^Comprar sementes$/);assert.equal(els.get('panelTitle').textContent,'Comprar sementes');
  click(/^1 saco de trigo · R\$ 12$/);assert.equal(g.campaign.state().cash,372);assert.equal(g.campaign.seedStock('wheat'),24);
  assert.equal(JSON.parse(storage.get(entry.careerKey??[...storage.keys()].find(k=>/career$/.test(k)))).campaign.seeds.wheat,24);
- g.campaign.receiveBonus(12);
+ g.campaign.receiveBonus(12+1180);
  move(g.campSites.shop);g.campaignShop();click(/Comprar trator/);assert(g.campaign.state().tractor);
  // Povoado antigo: leitura de perto, sem aviso, e parede sólida a pé e de trator.
  els.get('panel').close();
@@ -456,7 +456,7 @@ try {
   each('plow');title();t.save();assert.equal(JSON.parse(storage.get(key)).tractorTaught,true,'campo arado à mão encerra a aula');
   each('seed');for(let i=0;i<1500;i++)t.world.advance();each('harvest');for(const crop of Object.keys(t.farm.baggedCrops()))t.farm.takeBags(crop,t.farm.baggedCrops()[crop]);
   assert.match(title(),/^Prepare a terra/,'a aula não recomeça na safra seguinte');
-  t.campaign.receiveBonus(540);Object.assign(t.walk,{x:t.campSites.shop.x+1,z:t.campSites.shop.z});t.campaignShop();click(/^Comprar colheitadeira/);
+  t.campaign.receiveBonus(2500);Object.assign(t.walk,{x:t.campSites.shop.x+1,z:t.campSites.shop.z});t.campaignShop();click(/^Comprar colheitadeira/);
   assert(t.campaign.state().combine);assert.match(els.get('panelBody').children.map(c=>c.textContent).join(' '),/Guia concluído/);els.get('close').onclick();
   assert.equal(JSON.parse(storage.get(key)).guide.done,true);Object.assign(t.walk,{x:t.campSites.shop.x+3.5,z:t.campSites.shop.z+3.5});
   assert.equal(title(),'A pé na fazenda');assert(els.get('careerGuide').hidden,'sem cartão de objetivo depois do fim');
@@ -559,7 +559,7 @@ try {
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');
  {
   const key=g.AGRO_SAVE_KEY,data=JSON.parse(storage.get(key));
-  data.campaign={...data.campaign,cash:6300,tractor:true,fleet:{medium:true}};
+  data.campaign={...data.campaign,cash:36100,tractor:true,fleet:{medium:true}};
   storage.set(key,JSON.stringify(data));
   const shop=await import(entry.href+'?loja-q4');
   if(!shop.walk)shop.startWalk();

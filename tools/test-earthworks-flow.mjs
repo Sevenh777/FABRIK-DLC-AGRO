@@ -429,7 +429,7 @@ try{
   if(harvest===1){
    together('Vender farinha · R$ 192').onclick();
    assert.equal(camp.campaign.state().cash,192);
-   visit(shop);assert(together('Faltam R$ 128').disabled);visit(market);
+   visit(shop);assert(together('Faltam R$ 1.308').disabled);visit(market);
    together('Aceitar encomenda').onclick();
    const locked=together('Encomenda · 0/12 farinhas');
    assert(locked.disabled);locked.onclick();assert.equal(camp.campaign.state().cash,192);
@@ -440,10 +440,11 @@ try{
    assert.equal(JSON.parse(storage.get(campaignStorage)).campaign.order,'active');
    deliver.onclick();deliver.onclick();
    assert.equal(camp.campaign.state().cash,336);assert.equal(camp.campaign.state().order,'complete');
+   camp.campaign.receiveBonus(1500-320); // completa o preço do trator
    visit(shop);
   }
  }
- together('Comprar trator · R$ 320').onclick();
+ together('Comprar trator · R$ 1.500').onclick();
  assert.equal(camp.campaign.state().cash,16);
  assert(camp.campaign.state().tractor&&camp.compactHaul.pose);
  const tractorAt=camp.compactHaul.pose;
@@ -464,10 +465,10 @@ try{
  assert.equal(resume.campaign.state().cash,16);assert(resume.campaign.state().tractor&&resume.compactHaul.pose);
  // Synthetic funds in a disposable save; buy through the real shop, then harvest and unload.
  const purchase=JSON.parse(storage.get(campaignStorage));
- purchase.campaign.cash=556;
+ purchase.campaign.cash=2516;
  storage.set(campaignStorage,JSON.stringify(purchase));const c=await import(options.href+'?campaign-combine-buy');
  els.get('walk').onclick();c.locateWalker(c.campSites.shop.x+1,c.campSites.shop.z);els.get('inspectWalk').onclick();
- const buyCombine=together('Comprar colheitadeira SET7 · R$ 540');
+ const buyCombine=together('Comprar colheitadeira SET7 · R$ 2.500');
  assert(buyCombine&&!buyCombine.disabled);buyCombine.onclick();buyCombine.onclick();
  assert(c.campaign.state().combine);assert.equal(c.campaign.state().cash,16);assert(c.parkedManual);
  els.get('close').onclick();
@@ -582,14 +583,14 @@ try{
  assert.equal(storage.get(active),labState);
  console.log('Campanha: milho → fubá e canola → óleo testados do plantio até a venda.');
  // Store purchases use temporary money in a throwaway fixture; all six models must appear and be mountable.
- const cashSave=JSON.parse(storage.get(campaignStorage));cashSave.campaign.cash=12000;cashSave.campaign.flour=7;
+ const cashSave=JSON.parse(storage.get(campaignStorage));cashSave.campaign.cash=61650;cashSave.campaign.flour=7;
  storage.set(campaignStorage,JSON.stringify(cashSave));location.search='?modo=campanha&fisica=classica';
  const fleet=await import(options.href+'?campaign-fleet');
  els.get('walk').onclick();
  const catalogShop=fleet.campSites.shop;
  fleet.locateWalker(catalogShop.x+1,catalogShop.z);els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
  const card=(label)=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
- for(const [id,label] of [['medium','Trator médio FABSE7 · R$ 620'],['truck','Caminhão SET7 · R$ 780'],['tractor','Trator grande SET7 · R$ 900'],['tracked','Trator de esteiras SET7 · R$ 1.250'],['plane','Avião agrícola SET7 · R$ 1.500'],['raptor','SET7 Raptor · R$ 4.800']]){
+ for(const [id,label] of [['medium','Trator médio FABSE7 · R$ 3.500'],['truck','Caminhão SET7 · R$ 4.500'],['tractor','Trator grande SET7 · R$ 6.000'],['tracked','Trator de esteiras SET7 · R$ 8.500'],['plane','Avião agrícola SET7 · R$ 9.000'],['raptor','SET7 Raptor · R$ 28.000']]){
   const b=card(label);assert(b&&!b.disabled,label);
   b.onclick();assert(fleet.campaign.owns(id),label+': '+els.get('panelBody').children[0]?.textContent);
   assert(fleet.campVehiclePose(id));
@@ -652,14 +653,14 @@ try{
  assert(!again.campaign.owns('bike')&&!again.campVehiclePose('bike'));
  els.get('walk').onclick();again.locateWalker(again.campSites.shop.x+1,again.campSites.shop.z);
  els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
- const offer=card('Moto de trilha SET7 Serra 250 · R$ 420');
+ const offer=card('Moto de trilha SET7 Serra 250 · R$ 900');
  assert(offer&&!offer.disabled);offer.onclick();assert(again.campaign.owns('bike'));
- assert.equal(again.campaign.state().cash,1786);
+ assert.equal(again.campaign.state().cash,1306);
  els.get('close').onclick();parkBeside(again,'bike');await again.campStart('bike');assert.equal(again.mode,'bike');assert(again.campAux.bike.pose.bikePhysics);
  els.get('exit').onclick();assert.equal(again.mode,'walk');
  const bikeResume=await import(options.href+'?campaign-bike-reopen');
  assert(bikeResume.campaign.owns('bike')&&bikeResume.campVehiclePose('bike'));
- assert.equal(bikeResume.campaign.state().cash,1786);
+ assert.equal(bikeResume.campaign.state().cash,1306);
  // Independent seed fixture. Resume a mounted machine and exhaust a partial row.
  {
   const old=storage.get(campaignStorage),data=JSON.parse(old);
@@ -683,12 +684,12 @@ try{
  // Separate disposable campaign fixture with sufficient funds for the new UTV.
  {
   const key='fabrik.agro.lab.save.v1.career',old=storage.get(key),data=JSON.parse(old);
-  data.campaign.cash=3000;storage.set(key,JSON.stringify(data));
+  data.campaign.cash=14600;storage.set(key,JSON.stringify(data));
   const u=await import(options.href+'?campaign-utv-buy');
   assert(!u.campaign.owns('utv')&&!u.campAux.utv);
   els.get('walk').onclick();u.locateWalker(u.campSites.shop.x+1,u.campSites.shop.z);
   els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
-  const buy=card('UTV SET7 Trail 4×4 · R$ 2.400');assert(buy&&!buy.disabled);buy.onclick();
+  const buy=card('UTV SET7 Trail 4×4 · R$ 14.000');assert(buy&&!buy.disabled);buy.onclick();
   assert(u.campaign.owns('utv')&&u.campAux.utv);assert.equal(u.campaign.state().cash,600);
   els.get('close').onclick();parkBeside(u,'utv');await u.campStart('utv');assert.equal(u.mode,'utv');
   els.get('exit').onclick();assert.equal(u.mode,'walk');u.saveForTest();
