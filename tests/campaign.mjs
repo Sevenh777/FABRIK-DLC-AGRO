@@ -114,11 +114,11 @@ test('mill and press preserve inputs, sell individually and keep wheat contracts
 });
 
 test('vehicle catalogue charges once only after first tractor and successful delivery',()=>{
- const result=createCampaign({cash:20000,tractor:true});
- const old=createCampaign({cash:20000});
+ const result=createCampaign({cash:40000,tractor:true});
+ const old=createCampaign({cash:40000});
  assert(!old.buyVehicle('raptor',()=>true));
  assert(CAMP_FLEET.raptor.price>3*CAMP_FLEET.plane.price);
- let cash=20000;
+ let cash=40000;
  for(const [id,spec] of Object.entries(CAMP_FLEET)){
   assert(!result.buyVehicle(id,()=>false));assert.equal(result.state().cash,cash);
   assert(result.buyVehicle(id,()=>true));cash-=spec.price;

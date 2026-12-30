@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {exhibits,vertsLayout} from './verts-site.js?v=001';
-import {showroomModel} from './verts-stock.js?v=002';
+import {exhibits,vertsLayout} from './verts-site.js?v=002';
+import {showroomModel} from './verts-stock.js?v=003';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();
@@ -58,9 +58,12 @@ export function buildVerts(scene,site){
  box(cream,6.25,.064,20.95,.08,.012,4.04);
  for(const x of [-4.3,-3.43,-2.56,-1.69])for(let j=0;j<5;j++)box(0xc8bba4,x,.069,7.86+.79*j,.851,.05,.77);
  for(const x of [-8.03,-7.74,-5.15,-1,.9,1.3,-9.55,-9.06,12.75,13.3,-13.6,-12.9]){
-  const z=x>11?20:x<-12?21.8:x<-8.1?6.35:8.08;
+  const z=x>11?15:x<-12?21.8:x<-8.1?6.35:8.08;
   part(bush,x<0?0x597039:0x68824a,x,.32,z,.86,.72,.83,.12,x);
  }
+ // Dark plinth with a red light line for the flagship, on the road corner.
+ box(black,12.15,.055,18.6,2.5,.09,4.4);box(iron,12.15,.102,18.6,2.3,.012,4.2);
+ for(const e of [-1,1]){box(0xff2010,12.15+e*1.19,.106,18.6,.05,.02,4.28,0,0,lit);box(0xff2010,12.15,.106,18.6+e*2.12,2.42,.02,.05,0,0,lit);}
  // Rails stop at the driveway. The two end posts carry amber reflectors.
  function fence(x,z,n,dx,dz){
   for(let i=0;i<=n;i++){
@@ -226,7 +229,7 @@ export function buildVerts(scene,site){
   part(tire,black,x,.206+j*.203,2.39,.76,.76,.8,0,0,matte,Math.PI/2);
  layer=root;
  for(const [id,x,z,yaw,w,d] of exhibits){
-  const y=z===15.8||id==='compact'||id==='trailer'?.116:.066;
+  const y=z===15.8||id==='compact'||id==='trailer'||id==='brasa'?.116:.066;
   cyl(0x322a1f,x+.1,y,z+.09,w*1.17,.004,d*1.05,0,0,shade);
   cyl(0x211e18,x,y+.004,z,w,.004,d*.92,0,0,shade);
  }
@@ -242,7 +245,7 @@ export function buildVerts(scene,site){
   inside.visible=dist<44;stock.visible=dist<52;
   if(!stock.visible||next===exhibits.length)return;
   const [id,x,z,yaw]=exhibits[next++],model=showroomModel(id);
-  model.position.set(x,z===15.8||id==='compact'||id==='trailer'?.115:.064,z);model.rotation.y=yaw;
+  model.position.set(x,z===15.8||id==='compact'||id==='trailer'||id==='brasa'?.115:.064,z);model.rotation.y=yaw;
   stock.add(model);
  }
  return {...layout,root,stock,update};

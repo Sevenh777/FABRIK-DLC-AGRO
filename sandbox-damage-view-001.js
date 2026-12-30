@@ -97,13 +97,13 @@ function makeShard(root,item,part,geo,scene,zone,ground,restored){
  for(const t of idx)for(let k=0;k<3;k++){
   const i=triVertex(geo,t*3+k);
   const p=vertex(geo,i,tmp).applyMatrix4(item.node.matrixWorld);positions.push(p.x,p.y,p.z);center.add(p);
-  if(at.color)colors.push(at.color.getX(i),at.color.getY(i),at.color.getZ(i));
+  if(at.color){colors.push(at.color.getX(i),at.color.getY(i),at.color.getZ(i));if(at.color.itemSize===4)colors.push(at.color.getW(i));}
   if(at.uv)uv.push(at.uv.getX(i),at.uv.getY(i));
  }
  center.multiplyScalar(1/(positions.length/3));
  for(let i=0;i<positions.length;i+=3){positions[i]-=center.x;positions[i+1]-=center.y;positions[i+2]-=center.z;}
  const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(positions,3));
- if(colors.length)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ if(colors.length)g.setAttribute('color',new T.Float32BufferAttribute(colors,at.color.itemSize));
  if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  g.computeVertexNormals();g.computeBoundingBox();
  const m=item.m.clone();m.side=T.DoubleSide;
