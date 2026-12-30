@@ -3,8 +3,8 @@
 [Abrir o campo de teste](./index.html?visita=fazendeiro) · continua a [Etapa 1 do fazendeiro novo](FAZENDEIRO-FERRAMENTAS-0.1.178.md). Pedido do proprietário depois de testar a 0.1.178.
 
 ## Testar no celular antes da `main`
-1. Abrir https://raw.githack.com/Sevenh777/FABRIK-DLC-AGRO/feat/fazendeiro-animado/index.html?visita=fazendeiro
-2. Tocar em **Open the page** e conferir se aparece **LAB 0.1.179**. Se aparecer 0.1.178, recarregar a página.
+1. Abrir https://raw.githack.com/Sevenh777/FABRIK-DLC-AGRO/f6f3a1f0a7183d6cf63ae8a91e14ea23944b32c7/index.html?visita=fazendeiro
+2. Tocar em **Open the page**. No alto deve aparecer **LAB 0.1.179**. Este link é fixo neste envio, porque o link da branch ainda entregava a 0.1.178 guardada pelo site. Foi aberto em Chromium e carregou a versão nova.
 3. **Menu → Usar foice**: parado na grama, ele só segura a foice. Ao entrar no trigo, para e corta uma célula por vez.
 
 ## O que mudou
