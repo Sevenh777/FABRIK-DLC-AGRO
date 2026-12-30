@@ -15,7 +15,8 @@ try{
  assert(warned.every(m=>/fazendeiro animado indisponível/i.test(m)));
  assert.equal(old.mode,'walk');assert.equal(old.farmer.root.name,'Fazendeiro');assert(!old.farmerModel);
  old.frames(3);assert(old.farmer.root.visible);
- click('handTool');old.frames(3);assert(old.handActive&&!old.farmer.root.visible);
+ Object.assign(old.walk,{x:61,z:115});click('handTool');old.frames(3);assert(old.handActive&&old.handSwing&&!old.farmer.root.visible);
+ old.frames(90);assert(old.farm.bagged()>0,'o modelo antigo segue o mesmo ritmo');
  click('handTool');old.frames(30);assert(old.farmer.root.visible);
  const before=asked;old.startWalk({x:61.5,z:119.6,yaw:0,pitch:-.2});assert(asked>before,'nova caminhada tenta carregar outra vez');
  await new Promise(r=>setTimeout(r,30));storage.delete('fabrik.agro.lab.save.v1.sandbox.fazendeiro');
@@ -31,10 +32,23 @@ try{
 
  // 3. Colher em terceira pessoa; trocar de câmera com a ferramenta ativa; guardar.
  const held=n=>g.farmer.root.getObjectByName(n).visible,hand=()=>g.camera.children.some(c=>c.visible&&c.children.length>=4);
- click('handTool');Object.assign(g.walk,{x:61,z:115});
- g.moveWalk(1/60,new Set(['up']));g.moveWalk(1/60,new Set(['up']));
+ const go=(n,...keys)=>{for(let i=0;i<n;i++)g.moveWalk(1/60,new Set(keys));};
+ // Parado fora do campo, com a foice ligada: carrega e não golpeia.
+ Object.assign(g.walk,{x:61.5,z:121.4});click('handTool');go(120);assert(g.handActive&&held('foice')&&!g.handSwing&&!g.farmer.state().working);
+ click('handTool');Object.assign(g.walk,{x:61,z:116.4});click('handTool');go(1,'up');
+ assert(g.handSwing&&!g.farm.bagged(),'o golpe começa antes do corte');
+ // Preso no lugar até o fim do ciclo, sem pular; o corte acontece no meio dele.
+ const from={...g.walk};let frames=0,cut=0;g.jumpWalk();
+ while(g.handSwing&&frames<400){go(1,'up');frames++;if(!cut&&g.farm.bagged())cut=frames;if(g.handSwing)assert(g.walk.x===from.x&&g.walk.z===from.z&&!g.jumpHeight);}
+ assert(Math.abs(frames/60-2.4)<.06&&Math.abs(cut/60-1.1)<.06,`ciclo ${frames} corte ${cut}`);
+ const bag=g.farm.bagged();go(4,'up');assert(g.walk.z<from.z-.15&&!g.handSwing,'segue andando na célula já colhida');
+ go(400);assert.equal(g.farm.bagged(),bag);assert(!g.farmer.state().working,'parado na célula colhida não repete');
+ // Guardar antes do golpe cancela; a célula fica como estava e o jogador anda na hora.
+ while(!g.handSwing)go(1,'up');go(20);click('handTool');const at=g.walk.z;go(3,'up');
+ assert(!g.handSwing&&g.farm.bagged()===bag&&g.walk.z<at);
+ click('handTool');Object.assign(g.walk,{x:60,z:115});go(2,'up');
  assert(g.handActive&&g.farmer.root.visible&&held('foice')&&held('feixe_trigo')&&!hand());
- assert(g.farm.bagged()>0,'corta ao pisar, como antes');
+ assert(g.farm.bagged()>0,'trigo no saco');
  assert(g.camera.position.distanceTo(g.farmer.root.position)>1.5);
  click('walkCamera');g.moveWalk(1/60,new Set(['up']));assert(!g.farmer.root.visible&&g.handActive&&hand(),'primeira pessoa mantém a ferramenta da câmera');
  click('walkCamera');g.moveWalk(1/60,new Set(['up']));assert(g.farmer.root.visible&&!hand());
@@ -42,7 +56,7 @@ try{
 
  // 4. Regador, que só existe nesta visita, molha a lavoura nova.
  click('handChoose');const list=els.get('panelBody').children.at(-1);list.children.find(b=>b.textContent==='Regador').onclick();
- click('handTool');Object.assign(g.walk,{x:67,z:115});g.frames(90);
+ click('handTool');Object.assign(g.walk,{x:67,z:115});g.frames(100);
  const p=g.farm.at(67,115);assert(held('regador')&&g.farm.waterLeft(p)<p.area&&g.farmer.water.visible);
 
  // 5. Entrar em um veículo com a ferramenta na mão e voltar a pé.

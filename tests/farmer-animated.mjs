@@ -13,6 +13,11 @@ const V=()=>new T.Vector3(),DT=1/60;
 function walk(f,speed,frames,each,{air=false}={}){
  for(let i=0;i<frames;i++){f.root.position.z+=speed*DT;f.update(DT,speed*DT,0,air,false);f.root.updateMatrixWorld(true);each?.(i);}
 }
+// Um golpe inteiro parado, com o tempo contado de fora, como faz o jogo.
+function swing(f,tool,each){
+ for(let t=0;t<TOOLS[tool].time;t+=DT){f.setTool(tool,t);f.update(DT,0,0,false,false);f.root.updateMatrixWorld(true);each?.(t);}
+ f.setTool(tool);
+}
 function lowest(o){
  let y=Infinity;const p=o.geometry.attributes.position,v=V();
  for(let i=0;i<p.count;i++)y=Math.min(y,v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).y);
@@ -46,37 +51,47 @@ test('o pé apoiado acompanha o chão ao andar, no meio-termo e correndo',async(
  }
 });
 
-test('trabalhar em movimento mantém as pernas da corrida e leva a ferramenta à altura certa',async()=>{
+test('andando só carrega a ferramenta: pernas da corrida e braços sem golpe',async()=>{
  const plain=await make(),busy=await make();
  walk(plain,3.1,60);busy.setTool('plow');walk(busy,3.1,60);
  for(const n of ['coxa_D','canela_D','pe_E'])assert(plain.root.getObjectByName(n).quaternion.angleTo(busy.root.getObjectByName(n).quaternion)<.02,n);
- assert(plain.root.getObjectByName('braco_D').quaternion.angleTo(busy.root.getObjectByName('braco_D').quaternion)>.2);
- for(const [tool,name,low,high] of [['plow','enxada',-.05,.05],['harvest','foice',.02,.24],['water','regador',.10,.30]]){
-  for(const speed of [0,.5,3.1]){
-   const f=await make();f.setTool(tool);walk(f,speed,90);
-   let y=Infinity;walk(f,speed,180,i=>{if(i%3===0)y=Math.min(y,lowest(f.root.getObjectByName(name)));});
-   assert(y>low&&y<high,`${name} a ${speed}: ponto mais baixo ${y.toFixed(3)}`);
-  }
+ for(const tool of Object.keys(TOOLS)){
+  const f=await make();f.setTool(tool);walk(f,0,60);
+  const arm=f.root.getObjectByName('braco_D'),was=arm.quaternion.clone();let far=0;
+  walk(f,0,200,()=>far=Math.max(far,arm.quaternion.angleTo(was)));assert(far<.10,tool+' parado não repete o golpe: '+far.toFixed(3));
+  assert.equal(f.water.count,0);assert(!f.state().working);
+  const up=V().set(0,1,0).applyQuaternion(f.root.getObjectByName('peito').getWorldQuaternion(new T.Quaternion())).y;assert(up>.7,tool+' carregado com o tronco em pé: '+up.toFixed(2));
  }
 });
 
-test('parado com a ferramenta usa o corpo inteiro; com sementes não marcha no lugar',async()=>{
- const f=await make();f.setTool('harvest');walk(f,0,90);
- assert(f.root.getObjectByName('quadril').position.y<.80,'colher abaixa o quadril');
- const g=await make();g.setTool('seed');walk(g,0,60);
- const foot=g.root.getObjectByName('ponta_pe_D'),a=foot.getWorldPosition(V());let far=0;
- walk(g,0,60,()=>far=Math.max(far,foot.getWorldPosition(V()).distanceTo(a)));assert(far<.02);
+test('o golpe dura um ciclo da animação e a lâmina chega ao chão no instante marcado',async()=>{
+ const g=await model('fazendeiro');
+ for(const t of Object.values(TOOLS)){
+  assert(Math.abs(g.animations.find(c=>c.name===t.clip).duration-t.time)<.002,t.clip);assert(t.hit>0&&t.hit<t.time);
+ }
+ for(const [tool,name,low,high] of [['plow','enxada',-.05,.05],['harvest','foice',.02,.24],['water','regador',.10,.30]]){
+  const f=await make();f.setTool(tool);walk(f,3.1,40);
+  let y=Infinity,at=Infinity;swing(f,tool,t=>{const h=lowest(f.root.getObjectByName(name));y=Math.min(y,h);if(Math.abs(t-TOOLS[tool].hit)<.12)at=Math.min(at,h);});
+  assert(y>low&&y<high,`${name}: ponto mais baixo ${y.toFixed(3)}`);assert(at-y<.05,`${name}: ${at.toFixed(3)} no instante do golpe`);
+ }
 });
 
-test('água só com o regador cheio, na hora de despejar, e cai perto do bico',async()=>{
- const f=await make();f.setTool('water',{water:false});let most=0;walk(f,0,200,()=>most=Math.max(most,f.water.count));
- assert.equal(most,0,'regador vazio não solta água');
- f.setTool('water',{water:true});walk(f,0,200,()=>most=Math.max(most,f.water.count));assert(most>8);
- f.setTool('water',{work:false,water:true});walk(f,0,60);assert.equal(f.water.count,0,'fora do campo só carrega');
- f.setTool('water',{water:true});walk(f,0,60);assert(f.water.count>0);
- f.setTool(null);walk(f,0,60);assert.equal(f.water.count,0);
- f.setTool('water',{water:true});let checked=0;
- walk(f,3.1,150,()=>{for(let i=0;i<f.water.count;i++){const m=new T.Matrix4();f.water.getMatrixAt(i,m);const z=m.elements[14]-f.root.position.z;assert(z>-.35&&z<.9,'gota a '+z.toFixed(2));checked++;}});assert(checked>50);
+test('colher usa o corpo inteiro; semear não marcha no lugar',async()=>{
+ const f=await make();f.setTool('harvest');walk(f,0,60);let y=Infinity;
+ swing(f,'harvest',()=>y=Math.min(y,f.root.getObjectByName('quadril').position.y));assert(y<.80,'colher abaixa o quadril');
+ const g=await make();g.setTool('seed');walk(g,0,60);
+ const foot=g.root.getObjectByName('ponta_pe_D'),a=foot.getWorldPosition(V());let far=0;
+ swing(g,'seed',()=>far=Math.max(far,foot.getWorldPosition(V()).distanceTo(a)));assert(far<.02);
+});
+
+test('água só durante o golpe do regador e perto do bico',async()=>{
+ const f=await make();let most=0,checked=0;f.setTool('water');walk(f,0,200,()=>most=Math.max(most,f.water.count));
+ assert.equal(most,0,'só carregando não solta água');
+ walk(f,3.1,30);
+ swing(f,'water',()=>{most=Math.max(most,f.water.count);for(let i=0;i<f.water.count;i++){const m=new T.Matrix4();f.water.getMatrixAt(i,m);const z=m.elements[14]-f.root.position.z;assert(z>-.35&&z<.9,'gota a '+z.toFixed(2));checked++;}});
+ assert(most>8&&checked>50);
+ walk(f,0,60);assert.equal(f.water.count,0);
+ f.setTool('water',1);walk(f,0,20);assert(f.water.count>0);f.setTool(null);walk(f,0,60);assert.equal(f.water.count,0);
 });
 
 test('pulo toca uma vez, segura no ar e volta a andar ao pousar',async()=>{

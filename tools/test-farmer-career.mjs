@@ -21,14 +21,14 @@ try{
  Object.assign(g.walk,out);g.frames(3);assert.deepEqual(shown(),['Fazendeiro animado']);
  // Fora do campo só carrega a enxada; dentro dele, trabalha.
  g.campaignWalkStatus();els.get('handTool').onclick();g.frames(2);assert(held('enxada')&&!g.farmer.state().working);
- Object.assign(g.walk,{x:p.x+1,z:p.z+1});g.frames(2);assert(g.farmer.state().working&&g.farm.get(p.id).cover.includes('1'));
- // Regador com três medidas: molha, acaba, some da mão no mesmo quadro e não solta mais água.
+ Object.assign(g.walk,{x:p.x+1,z:p.z+1});g.frames(2);assert(g.farmer.state().working&&!g.farm.get(p.id).cover.includes('1'));g.frames(110);assert(!g.farmer.state().working&&g.farm.get(p.id).cover.includes('1'));
+ // Regador com três medidas: molha, acaba, some da mão ao fim do gesto e não solta mais água.
  g.campaign.receiveSeeds(p.crop,200);
  for(const job of ['plow','seed'])for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++)g.farm.work(p.id,job,x,z,0,1,{hand:true});
  g.frames(1);assert(held('regador')&&!held('enxada'),'a ferramenta acompanha a fase do campo');
  const dry=g.farm.waterLeft(g.farm.get(p.id));assert(g.campSites.well);
  while(g.campaign.waterStock()>3)g.campaign.takeWater(1);
- Object.assign(g.walk,{x:p.x+2,z:p.z+4});g.frames(1);
+ Object.assign(g.walk,{x:p.x+2,z:p.z+4});g.frames(1);assert.equal(g.campaign.waterStock(),3);g.frames(80);assert(held('regador')&&!g.handActive,'termina o gesto antes de guardar');g.frames(100);
  assert.equal(g.campaign.waterStock(),0);assert(g.farm.waterLeft(g.farm.get(p.id))<dry&&!g.handActive&&!held('regador'));
  assert.match(els.get('vehicleQuickNotice').textContent,/Regador vazio/);
  g.frames(90);assert.equal(g.farmer.water.count,0);

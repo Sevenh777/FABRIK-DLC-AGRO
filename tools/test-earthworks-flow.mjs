@@ -41,7 +41,7 @@ const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {marketView,baseAgroBlock,verts,vehiclePose,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
  tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campMarker,campArrival,campHome,campKit,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
-export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
+export function walkFrames(n,dir){for(let i=0;i<n;i++){moveWalk(1/60,new Set([dir]));while(handSwing)moveWalk(1/60,new Set());}}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
 export function positionCombineForTest(p){
  drive.d.relocate(p);

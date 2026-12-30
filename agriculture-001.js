@@ -104,6 +104,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   plots.set(p.id,next);plan(next,now());return next;
  }
  const validAxis=axis=>axis==='x'||axis==='z';
+ // cut.dry só confere: responde quantas células mudariam, sem alterar o campo nem gastar sementes.
  function work(id,tool,x,z,dx,dz,cut=null){
   const p=plots.get(id);if(!p)return no('Terreno não encontrado');
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(Math.hypot(dx,dz)-1)>1e-7||
@@ -143,6 +144,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    done++;
   }
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&(full||capacity<=0)};
+  if(cut?.dry)return {ok:true,plot:p,changed:done};
   if(seedLeft<Infinity)seeds.use(p.crop,done);
   if(bag&&tool==='harvest'&&produced){bags=addCount(bags,p.crop,produced);bagged+=produced;}
 
@@ -167,6 +169,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    if(cells[i]){touched.add(cells[i]);continue;}
    const valid=check({...q,width:1,depth:1});
    if(!valid.ok){reason=valid.reason;continue;}
+   if(cut?.dry){changed++;continue;}
    // Extend a neighbouring free plot only before seeding starts; never
    // resize a live crop, consume stock or overwrite a legacy field.
    const neighbours=[];
@@ -198,7 +201,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    for(const [i,q] of samples)if(cells[i]===id){
     const current=plots.get(id),j=(q.z-current.z)*current.width+q.x-current.x;
     if(current.cover[j]!==({plow:'0',seed:'1',harvest:'2'}[tool]))continue;
-    const out=work(id,tool,q.x,q.z,dx,dz,{hand,single:true,offset:0});
+    const out=work(id,tool,q.x,q.z,dx,dz,{hand,single:true,offset:0,dry:cut?.dry});
     changed+=out.changed??0;if(!out.ok)reason=out.reason;
    }
   }
@@ -259,14 +262,15 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
   },
   // Quantas células em crescimento ainda não foram regadas nesta safra.
   waterLeft:p=>!watering||!p||p.plantedAt===null||wheatStage(p,now())==='ripe'?0:(p.seasonArea??p.area)-(p.watered?.replaceAll('0','').length??0),
-  // Cada célula precisa de água uma vez por safra. Devolve quantas foram regadas.
-  water(points,left=Infinity){
+  // Cada célula precisa de água uma vez por safra. Devolve quantas foram regadas; dry só conta, sem regar.
+  water(points,left=Infinity,dry=false){
    let changed=0;
    for(const {x,z} of points){
     if(changed>=left)break;
     const p=plots.get(cells[world.idx(x,z)]);if(!this.waterLeft(p))continue;
     const j=(z-p.z)*p.width+x-p.x,marks=p.watered??'0'.repeat(p.cover.length);
     if(p.cover[j]!=='2'||marks[j]==='1')continue;
+    if(dry){changed++;continue;}
     replace(p,{watered:marks.slice(0,j)+'1'+marks.slice(j+1)});changed++;
    }
    return changed;

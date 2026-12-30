@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.178
+# FABRIK Agro · LAB 0.1.179
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.179 — Um golpe por célula
+
+[Testar as quatro ferramentas](./index.html?visita=fazendeiro) · [Tempos, testes e limitações](FAZENDEIRO-GOLPES-0.1.179.md)
+
+No trabalho à mão, o fazendeiro para em cada célula, faz um ciclo inteiro da animação e só então segue. Fora do trabalho ele apenas carrega a ferramenta.
 
 ## LAB 0.1.178 — Fazendeiro novo e ferramentas em terceira pessoa
 

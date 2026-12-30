@@ -41,4 +41,4 @@ Nenhum campo novo. Câmera, animação e ferramenta na mão não são gravadas. 
 ## Limitações
 - Não testado em celular real: fluidez, aquecimento, toque e tempo de carga em rede móvel.
 - Com a câmera atrás, o corpo cobre boa parte da enxada e da foice quando ele corre para a frente. De lado aparecem bem.
-- Arar e colher a 3,1 por segundo é rápido para o golpe: a enxada bate uma vez a cada cinco células, embora cada célula pisada seja arada na hora, como antes. Depende da decisão do proprietário.
+- Arar e colher a 3,1 por segundo eram rápidos demais para o golpe. Resolvido na [0.1.179](FAZENDEIRO-GOLPES-0.1.179.md), com um golpe por célula.

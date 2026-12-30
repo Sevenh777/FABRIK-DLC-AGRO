@@ -3,7 +3,7 @@
 Atualizado em 30/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.178** — [Fazendeiro novo e ferramentas em terceira pessoa](FAZENDEIRO-FERRAMENTAS-0.1.178.md), Etapa 1, na branch `feat/fazendeiro-animado`, **sem mesclar**. [Testar as quatro ferramentas](./index.html?visita=fazendeiro) no celular. Falta o proprietário decidir a velocidade com a ferramenta na mão. A Etapa 2 (moto e abertura) só começa depois da aprovação.
+- **LAB 0.1.179** — [Um golpe por célula](FAZENDEIRO-GOLPES-0.1.179.md), sobre o [fazendeiro novo da 0.1.178](FAZENDEIRO-FERRAMENTAS-0.1.178.md) (Etapa 1), na branch `feat/fazendeiro-animado`, **sem mesclar**. [Testar as quatro ferramentas](./index.html?visita=fazendeiro) no celular e avaliar o tempo do trabalho à mão no começo da Carreira. A Etapa 2 (moto e abertura) só começa depois da aprovação.
 - **LAB 0.1.177** — [Arrastar o menu](MENU-ARRASTAR-0.1.177.md). No celular, em 1ª pessoa: abrir o Menu e rolar com o dedo sobre os botões.
 - **LAB 0.1.176** — [SET7 BRASA X6](BRASA-X6-0.1.176.md), trator 6×6 com neon vermelho à venda na Verts. [Dirigir no Sandbox](./index.html?visita=brasa) e conferir fluidez e legibilidade do neon no celular.
 - **LAB 0.1.175** — [Sombra de contato e superfícies piscando](CORRECAO-VISUAL-0.1.175.md). No celular: ligar a sombra de contato, conferir o fazendeiro de cima e passar pela [Verts](./index.html?visita=verts).

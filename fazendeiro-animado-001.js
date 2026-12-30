@@ -8,13 +8,14 @@ export const FARMER_SCALE=.557;
 export const WALK_STRIDE=.756*(26/30)*FARMER_SCALE,RUN_STRIDE=4.56*(14/30)*FARMER_SCALE;
 // Tempo no ar da animação de pulo; o resto dela amortece a chegada.
 const AIR=2/3;
-// clip: animação. lean: inclinação extra da coluna, em radianos, para a lâmina alcançar o chão com as
-// pernas em pé. rest: ponto da animação que serve para só carregar. pour: trecho em que sai água.
+// clip: animação. lean: inclinação extra da coluna no golpe, em radianos, para a lâmina alcançar o
+// chão. time e hit, em segundos: duração do ciclo e instante em que a célula muda. pour: trecho em que sai água.
+// carry: pose dos braços entre os golpes, quando o início da animação é curvado demais para só carregar.
 export const TOOLS=Object.freeze({
- plow:{clip:'arar',right:'enxada',lean:0,rest:0},
- seed:{clip:'semear',left:'saco_sementes',lean:0,rest:0,stepping:true},
- harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,rest:0},
- water:{clip:'regar',right:'regador',lean:0,rest:0,pour:[.3,2.5]}
+ plow:{clip:'arar',right:'enxada',lean:0,time:1.6,hit:.98},
+ seed:{clip:'semear',left:'saco_sementes',lean:0,time:26/30,hit:.45,standing:true},
+ harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:2.4,hit:1.1,carry:'parado'},
+ water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
 });
 const CLIPS=['parado','andar','correr','pular',...Object.values(TOOLS).map(t=>t.clip)];
 const UPPER=/^(coluna|peito|ombro|braco|antebraco|mao|dedos|pontas|polegar|pega|pescoco|cabeca)/;
@@ -92,18 +93,14 @@ export function createFarmer({farmer,tools}){
   if(fall.length)water.instanceMatrix.needsUpdate=true;
  }
 
- let tool=null,working=false,wet=false,speed=0,phase=0,heading=0,jump=-1;
- // Some na hora em que a ferramenta é guardada, sem esperar a transição do corpo.
- function setTool(next,{work=true,water:hasWater=false}={}){
-  next=TOOLS[next]?next:null;working=!!next&&work;wet=next==='water'&&hasWater;
-  if(next!==tool){
-   tool=next;
-   for(const [id,list] of Object.entries(held))for(const o of list)o.visible=id===tool;
-   // Semear começa no mesmo pé da passada; as outras, do início do golpe.
-   if(tool){const p=parts[TOOLS[tool].clip];p.time=TOOLS[tool].stepping?phase*p.length:0;}
-  }
+ let tool=null,working=false,speed=0,phase=0,heading=0,jump=-1;
+ // swing: segundos desde o início do golpe, contados pelo jogo; null só carrega.
+ // Ao guardar, a ferramenta some na hora, sem esperar a transição do corpo.
+ function setTool(next,swing=null){
+  next=TOOLS[next]?next:null;working=!!next&&swing!==null;
+  if(next!==tool){tool=next;for(const [id,list] of Object.entries(held))for(const o of list)o.visible=id===tool;}
+  if(tool){const p=parts[TOOLS[tool].clip];p.time=working?Math.min(swing,p.length-.001):0;}
  }
- const want={};
  function update(dt,distance,angle,air,impact){
   const soft=1-Math.exp(-dt*14);
   if(dt>0)speed+=(distance/dt-speed)*soft;
@@ -124,16 +121,9 @@ export function createFarmer({farmer,tools}){
   parts.parado.time=(parts.parado.time+dt)%parts.parado.length;
   if(jump>=0)parts.pular.time=Math.min(jump,parts.pular.length-.001);
   const spec=tool&&TOOLS[tool],job=spec&&parts[spec.clip];
-  if(job){
-   // Correndo, um lance de sementes a cada duas passadas; andando, um por passada, como na animação.
-   if(!working)job.time=spec.rest;
-   else if(spec.stepping&&move>.01)job.time+=job.length*cycle*(1-.5*run);
-   else job.time+=dt;
-   job.time%=job.length;
-  }
-  // Pernas: parado com a ferramenta usa a ação inteira; semear já tem passada e, parado, não marcha no lugar.
-  const legs=jump>=0?{pular:1}:{[job&&working&&!spec.stepping?spec.clip:'parado']:1-move,andar:move*(1-run),correr:move*run};
-  const arms=job?{[spec.clip]:1}:legs;
+  // Pernas: o golpe usa o corpo inteiro. O de semear dá uma passada, então os pés ficam na pose parada.
+  const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),correr:move*run};
+  const arms=job?{[!working&&spec.carry||spec.clip]:1}:legs;
   const blend=dt?1-Math.exp(-dt*18):1;
   let up=0,low=0;
   for(const [name,p] of Object.entries(parts)){
@@ -155,7 +145,7 @@ export function createFarmer({farmer,tools}){
    spine.quaternion.copy(hipTool.copy(spinePure).slerp(spine.quaternion,share));
   }
   const [a,b]=spec?.pour??[1,0];
-  pour(dt,wet&&working&&job.time>=a&&job.time<=b);
+  pour(dt,working&&job.time>=a&&job.time<=b);
  }
  update(0,0,0,false,false);
  return {root,water,update,setTool,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
