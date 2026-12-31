@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.181
+# FABRIK Agro · LAB 0.1.182
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.182 — Implemento solto não trava mais o trator
+
+[Testar com o Q4](./index.html?visita=q4) · [O que mudou e testes](PESO-IMPLEMENTOS-0.1.182.md)
+
+Arado, semeadeira, adubadora e carretinha soltos são empurrados e saem do caminho. O peso deles tira velocidade do trator, sem pará-lo.
 
 ## LAB 0.1.181 — Fazendeiro novo na moto e na abertura
 

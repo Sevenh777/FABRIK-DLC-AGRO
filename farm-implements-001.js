@@ -49,7 +49,7 @@ function clear(w,p,points=taps){
  if(!valid(p,w))return false;
  return points.every(([u,v])=>{const q=toolPoint(p,u,v);return canAgroGroundCross(w,w.idx(Math.round(q.x),Math.round(q.z)),q.x,q.z);});
 }
-export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=false,{hitchOffset=HITCH,halfWidth=0,external=()=>false,disabled=()=>false}={}){
+export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=false,{hitchOffset=HITCH,halfWidth=0,external=()=>false,disabled=()=>false,solid=()=>true}={}){
  const pinFor=p=>tractorPin(p,hitchOffset);
  const tools={};let attached=null,lowered=false;
  for(const id of ids){
@@ -63,7 +63,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   return external(x,z)||ownOccupies(x,z,except);
  }
  function ownOccupies(x,z,except=attached){
-  return ids.some(id=>id!==except&&tools[id]&&implementContains(tools[id],x,z));
+  return ids.some(id=>id!==except&&tools[id]&&implementContains(tools[id],x,z)&&solid(id));
  }
  const hits=(q,points,except)=>points.reduce((n,at)=>{const a=toolPoint(q,...at);return n+(!clear(w,q,[at])||occupies(a.x,a.z,except)?1:0);},0);
  function status(p,hasTrailer){

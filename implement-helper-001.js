@@ -1,4 +1,4 @@
-import {toolPoint} from './farm-implements-001.js?v=007';
+import {toolPoint} from './farm-implements-001.js?v=008';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const angle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

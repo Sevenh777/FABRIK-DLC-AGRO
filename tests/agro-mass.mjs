@@ -42,4 +42,6 @@ const free=simulate(100,false),blocked=simulate(5,false),light=simulate(100,true
 assert.ok(free[0]>5&&free[1]>3);
 assert.ok(blocked[0]<5&&blocked[1]<3);
 assert.ok(light[0]>5&&light[1]>3);
+// Preso entre o trator e uma parede, o implemento segura; livre para os lados, ele escorrega.
+const pinned=simulate(4.3,true);assert.ok(pinned[0]<4.4&&pinned[1]<3.2,'implemento não atravessa a parede '+pinned);
 console.log('contacts OK',free,blocked,light);

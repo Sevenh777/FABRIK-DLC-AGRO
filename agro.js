@@ -82,7 +82,7 @@ import {cropTicks,growTime,keepGrowth,GROWTH_PACE,FIELD_LOOKUP,SOIL_PHASES,WHEAT
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=006';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
-import {createFabHitch,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=008';
+import {createFabHitch,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=009';
 import {createQ4,Q4_BASE} from './mtz-q4-001.js?v=001';
 import {createBrasa,BRASA_BASE,BRASA_LOCK} from './brasa-x6-001.js?v=001';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
@@ -115,10 +115,10 @@ import {addRaptorCircuit,raptorSteelDeck} from './raptor-circuit-visual-001.js?v
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=003';
 
-import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=007';
+import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=008';
 import {createAutoHitch,hitchMatch,rearCandidates} from './auto-hitch-001.js?v=002';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
-import {createImplementHelper} from './implement-helper-001.js?v=005';
+import {createImplementHelper} from './implement-helper-001.js?v=006';
 import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies as physicalTrailerOccupies,grain} from './compact-tractor-001.js?v=013';
 import {createCompactRig} from './compact-tractor-model-001.js?v=008';
 
@@ -211,7 +211,11 @@ let sandboxTrees,sandboxRoads,sandboxSurfaces,sandboxCourseGround=()=>0,roadPain
 const towing=createTowCable();let towLine=null,towBlocked=false;
 let machineGround=null,demolition=null,fleetDamage=null,runwayRemoved=false;
 const vehicleCovers=(id,...args)=>!fleetDamage?.erased(id)&&physicalVehicleCovers(id,...args);
-const trailerOccupies=(...args)=>!fleetDamage?.erased('trailer')&&physicalTrailerOccupies(...args);
+// Para o veículo em movimento, implemento e carretinha soltos não são parede: massContact empurra ou segura.
+// Só o implemento que está sendo engatado de ré (docking) continua firme.
+let ramming=false,docking=null;
+const looseSolid=id=>!ramming||docking===id;
+const trailerOccupies=(...args)=>!fleetDamage?.erased('trailer')&&(compactHaul?.attached||looseSolid('trailer'))&&physicalTrailerOccupies(...args);
 let vortexFlight=null,vortexView=null,vortexSaveTimer=0,vortexDirty=false;
 let fireRing=null,fireView=null,fireDirty=false,fireSaveTimer=0,fireCraterPending=false;
 const vortexPoint=new T.Vector3();
@@ -511,8 +515,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01181',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01181',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01182',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01182',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1277,7 +1281,7 @@ function prepareCampaignVehicle(id,saved=null){
   if(!yard||!stand)return false;
   tractorPose=pos;largeYard=yard;earth.setStand(stand);addCampaignLoaderPad(stand);
   largeRack=createFarmImplements(world,yard,saved?.largeTools,tractorPose,false,
-   {hitchOffset:.88,halfWidth:0,external:(x,z)=>compactRack.ownOccupies(x,z)||trailerOccupies(compactHaul.trailer,x,z,.1)});
+   {hitchOffset:.88,halfWidth:0,solid:id=>looseSolid('big:'+id),external:(x,z)=>compactRack.ownOccupies(x,z)||trailerOccupies(compactHaul.trailer,x,z,.1)});
   largeTools.root.visible=false;largeTools=createFarmImplementModels(scene,yard,true);largeTools.render(largeRack,tractorPose);
   tractor.setLoader(earth.mounted,stand);tractor.configureLoader(saved?.loaderPose);
   tractor.root.visible=true;tractor.render(gradeTractor(tractorPose));el('earthMenu').hidden=false;
@@ -1321,7 +1325,7 @@ function fabSpace(pin,id,parking=false,delivery=false,v=campAux.medium){
 const noFertilizer=()=>isCampaign&&!campaign.fertilizerStock();
 const NO_FERTILIZER='Sem adubo. Compre no Mercado Agrícola.';
 function mountFabHitch(v,previous,kit){
- v.fab=createFabHitch(scene,v,previous,{kit,height:earth.height,dry:noFertilizer,free:(p,id,delivery)=>fabSpace(p,id,true,delivery,v),
+ v.fab=createFabHitch(scene,v,previous,{kit,solid:id=>looseSolid(v.id+':'+id),height:earth.height,dry:noFertilizer,free:(p,id,delivery)=>fabSpace(p,id,true,delivery,v),
   valid:(p,id)=>world.idx(Math.round(p.x),Math.round(p.z))>=0&&!fabFootprint(p,(x,z)=>world.idx(Math.round(x),Math.round(z))<0,id)});
  drawAux(v,0,0);
 }
@@ -1430,7 +1434,7 @@ function wheelReach(p,arm){
 }
 function mineSupport(p){const base=mineGround(p,earth.height);return {...p,...(heavyGround?.support('mineHauler',p,base)??base)};}
 function mineClear(p,spawn=false){
- const h=earth.height(p.x,p.z),others=fleetTargets('mineHauler').filter(t=>!fleetDamage?.erased(t.id)&&Math.hypot(p.x-t.pose.x,p.z-t.pose.z)<19);
+ const h=earth.height(p.x,p.z),others=fleetTargets('mineHauler').filter(t=>(!t.id.includes(':')&&t.id!=='trailer'||looseSolid(t.id))&&!fleetDamage?.erased(t.id)&&Math.hypot(p.x-t.pose.x,p.z-t.pose.z)<19);
  if(!Number.isFinite(h))return false;
  return mineFits(p,(x,z)=>heavyPointClear('mineHauler',x,z)&&Math.abs(earth.height(x,z)-h)<2.25&&!others.some(t=>t.contains(x,z))&&(!spawn||earth.allowed(Math.round(x),Math.round(z))&&!farm.contains(world.idx(Math.round(x),Math.round(z)))));
 }
@@ -4186,6 +4190,7 @@ function repairFleet(){
 
 // Keep momentum separate from parked controller state. Only moving objects tick.
 const coasting=new Map();
+const FAB_KG={plow:520,oldPlow:260,oldSeed:380,oldHarvest:620};
 function impactBodies(source){
  const out=[];
  const trailer=compactHaul?.trailer;
@@ -4209,22 +4214,94 @@ function impactBodies(source){
  }
  for(const v of fabKits())for(const item of v.fab.items){
   const pose=item.parked;if(!pose)continue;
-  out.push({id:v.id+':'+item.id,host:v.id,fab:item.id,pose,mass:item.id==='plow'?520:1100,
+  out.push({id:v.id+':'+item.id,host:v.id,fab:item.id,pose,mass:FAB_KG[item.id]??1100,
    contains:(x,z)=>fabCovers(pose,x,z,.10,item.id),move:q=>{v.fab.shiftParked(item,q);return true;}});
  }
  return out;
 }
-function slideBody(t,dx,dz,others){
+function slideBody(t,dx,dz,others,depth=0){
  const q={x:t.pose.x+dx,z:t.pose.z+dz,yaw:t.pose.yaw};
- const h=earth.height(t.pose.x,t.pose.z);
- const free=(x,z)=>canWalk(x,z)&&Math.abs(earth.height(x,z)-h)<.32&&
-  !others.some(o=>o.id!==t.id&&Math.abs(o.pose.x-x)<9&&Math.abs(o.pose.z-z)<9&&o.contains(x,z)&&!o.contains(x-dx,z-dz));
+ const h=earth.height(t.pose.x,t.pose.z),pile=new Set();
+ const free=(x,z)=>{
+  // Um ponto que já estava encostado não prende o corpo no lugar.
+  if(!canWalk(x,z)&&!(t.host&&!canWalk(x-dx,z-dz)))return false;
+  // Implemento é arrastado por valas e montes rasos; veículo estacionado, não.
+  const rise=earth.height(x,z)-h;if(rise>=(t.host?.6:.32)||rise<=(t.host?-1:-.32))return false;
+  for(const o of others){
+   if(o.id===t.id||pile.has(o)||Math.abs(o.pose.x-x)>=9||Math.abs(o.pose.z-z)>=9||!o.contains(x,z)||o.contains(x-dx,z-dz))continue;
+   if(!t.host||!o.host||depth>2)return false;
+   pile.add(o);
+  }
+  return true;
+ };
  if(!free(q.x,q.z))return false;
  if(t.fab&&fabFootprint(q,(x,z)=>!free(x,z),t.fab))return false;
  const [w,n,r]=VEHICLE_BODY[t.id]??(t.id==='trailer'?[.63,.98,.98]:[.5,0,1.16]),s=Math.sin(q.yaw),c=Math.cos(q.yaw);
  for(const u of [-w,0,w])for(const v of [-r,0,n])if(!free(q.x+c*u+s*v,q.z-s*u+c*v))return false;
+ // Implementos encostados andam juntos.
+ for(const o of pile)if(!slideBody(o,dx,dz,others,depth+1))return false;
  return t.move(q);
 }
+// Contorno do veículo e do que ele leva no engate, sempre na mesma ordem de pontos.
+function ramOutline(kind,p){
+ const out=[];
+ const box=(q,w,n,r)=>{
+  if(!q)return;
+  const s=Math.sin(q.yaw),c=Math.cos(q.yaw),nx=Math.ceil(2*w/.2),nz=Math.ceil((n+r)/.2);
+  const add=(u,v)=>out.push([q.x+c*u+s*v,q.z-s*u+c*v]);
+  for(let i=0;i<=nx;i++){const u=-w+2*w*i/nx;add(u,n);add(u,-r);}
+  for(let i=1;i<nz;i++){const v=-r+(n+r)*i/nz;add(-w,v);add(w,v);}
+ };
+ const [w,n,r]=VEHICLE_BODY[kind];
+ box(p,w,kind==='tractor'&&earth.mounted?1.6:n,r);
+ const rack=kind==='compact'?compactRack:kind==='tractor'?largeRack:null;
+ if(rack?.attached)box(rack.pinFor(p),.48,-.27,1.16);
+ if(kind==='compact'&&compactHaul.attached)box(trailerAfterMove(p,compactHaul.trailer),.63,.98,.98);
+ const v=campAux[kind];
+ if(v?.fab&&v.tool)fabFootprint(v.fab.hitchPose(p),(x,z)=>{out.push([x,z]);return false;},v.tool);
+ return out;
+}
+const looseCentre=t=>{const d=t.fab?.8:t.id==='trailer'?0:.71;return {x:t.pose.x-Math.sin(t.pose.yaw)*d,z:t.pose.z-Math.cos(t.pose.yaw)*d};};
+const depth=(t,x,z,nx,nz)=>{let d=0;while(d<2.4&&t.contains(x+nx*d,z+nz*d))d+=.08;return d;};
+// Empurra implementos e carretinha soltos. Só responde não quando o implemento está preso contra algo firme.
+function ramLoose(kind,a,b,all){
+ docking=null;
+ const near=all.filter(t=>t.host&&Math.abs(t.pose.x-b.x)<11&&Math.abs(t.pose.z-b.z)<11&&Math.abs(earth.height(b.x,b.z)-earth.height(t.pose.x,t.pose.z))<=1.1);
+ if(!near.length)return true;
+ const carrying=kind==='compact'?compactRack?.attached||compactHaul.attached:kind==='tractor'?largeRack?.attached:campAux[kind]?.tool;
+ const s=Math.sin(b.yaw),c=Math.cos(b.yaw),from=ramOutline(kind,a),to=ramOutline(kind,b);
+ for(const t of near){
+  const x=t.pose.x-a.x,z=t.pose.z-a.z;
+  if(!carrying&&t.host===kind&&a.speed<0&&a.speed>-2.7&&Math.abs(x*c-z*s)<.42&&Math.cos(t.pose.yaw-b.yaw)>.90){docking=t.id;continue;}
+  const mid=looseCentre(t);let dx=0,dz=0,hits=0;
+  to.forEach(([px,pz],i)=>{
+   if(!t.contains(px,pz))return;
+   const mx=px-from[i][0],mz=pz-from[i][1],m=Math.hypot(mx,mz);
+   // Ponto que está mais perto de sair do que de entrar já passou: deixa sair.
+   if(m<1e-7||t.contains(from[i][0],from[i][1])&&depth(t,px,pz,mx/m,mz/m)<depth(t,px,pz,-mx/m,-mz/m))return;
+   dx+=mx;dz+=mz;hits++;
+  });
+  if(!hits)continue;
+  dx/=hits;dz/=hits;const d=Math.hypot(dx,dz);if(d<1e-7)continue;
+  // Fora do centro, o implemento também escorrega para o lado e abre caminho.
+  const nx=dx/d,nz=dz/d,off=(mid.x-b.x)*nz-(mid.z-b.z)*nx,aside=Math.max(-.6,Math.min(.6,off));
+  const speed=Math.abs(a.speed),m=coasting.get(t.id),along=m?m.speed*(m.nx*nx+m.nz*nz):0;
+  const v=impulse(kg[kind],t.mass,speed,along),sx=nx+nz*aside,sz=nz-nx*aside;let way=null;
+  // Barrado de frente, procura sair pelos lados.
+  for(const turn of off<0?[0,-.7,.7,-1.3,1.3]:[0,.7,-.7,1.3,-1.3]){
+   const cs=Math.cos(turn),sn=Math.sin(turn),wx=sx*cs+sz*sn,wz=sz*cs-sx*sn;
+   if(slideBody(t,wx*d,wz*d,all)){way=[wx,wz];break;}
+  }
+  if(!way)return false;
+  // O peso tira velocidade, mas a tração mantém o empurrão: devagar com carga pesada, nunca parado.
+  const pace=Math.max(v.driver,Math.min(speed,1.6*kg[kind]/(kg[kind]+1.5*t.mass)));
+  a.speed=Math.sign(a.speed)*pace;
+  const k=Math.hypot(...way),pose=impactPose(t);
+  coasting.set(t.id,{nx:way[0]/k,nz:way[1]/k,speed:Math.max(v.body,pace),x:pose.x,z:pose.z});
+ }
+ return true;
+}
+function impactPose(t){return impactBodies(null).find(o=>o.id===t.id)?.pose??t.pose;}
 function coastTick(dt){
  if(!coasting.size)return;
  const all=impactBodies(null);
@@ -4247,10 +4324,11 @@ function massContact(kind,a,b){
  if(d<1e-7)return true;
  const nx=dx/d,nz=dz/d,[w,n,r]=VEHICLE_BODY[kind],s=Math.sin(b.yaw),c=Math.cos(b.yaw);
  const all=impactBodies(kind);
+ if(!ramLoose(kind,a,b,all))return false;
  for(const t of all){
+  if(t.host)continue;
   const x=t.pose.x-a.x,z=t.pose.z-a.z;
   if(Math.abs(x)>11||Math.abs(z)>11||x*nx+z*nz<=0||Math.abs(earth.height(b.x,b.z)-earth.height(t.pose.x,t.pose.z))>1.1)continue;
-  if(t.host===kind&&a.speed<0&&Math.abs(a.speed)<2.7&&Math.abs(x*c-z*s)<.42&&Math.cos(t.pose.yaw-b.yaw)>.90)continue;
   let hit=false;
   for(const u of [-w,-w*.5,0,w*.5,w]){
    const f=a.speed<0?-r:n;
@@ -4264,7 +4342,7 @@ function massContact(kind,a,b){
   const speed=Math.abs(a.speed);
   a.speed=Math.sign(a.speed)*v.driver;
   coasting.set(t.id,{nx,nz,speed:v.body,x:a.x+x+dx*ratio,z:a.z+z+dz*ratio});
-  if(fleetDamage&&!t.host&&speed-along>1.4){
+  if(fleetDamage&&speed-along>1.4){
    const result=fleetDamage.impact(a,t.pose,Math.min(4,(speed-along)*kg[kind]/(kg[kind]+t.mass)),[{...t,resistance:Math.max(.65,t.mass/6000)}]);
    if(result.changed.length)syncFleetDamage();
   }
@@ -4272,7 +4350,7 @@ function massContact(kind,a,b){
  return true;
 }
 function weightedDrive(kind,pose,clear,options){
- return createTractorDrive(pose,clear,{...options,contact:(a,b)=>massContact(kind,a,b)});
+ return createTractorDrive(pose,(x,z,yaw)=>{ramming=true;try{return clear(x,z,yaw);}finally{ramming=false;}},{...options,contact:(a,b)=>massContact(kind,a,b)});
 }
 
 function fleetImpact(a,b,speed,kind='tracked'){
@@ -5455,7 +5533,8 @@ function newCompactDriver(){
      if(trailerOccupies(t,c.x+u*co+v*s,c.z-u*s+v*co,.05)){compactDriveBlock='combine';return false;}
    }
   }
-  const block=compactHaul.driveBlock(x,z,yaw)||compactRack.movementBlock({x,z,yaw},compactHaul.pose);if(block)compactDriveBlock=block;return !block;
+  let block=compactHaul.driveBlock(x,z,yaw);if(block==='trailer'&&!compactHaul.attached&&!looseSolid('trailer'))block=null;
+  block||=compactRack.movementBlock({x,z,yaw},compactHaul.pose);if(block)compactDriveBlock=block;return !block;
  },{forward:3.13,reverse:1.52,wheelbase:.87,steeringLimit:.66,neutralBrake:15,deflect:.55,afterMove(p,d){
   compactHaul.moved(p);
   if(d<0&&!compactRack.attached&&!compactHaul.attached)updateCompactAutoHitch(p);
@@ -6233,7 +6312,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01181';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01182';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6624,9 +6703,9 @@ async function boot(){
  compactYard=(!saveLocked&&restoreImplementYard(world,saveData?.compactTools))||findImplementYard(world,map.spawn,clearToolsYard);
  largeYard=isCampaign?null:(!saveLocked&&restoreImplementYard(world,saveData?.largeTools))||findImplementYard(world,map.spawn,(i,x,z)=>clearToolsYard(i,x,z)&&!(compactYard&&Math.hypot(x-compactYard.x,z-compactYard.z)<5.35));
  compactRack=createFarmImplements(world,compactYard,saveLocked?null:saveData?.compactTools,compactHaul.pose,compactHaul.attached,
-  {external:(x,z)=>largeRack?.ownOccupies(x,z)??false,disabled:id=>fleetDamage?.broken('small:'+id)});
+  {external:(x,z)=>largeRack?.ownOccupies(x,z)??false,solid:id=>looseSolid('small:'+id),disabled:id=>fleetDamage?.broken('small:'+id)});
  largeRack=createFarmImplements(world,largeYard,saveLocked?null:saveData?.largeTools,tractorPose,false,
-  {hitchOffset:.88,halfWidth:.48,external:(x,z)=>compactRack.ownOccupies(x,z)||trailerOccupies(compactHaul.trailer,x,z,.1),disabled:id=>fleetDamage?.broken('big:'+id)});
+  {hitchOffset:.88,halfWidth:.48,solid:id=>looseSolid('big:'+id),external:(x,z)=>compactRack.ownOccupies(x,z)||trailerOccupies(compactHaul.trailer,x,z,.1),disabled:id=>fleetDamage?.broken('big:'+id)});
  for(const yard of [compactYard,largeYard])if(yard)env.refreshAgriculture({x:yard.x-4,z:yard.z-4,width:8,depth:8});
  if(!isCampaign)earth.setStand(chooseLoaderStand(world,largeYard??map.spawn,(i,x,z)=>!worksBlocked(i,x,z)&&!earth.hasGround(x,z)&&Math.hypot(tractorPose.x-x,tractorPose.z-z)>2));
  if(earth.stand&&!isCampaign){
@@ -6764,7 +6843,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.181 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.182 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6797,7 +6876,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.181 · '+(q4Visit?'TESTE Q4':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.181 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.182 · '+(q4Visit?'TESTE Q4':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.182 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

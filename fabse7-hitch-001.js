@@ -85,7 +85,7 @@ function placement(p,free){
  }
  return null;
 }
-export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random}){
+export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random,solid=()=>true}){
  const tractor=v.visual,auto=createAutoHitch({armed:true});
  const items=kit.map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
   cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
@@ -125,7 +125,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   root.scale.setScalar(1);item.parked=null;mounted=item;v.tool=item.id;tractor.setAttached(true);
  }
  function parkedAt(x,z,pad=0,except=null){
-  return items.some(i=>i.id!==except&&covers(i.parked,x,z,pad,i.id));
+  return items.some(i=>i.id!==except&&covers(i.parked,x,z,pad,i.id)&&solid(i.id));
  }
  function clear(item,pin,delivery=false){
   if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
