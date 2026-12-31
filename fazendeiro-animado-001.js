@@ -9,12 +9,13 @@ export const WALK_STRIDE=.756*(26/30)*FARMER_SCALE,RUN_STRIDE=4.56*(14/30)*FARME
 // Tempo no ar da animação de pulo; o resto dela amortece a chegada.
 const AIR=2/3;
 // clip: animação. lean: inclinação extra da coluna no golpe, em radianos, para a lâmina alcançar o
-// chão. time e hit, em segundos: duração do ciclo e instante em que a célula muda. pour: trecho em que sai água.
+// chão. time e hit, em segundos: duração do ciclo e instante em que a célula muda; a animação inteira é
+// acelerada para caber em time. pour: trecho da animação em que sai água.
 // carry: pose dos braços entre os golpes, quando o início da animação é curvado demais para só carregar.
 export const TOOLS=Object.freeze({
  plow:{clip:'arar',right:'enxada',lean:0,time:1.6,hit:.98},
  seed:{clip:'semear',left:'saco_sementes',lean:0,time:26/30,hit:.45,standing:true},
- harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:2.4,hit:1.1,carry:'parado'},
+ harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:1.4,hit:.64,carry:'parado'},
  water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
 });
 const CLIPS=['parado','andar','correr','pular',...Object.values(TOOLS).map(t=>t.clip)];
@@ -99,7 +100,7 @@ export function createFarmer({farmer,tools}){
  function setTool(next,swing=null){
   next=TOOLS[next]?next:null;working=!!next&&swing!==null;
   if(next!==tool){tool=next;for(const [id,list] of Object.entries(held))for(const o of list)o.visible=id===tool;}
-  if(tool){const p=parts[TOOLS[tool].clip];p.time=working?Math.min(swing,p.length-.001):0;}
+  if(tool){const t=TOOLS[tool],p=parts[t.clip];p.time=working?Math.min(swing/t.time*p.length,p.length-.001):0;}
  }
  function update(dt,distance,angle,air,impact){
   const soft=1-Math.exp(-dt*14);

@@ -40,7 +40,7 @@ try{
  // Preso no lugar até o fim do ciclo, sem pular; o corte acontece no meio dele.
  const from={...g.walk};let frames=0,cut=0;g.jumpWalk();
  while(g.handSwing&&frames<400){go(1,'up');frames++;if(!cut&&g.farm.bagged())cut=frames;if(g.handSwing)assert(g.walk.x===from.x&&g.walk.z===from.z&&!g.jumpHeight);}
- assert(Math.abs(frames/60-2.4)<.06&&Math.abs(cut/60-1.1)<.06,`ciclo ${frames} corte ${cut}`);
+ assert(Math.abs(frames/60-1.4)<.06&&Math.abs(cut/60-.64)<.06,`ciclo ${frames} corte ${cut}`);
  const bag=g.farm.bagged();go(4,'up');assert(g.walk.z<from.z-.15&&!g.handSwing,'segue andando na célula já colhida');
  go(400);assert.equal(g.farm.bagged(),bag);assert(!g.farmer.state().working,'parado na célula colhida não repete');
  // Guardar antes do golpe cancela; a célula fica como estava e o jogador anda na hora.

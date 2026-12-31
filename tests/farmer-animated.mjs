@@ -67,7 +67,7 @@ test('andando só carrega a ferramenta: pernas da corrida e braços sem golpe',a
 test('o golpe dura um ciclo da animação e a lâmina chega ao chão no instante marcado',async()=>{
  const g=await model('fazendeiro');
  for(const t of Object.values(TOOLS)){
-  assert(Math.abs(g.animations.find(c=>c.name===t.clip).duration-t.time)<.002,t.clip);assert(t.hit>0&&t.hit<t.time);
+  const pace=g.animations.find(c=>c.name===t.clip).duration/t.time;assert(pace>.99&&pace<1.8,t.clip+' a '+pace.toFixed(2)+'x');assert(t.hit>0&&t.hit<t.time);
  }
  for(const [tool,name,low,high] of [['plow','enxada',-.05,.05],['harvest','foice',.02,.24],['water','regador',.10,.30]]){
   const f=await make();f.setTool(tool);walk(f,3.1,40);

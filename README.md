@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.179
+# FABRIK Agro · LAB 0.1.180
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.180 — Colheita à mão mais rápida
+
+O golpe da foice passou de 2,4 s para 1,4 s por célula. [Tempos e testes](FAZENDEIRO-COLHEITA-0.1.180.md).
 
 ## LAB 0.1.179 — Um golpe por célula
 
