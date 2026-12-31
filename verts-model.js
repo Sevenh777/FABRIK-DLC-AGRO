@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {exhibits,vertsLayout} from './verts-site.js?v=003';
-import {showroomModel} from './verts-stock.js?v=006';
+import {exhibits,vertsLayout} from './verts-site.js?v=005';
+import {showroomModel} from './verts-stock.js?v=008';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();

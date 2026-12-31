@@ -1,5 +1,5 @@
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
-import {agroFootprintBlock} from './tractor-collision-001.js?v=007';
+import {agroFootprintBlock} from './tractor-collision-001.js?v=008';
 const BODY=[[0,0],[0,.87],[0,-.81],[-.17,.42],[.17,.42],[-.16,-.49],[.16,-.49]];
 export const trailBikeClear=(world,x,z,yaw,extra=()=>false)=>
  !agroFootprintBlock(world,x,z,yaw,BODY,(i,a,b)=>world.agroBlockAt(i)||extra(a,b));

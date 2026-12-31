@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createCompactRig} from './compact-tractor-model-001.js?v=008';
 import {createMedium,UNIT} from './medium-fabse7-001.js?v=002';
+import {createBoreal} from './boreal-001.js?v=002';
 import {createQ4} from './mtz-q4-001.js?v=002';
 import {createBrasa} from './brasa-x6-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
@@ -14,10 +15,10 @@ import {buildGrainHeader} from './grain-header-001.js?v=001';
 import {buildPlow} from './fabse7-plow-001.js?v=005';
 import {buildSeeder} from './fabse7-seeder-001.js?v=002';
 import {buildFertilizer} from './fabse7-fertilizer-001.js?v=001';
-import {CAMP_FLEET} from './campaign-001.js?v=029';
+import {CAMP_FLEET} from './campaign-001.js?v=030';
 
 const tools={plow:buildPlow,seed:buildSeeder,fertilizer:buildFertilizer};
-const vehicles={trailer:createCompactRig,compact:createCompactRig,medium:createMedium,q4:createQ4,brasa:createBrasa,tractor:createAgroTractor,
+const vehicles={trailer:createCompactRig,compact:createCompactRig,medium:createMedium,boreal:createBoreal,q4:createQ4,brasa:createBrasa,tractor:createAgroTractor,
  tracked:g=>createAgroTractor(g,{...CAMP_FLEET.tracked,accent:CAMP_FLEET.tracked.paint,tracked:true}),
  utv:createUTV,bike:createTrailBike,raptor:createRangerRaptor,truck:createAgroTruck,
  combine:g=>createAgroCombine(g,null,buildGrainHeader)};

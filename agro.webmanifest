@@ -2,7 +2,7 @@
  "id":"./",
  "name":"FABRIK Agro",
  "short_name":"Agro",
- "start_url":"./?modo=carreira&v=01184",
+ "start_url":"./?modo=carreira&v=01187",
  "orientation":"landscape",
  "scope":"./",
  "display":"fullscreen",

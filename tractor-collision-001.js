@@ -23,10 +23,12 @@ export function agroFootprintBlock(w,x,z,yaw,footprint,agroBlockAt){
 }
 const DUALS=[[0,0],[-.66,.59],[.66,.59],[-.64,-.59],[.64,-.59],[0,1.11],[0,-.98]];
 // Origem entre os eixos traseiros do BRASA X6: o nariz avança 2,5 células.
+const BOREAL_HULL=[-.92,-.36,.23,.82,1.41,2.0].flatMap(v=>[-1.08,0,1.08].map(u=>[u,v])).concat([[-.51,2.32],[0,2.5],[.51,2.32]]);
 const LONG=[[0,0],[-.6,-.45],[.6,-.45],[-.6,.33],[.6,.33],[0,1.1],[-.74,1.45],[.74,1.45],[-.74,2.2],[.74,2.2],[0,1.9],[0,2.5],[0,-.98]];
 // MTZ Q4: quase duas células de largura e três e meia de comprimento.
 const QUAD=[[0,0],[-.74,.5],[.74,.5],[-.74,-.5],[.74,-.5],[-.72,1.4],[.72,1.4],[-.72,-1.38],[.72,-1.38],[0,1.72],[0,-1.44]];
 export function canTractorOccupy(world,x,z,yaw,agroBlockAt,medium=false){
+ if(medium==='boreal')return !agroFootprintBlock(world,x,z,yaw,BOREAL_HULL,agroBlockAt);
  if(medium==='brasa')return !agroFootprintBlock(world,x,z,yaw,LONG,agroBlockAt);
  if(medium==='q4')return !agroFootprintBlock(world,x,z,yaw,QUAD,agroBlockAt);
  if(medium)return !agroFootprintBlock(world,x,z,yaw,DUALS,agroBlockAt);

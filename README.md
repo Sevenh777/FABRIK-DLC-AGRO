@@ -1,14 +1,30 @@
-# FABRIK Agro · LAB 0.1.184
+# FABRIK Agro · LAB 0.1.187
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## LAB 0.1.184 — MTZ Q4 em tamanho perto do real
+## LAB 0.1.187 — MTZ Q4 em tamanho perto do real
 
-[Testar o Q4](./index.html?visita=q4) · [O que mudou e testes](ESCALA-Q4-0.1.184.md)
+[Testar o Q4](./index.html?visita=q4) · [O que mudou e testes](ESCALA-Q4-0.1.187.md)
 
 O Q4 passa de 2,5 m para 3,9 m de altura. Os implementos têm o mesmo tamanho e engatam mais atrás. A curva fica mais aberta.
+
+## LAB 0.1.186 — Cabine e escala do SET7 Boreal
+
+[Sentar ao volante](./index.html?visita=boreal&camera=cabine) · [Ver por fora](./index.html?visita=boreal) · [Ajustes e testes](BOREAL-0.1.186.md)
+
+A primeira pessoa mostra o painel e o volante pelo ponto de vista do motorista. O Boreal ficou 64% maior e preservou a posição do engate.
+
+## LAB 0.1.185 — SET7 Boreal
+
+[Novo trator no Sandbox](./index.html?visita=boreal) · [Visitar a Verts](./index.html?visita=verts) · [Modelo e testes](BOREAL-0.1.185.md)
+
+O Boreal tem duas esteiras, assinatura de LED branco e engate para três implementos. Na Carreira, custa R$ 5.400 na Verts após a compra do trator pequeno.
+
+## LAB 0.1.184 — Otimização de renderização
+
+Veículos estacionados com agrupamento visual reversível, esteiras agrupadas por setores e detalhe por distância, menos atualização de buffers de vegetação e carga, e alvos de efeitos mais econômicos. Sem alteração de física, saves, qualidade escolhida ou controles. [Relatório e medições](DESEMPENHO-0.1.184.md).
 
 ## LAB 0.1.183 — Enxada no ombro, passos ao virar e rastros
 

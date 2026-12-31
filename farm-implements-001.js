@@ -1,4 +1,4 @@
-import {canAgroGroundCross} from './tractor-collision-001.js?v=007';
+import {canAgroGroundCross} from './tractor-collision-001.js?v=008';
 
 export const IMPLEMENTS=Object.freeze({
  plow:Object.freeze({name:'Arado',width:.38,cut:-.69}),
