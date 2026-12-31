@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.194
+# FABRIK Agro · LAB 0.1.195
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.195 — Trator velho e trator pequeno em tamanho perto do real
+
+[Testar o trator pequeno](./index.html?visita=pequeno) · [O que mudou e testes](ESCALA-TRATORES-CARREIRA-0.1.195.md)
+
+Os dois primeiros tratores da Carreira ficam menores: 2,8 m e 2,5 m de altura. Engate, implementos e carretinha não mudam.
 
 ## LAB 0.1.194 — Trator de esteiras em tamanho perto do real
 

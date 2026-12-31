@@ -12,8 +12,8 @@ const FADE=.35;
 const both=(x,z,w,kind='tyre',k=1)=>[{x:-x,z,w,kind,k},{x,z,w,kind,k}];
 export const CONTACTS=Object.freeze({
  tractor:[...both(.52,-.57,.33),...both(.455,.6,.24)],
- compact:[...both(.405,-.38,.21),...both(.365,.44,.15)],
- old:[...both(.45,-.595,.22),...both(.385,.84,.10)],
+ compact:[...both(.340,-.319,.18),...both(.307,.370,.13)],
+ old:[...both(.383,-.506,.19),...both(.327,.714,.09)],
  medium:[...both(.535,-.59,.46),...both(.60,.59,.38)],
  boreal:both(BOREAL.track,BOREAL.rear,BOREAL.width,'belt'),
  q4:both(.738,-.94,.45,'belt'),

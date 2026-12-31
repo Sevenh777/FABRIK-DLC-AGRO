@@ -23,15 +23,15 @@ import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} f
 import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=006';
 import {createBackhoe} from './backhoe-model-001.js?v=008';
 import {combinePlane} from './combine-running-001.js?v=001';
-import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.js?v=017';
+import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.js?v=018';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
-import {findVerts} from './verts-site.js?v=010';
-import {buildVerts} from './verts-model.js?v=016';
+import {findVerts} from './verts-site.js?v=011';
+import {buildVerts} from './verts-model.js?v=017';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
-import {createSandboxFleet} from './sandbox-fleet-001.js?v=021';
+import {createSandboxFleet} from './sandbox-fleet-001.js?v=022';
 import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.js?v=002';
 import {structureParts} from './sandbox-demolition-001.js?v=003';
 import {createSandboxSurfaces} from './sandbox-surfaces-001.js?v=001';
@@ -51,7 +51,7 @@ import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=008';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
-import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=025';
+import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=026';
 import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=003';
 import * as T from 'three';
@@ -82,13 +82,13 @@ import {cropTicks,growTime,keepGrowth,GROWTH_PACE,FIELD_LOOKUP,SOIL_PHASES,WHEAT
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=009';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
-import {createFabHitch,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=010';
+import {createFabHitch,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=011';
 import {BOREAL} from './boreal-size.js?v=001';
 import {createBoreal,BOREAL_BASE} from './boreal-001.js?v=003';
 import {createQ4,Q4_BASE} from './mtz-q4-001.js?v=002';
 import {createBrasa,BRASA_BASE,BRASA_LOCK} from './brasa-x6-001.js?v=002';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
-import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE} from './old-tractor-model-001.js?v=002';
+import {createOldTractor,LOCK as OLD_LOCK,BASE as OLD_BASE,OLD_SCALE} from './old-tractor-model-001.js?v=003';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
 import {createTractorDrive} from './tractor-drive-001.js?v=006';
 import {retireTitan} from './retire-titan-001.js?v=001';
@@ -105,7 +105,7 @@ import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=002';
 import {createShopOrders} from './shop-orders-001.js?v=001';
 import {TRUCK_GOODS,createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=014';
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
-import {createTracks,CONTACTS} from './tracks-001.js?v=009';
+import {createTracks,CONTACTS} from './tracks-001.js?v=010';
 import {createAgroTruck} from './agro-truck-model-001.js?v=009';
 import {placeRoadMud,createMudTraction,mudStatusText,roadMudAt} from './road-mud-001.js?v=002';
 import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=009';
@@ -122,8 +122,8 @@ import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,i
 import {createAutoHitch,hitchMatch,rearCandidates} from './auto-hitch-001.js?v=002';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
 import {createImplementHelper} from './implement-helper-001.js?v=009';
-import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies as physicalTrailerOccupies,grain} from './compact-tractor-001.js?v=016';
-import {createCompactRig} from './compact-tractor-model-001.js?v=008';
+import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies as physicalTrailerOccupies,grain} from './compact-tractor-001.js?v=017';
+import {createCompactRig} from './compact-tractor-model-001.js?v=009';
 
 import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED_PRICES,STARTER_SEEDS,seedNeed,createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=031';
 
@@ -523,8 +523,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01194',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01194',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01195',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01195',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -4422,7 +4422,7 @@ function gradeTractor(p,kind='tractor'){
  const a=Math.sin(p.yaw),b=Math.cos(p.yaw),h=earth.height;
  const at=(x,z)=>h(p.x+x*b+z*a,p.z-x*a+z*b);
  if(kind==='old'){
-  const contacts=[at(-.39,.84),at(.39,.84),at(-.447,-.59),at(.447,-.59)];
+  const k=OLD_SCALE,contacts=[at(-.39*k,.84*k),at(.39*k,.84*k),at(-.447*k,-.59*k),at(.447*k,-.59*k)];
   return {...p,contacts,ground:contacts.reduce((a,b)=>a+b,0)/4,pitch:0,roll:0};
  }
  if(kind==='q4'||kind==='boreal'||kind==='brasa'){
@@ -6334,7 +6334,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01194';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01195';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6907,7 +6907,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.194 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.195 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6945,7 +6945,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.194 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.194 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.195 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.195 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

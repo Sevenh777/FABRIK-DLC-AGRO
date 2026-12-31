@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,Vector3} from 'three';
+import {Box3,Scene,Vector3} from 'three';
 import {createOldTractor,LOCK,HITCH} from '../old-tractor-model-001.js';
 import {createMedium} from '../medium-fabse7-001.js';
 
@@ -84,4 +84,10 @@ test('trator velho · fumaça fica no mundo, pode ser desligada, e tudo sai da c
  m.dispose();assert(!scene.children.includes(m.root)&&!scene.children.includes(m.smoke.root));
  const quiet=setup({smoke:false});for(let i=0;i<30;i++)quiet.step({engine:true});assert.equal(quiet.m.smoke.active(),0);assert(offset(quiet.m)>0);
  quiet.m.dispose();
+});
+test('trator velho · tem cerca de 2,75 m de altura e o quadro do engate encosta no corpo',()=>{
+ const {m}=setup();m.root.updateMatrixWorld(true);
+ const box=new Box3().setFromObject(m.root);assert(box.max.y*1.86>2.6&&box.max.y*1.86<2.95,'altura '+box.max.y*1.86);
+ const rear=m.root.getObjectByName('engate traseiro');assert.equal(rear.children.filter(o=>o.name==='braços inferiores').length,1);
+ m.dispose();
 });

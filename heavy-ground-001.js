@@ -22,7 +22,7 @@ export const HEAVY_GROUND=Object.freeze({
   ({u:x*.022351,v:(z+d)*.022351,r:.2235,w:.446})))),belly:.43,range:3},
  brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.38,range:4.4},
  medium:{limit:.53,wheels:wheels([[.605,.591,.339,.36]],[[.534,-.591,.447,.44]]),belly:.25,range:2},
- compact:{limit:.38,wheels:wheels([[.365,.44,.222,.135]],[[.40,-.38,.381,.192]]),belly:.20,range:1.7},
+ compact:{limit:.38,wheels:wheels([[.307,.37,.186,.113]],[[.336,-.319,.32,.161]]),belly:.17,range:1.7},
  truck:{limit:.40,wheels:wheels([[.58,.95,.265,.17]],[[.58,-.90,.265,.17]]),belly:.25,range:2.5},
  combine:{limit:.53,wheels:runningGear,belly:.30,range:2.4}
 });

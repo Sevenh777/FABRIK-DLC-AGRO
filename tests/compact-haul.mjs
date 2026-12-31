@@ -121,7 +121,7 @@ test('trator pequeno e carretinha respeitam só terrenos não transitáveis e s�
  w.publicRoads.mask[i]=1;
  for(const cart of [false,true]){
   assert(compactClear(w,p,cart));
-  assert(!compactClear(w,{x:0,z:0,yaw:0},cart));
+  assert(!compactClear(w,{x:0,z:0,yaw:Math.PI},cart));
  }
 });
 
@@ -148,7 +148,7 @@ test('carretinha dobrada no limite não prende o trator: a ré sai com qualquer 
   });
   assert(out>.7,'preso com '+angle+'/'+wheel+': '+out);assert.equal(rig.cargo,5);
  }
- assert(drive(jammed(1),1,0)<.1,'a parede continua sólida');
+ assert(drive(jammed(1,30.64),1,0)<.1,'a parede continua sólida');
 });
 test('carretinha empurrada continua respeitando obstáculos',()=>{
  const w=flat();w.agroBlockAt=(i,x,z)=>z<27.6;

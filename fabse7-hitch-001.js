@@ -4,9 +4,9 @@ import {createAutoHitch,hitchMatch,AUTO_HITCH_DISTANCE,AUTO_HITCH_ANGLE} from '.
 import {UNIT} from './medium-fabse7-001.js?v=002';
 import {buildPlow} from './fabse7-plow-001.js?v=005';
 import {buildSeeder,ROWS,DROP} from './fabse7-seeder-001.js?v=002';
-import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=001';
-import {buildOldSeeder,OLD_SEEDER} from './old-seeder-001.js?v=001';
-import {buildOldHarvester,OLD_HARVESTER} from './old-harvester-001.js?v=001';
+import {buildOldPlow,OLD_PLOW} from './old-plow-001.js?v=002';
+import {buildOldSeeder,OLD_SEEDER} from './old-seeder-001.js?v=002';
+import {buildOldHarvester,OLD_HARVESTER} from './old-harvester-001.js?v=002';
 
 // CAD dimensions from the two lower eyes. +Z faces the tractor.
 const LOW=-.48,HIGH=.17,DEPTH=19.2,unit=UNIT*1.03;

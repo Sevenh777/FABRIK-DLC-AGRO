@@ -1,11 +1,12 @@
 import {farmFinish} from './farm-finish-001.js?v=001';
 import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
+import {COMPACT_SCALE} from './compact-tractor-001.js?v=017';
 
 const GRAIN={wheat:[0xdebb72,0xebdba8],corn:[0xe0a02c,0xf2bf48],canola:[0x3d3029,0x594538]};
 export function createCompactRig(scene){
  const root=new T.Group(),cart=new T.Group(),bed=new T.Group(),steer=new T.Group(),wheels=[],rollWheels=[];
- root.name='agro-trator-pequeno';cart.name='agro-carretinha';set7Identity(root,'compact');set7Identity(cart,'trailer');root.rotation.order='YXZ';scene.add(root,cart);
+ root.name='agro-trator-pequeno';cart.name='agro-carretinha';set7Identity(root,'compact');set7Identity(cart,'trailer');root.rotation.order='YXZ';root.scale.setScalar(COMPACT_SCALE);scene.add(root,cart);
  const {box:B,disc:D,shell,tire,put,finish}=farmFinish();
  const orange=0xd95724,edge=0xf98b3f,ink=0x252c30,metal=0x929d9a,steel=0x515b60,blue=0x48647a;
  function wheel(p,x,z,r,w,front){
@@ -54,8 +55,10 @@ export function createCompactRig(scene){
  B(root,steel,0,.902,-.478,.213,.059,.064);
  B(root,ink,0,.644,.046,.241,.38,.165,-.23);
  B(root,steel,0,.836,.015,.20,.05,.097);
- B(root,metal,0,.36,-.737,.19,.08,.164);
- D(root,ink,0,.36,-.79,.024,.148,'y',8);
+ // Barra de tração em tamanho natural: alcança o mesmo pino de sempre.
+ const drawbar=new T.Group();drawbar.name='barra de tração';drawbar.scale.setScalar(1/COMPACT_SCALE);root.add(drawbar);
+ B(drawbar,metal,0,.36,-.70,.19,.08,.238);B(drawbar,steel,0,.36,-.60,.25,.12,.10);
+ D(drawbar,ink,0,.36,-.79,.024,.148,'y',8);
  B(root,steel,0,.465,-.623,.31,.15,.083);
  D(root,ink,0,.467,-.683,.058,.09,'z');D(root,metal,0,.467,-.741,.029,.055,'z',8);
  for(const s of [-1,1]){
@@ -134,7 +137,7 @@ export function createCompactRig(scene){
   render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,crop='wheat',tipping=false}={}){
    if(crop!==shown){shown=crop;const [a,b]=GRAIN[crop]??GRAIN.wheat;mats[0].color.setHex(a);mats[1].color.setHex(b);}
    sink+=((stuck?.064:0)-sink)*Math.min(1,dt*7);
-   root.position.set(p.x,.026-sink+(p.ground??0),p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');spin+=travel+slip;
+   root.position.set(p.x,.026-sink+(p.ground??0),p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');spin+=(travel+slip)/COMPACT_SCALE;
    for(const w of wheels){w.pivot.rotation.y=w.front?p.steer??0:0;w.spin.rotation.x=spin/w.r;}
    steer.rotation.z=-(p.steer??0)*2.6;
    cart.visible=!!t;if(!t)return;

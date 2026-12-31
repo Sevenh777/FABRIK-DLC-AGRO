@@ -3,6 +3,8 @@ import {agroFootprintBlock} from './tractor-collision-001.js?v=009';
 // Light experimental tractor with a single-axle passive grain trailer.
 import {CROPS} from './crop-stages-001.js?v=005';
 export const CART_LIMIT=24,COMPACT_CUT=Object.freeze({offset:-.82,halfWidth:.34});
+// O trator tem cerca de 2,5 m de altura. O pino (HITCH) não acompanha a escala: as partidas salvas contam com ele.
+export const COMPACT_SCALE=.84;
 const HITCH=.79,DRAWBAR=1.02;
 const STOP=.24,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const ang=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -11,12 +13,12 @@ const point=(p,u,v)=>({x:p.x+Math.cos(p.yaw)*u+Math.sin(p.yaw)*v,z:p.z-Math.sin(
 const hitchOf=p=>point(p,0,-HITCH);
 const noseOf=p=>point(p,0,DRAWBAR);
 const pairOk=(p,w)=>p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&p.x>=0&&p.z>=0&&p.x<w.W&&p.z<w.H;
-const bodyPoints=[[0,0],[-.38,-.56],[.38,-.56],[-.40,.07],[.40,.07],[-.33,.71],[.33,.71]];
+const bodyPoints=[[0,0],[-.38,-.56],[.38,-.56],[-.40,.07],[.40,.07],[-.33,.71],[.33,.71]].map(p=>p.map(v=>v*COMPACT_SCALE));
 const cartPoints=[[0,0],[-.51,-.62],[.51,-.62],[-.51,.55],[.51,.55],[0,.86]];
 // Contorno mais fechado, só para dirigir: sem ele a quina de uma construção entra
 // no vão entre dois pontos e o conjunto fica encaixado nela.
 const side=(u,vs)=>vs.flatMap(v=>[[-u,v],[u,v]]);
-const bodyEdge=[...side(.38,[-.35,-.14]),...side(.37,[.28,.50]),[0,-.56],[0,.71]];
+const bodyEdge=[...side(.38,[-.35,-.14]),...side(.37,[.28,.50]),[0,-.56],[0,.71]].map(p=>p.map(v=>v*COMPACT_SCALE));
 const cartEdge=[...side(.51,[-.39,-.16,.08,.31]),[0,-.62],[0,.55]];
 const msg=(ok,reason,quantity=0)=>({ok,reason,quantity});
 

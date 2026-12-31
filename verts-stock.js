@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createCompactRig} from './compact-tractor-model-001.js?v=008';
+import {createCompactRig} from './compact-tractor-model-001.js?v=009';
 import {createMedium,UNIT} from './medium-fabse7-001.js?v=002';
 import {createBoreal} from './boreal-001.js?v=003';
 import {createQ4} from './mtz-q4-001.js?v=002';

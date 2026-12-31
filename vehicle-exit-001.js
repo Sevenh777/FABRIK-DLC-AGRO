@@ -1,7 +1,7 @@
 import {BOREAL} from './boreal-size.js?v=001';
 // +Z is forward for all Agro vehicle poses, while walking faces -Z at yaw 0.
 export const VEHICLE_BODY={
- mineHauler:[3.45,6.35,5.60],bucketwheel:[4.25,5.15,5.15],meca:[1.77,1.28,1.07],backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.67,1.18,1.10],bike:[.20,.64,.58],tractor:[.68,.98,.94],boreal:[BOREAL.half,BOREAL.nose,BOREAL.tail],q4:[.99,1.74,1.5],brasa:[1.15,3.25,1.33],medium:[.79,1.23,1.11],old:[.62,1.52,1.17],tracked:[.74,1.03,1.01],drive:[.68,.98,1.1],compact:[.57,.76,.8],
+ mineHauler:[3.45,6.35,5.60],bucketwheel:[4.25,5.15,5.15],meca:[1.77,1.28,1.07],backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.67,1.18,1.10],bike:[.20,.64,.58],tractor:[.68,.98,.94],boreal:[BOREAL.half,BOREAL.nose,BOREAL.tail],q4:[.99,1.74,1.5],brasa:[1.15,3.25,1.33],medium:[.79,1.23,1.11],old:[.53,1.29,1.17],tracked:[.74,1.03,1.01],drive:[.68,.98,1.1],compact:[.48,.64,.8],
  combine:[1.18,1.76,1.14],truck:[.78,1.5,1.47],raptor:[.76,1.39,1.36],plane:[.74,1.68,2.9],
 };
 const angle=p=>p?.yaw??0;

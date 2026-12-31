@@ -6,6 +6,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // O engate de três pontos fica na mesma posição do FABSE7 em relação à origem,
 // para o arado, a semeadeira e a adubadora atuais servirem sem ajuste.
 export const UNIT=.014, LOCK=28*Math.PI/180, BASE=99*UNIT;
+// O corpo tem escala própria (cerca de 2,75 m de altura); entre-eixos de direção e engate não mudam.
+export const OLD_SCALE=.85;
 export const HITCH=Object.freeze({pivot:[0,26,-58],socket:19});
 const pi=Math.PI,clamp=T.MathUtils.clamp;
 // Tinta e ferro levam a textura de ferrugem; a cor do vértice só escurece ou tinge.
@@ -65,7 +67,7 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
  const lamps={front:lamp(0x6f6a56),work:lamp(0x77786e),tail:lamp(0x5a1610),reverse:lamp(0x8a8a80),amber:lamp(0x8a4710),dash:lamp(0x2f3a30)};
  function group(parent,name,x=0,y=0,z=0){const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g;}
  const root=group(scene,'Trator velho da cabana'),frame=group(root,'chassi');
- root.scale.setScalar(scale);frame.scale.setScalar(UNIT);
+ root.scale.setScalar(scale);frame.scale.setScalar(UNIT*OLD_SCALE);
  root.userData.vehicleName=root.name;
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
  // Coordenadas de textura projetadas pela face, com a mesma densidade em todas as peças.
@@ -173,28 +175,31 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
  rod(axle,STEEL,[-23,-1,-7],[23,-1,-7],.75);
  rod(frame,IRON,[11,40,40],[23,19,57],.9);
  // ---------- Engate de três pontos, igual ao do FABSE7 ----------
- const lift=group(frame,'braços inferiores',...HITCH.pivot);
+ // O engate mantém o tamanho e o lugar de antes: os implementos e as partidas salvas contam com ele.
+ const rear3p=group(frame,'engate traseiro');rear3p.scale.setScalar(1/OLD_SCALE);
+ box(rear3p,IRON,0,31,-52,19,18,13);box(rear3p,DARK,0,41,-52,13,3,12);
+ const lift=group(rear3p,'braços inferiores',...HITCH.pivot);
  const socket=group(lift,'engate_3p',0,0,-HITCH.socket);
- const upper=group(frame,'terceiro ponto',0,42,-58);
+ const upper=group(rear3p,'terceiro ponto',0,42,-58);
  const links=[],latches=[];
- const towPin=group(frame,'pino de reboque',0,23,-71);
- box(frame,DARK,0,35,-60,22,22,7);
- cyl(frame,BLACK,0,28,-64,4.5,4,'z',10);cyl(frame,STEEL,0,28,-67,2.4,5,'z',8);
- box(frame,IRON,0,20,-66,9,2,13);shiny(frame,0,22,-71,1.35,6);
+ const towPin=group(rear3p,'pino de reboque',0,23,-71);
+ box(rear3p,DARK,0,35,-60,22,22,7);
+ cyl(rear3p,BLACK,0,28,-64,4.5,4,'z',10);cyl(rear3p,STEEL,0,28,-67,2.4,5,'z',8);
+ box(rear3p,IRON,0,20,-66,9,2,13);shiny(rear3p,0,22,-71,1.35,6);
  rod(upper,IRON,[0,0,0],[0,0,-19],1.2);
  cyl(upper,DARK,0,0,-8,1.7,9,'z',8);
  cyl(upper,STEEL,0,0,-19,1.9,4,'x',8);
- cyl(frame,DARK,0,48.5,-52,2.6,26,'x',8);box(frame,DARK,0,45,-52,20,3,7);
+ cyl(rear3p,DARK,0,48.5,-52,2.6,26,'x',8);box(rear3p,DARK,0,45,-52,20,3,7);
  for(const s of [-1,1]){
-  box(frame,IRON,s*10,37,-62,4,16,5);
-  for(let j=0;j<2;j++)cyl(frame,j?WIRE:STEEL,s*(4+j*3),39,-65,1.13,3,'z',8);
-  box(frame,IRON,s*10,48,-57.5,3,3.4,11);rod(frame,IRON,[s*10,47,-62],[s*10,42,-67],1.55);
+  box(rear3p,IRON,s*10,37,-62,4,16,5);
+  for(let j=0;j<2;j++)cyl(rear3p,j?WIRE:STEEL,s*(4+j*3),39,-65,1.13,3,'z',8);
+  box(rear3p,IRON,s*10,48,-57.5,3,3.4,11);rod(rear3p,IRON,[s*10,47,-62],[s*10,42,-67],1.55);
   box(lift,IRON,s*10,0,-9,3,3.2,19);
   cyl(lift,DARK,s*10,0,-19,2.5,3.4,'x',10);
   shiny(lift,s*10,0,-19,1.35,4,'x');
   const latch=group(lift,'trava do engate',s*10,1,-20);latches.push(latch);
   box(latch,IRON,0,1.45,0,3,3.1,1.5);box(latch,STEEL,0,3,.75,2.6,1,2.8);
-  const link=group(frame,'cilindro hidráulico',s*10,42,-67),piston=group(link,'haste cromada');
+  const link=group(rear3p,'cilindro hidráulico',s*10,42,-67),piston=group(link,'haste cromada');
   cyl(link,DARK,0,4,0,1.7,8,'y',10);cyl(link,STEEL,0,7.5,0,1.9,1,'y',10);
   shiny(piston,0,.5,0,.9,1);
   cyl(lift,STEEL,s*10,0,-13,1.4,4,'x',8);
@@ -365,13 +370,13 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
  function render({x,z,yaw=0,ground=0,pitch=0,roll=0,dt=0,steer=0,speed=0,travel=0,occupied=false,engine=occupied,throttle=null,
   braking=false,lights=0,warning=true,down=false,contacts=null,bellyLift=0}){
   dt=clamp(dt,0,.1);
-  const unit=UNIT*scale;
+  const unit=UNIT*scale*OLD_SCALE;
   let twist=0;
   if(contacts){
    const [fl,fr,rl,rr]=contacts;
    const rearAngle=clamp(Math.atan2(rr-rl,62*unit),-.45,.45),frontAngle=clamp(Math.atan2(fr-fl,54*unit),-.45,.45);
    twist=clamp(frontAngle-rearAngle,-.2,.2);roll=rearAngle;
-   pitch=clamp(-Math.atan2(fl+fr-rl-rr,2*BASE*scale),-.48,.48);
+   pitch=clamp(-Math.atan2(fl+fr-rl-rr,2*BASE*scale*OLD_SCALE),-.48,.48);
    ground=(fl+fr+rl+rr)*.25+Math.max(0,Math.abs(fr-fl)/2-Math.abs(Math.tan(roll+twist))*27*unit)+bellyLift;
   }
   root.position.set(x,ground+.027,z);root.rotation.set(pitch,yaw,roll,'YXZ');axle.rotation.z=twist;
