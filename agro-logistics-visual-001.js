@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {SPRINKLER_REACH} from './agriculture-001.js?v=027';
-import {addConveyor,treadTexture} from './base-3d/conveyors-001.js';
+import {addConveyor,treadTexture,distanceGeometry} from './base-3d/conveyors-001.js';
 import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=009';
 const BELT_WIDTH=.72,BELT_TRACK=.60,BELT_SURFACE=.26,TUNNEL_DROP=.26,tunnelSlope=-Math.atan(TUNNEL_DROP);
 export function createLogisticsVisual(scene,world,network,height){
@@ -168,13 +168,31 @@ export function createLogisticsVisual(scene,world,network,height){
  }
  const pose=new T.Object3D(),cargoGeo=new T.BoxGeometry(.38,.18,.36),sackGeo=new T.CapsuleGeometry(.145,.14,3,6).rotateZ(Math.PI/2),oilGeo=new T.CylinderGeometry(.115,.115,.25,8);
  const cargoMats={wheat:material(0xd8b16a,.0,.95),corn:material(0xf0c747,.0,.95),canola:material(0x6a8137,.0,.95),flour:material(0xece6cf,.0,.92),cornmeal:material(0xe8bc62,.0,.91),oil:material(0xe8a226,.15,.48)};
- const cargo={};
+ const cargo={},beltTemplates=new Map(),lod=[];
+ const tilePose=new T.Object3D();
  function sync(){
   for(const m of staticRoot.children)if(m.isInstancedMesh)m.dispose();
-  staticRoot.clear();moving.clear();const staged=new T.Group(),bins=new Map();
+  staticRoot.clear();moving.clear();lod.length=0;
+  const staged=new T.Group(),bins=new Map(),partition=network.nodes.size>=128;
+  function add(geo,mat,matrix){
+   // Spatial bounds keep a long network outside the view from submitting
+   // all of its triangles. Small networks retain the original global batches.
+   const e=matrix.elements,sector=partition?Math.floor(e[12]/32)+':'+Math.floor(e[14]/32):'';
+   const k=geo.uuid+':'+mat.uuid+':'+sector;
+   let bin=bins.get(k);if(!bin)bins.set(k,bin={geo,mat,matrices:[]});
+   bin.matrices.push(matrix.clone());
+  }
   for(const [i,m] of network.nodes){const p=world.coords(i);let g;
-   if(m.type==='belt')g=conveyor(p.x,p.z,m.dir,staged,network.curve(i,m));
-   else if(m.type==='tunnel'){g=tunnelModel(m.role,staged);g.position.set(p.x,0,p.z);g.rotation.y=-m.dir*Math.PI/2;}
+   if(m.type==='belt'){
+    // Straight/curved tracks already share immutable geometry. Don't allocate
+    // two meshes and a scene node for every tile just to extract a matrix.
+    const side=network.curve(i,m);
+    if(!beltTemplates.has(side))beltTemplates.set(side,conveyor(0,0,0,new T.Group(),side).children);
+    tilePose.position.set(p.x,height(p.x,p.z),p.z);tilePose.rotation.y=-m.dir*Math.PI/2;tilePose.updateMatrix();
+    for(const part of beltTemplates.get(side))add(part.geometry,part.material,tilePose.matrix);
+    continue;
+   }
+   if(m.type==='tunnel'){g=tunnelModel(m.role,staged);g.position.set(p.x,0,p.z);g.rotation.y=-m.dir*Math.PI/2;}
    else if(isProcessor(m.type))g=processorModel(i,m,p,staged);
    else if(isStorage(m.type))g=storageModel(i,m,p,staged);
    else if(m.type==='sprinkler')g=sprinklerModel(i,m,p,staged);
@@ -182,13 +200,14 @@ export function createLogisticsVisual(scene,world,network,height){
    g.position.y=height(p.x,p.z);
   }
   staged.updateMatrixWorld(true);
-  staged.traverse(o=>{if(!o.isMesh||o.parent?.userData.processorMoving)return;const k=o.geometry.uuid+':'+o.material.uuid,bin=bins.get(k)||{geo:o.geometry,mat:o.material,matrices:[]};bin.matrices.push(o.matrixWorld.clone());bins.set(k,bin);});
+  staged.traverse(o=>{if(o.isMesh&&!o.parent?.userData.processorMoving)add(o.geometry,o.material,o.matrixWorld);});
   for(const {geo,mat,matrices} of bins.values()){
    const m=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((v,i)=>m.setMatrixAt(i,v));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();staticRoot.add(m);
+   const low=distanceGeometry(geo);if(low)lod.push({m,geo,low,bounds:m.boundingSphere});
   }
   for(const {wheel} of moving.values()){wheel.matrixWorld.decompose(wheel.position,wheel.quaternion,wheel.scale);staticRoot.add(wheel);}
   for(const m of Object.values(cargo)){root.remove(m);m.dispose();}
-  for(const [k,mat] of Object.entries(cargoMats)){const m=new T.InstancedMesh(k==='oil'?oilGeo:k==='flour'||k==='cornmeal'?sackGeo:cargoGeo,mat,Math.max(1,network.nodes.size));m.count=0;m.frustumCulled=false;cargo[k]=m;root.add(m);}
+  for(const [k,mat] of Object.entries(cargoMats)){const m=new T.InstancedMesh(k==='oil'?oilGeo:k==='flour'||k==='cornmeal'?sackGeo:cargoGeo,mat,Math.max(1,network.nodes.size));m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.userData.poses=new Float64Array(m.instanceMatrix.count*4);cargo[k]=m;root.add(m);}
  }
  const ghostGeo=new T.BoxGeometry(.90,.055,.90),good=new T.MeshBasicMaterial({color:0x8ae5a0,transparent:true,opacity:.65,depthWrite:false}),bad=new T.MeshBasicMaterial({color:0xf36356,transparent:true,opacity:.65,depthWrite:false});
  const reachGeo=new T.RingGeometry(SPRINKLER_REACH+.2,SPRINKLER_REACH+.42,48).rotateX(-Math.PI/2),reachMat=new T.MeshBasicMaterial({color:0x6cc8f2,transparent:true,opacity:.85,depthWrite:false,depthTest:false});
@@ -202,9 +221,14 @@ export function createLogisticsVisual(scene,world,network,height){
    }
   }
  }
- function update(alpha,dt,spraying=null){
+ function update(alpha,dt,spraying=null,camera=null){
+  if(camera)for(const {m,geo,low,bounds} of lod){
+   // Full geometry remains near the camera. Hysteresis avoids flicker during pans.
+   const gap=camera.position.distanceTo(bounds.center)-bounds.radius;
+   m.geometry=gap>(m.geometry===low?44:52)?low:geo;
+  }
   texture.offset.y=(texture.offset.y+dt*2.5)%1;tunnelTexture.offset.x=(tunnelTexture.offset.x+dt*2.5)%1;
-  const counts=Object.fromEntries(Object.keys(LOGISTICS_ITEMS).map(k=>[k,0]));
+  const counts=Object.fromEntries(Object.keys(LOGISTICS_ITEMS).map(k=>[k,0])),dirty=new Set();
   for(const [i,{wheel,jet}] of moving){const m=network.nodes.get(i);
    if(jet){jet.visible=!!spraying?.has(i);if(jet.visible)wheel.rotation.y-=dt*.9;continue;}
    if(m?.input&&!m.item)wheel.rotateY(dt*12);}
@@ -219,9 +243,16 @@ export function createLogisticsVisual(scene,world,network,height){
     x=q.x+(r.x-q.x)*a;z=q.z+(r.z-q.z)*a;
     y=height(x,z)+(m.item==='oil'?.395:.36);
    }
-   pose.position.set(x,y,z);pose.rotation.set(0,-m.dir*Math.PI/2,0);pose.updateMatrix();cargo[m.item].setMatrixAt(counts[m.item]++,pose.matrix);
+   const mesh=cargo[m.item],j=counts[m.item]++,a=mesh.userData.poses,off=j*4;
+   if(j>=mesh.count||a[off]!==x||a[off+1]!==y||a[off+2]!==z||a[off+3]!==m.dir){
+    a[off]=x;a[off+1]=y;a[off+2]=z;a[off+3]=m.dir;
+    pose.position.set(x,y,z);pose.rotation.set(0,-m.dir*Math.PI/2,0);pose.updateMatrix();
+    mesh.setMatrixAt(j,pose.matrix);dirty.add(m.item);
+   }
   }
-  for(const [k,m] of Object.entries(cargo)){m.count=counts[k];m.instanceMatrix.needsUpdate=true;}
+  for(const [k,m] of Object.entries(cargo)){m.count=counts[k];if(dirty.has(k)){
+   m.instanceMatrix.clearUpdateRanges?.();m.instanceMatrix.addUpdateRange?.(0,m.count*16);m.instanceMatrix.needsUpdate=true;
+  }}
  }
  sync();return {root,sync,showPreview,clearPreview:()=>preview.clear(),update};
 }

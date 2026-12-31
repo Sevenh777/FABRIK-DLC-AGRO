@@ -601,11 +601,11 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    if(!items.length)return;
    const mesh=new T.InstancedMesh(shapes[k],rock,items.length);
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   chunk.batches.push({mesh,items,k,campo:k===1?new Uint8Array(items.length):null,band:new Uint8Array(items.length)});
+   chunk.batches.push({mesh,items,k,campo:k===1?new Uint8Array(items.length):null,band:new Uint8Array(items.length),density:new Float64Array(items.length)});
   });
  }
  function refresh(chunk,core){
-  for(const {mesh,items,k,campo} of chunk.batches){
+  for(const {mesh,items,k,campo,density} of chunk.batches){
    let n=0;
    for(const p of items){
     if(k===4&&suppressStone(p.id)||cleared(core,p,k<2)||(sandboxTrees&&(k===2||k===3)&&p.id>=0&&coverCleared(p.m.elements[12],p.m.elements[14])))continue;
@@ -616,6 +616,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
      mesh.setMatrixAt(n,dummy.matrix);
     }else mesh.setMatrixAt(n,p.m);
     if(campo)campo[n]=isCampo(p);
+    if(k<4)density[n]=hash(Math.round(p.m.elements[12]),Math.round(p.m.elements[14]),409);
     mesh.setColorAt(n++,p.color);
    }
    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
@@ -710,7 +711,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     // collision remains visible within riding/walking distance.
     const density=k<2?treesDensity:grassDensity;
     if(k<4&&density<1&&!(k<2&&groundView&&d<18**2)&&
-       (density===0||hash(Math.round(a[i*16+12]),Math.round(a[i*16+14]),409)>=density)){
+       (density===0||b.density[i]>=density)){
      b.band[i]=255;continue;
     }
     // Retain nearby shadow casters behind the viewer. Pad the cone for turns.
@@ -734,12 +735,17 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     for(let j=0;j<3;j++)tint[to*3+j]=c[i*3+j];
     if(contacts&&b.k<3&&band!==5&&a[off+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H){
      const r=Math.hypot(a[off],a[off+2])*(b.k===2?3.2:2.25),o=pools[11];
-     dummy.position.set(a[off+12],.009,a[off+14]);dummy.rotation.set(0,0,0);dummy.scale.set(r,1,r);dummy.updateMatrix();
-     o.setMatrixAt(o.count++,dummy.matrix);
+     const dst=o.instanceMatrix.array,j=o.count++*16;
+     // The contact plane always has identity rotation and uniform X/Z scale.
+     // Write its affine matrix directly instead of composing thousands of Object3Ds.
+     dst.set([r,0,0,0,0,1,0,0,0,0,r,0,a[off+12],.009,a[off+14],1],j);
     }
    }
   }
-  for(const m of pools)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
+  for(const m of pools)if(m.count){
+   m.instanceMatrix.clearUpdateRanges?.();m.instanceMatrix.addUpdateRange?.(0,m.count*16);m.instanceMatrix.needsUpdate=true;
+   if(m.instanceColor){m.instanceColor.clearUpdateRanges?.();m.instanceColor.addUpdateRange?.(0,m.count*3);m.instanceColor.needsUpdate=true;}
+  }
   dirty=false;
  }
  function sync(core){

@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.183
+# FABRIK Agro · LAB 0.1.184
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.184 — Otimização de renderização
+
+Veículos estacionados com agrupamento visual reversível, esteiras agrupadas por setores e detalhe por distância, menos atualização de buffers de vegetação e carga, e alvos de efeitos mais econômicos. Sem alteração de física, saves, qualidade escolhida ou controles. [Relatório e medições](DESEMPENHO-0.1.184.md).
 
 ## LAB 0.1.183 — Enxada no ombro, passos ao virar e rastros
 

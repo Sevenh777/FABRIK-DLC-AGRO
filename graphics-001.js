@@ -1,5 +1,6 @@
 // Luz, sombras, céu e efeitos de imagem. Só apresentação: nada aqui altera regras, física ou save.
 import * as T from 'three';
+import {createVehicleRenderBatches} from './render-batches-001.js?v=001';
 import {usesEffects} from './graphics-settings-001.js?v=001';
 
 // As sombras somem aos poucos na borda da área coberta, em vez de cortar em linha reta.
@@ -32,7 +33,7 @@ void main(){
   vec2 p=d.xz/(d.y+.16)*1.25+vec2(time*.006,time*.0024);
   float n=fbm(p),cover=mix(.30,.50,clear);
   float m=smoothstep(cover,cover+.26,n)*smoothstep(.015,.20,d.y);
-  float lit=clamp(.62+(fbm(p+sunDir.xz*.16)-n)*-1.6,.35,1.15);
+  float lit=m>0.0?clamp(.62+(fbm(p+sunDir.xz*.16)-n)*-1.6,.35,1.15):0.0;
   vec3 cloud=mix(horizon*.72,vec3(1.0)*.55+sunColor*.62,clear)*lit;
   c=mix(c,cloud,m*mix(.55,.82,clear));
  }
@@ -117,19 +118,19 @@ function createEffects(renderer){
  let main=null,ao=null,ao2=null,sunRays=null,mips=[],key='';
  const size=new T.Vector2(),target=(w,h,type=T.HalfFloatType)=>new T.WebGLRenderTarget(Math.max(1,w),Math.max(1,h),{type,depthBuffer:false});
  function free(){for(const t of [main,ao,ao2,sunRays,...mips])if(t){t.depthTexture?.dispose();t.dispose();}main=ao=ao2=sunRays=null;mips=[];key='';}
- function prepare(s,rays){
-  renderer.getDrawingBufferSize(size);const w=size.x,h=size.y,next=[w,h,s.aa,s.ao!=='off',s.bloom,rays].join();
+ function prepare(s){
+  renderer.getDrawingBufferSize(size);const w=size.x,h=size.y,next=[w,h,s.aa,s.ao!=='off',s.bloom,s.rays,s.light].join();
   if(next===key)return;free();key=next;
   main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:Number(s.aa)});
-  main.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
+  if(s.ao!=='off'||s.rays==='on'&&s.light==='real')main.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
   if(s.ao!=='off'){ao=target(w>>1,h>>1,T.UnsignedByteType);ao2=target(w>>1,h>>1,T.UnsignedByteType);}
   if(s.bloom==='on')for(let i=1;i<=5;i++)mips.push(target(w>>i,h>>i));
-  if(rays)sunRays=target(w>>2,h>>2,T.UnsignedByteType);
+  if(s.rays==='on'&&s.light==='real')sunRays=target(w>>2,h>>2,T.UnsignedByteType);
  }
  function pass(material,to,clear=true){quad.material=material;renderer.setRenderTarget(to);renderer.autoClear=clear;renderer.render(stage,flat);}
  const texel=(u,t)=>u.value.set(1/t.width,1/t.height);
  return {free,render(scene,camera,s,sun){
-  prepare(s,!!sun);
+  prepare(s);
   const auto=renderer.autoClear;
   renderer.setRenderTarget(main);renderer.autoClear=true;renderer.render(scene,camera);
   const f=mats.final.uniforms;
@@ -145,9 +146,9 @@ function createEffects(renderer){
    for(const [i,to] of mips.entries()){const m=i?mats.down:mats.bright;m.uniforms.tMap.value=from.texture;texel(m.uniforms.px,from);pass(m,to);from=to;}
    for(let i=mips.length-1;i>0;i--){mats.up.uniforms.tMap.value=mips[i].texture;texel(mats.up.uniforms.px,mips[i]);pass(mats.up,mips[i-1],false);}
   }
-  if(sunRays){const u=mats.rays.uniforms;u.tDepth.value=main.depthTexture;u.sun.value.copy(sun.at);u.aspect.value=camera.aspect;pass(mats.rays,sunRays);f.rayColor.value.copy(sun.color);}
+  if(sunRays&&sun){const u=mats.rays.uniforms;u.tDepth.value=main.depthTexture;u.sun.value.copy(sun.at);u.aspect.value=camera.aspect;pass(mats.rays,sunRays);f.rayColor.value.copy(sun.color);}
   f.tScene.value=main.texture;f.tAO.value=ao?.texture??null;f.tBloom.value=mips[0]?.texture??null;f.tRays.value=sunRays?.texture??null;texel(f.px,main);
-  f.useAO.value=ao?(s.ao==='high'?.82:.55):0;f.bloom.value=mips.length?.16:0;f.rays.value=sunRays?sun.power:0;f.sharp.value=s.sharp==='on'?.55:0;
+  f.useAO.value=ao?(s.ao==='high'?.82:.55):0;f.bloom.value=mips.length?.16:0;f.rays.value=sunRays&&sun?sun.power:0;f.sharp.value=s.sharp==='on'?.55:0;
   f.sat.value=s.color==='vivid'?1.14:s.color==='cinema'?.92:1;f.contrast.value=s.color==='vivid'?.16:s.color==='cinema'?.38:0;f.shade.value=s.color==='cinema'?.42:0;
   pass(mats.final,null);renderer.autoClear=auto;
  }};
@@ -155,6 +156,7 @@ function createEffects(renderer){
 
 export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
  // O clima continua calculando a luz clássica aqui; este módulo decide como mostrá-la.
+ const vehicleBatches=createVehicleRenderBatches(scene);
  const look={sun:{intensity:sun.intensity},ambient:{intensity:ambient.intensity},background:scene.background.clone(),fog:{color:scene.fog.color.clone(),density:scene.fog.density}};
  const classic={sun:sun.color.clone(),dir:sun.position.clone().normalize(),position:sun.position.clone(),sky:ambient.color.clone(),ground:ambient.groundColor.clone()};
  // Sem WebGL 2 com cor de ponto flutuante, só o visual clássico com sombras fica disponível.
@@ -269,8 +271,9 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
   sunScreen.power=.72*fade*clear;sunScreen.color.copy(sun.color);return fade>0?sunScreen:null;
  }
  function render(target,cam){
-  if(!floats||lost||!usesEffects(s)){renderer.render(target,cam);return;}
-  effects??=createEffects(renderer);effects.render(target,cam,s,sunOnScreen());
+  const draw=()=>{if(!floats||lost||!usesEffects(s)){renderer.render(target,cam);return;}
+   effects??=createEffects(renderer);effects.render(target,cam,s,sunOnScreen());};
+  if(target===scene)vehicleBatches.render(draw);else draw();
  }
  const api={look,configure,update,render,get full(){return floats;},get shadows(){return gl2;},onLost:null,onRestored:null};
  configure(settings);return api;
