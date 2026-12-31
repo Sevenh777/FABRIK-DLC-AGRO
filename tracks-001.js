@@ -1,3 +1,4 @@
+import {BOREAL} from './boreal-size.js?v=001';
 import * as T from 'three';
 
 // Rastros no chão: pneus, esteiras e pegadas. Uma malha só, com número fixo de marcas; quando acaba,
@@ -14,7 +15,7 @@ export const CONTACTS=Object.freeze({
  compact:[...both(.405,-.38,.21),...both(.365,.44,.15)],
  old:[...both(.45,-.595,.22),...both(.385,.84,.10)],
  medium:[...both(.535,-.59,.46),...both(.60,.59,.38)],
- boreal:both(.543,-.69,.27,'belt'),
+ boreal:both(BOREAL.track,BOREAL.rear,BOREAL.width,'belt'),
  q4:both(.475,-.6,.29,'belt'),
  brasa:[...both(.60,-.46,.30),...both(.60,1.90,.30)],
  tracked:both(.70,-.55,.32,'belt'),

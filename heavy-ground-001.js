@@ -1,3 +1,4 @@
+import {BOREAL} from './boreal-size.js?v=001';
 import {combinePlane,runningGear} from './combine-running-001.js?v=001';
 import {BRASA_WHEELS} from './brasa-x6-001.js?v=001';
 import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=006';
@@ -16,7 +17,7 @@ export const HEAVY_GROUND=Object.freeze({
  grader:{limit:.62,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
  tractor:{limit:.53,wheels:tractor,belly:.25,range:2},
  // Três apoios por esteira, em ordem dianteira/traseira e esquerda/direita.
- boreal:{limit:.58,wheels:[-.543,.543].flatMap(u=>[.574,-.062,-.698].map(v=>({u,v,r:.136,w:.27}))),belly:.18,range:2},
+ boreal:{limit:.58,wheels:[-BOREAL.track,BOREAL.track].flatMap(u=>[BOREAL.front,BOREAL.support,BOREAL.rear].map(v=>({u,v,r:44*BOREAL.cm,w:BOREAL.width}))),belly:.29,range:3.4},
  q4:{limit:.59,wheels:[39,-42].flatMap(z=>[-33,33].flatMap(x=>[21,0,-21].map(d=>
   ({u:x*.01442,v:(z+d)*.01442,r:.1442,w:.288})))),belly:.28,range:2},
  brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.29,range:3.4},
