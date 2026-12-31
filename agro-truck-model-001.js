@@ -45,7 +45,7 @@ export function createAgroTruck(scene,{old=false,item=()=>'flour'}={}){
  box(root,7,0,1.065,1.028,.93,.41,.02);
  box(root,7,0,1.065,.247,.93,.40,.028);
  box(root,1,0,.88,.92,1.02,.16,.17);
- const steering=new T.Group();steering.position.set(-.25,.96,.78);steering.rotation.x=-.58;root.add(steering);
+ const steering=new T.Group();steering.name='Volante';steering.position.set(-.25,.96,.78);steering.rotation.x=-.58;root.add(steering);
  const rim=new T.TorusGeometry(.097,.012,5,11);add(steering,1,rim);
  box(steering,2,0,0,0,.143,.018,.018);
  box(root,2,0,.525,-.59,1.14,.10,1.38);

@@ -66,6 +66,13 @@ try{
  g.frames(2);assert.equal(g.farmer,g.farmerModel);assert(g.farmer.root.visible&&!held('regador')&&!g.handActive);
  let bodies=0;g.scene.traverseVisible(o=>{if(/^Fazendeiro/.test(o.name))bodies++;});assert.equal(bodies,1);
 
+ // Moto: piloto novo, câmera interna só com os braços e volta a pé com um único fazendeiro.
+ g.startWalk({x:61.5,z:119.6,yaw:0,pitch:-.2});await g.startAux('bike');await new Promise(r=>setTimeout(r,30));g.frames(3);
+ if(g.mode!=='bike'){g.startWalk({x:g.campAux.bike.pose.x+1,z:g.campAux.bike.pose.z,yaw:0,pitch:-.2});await g.startAux('bike');await new Promise(r=>setTimeout(r,30));g.frames(3);}
+ assert.equal(g.mode,'bike');const rider=g.campAux.bike.visual.root.getObjectByName('Fazendeiro animado');assert(rider&&!g.farmer.root.visible);
+ assert.notEqual(rider,g.farmer.root);els.get('exit').onclick();if(g.mode!=='walk')g.startWalk({x:61.5,z:119.6,yaw:0,pitch:-.2});g.frames(2);
+ assert(!rider.parent&&g.farmer.root.visible);bodies=0;g.scene.traverseVisible(o=>{if(/^Fazendeiro/.test(o.name))bodies++;});assert.equal(bodies,1);
+
  // 6. O campo comum do Sandbox não ganhou regador e a partida dele não foi tocada.
  g.save();assert.equal(storage.get(main),'sandbox-anterior');storage.delete(main);
  console.log('Fazendeiro animado: falha, atraso, câmera, foice, regador, veículo e saves validados.');

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_EXIT,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
 import {makeCabinShell,mergeInto,paint} from './campaign-cabin-shell-001.js?v=003';
-import {createAgroTruck} from './agro-truck-model-001.js?v=007';
+import {createAgroTruck} from './agro-truck-model-001.js?v=009';
 
 const colors=[0x926f4e,0xb19672,0x60452d,0xe9dfc7,0x64765f,0x8d7c69,0x77838a,0x363d3c,0x879575,0x806546,0xc2a47b,0xd8c6ac,0x593c25,0x8f988c];
 function grain(kind){
@@ -129,13 +129,21 @@ export function makeCampaignHome(scene,site){
 }
 export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
  const truck=createAgroTruck(scene,{old:true});
- const actor=farmer.root,{chest,head,limbs}=farmer.joints;
+ let actor=farmer.root,animated=false;
  scene.add(actor);
  const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp;
  let lastTime=0,lastStep=0,lastTurn=0;
+ const wheel=truck.root.getObjectByName('Volante'),axis=new T.Vector3(),turn=new T.Quaternion(),frame=new T.Quaternion(),before=new T.Vector3();
+ const rim={D:new T.Vector3(),E:new T.Vector3()};
+ // O modelo novo só entra com o motorista ainda sentado; depois disso a cena termina com quem começou.
+ function setActor(next){
+  if(animated||lastTime>=ARRIVAL_EXIT-.6)return false;
+  actor.removeFromParent();actor.visible=false;farmer=next;actor=next.root;animated=true;scene.add(actor);
+  farmer.sit(1);farmer.update(0,0,0,false,false);return true;
+ }
  function arrive(t,f){
   actor.visible=!f.done;
-  if(f.done){actor.rotation.set(0,0,0);return;}
+  if(f.done){actor.rotation.set(0,0,0);if(animated)farmer.sit(0);return;}
   // Sai pela esquerda, contorna a porta aberta e só então olha para trás.
   const exit=smooth(t,ARRIVAL_EXIT-.32,ARRIVAL_EXIT+.61);
   const stand=smooth(t,ARRIVAL_EXIT+.12,ARRIVAL_EXIT+.67);
@@ -147,6 +155,26 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
   const a=localPoint(site,x,z);
   const dt=Math.min(.11,Math.max(0,t-lastTime));
   const heading=site.yaw+mix(f.yaw,0,exit)+mix(0,1.76,smooth(step,0,.32))+2.31*f.lookBack;
+  if(animated){
+   before.copy(actor.position);
+   actor.position.set(a.x,mix(.244+f.bob,.014,stand),a.z);
+   // Anda o que o corpo realmente avançou; girar para olhar o caminhão pede dois passos curtos.
+   const walked=step>0&&dt?Math.hypot(a.x-before.x,a.z-before.z)+Math.abs(f.lookBack-lastTurn)*.35:0;
+   farmer.sit(1-smooth(t,ARRIVAL_EXIT-.40,ARRIVAL_EXIT+.30),1-smooth(t,ARRIVAL_EXIT-.04,ARRIVAL_EXIT+.62));
+   farmer.update(dt,walked,heading,false,false);
+   lastTime=t;lastStep=step;lastTurn=f.lookBack;
+   actor.rotation.set(f.rattle*.37,heading,f.rattle,'YXZ');
+   const grip=1-smooth(t,ARRIVAL_EXIT-.62,ARRIVAL_EXIT-.25);
+   if(grip>0){
+    // Mãos às nove e às três: acompanham o aro até certo ponto e deixam o volante correr no resto.
+    const spin=T.MathUtils.clamp(wheel.rotation.z,-.7,.7);
+    truck.root.updateMatrixWorld(true);wheel.getWorldQuaternion(frame);axis.set(0,0,1).applyQuaternion(frame);turn.setFromAxisAngle(axis,spin);
+    for(const [k,s] of [['D',-1],['E',1]]){const q=spin-wheel.rotation.z;wheel.localToWorld(rim[k].set(s*.097*Math.cos(q),s*.097*Math.sin(q),-.012));}
+    farmer.hold(rim,turn,grip);
+   }
+   return;
+  }
+  const {chest,head,limbs}=farmer.joints;
   const distance=Math.abs(step-lastStep)*2.06+Math.abs(f.lookBack-lastTurn)*.74;
   farmer.update(dt,dt?distance:0,heading,false,false);
   lastTime=t;lastStep=step;lastTurn=f.lookBack;
@@ -191,7 +219,7 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
   smoke.visible=count>0;smoke.count=count;
   if(count)smoke.instanceMatrix.needsUpdate=true;
  }
- return {truck,render(t,camera){
+ return {truck,setActor,render(t,camera){
   const f=arrivalFrame(t),q=localPoint(site,f.x,f.z);
   const travel=previous===null?0:Math.hypot(q.x-previous.x,q.z-previous.z);previous=q;
   truck.render({...q,yaw:site.yaw+f.yaw,roll:f.rattle,pitch:f.rattle*.37,ground:f.bob,steer:f.steer},travel,0);

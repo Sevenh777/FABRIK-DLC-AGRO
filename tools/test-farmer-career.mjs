@@ -11,9 +11,9 @@ try{
  const g=await import(entry.href+'?carreira');
  assert.equal(g.campArrival,'cinematic');await until(()=>g.farmerModel);
  const shown=()=>{const names=[];g.scene.traverseVisible(o=>{if(/^Fazendeiro/.test(o.name))names.push(o.name);});return names;};
- g.frames(30);assert.deepEqual(shown(),['Fazendeiro'],'a abertura segue com o modelo antigo');
+ g.frames(30);assert.deepEqual(shown(),['Fazendeiro animado'],'o modelo novo dirige na abertura');
  g.frames(20*60);assert.equal(g.campArrival,'house');assert.equal(g.mode,'walk');
- assert.equal(g.farmer,g.farmerModel);assert(!shown().includes('Fazendeiro'),'o ator da abertura sai de cena');
+ assert.equal(g.farmer,g.farmerModel);assert(shown().length<=1&&!shown().includes('Fazendeiro'),'um só fazendeiro ao passar para o jogo');assert.equal(g.farmer.root.rotation.z,0);
  // Dentro da casa a visão é em primeira pessoa; ferramentas e sementes são apanhadas como sempre.
  for(const [x,z] of [[.10,-.68],[.54,.78]]){Object.assign(g.walk,localPoint(g.campHome,x,z));g.frames(2);assert.deepEqual(shown(),[]);g.openHouseMural();}
  assert.equal(g.campArrival,'farm');

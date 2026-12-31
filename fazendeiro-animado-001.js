@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=001';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
@@ -18,7 +19,7 @@ export const TOOLS=Object.freeze({
  harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:1.4,hit:.64,carry:'parado'},
  water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
 });
-const CLIPS=['parado','andar','correr','pular',...Object.values(TOOLS).map(t=>t.clip)];
+const CLIPS=['parado','andar','correr','pular','dirigir',...Object.values(TOOLS).map(t=>t.clip)];
 const UPPER=/^(coluna|peito|ombro|braco|antebraco|mao|dedos|pontas|polegar|pega|pescoco|cabeca)/;
 
 let pending=null;
@@ -33,11 +34,9 @@ async function readModel(name){
  return new GLTFLoader().parseAsync(data,'');
 }
 
-export function createFarmer({farmer,tools}){
- const root=new T.Group(),model=farmer.scene,bone=n=>model.getObjectByName(n);
+export function createFarmer(assets){
+ const {tools}=assets,root=new T.Group(),model=copyFarmer(assets),bone=n=>model.getObjectByName(n);
  root.name='Fazendeiro animado';root.userData.wholeShadow=true;root.add(model);root.scale.setScalar(FARMER_SCALE);
- // A pose muda a cada quadro e o volume calculado na pose inicial cortaria o corpo na borda da tela.
- model.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});
  model.updateMatrixWorld(true);
  // Ferramentas presas na pose inicial, antes de qualquer animação.
  const held={};
@@ -59,7 +58,7 @@ export function createFarmer({farmer,tools}){
  // Cada animação vira duas: da coluna para cima e da cintura para baixo.
  const mixer=new T.AnimationMixer(model),parts={};
  for(const name of CLIPS){
-  const clip=farmer.animations.find(c=>c.name===name);if(!clip)throw Error('Falta a animação '+name);
+  const clip=farmerClip(assets,name);
   const cut=(tag,upper)=>{
    const a=mixer.clipAction(new T.AnimationClip(name+tag,clip.duration,clip.tracks.filter(k=>UPPER.test(k.name)===upper)));
    a.play();a.setEffectiveWeight(0);return a;
@@ -94,6 +93,11 @@ export function createFarmer({farmer,tools}){
   if(fall.length)water.instanceMatrix.needsUpdate=true;
  }
 
+ // Só na abertura: quanto do tronco e das pernas ainda está sentado, de 0 a 1.
+ const pose=makePose(model),seat={up:0,low:0};
+ function sit(up,low=up){seat.up=up;seat.low=low;}
+ // Depois de update e de posicionar a raiz: leva as mãos a pontos do mundo, como o aro do volante.
+ function hold(points,turn,weight){root.updateMatrixWorld(true);for(const [side,point] of Object.entries(points))pose.reach(side,point,turn,weight);}
  let tool=null,working=false,speed=0,phase=0,heading=0,jump=-1;
  // swing: segundos desde o início do golpe, contados pelo jogo; null só carrega.
  // Ao guardar, a ferramenta some na hora, sem esperar a transição do corpo.
@@ -119,16 +123,18 @@ export function createFarmer({farmer,tools}){
    else if(jump<AIR||jump>=parts.pular.length||move>.5)jump=-1;
   }
   parts.andar.time=phase*parts.andar.length;parts.correr.time=phase*parts.correr.length;
-  parts.parado.time=(parts.parado.time+dt)%parts.parado.length;
+  for(const p of [parts.parado,parts.dirigir])p.time=(p.time+dt)%p.length;
   if(jump>=0)parts.pular.time=Math.min(jump,parts.pular.length-.001);
   const spec=tool&&TOOLS[tool],job=spec&&parts[spec.clip];
   // Pernas: o golpe usa o corpo inteiro. O de semear dá uma passada, então os pés ficam na pose parada.
   const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),correr:move*run};
   const arms=job?{[!working&&spec.carry||spec.clip]:1}:legs;
+  const seated=(list,n)=>n?{...Object.fromEntries(Object.entries(list).map(([k,v])=>[k,v*(1-n)])),dirigir:n}:list;
+  const wantUp=seated(arms,seat.up),wantLow=seated(legs,seat.low);
   const blend=dt?1-Math.exp(-dt*18):1;
   let up=0,low=0;
   for(const [name,p] of Object.entries(parts)){
-   p.upWeight+=((arms[name]??0)-p.upWeight)*blend;p.lowWeight+=((legs[name]??0)-p.lowWeight)*blend;
+   p.upWeight+=((wantUp[name]??0)-p.upWeight)*blend;p.lowWeight+=((wantLow[name]??0)-p.lowWeight)*blend;
    if(p.upWeight<.002)p.upWeight=0;if(p.lowWeight<.002)p.lowWeight=0;
    up+=p.upWeight;low+=p.lowWeight;
   }
@@ -136,7 +142,7 @@ export function createFarmer({farmer,tools}){
    p.up.time=p.low.time=p.time;
    p.up.setEffectiveWeight(up?p.upWeight/up:0);p.low.setEffectiveWeight(low?p.lowWeight/low:0);
   }
-  spine.quaternion.copy(spinePure);mixer.update(0);spinePure.copy(spine.quaternion);
+  pose.undo();spine.quaternion.copy(spinePure);mixer.update(0);spinePure.copy(spine.quaternion);
   // O tronco da ferramenta foi feito sobre o quadril dela. Com as pernas andando, a coluna repõe essa inclinação.
   const share=job?(p=>p.upWeight/(up||1)*(1-p.lowWeight/(low||1)))(job):0;
   if(share>.001&&job.hip){
@@ -149,5 +155,5 @@ export function createFarmer({farmer,tools}){
   pour(dt,working&&job.time>=a&&job.time<=b);
  }
  update(0,0,0,false,false);
- return {root,water,update,setTool,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
+ return {root,water,update,setTool,sit,hold,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
 }

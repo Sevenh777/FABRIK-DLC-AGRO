@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.180
+# FABRIK Agro · LAB 0.1.181
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.181 — Fazendeiro novo na moto e na abertura
+
+[Testar a moto](./index.html?visita=moto) · [Rever a chegada](./index.html?modo=carreira&visita=chegada) · [O que mudou e testes](FAZENDEIRO-MOTO-ABERTURA-0.1.181.md)
+
+O fazendeiro com esqueleto agora pilota a Serra 250, com as mãos no guidão em toda a curva, e dirige o caminhão da abertura até descer e ir à cabana.
 
 ## LAB 0.1.180 — Colheita à mão mais rápida
 

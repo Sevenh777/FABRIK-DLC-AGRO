@@ -1,4 +1,6 @@
 import {criarFazendeiro} from './fazendeiro.js?v=002';
+import {loadFarmer} from './fazendeiro-animado-001.js?v=004';
+import {createRider} from './fazendeiro-moto-001.js?v=001';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -167,12 +169,22 @@ export function createTrailBike(scene){
   const g=mergeGeometries(gs);gs.forEach(geo=>geo.dispose());if(g)p.add(new T.Mesh(g,mats[k]));
  }
  const eye=new T.Vector3(0,1.32,.022);
- let occupied=false,inside=false,spin=0;
+ let occupied=false,inside=false,spin=0,animated=false;
+ // O piloto de peças vale enquanto o modelo novo carrega e se ele falhar; a troca pode ocorrer andando.
+ function requestRider(){
+  if(animated)return;
+  loadFarmer().then(assets=>{
+   if(animated)return;
+   const next=createRider(assets,bars);animated=true;pilot.body.removeFromParent();pilot=next;
+   if(occupied){root.add(pilot.body);pilot.pose(0);}
+   pilot.show(occupied,inside);
+  }).catch(()=>{});
+ }
  return {root,front,rear,bars,eye:out=>root.localToWorld(out.copy(eye)),
   setOccupied(on){
    occupied=on;stand.visible=!on;
    // A garra do MECA mede todos os filhos, inclusive os invisíveis.
-   if(on){pilot??=mountFarmer(bars);root.add(pilot.body);pilot.pose(0);}
+   if(on){pilot??=mountFarmer(bars);root.add(pilot.body);pilot.pose(0);requestRider();}
    else pilot?.body.removeFromParent();
    pilot?.show(on,inside);
   },
