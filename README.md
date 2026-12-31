@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.188
+# FABRIK Agro · LAB 0.1.189
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.189 — BRASA X6 em tamanho perto do real
+
+[Testar o BRASA X6](./index.html?visita=brasa) · [O que mudou e testes](ESCALA-BRASA-0.1.189.md)
+
+O BRASA passa de 3,0 m para 3,9 m de altura, igual ao Q4. As rodas da frente viram um pouco mais, e a curva continua parecida.
 
 ## LAB 0.1.188 — MTZ Q4 em tamanho perto do real
 

@@ -1,6 +1,6 @@
 import {BOREAL} from './boreal-size.js?v=001';
 import {combinePlane,runningGear} from './combine-running-001.js?v=001';
-import {BRASA_WHEELS} from './brasa-x6-001.js?v=001';
+import {BRASA_WHEELS} from './brasa-x6-001.js?v=002';
 import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=006';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
 // real settled trunks and rubble supply a separate, finite support surface.
@@ -20,7 +20,7 @@ export const HEAVY_GROUND=Object.freeze({
  boreal:{limit:.58,wheels:[-BOREAL.track,BOREAL.track].flatMap(u=>[BOREAL.front,BOREAL.support,BOREAL.rear].map(v=>({u,v,r:44*BOREAL.cm,w:BOREAL.width}))),belly:.29,range:3.4},
  q4:{limit:.59,wheels:[39,-42].flatMap(z=>[-33,33].flatMap(x=>[21,0,-21].map(d=>
   ({u:x*.022351,v:(z+d)*.022351,r:.2235,w:.446})))),belly:.43,range:3},
- brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.29,range:3.4},
+ brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.38,range:4.4},
  medium:{limit:.53,wheels:wheels([[.605,.591,.339,.36]],[[.534,-.591,.447,.44]]),belly:.25,range:2},
  compact:{limit:.38,wheels:wheels([[.365,.44,.222,.135]],[[.40,-.38,.381,.192]]),belly:.20,range:1.7},
  truck:{limit:.40,wheels:wheels([[.58,.95,.265,.17]],[[.58,-.90,.265,.17]]),belly:.25,range:2.5},

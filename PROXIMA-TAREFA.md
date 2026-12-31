@@ -3,7 +3,8 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.188** — [MTZ Q4 em tamanho perto do real](ESCALA-Q4-0.1.188.md), aprovado pelo proprietário e mesclado na `main`. No celular: [dirigir o Q4](./index.html?visita=q4), engatar, arar e conferir se a curva mais aberta agrada. Os outros veículos continuam no tamanho antigo.
+- **LAB 0.1.189** — [BRASA X6 em tamanho perto do real](ESCALA-BRASA-0.1.189.md). No celular: [dirigir o BRASA](./index.html?visita=brasa), engatar e arar.
+- **LAB 0.1.188** — [MTZ Q4 em tamanho perto do real](ESCALA-Q4-0.1.188.md), aprovado pelo proprietário e mesclado na `main`. No celular: [dirigir o Q4](./index.html?visita=q4), engatar, arar e conferir se a curva mais aberta agrada.
 - **LAB 0.1.187** — [Superfícies do SET7 Boreal](BOREAL-0.1.187.md). Conferir no Android os acabamentos do [painel](./index.html?visita=boreal&camera=cabine) e as [chapas e esteiras](./index.html?visita=boreal) ao girar a câmera.
 - **LAB 0.1.185** — [SET7 Boreal](BOREAL-0.1.185.md). [Abrir no Sandbox](./index.html?visita=boreal). Conferir a silhueta, as curvas e o engate no Android.
 - **LAB 0.1.184** — [Otimização de renderização](DESEMPENHO-0.1.184.md). Conferir FPS e aquecimento no Android real, com o mesmo preset gráfico, na Carreira, Verts e em rede extensa de esteiras.

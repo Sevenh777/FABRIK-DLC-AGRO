@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {createBrasa,BRASA_BASE,BRASA_WHEELS} from '../brasa-x6-001.js';
+import {createBrasa,BRASA_BASE,BRASA_WHEELS,BRASA_SCALE,BRASA_HITCH_BACK} from '../brasa-x6-001.js';
 import {CAMP_FLEET,FIRST_COMBINE_PRICE,createCampaign} from '../campaign-001.js';
 import {pinAt} from '../fabse7-hitch-001.js';
 import {HEAVY_GROUND} from '../heavy-ground-001.js';
@@ -28,12 +28,14 @@ test('BRASA X6: corpo dentro do contorno de colisão, leve para celular e apoiad
  const [w,nose,tail]=VEHICLE_BODY.brasa;
  assert(box.max.x<=w+.02&&box.min.x>=-w-.02,'largura '+box.max.x);
  assert(box.max.z<=nose+.02&&box.max.z>nose-.1,'nariz '+box.max.z);assert(box.min.z>=-tail-.1,'cauda '+box.min.z);
+ assert(box.max.y*1.86>3.7&&box.max.y*1.86<4.1,'altura '+box.max.y);
+ assert(-pinAt({x:0,z:0,yaw:0},-.48,BRASA_HITCH_BACK).z>=tail-.001,'pinos fora do corpo');
  assert(box.min.y>-.05&&box.min.y<.03,'solo '+box.min.y);
  v.dispose();assert.equal(v.root.parent,null);
 });
 test('BRASA X6: seis rodas com pivô próprio, sem deslizar, em torno de um só centro de giro',()=>{
  const v=createBrasa(new T.Scene());assert.equal(v.pods.length,6);
- v.render({travel:1});for(const p of v.pods)near(p.hub.rotation.x*p.r*.01442,1);
+ v.render({travel:1});for(const p of v.pods)near(p.hub.rotation.x*p.r*.01442*BRASA_SCALE,1);
  v.render({travel:-1});for(const p of v.pods)near(p.hub.rotation.x,0);
  v.render({steer:.4});
  // A perpendicular de cada roda passa pelo mesmo ponto, sobre a linha da origem.
@@ -54,7 +56,7 @@ test('BRASA X6: pinos do engate coincidem com os implementos do FABSE7',()=>{
  const v=createBrasa(new T.Scene()),pose={x:30,z:18,yaw:.67};v.setAttached(true);
  for(const down of [true,false]){
   for(let i=0;i<60;i++)v.render({...pose,down,dt:.02});
-  const a=pinAt(pose,down?-.48:.17),b=v.socket.getWorldPosition(new T.Vector3());
+  const a=pinAt(pose,down?-.48:.17,BRASA_HITCH_BACK),b=v.socket.getWorldPosition(new T.Vector3());
   near(a.x,b.x);near(a.z,b.z);assert(down?b.y>.24&&b.y<.27:b.y>.41&&b.y<.45);
  }
  v.dispose();
@@ -71,9 +73,9 @@ test('BRASA X6: neon em repouso estacionado, pleno com motorista; faróis, ré, 
 test('BRASA X6: nariz longo respeita obstáculos e a saída fica ao lado da cabine',()=>{
  const world={idx:(x,z)=>x+100*z,waterAt:()=>false,publicRoads:{mask:[]}};
  const wall=(i,x,z)=>z>12.3;
- assert(canTractorOccupy(world,20,11,0,wall,true));assert(!canTractorOccupy(world,20,11,0,wall,'brasa'));
- assert(canTractorOccupy(world,20,9.5,0,wall,'brasa'));
- const exit=findVehicleExit('brasa',{x:20,z:20,yaw:0},()=>true);near(exit.z,21.02);near(exit.x,18.7);
+ assert(canTractorOccupy(world,20,11,0,wall,true));assert(!canTractorOccupy(world,20,9.5,0,wall,'brasa'));
+ assert(canTractorOccupy(world,20,8.8,0,wall,'brasa'));
+ const exit=findVehicleExit('brasa',{x:20,z:20,yaw:0},()=>true);near(exit.z,21.33);near(exit.x,18.43);
 });
 test('BRASA X6: vaga própria na Verts, na escala de uso e com o neon aceso',()=>{
  const [,,,yaw,w,d]=bays.find(([id])=>id==='brasa'),m=showroomModel('brasa');m.rotation.y=yaw;

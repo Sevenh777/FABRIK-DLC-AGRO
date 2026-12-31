@@ -36,5 +36,14 @@ try{
  const parked=await import(entry.href+'?brasa-volta');location.search='';
  assert(parked.verts);assert.equal(parked.campAux.brasa.pose.x,pos.x);assert.equal(parked.campAux.brasa.pose.z,pos.z);
  assert.equal(storage.get(key),original);
+ // Partida de quando o BRASA era menor: arado estacionado colado nele.
+ location.search='?modo=sandbox';storage.delete(key);
+ const first=await import(entry.href+'?brasa-novo');first.save();
+ const data=JSON.parse(storage.get(key)),was=data.fleetPos.brasa;
+ was.plow={x:was.x-1.1064*Math.sin(was.yaw),z:was.z-1.1064*Math.cos(was.yaw),yaw:was.yaw};storage.set(key,JSON.stringify(data));
+ const old=await import(entry.href+'?brasa-antigo'),o=old.campAux.brasa;
+ assert.equal(o.pose.x,was.x);assert.equal(o.pose.z,was.z);
+ assert(['plow','seed','fertilizer'].every(id=>o.fab[id].parked),'nenhum implemento perdido');
+ assert(old.canTractor(o.pose.x,o.pose.z,o.pose.yaw,false,'brasa'),'arado saiu de baixo do trator');
  console.log('BRASA X6 · ré, engate, trabalho, iluminação, restauração e soltura.');
 }finally{unlinkSync(entry);}

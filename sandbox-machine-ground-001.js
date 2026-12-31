@@ -7,7 +7,7 @@ const profiles={
  tractor:{halfTrack:.52,halfLength:.58,step:1.20,units:6},
  boreal:{halfTrack:BOREAL.track,halfLength:BOREAL.base/2,center:BOREAL.support,step:.85,units:7},
  q4:{halfTrack:.74,halfLength:.91,step:.85,units:7},
- brasa:{halfTrack:.59,halfLength:.80,step:1.15,units:7},
+ brasa:{halfTrack:.77,halfLength:1.04,step:1.15,units:7},
  medium:{halfTrack:.53,halfLength:.60,step:1.35,units:5},
  backhoe:{halfTrack:.70,halfLength:.88,step:1.1,units:6},
  grader:{halfTrack:.76,halfLength:1.0,step:1.45,units:5}

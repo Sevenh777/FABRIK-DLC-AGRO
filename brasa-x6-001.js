@@ -1,9 +1,11 @@
-// SET7 • BRASA X6. Frente +Z. Mesma unidade do engate FABSE7.
+// SET7 • BRASA X6. Frente +Z. O trator tem escala própria; o engate segue a unidade do FABSE7,
+// porque os implementos são os mesmos e precisam tocar o chão na mesma altura.
 // A origem fica entre os dois eixos traseiros: é o centro de giro do 6×6.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=005';
-const U=.014*1.03,PI=Math.PI,clamp=T.MathUtils.clamp;
+export const BRASA_SCALE=1.3;
+const HITCH=.014*1.03,U=HITCH*BRASA_SCALE,PI=Math.PI,clamp=T.MathUtils.clamp;
 const black=0x15171b,coal=0x272b31,carbon=0x383e46,slate=0x4b525b,steel=0x666e77,silver=0xa3acb3,
  rubber=0x1b1c1f,lug=0x292b2f,mesh=0x1e2126;
 const NEON=0xff2010,CORE=0xff5a34;
@@ -11,7 +13,9 @@ const Y=new T.Vector3(0,1,0);
 const FRONT={r:34,w:28,x:42,z:131},REAR={r:25,w:20,x:41};
 // Ordem dos apoios: dianteiro, central e traseiro; esquerda e direita.
 const AXLES=[[FRONT,131],[REAR,23],[REAR,-31]];
-export const BRASA_BASE=FRONT.z*U,BRASA_LOCK=.46;
+export const BRASA_BASE=FRONT.z*U,BRASA_LOCK=.54;
+// Quanto os pinos ficam atrás do ponto usado pelo FABSE7.
+export const BRASA_HITCH_BACK=58*(U-HITCH);
 export const BRASA_WHEELS=Object.freeze(AXLES.flatMap(([q,z])=>[-1,1].map(s=>Object.freeze({u:s*q.x*U,v:z*U,r:q.r*U,w:q.w*U}))));
 
 // O chassi segue o plano médio dos seis pneus; cada roda copia o resto do relevo.
@@ -21,7 +25,7 @@ function suspension(contacts,bellyLift){
  const slope=(a,m)=>a.reduce((p,q,i)=>p+(q-m)*(contacts[i]-h0),0)/a.reduce((p,q)=>p+(q-m)**2,0);
  const pitch=clamp(-Math.atan(slope(vs,v0)),-.48,.48),roll=clamp(Math.atan(slope(us,0)),-.45,.45);
  const ground=h0+v0*Math.sin(pitch)+bellyLift;
- const travel=contacts.map((h,i)=>clamp((h-ground+vs[i]*Math.sin(pitch)-us[i]*Math.sin(roll))/Math.cos(pitch),-.075,.075));
+ const travel=contacts.map((h,i)=>clamp((h-ground+vs[i]*Math.sin(pitch)-us[i]*Math.sin(roll))/Math.cos(pitch),-.075*BRASA_SCALE,.075*BRASA_SCALE));
  return {pitch,roll,ground,travel};
 }
 export function createBrasa(scene){
@@ -297,23 +301,26 @@ export function createBrasa(scene){
  }
 
  // Engate de três pontos, com hastes telescópicas e travas independentes.
- const lift=group(root,'brasa_lower',0,26,-58),socket=group(lift,'engate_3p',0,0,-19);
- const upper=group(root,'brasa_upper',0,42,-58),links=[],locks=[];
- B(coal,0,35,-57,23,20,5);D(steel,0,30,-61,5.3,6,'z');
- D(black,0,30,-65,3.4,3,'z');D(silver,0,30,-67,1.7,2,'z',6);
- B(slate,0,20,-63,7,3,15);B(coal,0,16,-68,11,2,9);
- for(const s of [-1,1])L(steel,[s*5,16,-67],[s*5,25,-62],1.25);D(steel,0,21,-70,1.4,6,'y');
+ const rear3p=group(root,'brasa_engate',0,0,-58*(1-1/BRASA_SCALE));rear3p.scale.setScalar(1/BRASA_SCALE);
+ // Quadro que liga o chassi ao engate.
+ B(coal,0,27,-54,25,22,6);B(slate,0,14.5,-54,17,3,6);
+ const lift=group(rear3p,'brasa_lower',0,26,-58),socket=group(lift,'engate_3p',0,0,-19);
+ const upper=group(rear3p,'brasa_upper',0,42,-58),links=[],locks=[];
+ box(rear3p,coal,0,35,-57,23,20,5);cyl(rear3p,steel,0,30,-61,5.3,6,'z');
+ cyl(rear3p,black,0,30,-65,3.4,3,'z');cyl(rear3p,silver,0,30,-67,1.7,2,'z',6);
+ box(rear3p,slate,0,20,-63,7,3,15);box(rear3p,coal,0,16,-68,11,2,9);
+ for(const s of [-1,1])beam(rear3p,steel,[s*5,16,-67],[s*5,25,-62],1.25);cyl(rear3p,steel,0,21,-70,1.4,6,'y');
  box(upper,steel,0,0,-9.5,2,2,19);cyl(upper,black,0,0,-19,2.15,4);
  for(const s of [-1,1]){
   box(lift,slate,s*10,0,-9.5,2.3,2.8,19);
   cyl(lift,coal,s*10,0,-19,2.5,3.6);cyl(lift,silver,s*10,0,-19,1.3,4);
   const lock=group(lift,'brasa_trava',s*10,0,-20);locks.push(lock);
   box(lock,steel,0,1.8,-1,2,4,1.3);box(lock,steel,0,3.4,0,2,1,3);
-  const link=group(root,'brasa_cilindro',s*10,42,-64);
+  const link=group(rear3p,'brasa_cilindro',s*10,42,-64);
   cyl(link,slate,0,3.7,0,1.5,7.4,'y');cyl(link,steel,0,7,0,1.72,1,'y');
   const rod=group(link,'brasa_haste',0,7,0);cyl(rod,silver,0,.5,0,.92,1,'y');links.push({link,rod});
   cyl(lift,steel,s*10,0,-13,1.6,4);
-  L(slate,[s*12,46,-54],[s*10,42,-64],3);
+  beam(rear3p,slate,[s*12,46,-54],[s*10,42,-64],3);
  }
 
  // Rodas: pivô de direção > cubo que gira. As geometrias são comuns ao par.
@@ -431,7 +438,7 @@ export function createBrasa(scene){
  }
  render();
  const eye=new T.Vector3(0,95.6,64),tow=new T.Vector3(0,21,-70);
- return {root,pods,state,lift,socket,lamps,neon,halo,render,eye:v=>root.localToWorld(v.copy(eye)),towPoint:v=>root.localToWorld(v.copy(tow)),
+ return {root,pods,state,lift,socket,lamps,neon,halo,render,eye:v=>root.localToWorld(v.copy(eye)),towPoint:v=>rear3p.localToWorld(v.copy(tow)),hitchBack:BRASA_HITCH_BACK,
   setAttached(on){attached=on;},setInterior,
   stats:{batches:meshes.length,triangles:meshes.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0)},
   dispose(){

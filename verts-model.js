@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {exhibits,vertsLayout} from './verts-site.js?v=005';
-import {showroomModel} from './verts-stock.js?v=009';
+import {exhibits,vertsLayout} from './verts-site.js?v=006';
+import {showroomModel} from './verts-stock.js?v=010';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();
@@ -62,8 +62,8 @@ export function buildVerts(scene,site){
   part(bush,x<0?0x597039:0x68824a,x,.32,z,.86,.72,.83,.12,x);
  }
  // Dark plinth with a red light line for the flagship, on the road corner.
- box(black,12.15,.055,18.6,2.5,.09,4.4);box(iron,12.15,.102,18.6,2.3,.012,4.2);
- for(const e of [-1,1]){box(0xff2010,12.15+e*1.19,.106,18.6,.05,.02,4.28,0,0,lit);box(0xff2010,12.15,.106,18.6+e*2.12,2.42,.02,.05,0,0,lit);}
+ box(black,12.2,.055,19.2,2.9,.09,5.2);box(iron,12.2,.102,19.2,2.7,.012,5);
+ for(const e of [-1,1]){box(0xff2010,12.2+e*1.39,.106,19.2,.05,.02,5.08,0,0,lit);box(0xff2010,12.2,.106,19.2+e*2.52,2.82,.02,.05,0,0,lit);}
  // Rails stop at the driveway. The two end posts carry amber reflectors.
  function fence(x,z,n,dx,dz){
   for(let i=0;i<=n;i++){
