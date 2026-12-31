@@ -16,6 +16,7 @@ export const HEAVY_GROUND=Object.freeze({
  grader:{limit:.62,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
  tractor:{limit:.53,wheels:tractor,belly:.25,range:2},
  // Três apoios por esteira, em ordem dianteira/traseira e esquerda/direita.
+ boreal:{limit:.58,wheels:[-.543,.543].flatMap(u=>[.574,-.062,-.698].map(v=>({u,v,r:.136,w:.27}))),belly:.18,range:2},
  q4:{limit:.59,wheels:[39,-42].flatMap(z=>[-33,33].flatMap(x=>[21,0,-21].map(d=>
   ({u:x*.01442,v:(z+d)*.01442,r:.1442,w:.288})))),belly:.28,range:2},
  brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.29,range:3.4},
@@ -70,7 +71,7 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
   let touched=false;
   const samples=[];
   function add(u,v,r=0,w=0,rest=0){
-   const [x,z]=at(p,u,v);let h=((kind==='combine'||kind==='q4'||kind==='brasa')&&fallback.contacts?fallback.contacts[samples.length]:kind==='backhoe'?fallback.supports?.find(q=>q.u===u&&q.v===v)?.h??terrain(x,z):terrain(x,z))-rest;
+   const [x,z]=at(p,u,v);let h=((kind==='combine'||kind==='q4'||kind==='boreal'||kind==='brasa')&&fallback.contacts?fallback.contacts[samples.length]:kind==='backhoe'?fallback.supports?.find(q=>q.u===u&&q.v===v)?.h??terrain(x,z):terrain(x,z))-rest;
    // A round tire or idler climbs before its center reaches the object.
    // Sample the real surface over the contact arc and tread width.
    for(const dv of r?[-.9,-.65,-.4,-.2,0,.2,.4,.65,.9].map(n=>n*r):[0]){
@@ -113,7 +114,7 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
    fit.ground+=ground-originalGround;
    return fit;
   }
-  if(kind==='q4'||kind==='brasa'||kind==='medium'&&touched) return {...fallback,ground,pitch,roll,obstacleSupport:true,contacts:samples.map(q=>q.h),bellyLift:ground-originalGround};
+  if(kind==='q4'||kind==='boreal'||kind==='brasa'||kind==='medium'&&touched) return {...fallback,ground,pitch,roll,obstacleSupport:true,contacts:samples.map(q=>q.h),bellyLift:ground-originalGround};
   const wheelLift=kind==='backhoe'?samples.map(q=>clamp((q.h-ground-off(q.u,q.v))/Math.max(.57,Math.cos(pitch)*Math.cos(roll)),-.42,.30)):undefined;
   return {...fallback,ground,pitch,roll,obstacleSupport:true,...(wheelLift?{wheelLift}:{})};
  }
