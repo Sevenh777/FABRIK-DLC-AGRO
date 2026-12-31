@@ -3,6 +3,7 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.197** — [Mapa da fazenda](MAPA-0.1.197.md): aba com minimapa, mapa grande e seta até o destino. Conferir o gesto de puxar no celular.
 - **LAB 0.1.196** — [Colheitadeira 15% maior](ESCALA-COLHEITADEIRA-0.1.196.md). No celular: [dirigir a colheitadeira](./index.html?visita=milho). Escala da frota da Carreira concluída.
 - **LAB 0.1.195** — [Trator velho e trator pequeno em tamanho perto do real](ESCALA-TRATORES-CARREIRA-0.1.195.md).
 - **LAB 0.1.194** — [Trator de esteiras em tamanho perto do real](ESCALA-ESTEIRA-0.1.194.md). No celular: [dirigir o esteira](./index.html?visita=esteira).
@@ -67,6 +68,10 @@ Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular h
 
 ## Próxima tarefa
 Aguardar o teste da plantadora e da colheitadeira velhas no celular. Depois, conforme pedido: o lugar do trator velho no tutorial.
+
+## Pedidos do proprietário em 31/12/2026
+- **Raptor:** tamanho aprovado; falta refinamento visual, está quadrada demais. O proprietário vai refazer o modelo no Blender. Não refinar por código antes disso.
+- **Nadar:** o fazendeiro deve nadar no futuro. Ainda não iniciado.
 
 ## Trator velho — decisões do proprietário
 - Não puxa os implementos do FABSE7. Tem implementos próprios, velhos e enferrujados, que trabalham pior que os novos. Arado velho feito na 0.1.153 e plantadora velha na 0.1.159; colheitadeira velha na 0.1.171.
