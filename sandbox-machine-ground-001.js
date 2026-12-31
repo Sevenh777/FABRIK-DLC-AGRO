@@ -1,10 +1,11 @@
+import {BOREAL} from './boreal-size.js?v=001';
 // Local world stimulus dispatcher for ground-contact vehicles. A contact is
 // emitted by actual displacement, never by a timer or camera visibility.
 const profiles={
  excavator:{halfTrack:.84,halfLength:1.08,step:.65,units:8},
  tracked:{halfTrack:.64,halfLength:.68,step:.80,units:7},
  tractor:{halfTrack:.52,halfLength:.58,step:1.20,units:6},
- boreal:{halfTrack:.543,halfLength:.64,step:.85,units:7},
+ boreal:{halfTrack:BOREAL.track,halfLength:BOREAL.base/2,center:BOREAL.support,step:.85,units:7},
  q4:{halfTrack:.48,halfLength:.59,step:.85,units:7},
  brasa:{halfTrack:.59,halfLength:.80,step:1.15,units:7},
  medium:{halfTrack:.53,halfLength:.60,step:1.35,units:5},
@@ -26,7 +27,7 @@ export function createMachineGround(world,emit){
    const yaw=from.yaw+delta*t,cs=Math.cos(yaw),sn=Math.sin(yaw);
    // Work underneath the trailing contact patch, after the machine has moved.
    const backwards=(to.x-from.x)*sn+(to.z-from.z)*cs<0;
-   const v=(backwards?1:-1)*p.halfLength;
+   const v=(p.center??0)+(backwards?1:-1)*p.halfLength;
    const seen=new Set();
    for(const side of [-1,1]){
     const at=u=>({x:x+u*cs+v*sn,z:z-u*sn+v*cs});

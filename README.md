@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.185
+# FABRIK Agro · LAB 0.1.186
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.186 — Cabine e escala do SET7 Boreal
+
+[Sentar ao volante](./index.html?visita=boreal&camera=cabine) · [Ver por fora](./index.html?visita=boreal) · [Ajustes e testes](BOREAL-0.1.186.md)
+
+A primeira pessoa mostra o painel e o volante pelo ponto de vista do motorista. O Boreal ficou 64% maior e preservou a posição do engate.
 
 ## LAB 0.1.185 — SET7 Boreal
 

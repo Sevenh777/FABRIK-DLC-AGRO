@@ -1,4 +1,4 @@
-import {agroFootprintBlock} from './tractor-collision-001.js?v=006';
+import {agroFootprintBlock} from './tractor-collision-001.js?v=007';
 
 // Light experimental tractor with a single-axle passive grain trailer.
 import {CROPS} from './crop-stages-001.js?v=005';
