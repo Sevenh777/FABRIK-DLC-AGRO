@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.184
+# FABRIK Agro · LAB 0.1.185
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.185 — SET7 Boreal
+
+[Novo trator no Sandbox](./index.html?visita=boreal) · [Visitar a Verts](./index.html?visita=verts) · [Modelo e testes](BOREAL-0.1.185.md)
+
+O Boreal tem duas esteiras, assinatura de LED branco e engate para três implementos. Na Carreira, custa R$ 5.400 na Verts após a compra do trator pequeno.
 
 ## LAB 0.1.184 — Otimização de renderização
 

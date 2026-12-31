@@ -3,6 +3,7 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.185** — [SET7 Boreal](BOREAL-0.1.185.md). [Abrir no Sandbox](./index.html?visita=boreal). Conferir a silhueta, as curvas e o engate no Android.
 - **LAB 0.1.184** — [Otimização de renderização](DESEMPENHO-0.1.184.md). Conferir FPS e aquecimento no Android real, com o mesmo preset gráfico, na Carreira, Verts e em rede extensa de esteiras.
 - **LAB 0.1.183** — [Enxada no ombro, passos ao virar e rastros](RASTROS-E-PASSOS-0.1.183.md), aprovado pelo proprietário e mesclado na `main`. O relatório traz o levantamento de escala dos veículos; nenhuma escala foi alterada.
 - **LAB 0.1.182** — [Implemento solto não trava mais o trator](PESO-IMPLEMENTOS-0.1.182.md), aprovado pelo proprietário e mesclado na `main`. O proprietário ainda decide se mantém a avaria por batida; o teste do trator contra a moto estacionada fica como está até lá.
