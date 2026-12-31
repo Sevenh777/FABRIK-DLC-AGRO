@@ -3,7 +3,7 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.181** — [Fazendeiro novo na moto e na abertura](FAZENDEIRO-MOTO-ABERTURA-0.1.181.md) (Etapa 2), na branch `feat/fazendeiro-etapa2`, **sem mesclar**. No celular: [pilotar a moto](./index.html?visita=moto) nas duas câmeras e [rever a chegada](./index.html?modo=carreira&visita=chegada).
+- **LAB 0.1.181** — [Fazendeiro novo na moto e na abertura](FAZENDEIRO-MOTO-ABERTURA-0.1.181.md) (Etapa 2), aprovado pelo proprietário e mesclado na `main`. No celular: [pilotar a moto](./index.html?visita=moto) nas duas câmeras e [rever a chegada](./index.html?modo=carreira&visita=chegada).
 - **LAB 0.1.180** — [Colheita à mão mais rápida](FAZENDEIRO-COLHEITA-0.1.180.md) e [um golpe por célula](FAZENDEIRO-GOLPES-0.1.179.md), sobre o [fazendeiro novo da 0.1.178](FAZENDEIRO-FERRAMENTAS-0.1.178.md) (Etapa 1), aprovado pelo proprietário e mesclado na `main`. [Testar as quatro ferramentas](./index.html?visita=fazendeiro) no celular e avaliar o tempo do trabalho à mão no começo da Carreira.
 - **LAB 0.1.177** — [Arrastar o menu](MENU-ARRASTAR-0.1.177.md). No celular, em 1ª pessoa: abrir o Menu e rolar com o dedo sobre os botões.
 - **LAB 0.1.176** — [SET7 BRASA X6](BRASA-X6-0.1.176.md), trator 6×6 com neon vermelho à venda na Verts. [Dirigir no Sandbox](./index.html?visita=brasa) e conferir fluidez e legibilidade do neon no celular.
