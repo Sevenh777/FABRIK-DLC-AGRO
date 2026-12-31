@@ -3,7 +3,8 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.195** — [Trator velho e trator pequeno em tamanho perto do real](ESCALA-TRATORES-CARREIRA-0.1.195.md). Escala da frota da Carreira concluída; a colheitadeira fica como está, com o motivo no relatório.
+- **LAB 0.1.196** — [Colheitadeira 15% maior](ESCALA-COLHEITADEIRA-0.1.196.md). No celular: [dirigir a colheitadeira](./index.html?visita=milho). Escala da frota da Carreira concluída.
+- **LAB 0.1.195** — [Trator velho e trator pequeno em tamanho perto do real](ESCALA-TRATORES-CARREIRA-0.1.195.md).
 - **LAB 0.1.194** — [Trator de esteiras em tamanho perto do real](ESCALA-ESTEIRA-0.1.194.md). No celular: [dirigir o esteira](./index.html?visita=esteira).
 - **LAB 0.1.193** — [Looping livre](LOOPING-LIVRE-0.1.193.md). No celular: [passar no looping](./index.html?visita=raptor), só acelerando.
 - **LAB 0.1.192** — [Raptor em tamanho perto do real](ESCALA-RAPTOR-0.1.192.md). No celular: [dirigir a Raptor](./index.html?visita=raptor).

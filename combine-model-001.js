@@ -1,11 +1,11 @@
-import {runningGear} from './combine-running-001.js?v=001';
+import {runningGear,pipeReach,COMBINE_SCALE as K} from './combine-running-001.js?v=002';
 import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // SET7. Dimensions below follow the side elevation, in drawing units.
 // +Z points at the feeder. The complete model uses just one conversion to cells.
-const U=.0054,PI=Math.PI;
+const U=.0054*K,PI=Math.PI;
 const C={green:0x397837,leaf:0x528f43,edge:0x78a951,deep:0x224c2c,forest:0x183922,
  dark:0x192122,black:0x101719,metal:0x505757,steel:0x9baca2,seat:0x887e65,
  tread:0x2a2c2b,tire:0x1b1e1f,rim:0xe5ae21,gold:0xffd341,glass:0x69888a,
@@ -220,7 +220,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  // Integrated feederhouse, bare quick coupler and visible drive roller.
  const lift=new T.Group(),coupler=new T.Group();
  lift.name='feeder_lift';lift.position.set(0,90,83);
- coupler.position.set(0,-90,-83);lift.add(coupler);shell.add(lift);
+ coupler.position.set(0,-90,-83);coupler.scale.setScalar(1/K);lift.add(coupler);shell.add(lift);
  const kit={box,cyl,beam,polygons,panel};
  let header=headerFactory?.(kit);
  if(header)coupler.add(header.frame);
@@ -230,10 +230,10 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
   if(!header)return;
   const f=header.frame;
   if(q){
-   scene.add(f);f.scale.setScalar(U);
+   scene.add(f);f.scale.setScalar(U/K);
    f.rotation.set(q.pitch||0,q.yaw,q.roll||0,'YXZ');
    f.position.set(q.x,q.ground||0,q.z);
-   f.translateZ(-250*U);
+   f.translateZ(-250*U/K);
   }else{
    coupler.add(f);f.scale.setScalar(1);f.position.set(0,0,0);f.rotation.set(0,0,0);
   }
@@ -302,7 +302,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  cyl(sleeve,'deep',0,0,4,12,5,10,PI/2);
  panel(sleeve,'dark',0,23,[[2,17],[-11,14],[-26,2],[-38,-25],[-19,-25],[-1,-6]]);
  const head=new T.SpotLight(0xfff3d6,0,7,.67,.58,1.4);
- head.position.set(0,1.36,1.17);head.target.position.set(0,0,4.1);head.visible=false;
+ head.position.set(0,1.36*K,1.17*K);head.target.position.set(0,0,4.1);head.visible=false;
  root.add(head,head.target);
  const bit=new T.Object3D();
  let time=0,last='',level=0,discharge=0,reach=335;
@@ -376,7 +376,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
    if(straw.visible){
     for(let i=0;i<straw.count;i++){
      const t=(time*2.2+i/straw.count)%1;
-     bit.position.set(Math.sin(37*i)*(.29+.46*t),.39+.20*t-.56*t*t,-1.58-(.84+.21*Math.sin(i))*t);
+     bit.position.set(Math.sin(37*i)*(.29+.46*t)*K,.39*K+.20*t-.60*t*t,-1.58*K-(.84+.21*Math.sin(i))*t);
      bit.rotation.set(9*t,i,7*t);bit.updateMatrix();straw.setMatrixAt(i,bit.matrix);
     }
     straw.instanceMatrix.needsUpdate=true;
@@ -398,7 +398,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
   if(unloading&&target){
    const point=shell.worldToLocal(end.set(target.centerX,deliveryHeight,target.centerZ));
    const dx=point.x-arm.position.x,dz=point.z-arm.position.z;
-   aim=T.MathUtils.clamp(Math.atan2(Math.max(0,dx),-dz),0,2.15);
+   aim=T.MathUtils.clamp(Math.atan2(dz>0?Math.max(0,dx):dx,-dz),-.07,2.18);
    length=T.MathUtils.clamp(Math.hypot(dx,dz)-28,213,393);
   }
   // Rate limits apply during stutters, target changes, and folding on exit.
@@ -434,9 +434,7 @@ export function dischargePoint(p,target){
  let best=null,cost=Infinity;
  for(const i of [0,-.5,.5,-1,1])for(const j of [0,-.5,.5,-1,1]){
   const dx=x+i*a,dz=z+j*b;
-  const side=dx*c-dz*s-105*U,forward=dx*s+dz*c-19*U;
-  const angle=Math.atan2(side,-forward),r=Math.hypot(side,forward)/U;
-  if(angle<0||angle>2.15||r<241||r>421)continue;
+  if(!pipeReach(dx*c-dz*s,dx*s+dz*c).ok)continue;
   const d=i*i+j*j;
   if(d<cost){cost=d;best={centerX:p.x+dx,centerZ:p.z+dz,height:target.height};}
   if(!cost)return best;

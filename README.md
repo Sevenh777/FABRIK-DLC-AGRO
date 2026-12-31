@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.195
+# FABRIK Agro · LAB 0.1.196
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.196 — Colheitadeira 15% maior
+
+[Testar a colheitadeira](./index.html?visita=milho) · [O que mudou e testes](ESCALA-COLHEITADEIRA-0.1.196.md)
+
+A colheitadeira passa de 3,2 m para 3,7 m de altura. A largura da colheita e o engate da plataforma não mudam.
 
 ## LAB 0.1.195 — Trator velho e trator pequeno em tamanho perto do real
 

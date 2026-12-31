@@ -1,3 +1,4 @@
+import {pipeReach} from './combine-running-001.js?v=002';
 import {agroFootprintBlock} from './tractor-collision-001.js?v=009';
 
 // Light experimental tractor with a single-axle passive grain trailer.
@@ -83,8 +84,7 @@ export function trailerReceiveStatus(field,driver,trailer,cargo,unloading=0,crop
  const dx=trailer.x-driver.x,dz=trailer.z-driver.z,s=Math.sin(driver.yaw),c=Math.cos(driver.yaw);
  const side=(dx*c-dz*s)*(driver.pipeSide===1?-1:1),long=dx*s+dz*c;
  if(driver.pipeSide===1){
-  const lateral=-side-.567,forward=long-.1026,r=Math.hypot(lateral,forward);
-  if(lateral<0||Math.atan2(lateral,-forward)>2.15||r<1.302||r>2.273)
+  if(!pipeReach(-side,long).ok)
    return msg(false,'Alinhe a carretinha no lado da escada, a cerca de 2,3 células.');
   return msg(true,'Carretinha ao alcance do tubo.');
  }

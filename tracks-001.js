@@ -22,7 +22,7 @@ export const CONTACTS=Object.freeze({
  grader:both(.785,-2.0,.35),
  excavator:both(.84,-.95,.54,'belt'),
  backhoe:[...both(.70,-.88,.44),...both(.66,.91,.32)],
- combine:[...both(.66,.46,.44),...both(.55,-.85,.27)],
+ combine:[...both(.76,.53,.51),...both(.63,-.98,.31)],
  truck:both(.58,-.90,.18,'knob',.85),
  raptor:both(.518,-.93,.17,'knob',.65),
  utv:both(.56,-.784,.15,'knob',.6),

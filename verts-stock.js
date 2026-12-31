@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createCompactRig} from './compact-tractor-model-001.js?v=009';
+import {createCompactRig} from './compact-tractor-model-001.js?v=010';
 import {createMedium,UNIT} from './medium-fabse7-001.js?v=002';
 import {createBoreal} from './boreal-001.js?v=003';
 import {createQ4} from './mtz-q4-001.js?v=002';
@@ -9,7 +9,7 @@ import {createUTV} from './utv-model-001.js?v=005';
 import {createTrailBike} from './trail-bike-model-001.js?v=008';
 import {createRangerRaptor} from './ranger-raptor-model-001.js?v=011';
 import {createAgroTruck} from './agro-truck-model-001.js?v=009';
-import {createAgroCombine} from './combine-model-001.js?v=010';
+import {createAgroCombine} from './combine-model-001.js?v=011';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildGrainHeader} from './grain-header-001.js?v=001';
 import {buildPlow} from './fabse7-plow-001.js?v=005';

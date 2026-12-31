@@ -12,8 +12,8 @@ Testar: abra a Carreira. O trator velho fica ao lado da cabana. Para dirigir o p
 - Colisão, apoio no chão, rastro, saída do fazendeiro e vaga na Verts acompanham o tamanho.
 - **Não mudaram:** preço, força, velocidade, giro, implementos, carretinha e largura de trabalho. O formato do save também não.
 
-## Colheitadeira: fica como está
-Ela tem 3,2 m, porte de uma colheitadeira pequena. Com 20% a mais, as rodas duplas passariam da faixa de corte (1,07 contra 1,06 célula para cada lado) e pisariam no trigo ao lado. Compensar exigiria mudar a largura de colheita, que é regra de cultivo.
+## Colheitadeira
+Aumentada em 15% na [LAB 0.1.196](ESCALA-COLHEITADEIRA-0.1.196.md).
 
 ## Testes
 - 538 testes de regras: passaram. Dois novos conferem a altura e o alcance do engate.

@@ -49,7 +49,7 @@ test('direção, colisão e presença na grade não confundem giro com deslocame
  assert.equal(d.x,8);assert.equal(d.z,8);assert(d.steer>.5);
  for(let i=0;i<160;i++)d.update(.04,1,0);assert(!d.docked);assert(d.z<13);
 });
-import {combinePlane,runningGear} from '../combine-running-001.js';
+import {combinePlane,runningGear,pipeReach} from '../combine-running-001.js';
 import {dischargePoint} from '../combine-model-001.js';
 import {makeHeavyGround} from '../heavy-ground-001.js';
 import {trailerReceiveStatus} from '../compact-tractor-001.js';
@@ -63,7 +63,7 @@ test('SET7 sem plataforma, rodado duplo, esterço traseiro, cabine e orçamento'
  assert.equal(nodes('combine_front_axle').length,4);assert(nodes('combine_front_axle').every(o=>o.rotation.y===0));
  assert(!nodes('combine_platform').length&&!nodes('combine_reel').length);
  assert(v.root.children.find(o=>o.isSpotLight).visible);
- assert(v.eye(new T.Vector3()).y>1.11);assert(v.stats.batches<=16);assert(v.stats.triangles<8000);
+ assert(v.eye(new T.Vector3()).y>1.35);assert(v.stats.batches<=16);assert(v.stats.triangles<8000);
  console.log('SET7 e grade',v.stats);v.dispose();assert.equal(scene.children.length,0);
 });
 test('tubo limitado por tempo, sem salto ao redirecionar e sem fluxo antes de alinhar',()=>{
@@ -92,7 +92,32 @@ test('rodas gêmeas sobem juntas e o eixo traseiro oscila sobre um tronco',()=>{
   const p={x:0,z,yaw:0},fit=ground.support('combine',p,combinePlane({...p,contacts:Array(6).fill(0)}));
   v.render(fit);return pivots.map((m,i)=>m.getWorldPosition(new T.Vector3()).y-runningGear[i].r);
  };
- const up=step(-.432);assert(up[1]>.18&&up[3]>.18&&up[0]<.03);
- const rear=step(.8316);assert(rear[5]>.18&&rear[4]<.03);
+ const up=step(-runningGear[0].v);assert(up[1]>.18&&up[3]>.18&&up[0]<.03);
+ const rear=step(-runningGear[4].v);assert(rear[5]>.18&&rear[4]<.03);
  assert(step(2).every(h=>Math.abs(h)<.001));v.dispose();
+});
+import {buildGrainHeader,parkedHeader} from '../grain-header-001.js';
+import {buildCornHeader} from '../corn-header-001.js';
+test('corpo maior sem mudar a plataforma: mesmo tamanho, mesmo ponto engatada e no chão',()=>{
+ for(const [build,name] of [[buildGrainHeader,'combine_platform'],[buildCornHeader,'corn_platform']]){
+  const scene=new T.Scene(),v=createAgroCombine(scene,null,build),q={x:3,z:5,yaw:.7};
+  for(let i=0;i<20;i++)v.render({...q,dt:.05,down:true});
+  assert(v.lowered);
+  const f=scene.getObjectByName(name),at=()=>{f.updateWorldMatrix(true,false);return f.matrixWorld.elements.slice();};
+  const m=at(),size=new T.Vector3().setFromMatrixScale(f.matrixWorld);
+  assert(Math.abs(size.x-.0054)<1e-9);
+  assert(Math.hypot(m[12]-q.x,m[13],m[14]-q.z)<1e-9);
+  v.park(parkedHeader(q));assert(at().every((n,i)=>Math.abs(n-m[i])<1e-3));
+  v.park(null);assert(at().every((n,i)=>Math.abs(n-m[i])<1e-9));
+  v.dispose();
+ }
+});
+test('tubo da máquina maior alcança tudo que o antigo alcançava',()=>{
+ let n=0;
+ for(let side=.567;side<2.9;side+=.02)for(let forward=-2.4;forward<1.8;forward+=.02){
+  const a=side-.567,b=forward-.1026,r=Math.hypot(a,b);
+  if(Math.atan2(a,-b)>2.15||r<1.302||r>2.273)continue;
+  n++;assert(pipeReach(side,forward).ok,side+' '+forward);
+ }
+ assert(n>5000);assert(!pipeReach(-1.8,0).ok);assert(!pipeReach(3.2,0).ok);assert(!pipeReach(.6,.1).ok);
 });

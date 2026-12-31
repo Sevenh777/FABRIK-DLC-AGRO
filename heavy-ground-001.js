@@ -1,5 +1,5 @@
 import {BOREAL} from './boreal-size.js?v=001';
-import {combinePlane,runningGear} from './combine-running-001.js?v=001';
+import {combinePlane,runningGear} from './combine-running-001.js?v=002';
 import {BRASA_WHEELS} from './brasa-x6-001.js?v=002';
 import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=006';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
@@ -24,7 +24,7 @@ export const HEAVY_GROUND=Object.freeze({
  medium:{limit:.53,wheels:wheels([[.605,.591,.339,.36]],[[.534,-.591,.447,.44]]),belly:.25,range:2},
  compact:{limit:.38,wheels:wheels([[.307,.37,.186,.113]],[[.336,-.319,.32,.161]]),belly:.17,range:1.7},
  truck:{limit:.40,wheels:wheels([[.58,.95,.265,.17]],[[.58,-.90,.265,.17]]),belly:.25,range:2.5},
- combine:{limit:.53,wheels:runningGear,belly:.30,range:2.4}
+ combine:{limit:.53,wheels:runningGear,belly:.345,range:2.55}
 });
 const at=(p,u,v)=>[p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw)];
 // Upper surface of a rounded, oriented log, matching the existing physical
