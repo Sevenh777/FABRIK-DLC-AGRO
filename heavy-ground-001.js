@@ -13,7 +13,7 @@ export const HEAVY_GROUND=Object.freeze({
  bucketwheel:{limit:1.65,track:{u:2.8,w:1.85,front:3.9,rear:-3.9,rf:.72,rr:.72},belly:.95,range:8.6},
  excavator:{limit:.72,track:{u:.84,w:.54,front:1.11,rear:-1.11,rf:.30,rr:.30},belly:.18,range:2.5},
  backhoe:{limit:.62,wheels:BACKHOE_WHEELS,belly:.37+BACKHOE_RIDE_LIFT,range:3},
- tracked:{limit:.58,track:{u:.514*1.24,w:.338*1.24,front:.645*1.24,rear:-.581*1.24,rf:.218*1.24,rr:.322*1.24},belly:.26,range:2},
+ tracked:{limit:.58,track:{u:.514*1.03,w:.338*1.03,front:.645*1.03,rear:-.581*1.03,rf:.218*1.03,rr:.322*1.03},belly:.22,range:2},
  grader:{limit:.62,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
  tractor:{limit:.53,wheels:tractor,belly:.25,range:2},
  // Três apoios por esteira, em ordem dianteira/traseira e esquerda/direita.

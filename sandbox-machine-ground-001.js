@@ -3,7 +3,7 @@ import {BOREAL} from './boreal-size.js?v=001';
 // emitted by actual displacement, never by a timer or camera visibility.
 const profiles={
  excavator:{halfTrack:.84,halfLength:1.08,step:.65,units:8},
- tracked:{halfTrack:.64,halfLength:.68,step:.80,units:7},
+ tracked:{halfTrack:.53,halfLength:.63,step:.80,units:7},
  tractor:{halfTrack:.52,halfLength:.58,step:1.20,units:6},
  boreal:{halfTrack:BOREAL.track,halfLength:BOREAL.base/2,center:BOREAL.support,step:.85,units:7},
  q4:{halfTrack:.74,halfLength:.91,step:.85,units:7},

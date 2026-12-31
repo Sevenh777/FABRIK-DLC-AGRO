@@ -32,7 +32,7 @@ test('direção progressiva com avanço, ré, curva e colisão sem atravessar a 
 });
 
 test('SET7 pá frontal: 50° de recolhimento, 64° de descarga e cilindros unidos aos pinos',()=>{
- for(const opts of [{},{accent:0x445566,scale:1.12},{tracked:true,scale:1.24}]){
+ for(const opts of [{},{accent:0x445566,scale:1.12},{tracked:true,scale:1.03}]){
   const m=createAgroTractor(new T.Scene(),opts),p={x:10,z:12,yaw:0,dt:1/60};
   m.setLoader(true,{x:10,z:12,yaw:0});m.configureLoader({arm:-.53,tilt:0});
   const angle=()=>{const axis=m.bucketFrame.getWorldDirection(new T.Vector3());return Math.atan2(-axis.y,axis.z)*180/Math.PI;};

@@ -18,7 +18,7 @@ export const CONTACTS=Object.freeze({
  boreal:both(BOREAL.track,BOREAL.rear,BOREAL.width,'belt'),
  q4:both(.738,-.94,.45,'belt'),
  brasa:[...both(.78,-.60,.39),...both(.78,2.46,.39)],
- tracked:both(.70,-.55,.32,'belt'),
+ tracked:both(.58,-.46,.27,'belt'),
  grader:both(.785,-2.0,.35),
  excavator:both(.84,-.95,.54,'belt'),
  backhoe:[...both(.70,-.88,.44),...both(.66,.91,.32)],

@@ -27,7 +27,7 @@ export const bays=[
  ['raptor',-12.5,8.2,Math.PI/2,3.19,1.34],
  ['truck',-12.6,11.6,Math.PI/2,2.88,1.48],
  ['medium',-12.6,15,Math.PI/2,2.4,1.62],
- ['tracked',-9.6,21,Math.PI,1.76,2.6],
+ ['tracked',-9.6,21,Math.PI,1.46,2.16],
  ['tractor',4.4,21,Math.PI,1.52,2.04],
  ['boreal',-12.6,18.05,Math.PI/2,3.64,2.32],
  ['q4',8.1,21,Math.PI,1.98,3.53],

@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.193
+# FABRIK Agro · LAB 0.1.194
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.194 — Trator de esteiras em tamanho perto do real
+
+[Testar o trator de esteiras](./index.html?visita=esteira) · [O que mudou e testes](ESCALA-ESTEIRA-0.1.194.md)
+
+O trator de esteiras amarelo passa de 4,2 m para 3,5 m de altura. Ara e semeia a mesma largura.
 
 ## LAB 0.1.193 — Looping livre
 

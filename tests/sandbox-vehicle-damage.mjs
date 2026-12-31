@@ -20,7 +20,7 @@ import {createMedium} from '../medium-fabse7-001.js';
 import {createBucketWheel} from '../bucketwheel-model-001.js';
 import {SET7_NAMES} from '../set7-identity-001.js';
 const atlas={bucketwheel:s=>createBucketWheel(s).root,meca:s=>createMeca(s).root,utv:s=>{const m=createUTV(s);m.render({x:0,z:0,yaw:0,ground:0});return m.root;},
- tractor:s=>createAgroTractor(s).root,medium:s=>createMedium(s).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.25}).root,
+ tractor:s=>createAgroTractor(s).root,medium:s=>createMedium(s).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.03}).root,
  compact:s=>createCompactRig(s).root,trailer:s=>createCompactRig(s).cart,bike:s=>createTrailBike(s).root,
  backhoe:s=>createBackhoe(s).root,excavator:s=>createBatExcavator(s).root,grader:s=>createMotorGrader(s).root,truck:s=>createAgroTruck(s).root,
  plane:s=>createAgroPlane(s,{x:5,z:5,width:25,depth:5,axis:'z'}).root,combine:s=>createAgroCombine(s,{centerX:5,centerZ:5,width:2,depth:2}).root,

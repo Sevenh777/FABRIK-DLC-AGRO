@@ -17,7 +17,7 @@ test('trator de esteiras: caminho fechado, apoios no chão e tangentes sem salto
 });
 
 test('trator de esteiras: sapatas e rodas seguem avanço e ré sem saltar ao virar parado',()=>{
- const s=new T.Scene(),t=createAgroTractor(s,{tracked:true,scale:1.24,toolSpan:2});
+ const s=new T.Scene(),t=createAgroTractor(s,{tracked:true,scale:1.03,toolSpan:2});
  const links=t.root.getObjectByName('Esteiras com sapatas animadas');
  assert.equal(links.count,2*TRACK_LINK_COUNT);
  const trackAt=i=>{const m=new T.Matrix4();links.getMatrixAt(i,m);return m;};
@@ -32,7 +32,7 @@ test('trator de esteiras: sapatas e rodas seguem avanço e ré sem saltar ao vir
  t.render({x:8,z:4,yaw:.8,steer:.6,travel:-.3});
  for(const [i,m] of [[0,l],[TRACK_LINK_COUNT,r]])assert(m.elements.every((v,j)=>Math.abs(v-trackAt(i).elements[j])<1e-6));
  const eye=t.eye(new T.Vector3());
- assert(eye.y>1.6&&eye.y<1.8);
+ assert(eye.y>1.3&&eye.y<1.5);
  assert(t.stats.triangles<10000&&t.stats.drawCalls<32);
  console.log('Trator de esteiras isolado:',t.stats);
  let disposed=0;for(const res of [links.geometry,links.material,links])res.addEventListener('dispose',()=>disposed++);

@@ -8,7 +8,7 @@ export const CAMP_FLEET=Object.freeze({
  medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
  truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha, fubá ou óleo da moenda ou do depósito ao mercado.'},
  tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
- tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
+ tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.03,paint:0xefb631},
  plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
  raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
  boreal:{name:'Trator SET7 Boreal',price:5400,help:'Duas esteiras largas, alta tração no barro e giro curto. Levante o engate e dê ré para acoplar arado, semeadeira ou adubadora líquida.',width:1.15,power:4.9,scale:1.03,paint:0xffb12b},
