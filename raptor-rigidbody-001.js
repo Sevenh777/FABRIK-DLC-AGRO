@@ -241,7 +241,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
      // Check the full wheel-width/chassis envelope in the actual physics
      // world. Only an explicit recovery can relocate a trapped vehicle.
      return !world.intersectionWithShape(uniform(p.x,t.height+rideHeight,p.z),yawQ(p.yaw),
-      new R.Cuboid(1.03,.46,1.73),undefined,undefined,undefined,ch);
+      new R.Cuboid(...(profile.freeBox??[1.03,.46,1.73])),undefined,undefined,undefined,ch);
     };
     previous=[...recoveryTrail].reverse().find(p=>Math.hypot(p.x-state.x,p.z-state.z)>1.65&&free(p));
     if(!previous)for(let r=2.4;r<=6&&!previous;r+=.6)for(let k=0;k<8&&!previous;k++){

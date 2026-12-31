@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.189
+# FABRIK Agro · LAB 0.1.190
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.190 — UTV em tamanho perto do real
+
+[Testar o UTV](./index.html?visita=utv) · [O que mudou e testes](ESCALA-UTV-0.1.190.md)
+
+O UTV passa de 3,6 m para 2,5 m de altura e continua subindo os troncos caídos.
 
 ## LAB 0.1.189 — BRASA X6 em tamanho perto do real
 

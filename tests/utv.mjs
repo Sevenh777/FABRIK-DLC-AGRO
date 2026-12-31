@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {UTV} from '../utv-001.js';
+import {UTV,UTV_SCALE} from '../utv-001.js';
 import {createUTV} from '../utv-model-001.js';
 import {createRaptorRigid,initRaptorRigid} from '../raptor-rigidbody-001.js';
 await initRaptorRigid();
@@ -14,8 +14,9 @@ test('UTV uses four individual contact forces, coils and wheel pivots',()=>{
   assert(Math.abs(d.body.mass()-UTV.mass)<.01);const p=step(d,90);assert.equal(p.rigid.tireContacts,4);
   assert(p.rigid.wheels.every(w=>w.load>300&&w.length>0&&w.length<.5));
   const model=createUTV(new T.Scene());model.render(p);
-  for(let i=0;i<4;i++)assert(Math.abs(model.wheels[i].pivot.position.y-UTV.mount+p.rigid.wheels[i].length)<1e-5);
-  assert(model.eye(new T.Vector3()).y>1);
+  for(let i=0;i<4;i++)assert(Math.abs(model.wheels[i].pivot.position.y*UTV_SCALE-UTV.mount+p.rigid.wheels[i].length)<1e-5);
+  assert(model.eye(new T.Vector3()).y>.75);
+  const height=new T.Box3().setFromObject(model.root).max.y*1.86;assert(height>2.2&&height<2.6,'altura '+height);
   for(let i=0;i<4;i++)assert(model.wheels[i].shock.scale.y>.1);
   assert(model.root.quaternion.angleTo(new T.Quaternion().copy(p.rigid.q))<1e-5);
   step(d,80,.7,-.65);assert(p.x<29&&p.z>31);assert(p.wheelRoll.some(w=>Math.abs(w)>2));step(d,120,0,0,true);assert(Math.abs(p.speed)<.24);
@@ -43,8 +44,8 @@ test('UTV realmente sobe um tronco caído: ambos os eixos recebem contato físic
    p.rigid.wheels.forEach((w,j)=>{if(w.obstacle){contacts.add(j);min=Math.min(min,w.length);}});
    maxHeight=Math.max(maxHeight,p.rigid.y);
   }
-  assert(d.state.z>39,d.state.z);assert.equal(contacts.size,4);assert(min<.16,min);
-  assert(maxHeight>.68,maxHeight);assert(d.state.rigid.up>.95);
+  assert(d.state.z>39,d.state.z);assert.equal(contacts.size,4);assert(min<.16*UTV_SCALE+.02,min);
+  assert(maxHeight>.68*UTV_SCALE,maxHeight);assert(d.state.rigid.up>.95);
  }finally{d.dispose();}
 });
 test('UTV articula somente o lado atingido e atualiza o tronco deslocado pelo mapa',()=>{
@@ -62,23 +63,23 @@ test('UTV articula somente o lado atingido e atualiza o tronco deslocado pelo ma
   assert(diff>.08&&roll>.01);
   // The obstacle moves in the tree index and must not leave its former collider.
   for(let i=0;i<20;i++)assert(trees.towLog(tree.id,.25,0));
-  d.body.setTranslation({x:30,y:.7,z:30},true);d.body.setRotation({x:0,y:0,z:0,w:1},true);d.body.setLinvel({x:0,y:0,z:0},true);d.body.setAngvel({x:0,y:0,z:0},true);
+  d.body.setTranslation({x:30,y:.7*UTV_SCALE,z:30},true);d.body.setRotation({x:0,y:0,z:0,w:1},true);d.body.setLinvel({x:0,y:0,z:0},true);d.body.setAngvel({x:0,y:0,z:0},true);
   for(let i=0;i<260;i++){const p=d.step(.02,.4,0);assert(!p.rigid.wheels.some(w=>w.obstacle));}
   assert(d.state.z>39);
  }finally{d.dispose();}
 });
 
 test('UTV novo tem vão livre físico maior, também estacionado, e tração nas quatro rodas',()=>{
- const low={...UTV,rest:.29,rideHeight:.67,travel:.25,allTerrainDrive:false};
+ const low={...UTV,rest:.29*UTV_SCALE,rideHeight:.67*UTV_SCALE,travel:.25*UTV_SCALE,allTerrainDrive:false};
  const old=createRaptorRigid({sample},start,'4H',null,low),d=createRaptorRigid({sample},start,'4H',null,UTV);
  try{
   step(old,100);step(d,100);
-  const clearance=d.state.rigid.y-.065-.23;
-  assert(clearance>.45&&d.state.rigid.y-old.state.rigid.y>.14,clearance);
+  const clearance=d.state.rigid.y-(.065+.23)*UTV_SCALE;
+  assert(clearance>.32&&d.state.rigid.y-old.state.rigid.y>.098,clearance);
   const model=createUTV(new T.Scene());model.render({...start,ground:0});
-  for(const w of model.wheels)assert(Math.abs(model.root.position.y+w.pivot.position.y-UTV.tire)<1e-6);
+  for(const w of model.wheels)assert(Math.abs(model.root.position.y+w.pivot.position.y*UTV_SCALE-UTV.tire)<1e-6);
   model.render(d.state);
-  assert(model.root.position.y>.75);
+  assert(model.root.position.y>.75*UTV_SCALE);
   step(d,30,.85);
   assert(d.state.rigid.wheels.every(w=>w.drive>0),'quatro rodas motrizes');
  }finally{old.dispose();d.dispose();}

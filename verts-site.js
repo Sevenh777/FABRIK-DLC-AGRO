@@ -22,7 +22,7 @@ export function findVerts(world,occupied,last){
 
 export const bays=[
  // id, x, z, yaw, width, depth in the world axes (measured from the game meshes)
- ['utv',-12.9,3,Math.PI/2,3.32,1.9],
+ ['utv',-12.9,3,Math.PI/2,2.32,1.33],
  ['bike',-12.9,5.4,Math.PI/2,1.86,.65],
  ['raptor',-12.5,8.2,Math.PI/2,4.42,1.85],
  ['truck',-12.6,11.6,Math.PI/2,2.88,1.48],

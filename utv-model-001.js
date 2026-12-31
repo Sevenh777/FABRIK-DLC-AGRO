@@ -1,9 +1,9 @@
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {UTV} from './utv-001.js?v=002';
+import {UTV,UTV_BASE as B,UTV_SCALE} from './utv-001.js?v=003';
 export function createUTV(scene){
- const root=new T.Group();root.name='SET7 Trail 4×4';set7Identity(root,'utv');scene.add(root);
+ const root=new T.Group();root.name='SET7 Trail 4×4';root.scale.setScalar(UTV_SCALE);set7Identity(root,'utv');scene.add(root);
  const body=new T.Group();root.add(body);
  const mat=(color,metalness=.1,roughness=.8)=>new T.MeshStandardMaterial({color,metalness,roughness,flatShading:true});
  const blue=mat(0x577c99,.38,.61),light=mat(0x7897ad,.30,.6),dark=mat(0x22282c,.32),black=mat(0x111619),rubber=mat(0x242a2d),orange=mat(0xed9b25,.35),steel=mat(0x7f8e95,.7,.42),seat=mat(0x32373b),white=mat(0xe2edf2,.2),red=mat(0x9e2926);
@@ -77,12 +77,12 @@ export function createUTV(scene){
  const rim=new T.Mesh(new T.TorusGeometry(.115,.017,6,12),black);steering.add(rim);box(steering,metal(),0,0,0,.19,.028,.024);box(steering,dark,0,0,0,.055,.055,.04);
  function metal(){return steel;}
  set7Sides(body,{x:.575,y:.745,z:-.34,width:.43,height:.13});
- const wheels=[],tireGeo=new T.CylinderGeometry(UTV.tire,UTV.tire,.23,16,1),rimGeo=new T.CylinderGeometry(.20,.20,.242,12);
+ const wheels=[],tireGeo=new T.CylinderGeometry(B.tire,B.tire,.23,16,1),rimGeo=new T.CylinderGeometry(.20,.20,.242,12);
  tireGeo.rotateZ(Math.PI/2);rimGeo.rotateZ(Math.PI/2);
  const springPts=[];for(let i=0;i<=80;i++){const t=i/80,a=t*Math.PI*14;springPts.push(new T.Vector3(Math.cos(a)*.072,t,Math.sin(a)*.072));}
  const springGeo=new T.TubeGeometry(new T.CatmullRomCurve3(springPts),80,.013,5,false);
  const lugGeo=new T.BoxGeometry(.118,.055,.095),dummy=new T.Object3D();
- for(const [i,[x,z]] of UTV.wheels.entries()){
+ for(const [i,[x,z]] of B.wheels.entries()){
   const pivot=new T.Group(),spin=new T.Group();root.add(pivot);pivot.add(spin);
   spin.add(new T.Mesh(tireGeo,rubber),new T.Mesh(rimGeo,dark));
   const lugs=new T.InstancedMesh(lugGeo,rubber,40);for(let j=0;j<40;j++){const side=j%2?1:-1,a=(Math.floor(j/2)+side*.21)*Math.PI/10;dummy.position.set(side*.060,Math.cos(a)*.318,Math.sin(a)*.318);dummy.rotation.set(a,side*.37,0,"XYZ");dummy.updateMatrix();lugs.setMatrixAt(j,dummy.matrix);}spin.add(lugs);
@@ -107,9 +107,9 @@ export function createUTV(scene){
  function render(p){
   const phys=p.rigid;root.position.set(p.x,phys?.y??(p.ground??0)+UTV.rideHeight,p.z);
   if(phys)root.quaternion.copy(phys.q);else root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
-  body.position.y=-UTV.cg;
+  body.position.y=-B.cg;
   for(let i=0;i<4;i++){
-   const w=wheels[i],d=phys?.wheels[i],y=phys?UTV.mount-d.length:UTV.tire-UTV.rideHeight;
+   const w=wheels[i],d=phys?.wheels[i],y=phys?B.mount-d.length/UTV_SCALE:B.tire-B.rideHeight;
    w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?p.steer??0:0;w.spin.rotation.x=p.wheelRoll?.[i]??0;
    const {s,x,z}=w;
    a.set(s*.43,.31,z);b.set(x-s*.09,y+.055,z);mid.copy(a).lerp(b,.48);
