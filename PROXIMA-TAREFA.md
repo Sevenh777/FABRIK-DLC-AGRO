@@ -3,6 +3,7 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.199** — [Trator grande SET7 refeito no Blender](TRATOR-GRANDE-0.1.199.md). Aguarda opinião do proprietário sobre o visual.
 - **LAB 0.1.198** — [Corrida do fazendeiro](CORRIDA-0.1.198.md): trote e corrida novos, mesma velocidade. Conferir no celular.
 - **LAB 0.1.197** — [Mapa da fazenda](MAPA-0.1.197.md): aba com minimapa, mapa grande e seta até o destino. Conferir o gesto de puxar no celular.
 - **LAB 0.1.196** — [Colheitadeira 15% maior](ESCALA-COLHEITADEIRA-0.1.196.md). No celular: [dirigir a colheitadeira](./index.html?visita=milho). Escala da frota da Carreira concluída.
@@ -72,7 +73,6 @@ Aguardar o teste da plantadora e da colheitadeira velhas no celular. Depois, con
 
 ## Pedidos do proprietário em 31/12/2026
 - **Raptor:** tamanho aprovado; falta refinamento visual, está quadrada demais. O proprietário vai refazer o modelo no Blender. Não refinar por código antes disso.
-- **Trator grande SET7:** aprovado reformar o modelo no Blender; está quadrado e o pneu não encosta no aro. Referência: imagem do proprietário.
 - **Nadar:** o fazendeiro deve nadar no futuro. Ainda não iniciado.
 
 ## Trator velho — decisões do proprietário

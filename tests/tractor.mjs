@@ -15,9 +15,31 @@ test('trator: malha low poly, quatro rodas, direção dianteira, volante, caçam
  t.render({x:1,z:2,yaw:Math.PI/2,steer:-.39,travel:-.23});
  assert(front.every(o=>o.rotation.y<-.25));assert(roll.every(o=>Math.abs(o.rotation.x)<1e-8));assert(wheel.rotation.y>1);
  const eye=t.eye(new T.Vector3());assert(eye.y>1.2&&eye.y<1.5&&eye.x<1);
- assert(t.stats.triangles<7000);assert(t.stats.drawCalls<=15);assert(!t.root.getObjectByName('Pá carregadeira removível'));t.setLoader(true,{x:4,z:5,yaw:0},0);assert.equal(t.toggleBucket(),false);assert.equal(t.toggleBucket(),true);
+ // Mesmo padrão do Boreal e do MTZ Q4. A pá, contada aqui, só aparece engatada.
+ assert(t.stats.triangles<26000);assert(t.stats.drawCalls<=17);assert(!t.root.getObjectByName('Pá carregadeira removível'));t.setLoader(true,{x:4,z:5,yaw:0},0);assert.equal(t.toggleBucket(),false);assert.equal(t.toggleBucket(),true);
  console.log('Trator isolado:',t.stats);
  t.dispose();assert.equal(scene.children.length,0);
+});
+test('trator grande: aro encosta no pneu, rodas espelhadas, pesos só sem a pá e medidas de trator real',()=>{
+ const scene=new T.Scene(),t=createAgroTractor(scene);t.render({x:0,z:0,yaw:0});scene.updateMatrixWorld(true);
+ const rolls=[];t.root.traverse(o=>{if(o.name==='wheel_roll')rolls.push(o);});
+ const box=new T.Box3(),size=new T.Vector3();
+ for(const w of rolls){
+  // De lado, nenhum raio entre o cubo e a banda atravessa a roda: não há vão entre aro e pneu.
+  const m=w.children.find(o=>o.isMesh),r=box.setFromObject(m).getSize(size).y/2,side=Math.sign(w.getWorldPosition(new T.Vector3()).x),ray=new T.Raycaster();
+  m.material.side=T.DoubleSide;
+  for(let k=1;k<30;k++)for(const a of [.2,1.7,3.4,5]){
+   const from=new T.Vector3(side*2,Math.cos(a)*r*.93*k/30,Math.sin(a)*r*.93*k/30).add(w.getWorldPosition(new T.Vector3()).setX(0));
+   ray.set(from,new T.Vector3(-side,0,0));ray.far=1.8;assert(ray.intersectObject(m).length,'vão na roda a '+(k/30).toFixed(2));
+  }
+  assert(Math.abs(box.min.y-.027)<.012,'pneu no chão: '+box.min.y.toFixed(3));
+ }
+ const all=new T.Box3();t.root.traverseVisible(o=>{if(o.isMesh){o.geometry.computeBoundingBox();all.union(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));}});
+ const body=all.getSize(size).multiplyScalar(1.86);
+ assert(body.x>2.4&&body.x<2.9&&body.z>3.7&&body.z<4.4&&body.y>3&&body.y<3.4,'metros: '+body.toArray().map(v=>v.toFixed(2)));
+ const weights=t.root.getObjectByName('Pesos dianteiros'),mount=t.root.getObjectByName('Suporte da pá');
+ assert(weights.visible&&!mount.visible);t.setLoader(true,{x:0,z:0,yaw:0});assert(!weights.visible&&mount.visible);t.setLoader(false,null);assert(weights.visible&&!mount.visible);
+ t.dispose();
 });
 test('direção progressiva com avanço, ré, curva e colisão sem atravessar a borda',()=>{
  const d=createTractorDrive({x:0,z:0,yaw:0},(x,z)=>Math.abs(x)<8&&Math.abs(z)<8);

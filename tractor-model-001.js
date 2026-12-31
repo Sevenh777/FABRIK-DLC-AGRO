@@ -1,6 +1,7 @@
 import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {parts as MODEL,keys as MODEL_KEYS,colors as MODEL_COLORS} from './modelos/trator-grande.js?v=001';
 import {buildTrackedBody,createCrawlerTracks,TRACKED_PAINT} from './tracked-tractor-model-001.js?v=001';
 
 const paint={green:0x426f43,light:0x608653,shadow:0x294b32,gold:0xc89735,goldEdge:0xe0b657,
@@ -10,15 +11,32 @@ const paint={green:0x426f43,light:0x608653,shadow:0x294b32,gold:0xc89735,goldEdg
 export const LOADER_ROLLBACK=-.88,LOADER_DUMP=1.12;
 export function loaderCurl(arm,tilt){return Math.max(Math.max(-1.32,LOADER_ROLLBACK-arm),Math.min(Math.min(1.72,LOADER_DUMP-arm),tilt));}
 export const TRACTOR_EYE=Object.freeze([-.09,1.365,-.465]);
+// Trator de pneus: corpo, rodas, pá e cabine vêm do Blender, uma malha por peça móvel.
+// O de esteiras continua montado aqui embaixo. Pontos de engate, eixos e pinos são os mesmos nos dois.
+const WHEEL_EYE=Object.freeze([0,1.365,-.475]),MODEL_PAINT=Object.fromEntries(MODEL_KEYS.map((k,i)=>[k,parseInt(MODEL_COLORS[i],16)]));
+const decoded=new Map();
+function modelPart(name){
+ if(!decoded.has(name)){
+  const [n,raw]=MODEL[name],data=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),view=new DataView(data.buffer),byKey=new Map();
+  for(let i=n*7;i<data.length;i+=6){
+   const tri=[0,2,4].map(k=>view.getUint16(i+k,true)*7),key=MODEL_KEYS[data[tri[0]+6]];
+   if(!byKey.has(key))byKey.set(key,[]);
+   for(const v of tri)for(const k of [0,2,4])byKey.get(key).push(view.getInt16(v+k,true)/16000);
+  }
+  decoded.set(name,byKey);
+ }
+ return decoded.get(name);
+}
 
 /** Shared flat-shaded materials, with static surfaces merged per color and pivot. */
 export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false}={}){
- const palette=tracked?{...paint,...TRACKED_PAINT}:accent?{...paint,green:accent,light:new T.Color(accent).multiplyScalar(1.24).getHex(),shadow:new T.Color(accent).multiplyScalar(.65).getHex()}:paint;
+ const base0=tracked?{...paint,...TRACKED_PAINT}:MODEL_PAINT;
+ const palette=tracked||!accent?base0:{...base0,green:accent,light:new T.Color(accent).multiplyScalar(1.24).getHex(),shadow:new T.Color(accent).multiplyScalar(.65).getHex()};
  const root=new T.Group();root.scale.setScalar(scale);root.name='agro_tractor';set7Identity(root,tracked?'tracked':accent?'medium':'tractor');scene.add(root);
  const groups=new Map(),meshes=[];
  const opaque=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:.07,flatShading:true});
- const glass=new T.MeshStandardMaterial({color:palette.glass,opacity:tracked?.27:.18,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.18,metalness:.05,flatShading:true});
- const tmp=new T.Vector3(),axis=new T.Vector3(0,1,0),eye=new T.Vector3(...TRACTOR_EYE);
+ const glass=new T.MeshStandardMaterial({color:palette.glass,opacity:.27,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.18,metalness:.05,flatShading:true});
+ const tmp=new T.Vector3(),axis=new T.Vector3(0,1,0),eye=new T.Vector3(...tracked?TRACTOR_EYE:WHEEL_EYE);
  let tireRoll=0,arm=-.025,raised=false;
  function geom(parent,key,g,x=0,y=0,z=0,rx=0,ry=0,rz=0){
   if(g.index){const h=g.toNonIndexed();g.dispose();g=h;}
@@ -43,33 +61,22 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   geom(p,k,geo,A.x,A.y,A.z);
  }
  const hood=(z,w,b,h)=>[[-w,b,z],[w,b,z],[w,h-.075,z],[w-.072,h,z],[-w+.072,h,z],[-w,h-.075,z]];
- // Heavy chassis and a chamfered, sloping engine cowling.
- box(root,'dark',0,.34,-.04,.77,.27,1.67);box(root,'steel',0,.31,.82,.73,.13,.18);
- if(tracked)buildTrackedBody(root,{box,cyl,prism,beam,geom});
- else{
- prism(root,'green',hood(.975,.292,.39,.794),hood(.025,.325,.39,.91));
- box(root,'light',0,.853,.45,.337,.026,.67,-.115);
- box(root,'dark',0,.569,.982,.418,.30,.023);
- for(let i=0;i<7;i++)box(root,'steel',0,.446+i*.036,.999,.394,.009,.012);
- for(const s of [-1,1]){
-  box(root,'lamp',s*.234,.69,.987,.115,.069,.022);
-  box(root,'dark',s*.299,.535,.57,.018,.17,.455,0,-s*.04);
-  for(let i=0;i<5;i++)box(root,'green',s*.315,.535,.397+i*.081,.028,.163,.017,.32);
-  box(root,'shadow',s*.384,.48,-.26,.18,.22,.35);
-  for(let i=0;i<3;i++)box(root,'steel',s*(.45+i*.045),.49-i*.091,-.23,.16,.027,.24);
-  box(root,'red',s*.36,.735,-.875,.097,.071,.04);
-  // Segmented fenders follow the silhouette of each raised rear tire.
-  for(let i=0;i<5;i++){
-   const a=(i-2)*.31;
-   box(root,'green',s*.511,.48+.52*Math.cos(a),-.56+.53*Math.sin(a),.31,.076,.207,a);
-   box(root,'dark',s*.658,.461+.51*Math.cos(a),-.56+.53*Math.sin(a),.041,.049,.213,a);
+ // Peça do Blender. O lado esquerdo é o direito espelhado, para o desenho do pneu sair certo.
+ function piece(parent,name,mirror=false){
+  for(const [key,points] of modelPart(name)){
+   const p=new Float32Array(points);
+   if(mirror)for(let i=0;i<p.length;i+=9){
+    for(let k=0;k<3;k++){const v=p[i+3+k];p[i+3+k]=p[i+6+k];p[i+6+k]=v;}
+    p[i]*=-1;p[i+3]*=-1;p[i+6]*=-1;
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.length/3*2),2));g.computeVertexNormals();geom(parent,key,g);
   }
-  box(root,'dark',s*.468,.657,.54,.24,.04,.49);
  }
- cyl(root,'dark',-.27,.965,.223,.039,.051,.41,8);
- cyl(root,'steel',-.27,1.199,.224,.026,.03,.22,8);
- beam(root,'dark',[-.27,1.252,.224],[-.27,1.326,.292],.052);
- }
+ const wheels=[],crawler=tracked?createCrawlerTracks(root,{box,cyl,beam}):null;
+ let steering,weights=null,mount=null;
+ if(tracked){
+ box(root,'dark',0,.34,-.04,.77,.27,1.67);box(root,'steel',0,.31,.82,.73,.13,.18);
+ buildTrackedBody(root,{box,cyl,prism,beam,geom});
  // Cab frame, tinted individual panes, roof and lights.
  const base=[[-.319,.637,-.87],[.319,.637,-.87],[.319,.637,.119],[-.319,.637,.119]];
  const top=[[-.308,1.516,-.745],[.308,1.516,-.745],[.308,1.516,.012],[-.308,1.516,.012]];
@@ -82,7 +89,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
  const roof=([x,z],y,w,d)=>[[-w+x,y,-d+z+.074],[-w+x+.077,y,-d+z],[w+x-.077,y,-d+z],[w+x,y,-d+z+.074],[w+x,y,d+z-.074],[w+x-.077,y,d+z],[-w+x+.077,y,d+z],[-w+x,y,d+z-.074]];
  prism(root,'green',roof([0,-.365],1.522,.407,.485),roof([0,-.365],1.627,.368,.441));
  box(root,'light',0,1.629,-.385,.44,.012,.49);
- if(tracked){
+ {
   box(root,'trim',0,1.638,-.331,.557,.030,.641);
   box(root,'chrome',0,1.660,-.330,.265,.014,.159);
   for(const side of [-1,1]){
@@ -112,51 +119,51 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
  box(root,'lamp',-.116,1.034,.052,.088,.010,.038,-.28);
  for(const y of [.809,.825,.842])box(root,'gold',.193,y,-.233,.028,.015,.053);
  const column=new T.Group();column.position.set(-.082,1.152,-.028);column.rotation.x=.646;root.add(column);
- const steering=new T.Group();steering.name='steering_wheel';column.add(steering);
+ steering=new T.Group();steering.name='steering_wheel';column.add(steering);
  geom(steering,'dark',new T.TorusGeometry(.138,.017,5,16),0,0,0,Math.PI/2);
  cyl(steering,'steel',0,0,0,.037,.039,.03,8);
  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;beam(steering,'dark',[0,0,0],[Math.sin(a)*.125,0,Math.cos(a)*.125],.022);}
- const wheels=[],crawler=tracked?createCrawlerTracks(root,{box,cyl,beam}):null;
- if(!tracked)for(const [front,r,wd,x,z] of [[false,.458,.29,.522,-.572],[true,.29,.22,.463,.607]])for(const s of [-1,1]){
-  const pivot=new T.Group(),wheel=new T.Group();pivot.position.set(x*s,r,z);pivot.add(wheel);root.add(pivot);
-  pivot.name=front?'front_steering':'rear_axle';wheel.name='wheel_roll';wheels.push({pivot,wheel,front,r,s});
-  // Chamfered shoulders instead of straight cylinders; repeated chevrons merge into one geometry.
-  const profile=[[-.5*wd,.73*r],[-.5*wd,.84*r],[-.39*wd,.936*r],[.39*wd,.936*r],[.5*wd,.84*r],[.5*wd,.73*r]];
-  geom(wheel,'rubber',new T.LatheGeometry(profile.map(([v,h])=>new T.Vector2(h,v)),16),0,0,0,0,0,Math.PI/2);
-  const count=front?12:15;
-  for(let i=0;i<count;i++)for(const side of [-1,1]){
-   const a=i*Math.PI*2/count+(side===1?.07:-.07);
-   const tr=new T.BoxGeometry(wd*.57,r*.092,r*.227);
-   tr.rotateY(side*.5).translate(side*wd*.22,r*.929,0).rotateX(a);geom(wheel,'tread',tr);
+ }else{
+  piece(root,'Hull');piece(root,'Glass');
+  const column=new T.Group();column.position.set(0,1.152,-.028);column.rotation.x=.646;root.add(column);
+  steering=new T.Group();steering.name='steering_wheel';column.add(steering);piece(steering,'Steering');
+  for(const [front,r,x,z] of [[false,.458,.522,-.572],[true,.29,.463,.607]])for(const s of [-1,1]){
+   const pivot=new T.Group(),wheel=new T.Group();pivot.position.set(x*s,r,z);pivot.add(wheel);root.add(pivot);
+   pivot.name=front?'front_steering':'rear_axle';wheel.name='wheel_roll';wheels.push({pivot,wheel,front,r,s});
+   piece(wheel,front?'FrontWheel':'RearWheel',s<0);if(front)piece(pivot,'FrontFender',s<0);
   }
-  cyl(wheel,'gold',s*(wd*.495),0,0,r*.60,r*.60,.034,12,Math.PI/2);
-  cyl(wheel,'goldEdge',s*(wd*.565),0,0,r*.45,r*.53,.027,12,s*Math.PI/2);
-  cyl(wheel,'gold',s*(wd*.635),0,0,r*.415,r*.415,.029,10,Math.PI/2);
-  cyl(wheel,'steel',s*(wd*.717),0,0,r*.22,r*.22,.043,10,Math.PI/2);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;cyl(wheel,'dark',s*wd*.729,Math.cos(a)*r*.305,Math.sin(a)*r*.305,r*.038,r*.038,.026,5,Math.PI/2);}
+  // Os pesos do nariz ocupam o lugar por onde a pá passa: um ou outro.
+  weights=new T.Group();weights.name='Pesos dianteiros';mount=new T.Group();mount.name='Suporte da pá';mount.visible=false;root.add(weights,mount);
+  piece(weights,'Weights');piece(mount,'LoaderMount');
  }
  // Twin loader arms and a welded open bucket, with moving hydraulic rods.
  const frontImplement=new T.Group();frontImplement.name='Pá carregadeira removível';scene.add(frontImplement);frontImplement.visible=false;
  const loader=new T.Group();loader.position.set(0,.768,.127);frontImplement.add(loader);
  const cylinders=[],bucketCylinders=[];
+ if(!tracked)piece(loader,'LoaderArms');
  for(const s of [-1,1]){
-  const x=s*.362;if(!tracked)box(root,'gold',x,.703,.139,.125,.389,.232,-.23);
+  const x=s*.362;
+  if(tracked){
   beam(loader,'green',[x,0,0],[s*.38,.079,.776],.119,.137);
   beam(loader,'green',[s*.38,.079,.776],[s*.40,-.432,1.203],.121,.126);
   box(loader,'gold',s*.387,.071,.752,.157,.218,.16,.49);
   cyl(loader,'steel',s*.463,.108,.772,.038,.038,.036,8,Math.PI/2);
   cyl(loader,'gold',s*.411,-.48,1.245,.058,.058,.12,8,Math.PI/2);
   beam(loader,'green',[s*.40,-.432,1.203],[s*.411,-.48,1.245],.12,.12);
+  }
   const basePin=new T.Vector3(s*.426,.486,.318),tipPin=new T.Vector3(s*.424,.076,.716);
   cylinders.push({basePin,tipPin});
  }
- beam(loader,'shadow',[-.377,.01,.68],[.377,.01,.68],.107);
+ if(tracked)beam(loader,'shadow',[-.377,.01,.68],[.377,.01,.68],.107);
  const bucket=new T.Group();bucket.position.set(0,-.48,1.245);loader.add(bucket);
+ if(tracked){
  box(bucket,'dark',0,-.009,.128,1.15,.044,.48,.067);
  box(bucket,'dark',0,.145,-.106,1.145,.318,.053,-.269);
  box(bucket,'steel',0,.015,.383,1.18,.035,.112,.095);
  box(bucket,'steel',0,.279,-.154,1.16,.046,.088);
+ }else piece(bucket,'Bucket');
  for(const s of [-1,1]){
+  if(tracked){
   const x=s*.565,B=[-.012,.271,.329],Z=[.386,-.154,-.07];
   prism(bucket,'steel',B.map((y,i)=>[x+.013,y,Z[i]]),B.map((y,i)=>[x-.013,y,Z[i]]));
   box(bucket,'dark',s*.579,.089,.100,.047,.06,.45,.49);
@@ -166,6 +173,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   beam(bucket,'steel',[s*.46,.18,-.105],[s*.52,.24,-.13],.09,.08);
   cyl(bucket,'steel',s*.411,0,0,.050,.050,.15,10,Math.PI/2);
   cyl(bucket,'gold',s*.46,.18,-.105,.045,.045,.13,10,Math.PI/2);
+  }
   bucketCylinders.push({basePin:new T.Vector3(s*.46,.04,.79),tipPin:new T.Vector3(s*.46,.18,-.105)});
  }
  const plow=new T.Group(),seeder=new T.Group();
@@ -216,11 +224,11 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
    (mounted?root:scene).add(frontImplement);frontImplement.position.set(0,0,0);frontImplement.rotation.set(0,0,0);
    raised=true;loaderDump=0;armGoal=-.26;tiltGoal=-.18;
   }
-  loaderMounted=mounted;loaderStand=stand;
+  loaderMounted=mounted;loaderStand=stand;if(weights){weights.visible=!mounted;mount.visible=mounted;}
   frontImplement.visible=mounted||!!stand;
   if(!mounted&&stand){frontImplement.position.set(stand.x,.027,stand.z);frontImplement.rotation.y=stand.yaw;}
  }
- bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===opaque),set7Sides(root,tracked?{x:.366,y:.923,z:.29,width:.41,height:.10,angle:-.06}:{x:.316,y:.714,z:.57,width:.32,height:.085,angle:-.035}));
+ bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===opaque),set7Sides(root,tracked?{x:.366,y:.923,z:.29,width:.41,height:.10,angle:-.06}:{x:.260,y:.655,z:.52,width:.24,height:.062,angle:.018}));
  function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false,ground=0,pitch=0,roll=0,cutGround=0}){
   root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
   tireRoll+=travel;if(crawler&&travel)crawler.update(travel/scale,steer);
@@ -247,7 +255,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
  }
  return {root,render,stats:{drawCalls:meshes.length+2+Number(!!crawler),triangles:4*(barrelMesh.geometry.attributes.position.count+rodMesh.geometry.attributes.position.count)/3+meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
   eye:out=>root.localToWorld(out.copy(eye)),
-  setInterior(value){glass.opacity=value?.08:tracked?.27:.18;},setLoader,
+  setInterior(value){glass.opacity=value?.08:.27;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
   tipBucket(){loaderDump=.76;},
   bucketFrame:bucket,loaderRoot:frontImplement,loaderJoint:loader,loaderHydraulics:{barrelMesh,rodMesh},

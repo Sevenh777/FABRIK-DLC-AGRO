@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.198
+# FABRIK Agro · LAB 0.1.199
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.199 — Trator grande SET7 refeito no Blender
+
+[Abrir a Carreira](./index.html) e ir à concessionária · [O que mudou e testes](TRATOR-GRANDE-0.1.199.md)
+
+Modelo novo, com o pneu encostado no aro, capô e teto curvos e pá nova. A aba do Mapa saiu de baixo do cartão do Tutorial.
 
 ## LAB 0.1.198 — Corrida do fazendeiro
 
