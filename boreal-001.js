@@ -1,8 +1,8 @@
 // SET7 Boreal. Toda a geometria vem do Blender, incluindo sapatas, faróis e engate.
 // Coordenadas do desenho em cm. O engate do FABSE7 usa outra unidade local.
 import * as T from 'three';
-import {parts,colors,rollers,band} from './modelos/boreal.js?v=001';
-import {parts as cabinParts} from './modelos/boreal-cabine.js?v=001';
+import {parts,colors,rollers,band} from './modelos/boreal.js?v=002';
+import {parts as cabinParts} from './modelos/boreal-cabine.js?v=002';
 import {BOREAL} from './boreal-size.js?v=001';
 const U=.01442,K=BOREAL.cm/U,cm=BOREAL.cm,TAU=Math.PI*2,clamp=T.MathUtils.clamp;
 const palette=colors.map(c=>new T.Color('#'+c));

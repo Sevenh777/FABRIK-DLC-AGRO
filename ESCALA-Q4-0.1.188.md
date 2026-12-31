@@ -1,4 +1,4 @@
-# LAB 0.1.187 — MTZ Q4 em tamanho perto do real
+# LAB 0.1.188 — MTZ Q4 em tamanho perto do real
 
 Testar: [Q4](./index.html?visita=q4) · [Verts](./index.html?visita=verts). As visitas usam partida própria, separada do Sandbox e da Carreira.
 
@@ -33,7 +33,7 @@ Conversão: o fazendeiro tem 0,967 de altura e 1,80 m com chapéu. O trator inte
 - `agro.js`: vagas, câmera e abertura de partidas antigas.
 
 ## Testes
-- 533 testes de regras: passaram, já junto com o Boreal e a otimização da 0.1.184. Um é novo e confere se corpo, apoios, rastro e pinos batem com o modelo.
+- 535 testes de regras: passaram, já junto com o Boreal e a otimização da 0.1.184. Um é novo e confere se corpo, apoios, rastro e pinos batem com o modelo.
 - Entradas: Sandbox, Carreira (com a compra do Q4), Q4, Boreal, BRASA, trator pequeno, estrada, rastros, peso dos implementos e fazendeiro (2): passaram.
 - `tools/test-q4-entry.mjs` agora também abre partida de antes do aumento e partida com o Q4 em lugar apertado.
 - Saves: três partidas gravadas na 0.1.183 (arado solto, engatado e baixado) abriram na versão nova, e o Q4 andou. Outras cinco, com o Q4 posto em lugar apertado, abriram com ele e os três implementos.

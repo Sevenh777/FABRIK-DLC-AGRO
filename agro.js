@@ -27,7 +27,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=005';
-import {buildVerts} from './verts-model.js?v=009';
+import {buildVerts} from './verts-model.js?v=010';
 import {UTV} from './utv-001.js?v=002';
 import {createUTV} from './utv-model-001.js?v=004';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -84,7 +84,7 @@ import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
 import {createFabHitch,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=010';
 import {BOREAL} from './boreal-size.js?v=001';
-import {createBoreal,BOREAL_BASE} from './boreal-001.js?v=002';
+import {createBoreal,BOREAL_BASE} from './boreal-001.js?v=003';
 import {createQ4,Q4_BASE} from './mtz-q4-001.js?v=002';
 import {createBrasa,BRASA_BASE,BRASA_LOCK} from './brasa-x6-001.js?v=001';
 import {createMedium,LOCK as MEDIUM_LOCK,BASE as MEDIUM_BASE} from './medium-fabse7-001.js?v=002';
@@ -520,8 +520,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01187',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01187',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01188',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01188',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6329,7 +6329,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01187';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01188';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6371,7 +6371,10 @@ function coopTick(now,dt){
 // finas de prédios e placas piscavam ao longe; só a visão em 1ª pessoa precisa de tão perto.
 function fitCameraDepth(){
  const inside=campArrival==='cinematic'||(walk?!farmer.root.visible:tractorCam?.first||planeView?.first);
- const near=inside?.05:walk?.12:tractorCam||planeView?.2:Math.min(.6,Math.max(.12,camera.position.distanceTo(orbit.target)*.04));
+ // A órbita do Boreal começa a mais de 5 células. Reservar precisão para
+ // os relevos das chapas e das rodas, inclusive em telas com profundidade de 16 bits.
+ const borealOrbit=mode==='boreal'&&tractorCam&&!inside&&!walk;
+ const near=borealOrbit?.6:inside?.05:walk?.12:tractorCam||planeView?.2:Math.min(.6,Math.max(.12,camera.position.distanceTo(orbit.target)*.04));
  if(Math.abs(camera.near-near)>.02){camera.near=near;camera.updateProjectionMatrix();}
 }
 // Rastros: só desenho, a partir de onde cada veículo está depois de andar. Fora do save.
@@ -6899,7 +6902,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.187 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.188 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6937,7 +6940,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.187 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.187 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.188 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.188 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

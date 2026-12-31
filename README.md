@@ -1,14 +1,20 @@
-# FABRIK Agro · LAB 0.1.187
+# FABRIK Agro · LAB 0.1.188
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
 
-## LAB 0.1.187 — MTZ Q4 em tamanho perto do real
+## LAB 0.1.188 — MTZ Q4 em tamanho perto do real
 
-[Testar o Q4](./index.html?visita=q4) · [O que mudou e testes](ESCALA-Q4-0.1.187.md)
+[Testar o Q4](./index.html?visita=q4) · [O que mudou e testes](ESCALA-Q4-0.1.188.md)
 
 O Q4 passa de 2,5 m para 3,9 m de altura. Os implementos têm o mesmo tamanho e engatam mais atrás. A curva fica mais aberta.
+
+## LAB 0.1.187 — Superfícies do SET7 Boreal
+
+[Entrar na cabine](./index.html?visita=boreal&camera=cabine) · [Ver por fora](./index.html?visita=boreal) · [Correções e testes](BOREAL-0.1.187.md)
+
+Correção das faces sobrepostas no painel, nos acabamentos e nas chapas externas. Os elos receberam um recorte para acompanhar as curvas das esteiras.
 
 ## LAB 0.1.186 — Cabine e escala do SET7 Boreal
 
