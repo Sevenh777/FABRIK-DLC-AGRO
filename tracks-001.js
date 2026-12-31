@@ -14,7 +14,7 @@ export const CONTACTS=Object.freeze({
  compact:[...both(.405,-.38,.21),...both(.365,.44,.15)],
  old:[...both(.45,-.595,.22),...both(.385,.84,.10)],
  medium:[...both(.535,-.59,.46),...both(.60,.59,.38)],
- q4:both(.475,-.6,.29,'belt'),
+ q4:both(.738,-.94,.45,'belt'),
  brasa:[...both(.60,-.46,.30),...both(.60,1.90,.30)],
  tracked:both(.70,-.55,.32,'belt'),
  grader:both(.785,-2.0,.35),

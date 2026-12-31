@@ -17,7 +17,7 @@ export const HEAVY_GROUND=Object.freeze({
  tractor:{limit:.53,wheels:tractor,belly:.25,range:2},
  // Três apoios por esteira, em ordem dianteira/traseira e esquerda/direita.
  q4:{limit:.59,wheels:[39,-42].flatMap(z=>[-33,33].flatMap(x=>[21,0,-21].map(d=>
-  ({u:x*.01442,v:(z+d)*.01442,r:.1442,w:.288})))),belly:.28,range:2},
+  ({u:x*.022351,v:(z+d)*.022351,r:.2235,w:.446})))),belly:.43,range:3},
  brasa:{limit:.62,wheels:BRASA_WHEELS,belly:.29,range:3.4},
  medium:{limit:.53,wheels:wheels([[.605,.591,.339,.36]],[[.534,-.591,.447,.44]]),belly:.25,range:2},
  compact:{limit:.38,wheels:wheels([[.365,.44,.222,.135]],[[.40,-.38,.381,.192]]),belly:.20,range:1.7},

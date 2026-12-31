@@ -1,11 +1,15 @@
-// SET7 • MTZ Q4. Frente +Z. Mesma unidade do engate FABSE7.
+// SET7 • MTZ Q4. Frente +Z. O trator tem escala própria; o engate segue a unidade do FABSE7,
+// porque os implementos são os mesmos e precisam tocar o chão na mesma altura.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-const U=.014*1.03,PI=Math.PI,TAU=2*PI,clamp=T.MathUtils.clamp;
+export const Q4_SCALE=1.55;
+const HITCH=.014*1.03,U=HITCH*Q4_SCALE,PI=Math.PI,TAU=2*PI,clamp=T.MathUtils.clamp;
 const red=0xcc2829,hot=0xf34337,blood=0x941e24,black=0x101217,coal=0x20232a,
  rubber=0x191a1e,iron=0x393c42,grey=0x595e64,silver=0x9ea8ac,white=0xfdf4e2;
 const Y=new T.Vector3(0,1,0);
 export const Q4_BASE=81*U;
+// Quanto os pinos ficam atrás do ponto usado pelos outros tratores.
+export const Q4_HITCH_BACK=58*(U-HITCH);
 
 // Tangentes exteriores entre os três tambores. O parâmetro é distância,
 // inclusive nas curvas, para a velocidade da banda não variar nos cantos.
@@ -48,7 +52,7 @@ function suspension(contacts,bellyLift){
  const ground=(h[0]+h[1]+h[2]+h[3])/4-1.5*U*Math.sin(pitch)+bellyLift;
  const supports=h.map((y,i)=>{
   const off=(i<2?39:-42)*U*Math.sin(pitch)-(i%2?33:-33)*U*Math.sin(roll);
-  return {y:clamp((y-ground+off)/Math.cos(pitch),-.13,.13),pitch:clamp(tilts[i]-pitch,-.31,.31)};
+  return {y:clamp((y-ground+off)/Math.cos(pitch),-.13*Q4_SCALE,.13*Q4_SCALE),pitch:clamp(tilts[i]-pitch,-.31,.31)};
  });
  return {pitch,roll,ground,supports};
 }
@@ -262,24 +266,27 @@ export function createQ4(scene){
  L(coal,[-20,81,17],[-20,85,20],2.7);
  L(grey,[-20,62,14],[-20,62,18],.6);
  // Engate de três pontos, com hastes telescópicas e travas independentes.
- const lift=group(root,'q4_lower',0,26,-58),socket=group(lift,'engate_3p',0,0,-19);
- const upper=group(root,'q4_upper',0,42,-58),links=[],locks=[];
- B(coal,0,34,-59,21,18,5);D(iron,0,30,-63,5.3,5,'z');
- D(black,0,30,-66,3.4,3,'z');D(silver,0,30,-68,1.7,2,'z',6);
- B(iron,0,20,-64,7,3,15);
- B(coal,0,16,-68,11,2,9);
- for(const s of [-1,1])L(grey,[s*5,16,-67],[s*5,25,-63],1.25);D(grey,0,21,-70,1.4,6,'y');
+ const rear3p=group(root,'q4_engate',0,0,-58*(1-1/Q4_SCALE));rear3p.scale.setScalar(1/Q4_SCALE);
+ // Quadro que liga o chassi ao engate.
+ B(coal,0,24,-55,25,25,6);B(iron,0,12.5,-55,19,3,7);
+ const lift=group(rear3p,'q4_lower',0,26,-58),socket=group(lift,'engate_3p',0,0,-19);
+ const upper=group(rear3p,'q4_upper',0,42,-58),links=[],locks=[];
+ box(rear3p,coal,0,34,-59,21,18,5);cyl(rear3p,iron,0,30,-63,5.3,5,'z');
+ cyl(rear3p,black,0,30,-66,3.4,3,'z');cyl(rear3p,silver,0,30,-68,1.7,2,'z',6);
+ box(rear3p,iron,0,20,-64,7,3,15);
+ box(rear3p,coal,0,16,-68,11,2,9);
+ for(const s of [-1,1])beam(rear3p,grey,[s*5,16,-67],[s*5,25,-63],1.25);cyl(rear3p,grey,0,21,-70,1.4,6,'y');
  box(upper,grey,0,0,-9.5,2,2,19);cyl(upper,black,0,0,-19,2.15,4);
  for(const s of [-1,1]){
   box(lift,grey,s*10,0,-9.5,2.3,2.8,19);
   cyl(lift,coal,s*10,0,-19,2.5,3.6);cyl(lift,silver,s*10,0,-19,1.3,4);
   const lock=group(lift,'q4_hook',s*10,0,-20);locks.push(lock);
   box(lock,grey,0,1.8,-1,2,4,1.3);box(lock,grey,0,3.4,0,2,1,3);
-  const link=group(root,'q4_cylinder',s*10,42,-64);
+  const link=group(rear3p,'q4_cylinder',s*10,42,-64);
   cyl(link,iron,0,3.7,0,1.5,7.4,'y');cyl(link,grey,0,7,0,1.72,1,'y');
   const rod=group(link,'q4_rod',0,7,0);cyl(rod,silver,0,.5,0,.92,1,'y');links.push({link,rod});
   cyl(lift,grey,s*10,0,-13,1.6,4);
-  L(iron,[s*12,45,-55],[s*10,42,-64],3);
+  beam(rear3p,iron,[s*12,45,-55],[s*10,42,-64],3);
  }
  // O corpo da borracha é contínuo. Apenas as nervuras e os cubos giram.
  function merge(list){const g=mergeGeometries(list);list.forEach(x=>x.dispose());geos.add(g);return g;}
@@ -395,7 +402,7 @@ export function createQ4(scene){
  }
  render();
  const eye=new T.Vector3(0,77,-16),tow=new T.Vector3(0,21,-70);
- return {root,pods,state,lift,socket,lamps,render,eye:v=>root.localToWorld(v.copy(eye)),towPoint:v=>root.localToWorld(v.copy(tow)),
+ return {root,pods,state,lift,socket,lamps,render,eye:v=>root.localToWorld(v.copy(eye)),towPoint:v=>rear3p.localToWorld(v.copy(tow)),hitchBack:Q4_HITCH_BACK,
   setAttached(on){attached=on;},setInterior,
   stats:{batches:meshes.length+moving.length,triangles:[...meshes,...moving].reduce((n,m)=>n+m.geometry.attributes.position.count*(m.count??1)/3,0)},
   dispose(){

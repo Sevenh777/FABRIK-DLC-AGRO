@@ -4,7 +4,7 @@ const profiles={
  excavator:{halfTrack:.84,halfLength:1.08,step:.65,units:8},
  tracked:{halfTrack:.64,halfLength:.68,step:.80,units:7},
  tractor:{halfTrack:.52,halfLength:.58,step:1.20,units:6},
- q4:{halfTrack:.48,halfLength:.59,step:.85,units:7},
+ q4:{halfTrack:.74,halfLength:.91,step:.85,units:7},
  brasa:{halfTrack:.59,halfLength:.80,step:1.15,units:7},
  medium:{halfTrack:.53,halfLength:.60,step:1.35,units:5},
  backhoe:{halfTrack:.70,halfLength:.88,step:1.1,units:6},

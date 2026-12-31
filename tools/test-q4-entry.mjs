@@ -32,5 +32,22 @@ try{
  const parked=await import(entry.href+'?q4-verts');location.search='';
  assert(parked.verts);assert.equal(parked.campAux.q4.pose.x,pos.x);assert.equal(parked.campAux.q4.pose.z,pos.z);
  assert.equal(storage.get(key),original);
- console.log('Q4 · ré, engate, trabalho, iluminação, restauração e soltura.');
+ // Partida gravada quando o Q4 era menor: arado estacionado colado nele e, depois, vaga que ficou apertada.
+ location.search='?modo=sandbox';storage.delete(key);
+ const first=await import(entry.href+'?q4-novo');first.save();
+ const data=JSON.parse(storage.get(key)),was=data.fleetPos.q4,ids=['plow','seed','fertilizer'];
+ assert(was&&ids.every(id=>was[id]));
+ was.plow={x:was.x,z:was.z-1.1064,yaw:was.yaw};storage.set(key,JSON.stringify(data));
+ const old=await import(entry.href+'?q4-antigo'),o=old.campAux.q4;
+ assert.equal(o.pose.x,was.x);assert.equal(o.pose.z,was.z);
+ assert(o.pose.z-o.fab.plow.parked.z>1.5,'arado saiu de baixo do trator');
+ assert.deepEqual(o.fab.seed.parked,was.seed);assert.deepEqual(o.fab.fertilizer.parked,was.fertilizer);
+ let tight=null;
+ for(let x=88;x<115&&!tight;x+=.5)for(let z=75;z<92&&!tight;z+=.5)if(old.canTractor(x,z,0,false,'medium')&&!old.canTractor(x,z,0,false,'q4'))tight={x,z,yaw:0};
+ assert(tight);Object.assign(was,tight);storage.set(key,JSON.stringify(data));
+ const moved=await import(entry.href+'?q4-apertado'),m=moved.campAux.q4;
+ assert(m&&moved.canTractor(m.pose.x,m.pose.z,m.pose.yaw,false,'q4'),'vaga em que o trator cabe');
+ assert(Math.hypot(m.pose.x-tight.x,m.pose.z-tight.z)<19,'perto de onde estava');
+ assert(ids.every(id=>m.fab[id].parked),'nenhum implemento perdido');
+ console.log('Q4 · ré, engate, trabalho, iluminação, restauração, soltura e partida de antes do aumento.');
 }finally{unlinkSync(entry);}

@@ -23,8 +23,9 @@ const models={
  oldHarvest:{build:buildOldHarvester,label:'Colheitadeira velha',work:'harvest',chokes:true,...OLD_HARVESTER}
 };
 export const FAB_KIT=Object.freeze(['plow','seed','fertilizer']);
-export function pinAt(p,angle=HIGH){
- const d=reach(angle)*unit;
+// back: recuo extra dos pinos nos tratores maiores que o FABSE7.
+export function pinAt(p,angle=HIGH,back=0){
+ const d=reach(angle)*unit+back;
  return {x:p.x-d*Math.sin(p.yaw),z:p.z-d*Math.cos(p.yaw),yaw:p.yaw};
 }
 function world(p,x,z){
@@ -68,12 +69,12 @@ export function footprint(pin,blocked,id='plow'){
  }
  return false;
 }
-export function compatible(p,pin){
- const {distance,angle}=hitchMatch(pinAt(p,LOW),pin);
+export function compatible(p,pin,back=0){
+ const {distance,angle}=hitchMatch(pinAt(p,LOW,back),pin);
  return distance<=AUTO_HITCH_DISTANCE&&angle<=AUTO_HITCH_ANGLE;
 }
-function placement(p,free){
- const base=pinAt(p);
+function placement(p,free,back){
+ const base=pinAt(p,HIGH,back);
  if(free(base))return base;
  for(const x of [185,-185,260,-260]){
   const q={...world(base,x,0),yaw:p.yaw};
@@ -86,9 +87,9 @@ function placement(p,free){
  return null;
 }
 export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random,solid=()=>true}){
- const tractor=v.visual,auto=createAutoHitch({armed:true});
+ const tractor=v.visual,back=tractor.hitchBack??0,auto=createAutoHitch({armed:true});
  const items=kit.map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
-  cut:{offset:-(reach(LOW)+spec.tip)*unit,halfWidth:spec.half*unit}}));
+  cut:{offset:-(reach(LOW)+spec.tip)*unit-back,halfWidth:spec.half*unit}}));
  const pick=id=>items.find(i=>i.id===id),plow=pick('plow'),seed=pick('seed'),fertilizer=pick('fertilizer');
  const sows=item=>!!item&&(item.work??item.id)==='seed';
  for(const item of items)if(item.jams)for(const row of item.rows){row.jam=0;row.jamIn=1+3*random();}
@@ -97,7 +98,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // Project the axle behind the swivel without mutating state during collision probes.
  function hitchPose(p,angle=tractor.lift.rotation.x){
-  const pin=pinAt(p,angle);
+  const pin=pinAt(p,angle,back);
   if(mounted!==fertilizer)return pin;
   const pivot=world(pin,0,-16);
   const diff=axle?wrap(Math.atan2(pivot.x-axle.x,pivot.z-axle.z)-p.yaw):bend;
@@ -131,11 +132,11 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
   if(delivery&&item.id!=='plow'&&!item.id.startsWith('old')){
    // Preserve the departure lane for the tractor with the plow fitted.
-   for(const z of [75,120,165,210,255])for(const x of [-50,0,50]){
-    const p=world(v.pose,x,z);
+   for(const z of [75,120,165,210,255])for(const x of back?[-68,0,68]:[-50,0,50]){
+    const p=world(v.pose,x,z+back/unit);
     if(covers(pin,p.x,p.z,.16,item.id))return false;
    }
-   for(const z of [15,60,120,180,225])for(const x of [-50,0,50]){
+   for(const z of back?[15,60,120,180,225,270]:[15,60,120,180,225])for(const x of back?[-68,0,68]:[-50,0,50]){
     const p=world(pin,x,z);
     if(parkedAt(p.x,p.z,.12,item.id))return false;
    }
@@ -155,14 +156,14 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  }
  for(const item of items)if(item!==mounted&&!item.parked){
   const q=placement(v.pose,p=>clear(item,p,true)&&(!mounted||
-   !footprint(p,(x,z)=>covers(hitchPose(v.pose,v.down?LOW:HIGH),x,z,.14,mounted.id),item.id)));
+   !footprint(p,(x,z)=>covers(hitchPose(v.pose,v.down?LOW:HIGH),x,z,.14,mounted.id),item.id)),back);
   if(q)park(item,q);else item.root.visible=false;
  }
  function direction(item){
   if(!item.parked)return item.label+' sem vaga';
-  const pin=pinAt(v.pose,LOW),a=item.parked.x-pin.x,b=item.parked.z-pin.z;
+  const pin=pinAt(v.pose,LOW,back),a=item.parked.x-pin.x,b=item.parked.z-pin.z;
   const angle=Math.atan2(a,b)-v.pose.yaw,d=Math.hypot(a,b);
-  if(d<.18)return item.label+' · '+(auto.held(item.id)?'avance 0,7 célula':compatible(v.pose,item.parked)?'dê ré para engatar':'alinhe os pinos');
+  if(d<.18)return item.label+' · '+(auto.held(item.id)?'avance 0,7 célula':compatible(v.pose,item.parked,back)?'dê ré para engatar':'alinhe os pinos');
   const side=Math.sin(angle)>.38?'à esquerda':Math.sin(angle)<-.38?'à direita':'';
   return item.label+' a '+d.toFixed(1)+' cél. '+(Math.cos(angle)<-.38?'atrás ':Math.cos(angle)>.38?'à frente ':'')+side;
  }
@@ -175,7 +176,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  }
  function approach(travel,blocked=false){
   if(cycle||mounted)return false;
-  const p=v.pose,pin=pinAt(p,LOW),ready=!v.down&&tractor.lift.rotation.x>=.28&&!blocked;
+  const p=v.pose,pin=pinAt(p,LOW,back),ready=!v.down&&tractor.lift.rotation.x>=.28&&!blocked;
   return !!auto.update(items.map(item=>({id:item.id,pin,socket:item.parked,ready:ready&&!!item.parked,attach(){
    if(!clear(item,pin))return false;
    cycle={item,pick:true,pin,phase:0};return true;
@@ -186,7 +187,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   if(towing)return 'Solte o cabo de reboque primeiro.';
   if(Math.abs(v.pose.speed??0)>.005)return 'Pare o trator para operar o engate.';
   if(v.down||tractor.lift.rotation.x<HIGH-.01)return 'Levante o engate e aguarde o fim do movimento.';
-  const pin=pinAt(v.pose,LOW);
+  const pin=pinAt(v.pose,LOW,back);
   if(mounted===fertilizer&&Math.abs(bend)>.10)return 'Alinhe a adubadora antes de soltar.';
   if(!clear(mounted,pin))return 'Sem espaço livre atrás do trator.';
   cycle={item:mounted,pick:false,pin,phase:0};return message();
@@ -215,7 +216,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
    if(!cycle&&Math.abs(v.pose.speed??0)<.005&&(searchTime-=dt)<=0){
     searchTime=.5;
     for(const item of items)if(!item.parked){
-     const pin=pinAt(v.pose);
+     const pin=pinAt(v.pose,HIGH,back);
      if(clear(item,pin))park(item,pin);
     }
    }
@@ -255,7 +256,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   let target=0;const tool=mounted;
   if(lowered){
    tool.deck.localToWorld(h.set(0,0,0));
-   const end=world(pinAt(v.pose,LOW),0,-tool.tip);
+   const end=world(pinAt(v.pose,LOW,back),0,-tool.tip);
    target=T.MathUtils.clamp(Math.atan2(height(end.x,end.z)+DEPTH*unit-h.y,(tool.tip-14)*unit)-tractor.root.rotation.x,-.3,.3);
   }else if(hop>0)target=-.2;
   tool.deck.rotation.x+=(target-tool.deck.rotation.x)*(dt?1-Math.exp(-dt*16):1);
@@ -264,7 +265,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
  // One sample per physical boot. The farm owns validation, inventory and crop changes.
  function sow(work){
   if(!lowered||!sows(mounted)||!v.down||cycle)return;
-  const pin=pinAt(v.pose,LOW);
+  const pin=pinAt(v.pose,LOW,back);
   for(const row of mounted.rows){
    if(row.jam>0)continue;
    const p=world(pin,row.x,-(mounted.drop??DROP)),result=work(p.x,p.z);

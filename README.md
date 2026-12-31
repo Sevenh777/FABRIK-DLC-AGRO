@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.183
+# FABRIK Agro · LAB 0.1.184
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.184 — MTZ Q4 em tamanho perto do real
+
+[Testar o Q4](./index.html?visita=q4) · [O que mudou e testes](ESCALA-Q4-0.1.184.md)
+
+O Q4 passa de 2,5 m para 3,9 m de altura. Os implementos têm o mesmo tamanho e engatam mais atrás. A curva fica mais aberta.
 
 ## LAB 0.1.183 — Enxada no ombro, passos ao virar e rastros
 
