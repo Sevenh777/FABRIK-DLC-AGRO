@@ -1,6 +1,6 @@
 import {BIKE_SCALE as K} from './bike-size.js?v=001';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
-import {loadFarmer} from './fazendeiro-animado-001.js?v=005';
+import {loadFarmer} from './fazendeiro-animado-001.js?v=006';
 import {createRider} from './fazendeiro-moto-001.js?v=003';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';

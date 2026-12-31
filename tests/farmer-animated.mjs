@@ -52,6 +52,23 @@ test('o pé apoiado acompanha o chão ao andar, no meio-termo e correndo',async(
  }
 });
 
+test('correr parece corrida: passada longa, fase no ar, joelho alto e tronco à frente',async()=>{
+ const look=async speed=>{
+  const f=await make();walk(f,speed,90);const bone=n=>f.root.getObjectByName(n),at=n=>bone(n).getWorldPosition(V()),toes=['ponta_pe_D','ponta_pe_E'];
+  let air=0,steps=0,knee=0,lean=0,low=Infinity,was=[true,true];const N=180;
+  walk(f,speed,N,()=>{
+   const y=toes.map(n=>at(n).y),down=y.map(h=>h<.030);if(!down[0]&&!down[1])air++;
+   down.forEach((d,i)=>{if(d&&!was[i])steps++;});was=down;low=Math.min(low,...y);
+   knee=Math.max(knee,at('canela_D').y/at('quadril').y);lean+=Math.atan2(at('pescoco').z-at('quadril').z,at('pescoco').y-at('quadril').y)/N;
+  });
+  return {air:air/N,cadence:steps/(N*DT),knee,lean,low};
+ };
+ const slow=await look(1.5),fast=await look(3.1);
+ assert(fast.cadence>2.6&&fast.cadence<4,'passos por segundo: '+fast.cadence.toFixed(1));assert(fast.air>.25&&fast.air<.7,'no ar: '+fast.air.toFixed(2));
+ assert(fast.knee>.70,'joelho: '+fast.knee.toFixed(2));assert(fast.lean>.10&&fast.lean<.35,'tronco: '+fast.lean.toFixed(2));assert(slow.lean<fast.lean);
+ for(const r of [slow,fast])assert(r.low>.004,'pé acima do chão: '+r.low.toFixed(3));
+});
+
 test('andando só carrega a ferramenta: pernas da corrida e braços sem golpe',async()=>{
  const plain=await make(),busy=await make();
  walk(plain,3.1,60);busy.setTool('plow');walk(busy,3.1,60);

@@ -1,12 +1,15 @@
 import * as T from 'three';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
+import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=001';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
 const VERSION='001';
 export const FARMER_SCALE=.557;
 // Avanço de um ciclo inteiro (dois passos) já na escala do jogo.
-export const WALK_STRIDE=.756*(26/30)*FARMER_SCALE,RUN_STRIDE=4.56*(14/30)*FARMER_SCALE;
+export const WALK_STRIDE=.756*(26/30)*FARMER_SCALE,JOG_STRIDE=RUNS.trote.stride*FARMER_SCALE,RUN_STRIDE=RUNS.correr.stride*FARMER_SCALE;
+// Na corrida o pé esquerdo toca o chão no começo do ciclo; no andar, em 8% dele.
+const RUN_PHASE=.92;
 // Tempo no ar da animação de pulo; o resto dela amortece a chegada.
 const AIR=2/3;
 // clip: animação. lean: inclinação extra da coluna no golpe, em radianos, para a lâmina alcançar o
@@ -20,7 +23,7 @@ export const TOOLS=Object.freeze({
  harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:1.4,hit:.64,carry:'parado'},
  water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
 });
-const CLIPS=['parado','andar','correr','pular','dirigir',...Object.values(TOOLS).map(t=>t.clip)];
+const CLIPS=['parado','andar','trote','correr','pular','dirigir',...Object.values(TOOLS).map(t=>t.clip)];
 const UPPER=/^(coluna|peito|ombro|braco|antebraco|mao|dedos|pontas|polegar|pega|pescoco|cabeca)/;
 
 let pending=null;
@@ -59,7 +62,7 @@ export function createFarmer(assets){
  // Cada animação vira duas: da coluna para cima e da cintura para baixo.
  const mixer=new T.AnimationMixer(model),parts={};
  for(const name of CLIPS){
-  const clip=farmerClip(assets,name);
+  const clip=RUNS[name]?runClip(assets,name):farmerClip(assets,name);
   const cut=(tag,upper)=>{
    const a=mixer.clipAction(new T.AnimationClip(name+tag,clip.duration,clip.tracks.filter(k=>UPPER.test(k.name)===upper)));
    a.play();a.setEffectiveWeight(0);return a;
@@ -180,9 +183,9 @@ export function createFarmer(assets){
   const turn=wrap(angle-heading),quick=dt?1-Math.exp(-dt*16):1,still=!distance&&speed<.12&&!air&&jump<0&&!working&&!seat.low;
   heading+=still&&dt?T.MathUtils.clamp(turn*quick,-dt*5.2,dt*5.2):turn*quick;
   root.rotation.y=heading;
-  const move=T.MathUtils.smoothstep(speed,.06,.32),run=T.MathUtils.smoothstep(speed,.55,1.5);
+  const move=T.MathUtils.smoothstep(speed,.06,.32),run=T.MathUtils.smoothstep(speed,.55,1.4),fast=T.MathUtils.smoothstep(speed,1.6,2.9);
   // A fase avança com o chão percorrido: o pé apoiado não desliza em nenhuma velocidade.
-  const cycle=distance/T.MathUtils.lerp(WALK_STRIDE,RUN_STRIDE,run);
+  const cycle=distance/T.MathUtils.lerp(T.MathUtils.lerp(WALK_STRIDE,JOG_STRIDE,run),RUN_STRIDE,fast);
   phase=(phase+cycle)%1;
   if(air&&jump<0||air&&jump>AIR)jump=0;
   else if(jump>=0){
@@ -191,12 +194,12 @@ export function createFarmer(assets){
    else if(impact)jump=Math.max(jump,AIR);
    else if(jump<AIR||jump>=parts.pular.length||move>.5)jump=-1;
   }
-  parts.andar.time=phase*parts.andar.length;parts.correr.time=phase*parts.correr.length;
+  parts.andar.time=phase*parts.andar.length;for(const n of ['trote','correr'])parts[n].time=(phase+RUN_PHASE)%1*parts[n].length;
   for(const p of [parts.parado,parts.dirigir])p.time=(p.time+dt)%p.length;
   if(jump>=0)parts.pular.time=Math.min(jump,parts.pular.length-.001);
   const spec=tool&&TOOLS[tool],job=spec&&parts[spec.clip];
   // Pernas: o golpe usa o corpo inteiro. O de semear dá uma passada, então os pés ficam na pose parada.
-  const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),correr:move*run};
+  const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),trote:move*run*(1-fast),correr:move*run*fast};
   const onShoulder=!!spec&&spec.carry==='ombro';
   const arms=job&&!(onShoulder&&!working)?{[!working&&spec.carry||spec.clip]:1}:legs;
   rest=!onShoulder?1:dt?T.MathUtils.clamp(rest+(working?-dt/.32:dt/.5),0,1):rest;

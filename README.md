@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.197
+# FABRIK Agro · LAB 0.1.198
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.198 — Corrida do fazendeiro
+
+[Abrir a Carreira](./index.html) e correr · [O que mudou e testes](CORRIDA-0.1.198.md)
+
+Corrida e trote novos, com passada longa, fase no ar e tronco inclinado. Mesma velocidade.
 
 ## LAB 0.1.197 — Mapa da fazenda
 
