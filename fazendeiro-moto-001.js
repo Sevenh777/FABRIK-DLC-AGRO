@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=001';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 
 // Piloto com esqueleto na SET7 Serra 250. A animação foi feita com o guidão reto; aqui o tronco e os
 // braços acompanham a direção. Mesma interface do piloto de peças: body, pose(compressão) e show().

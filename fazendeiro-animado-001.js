@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=001';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
@@ -13,8 +13,9 @@ const AIR=2/3;
 // chão. time e hit, em segundos: duração do ciclo e instante em que a célula muda; a animação inteira é
 // acelerada para caber em time. pour: trecho da animação em que sai água.
 // carry: pose dos braços entre os golpes, quando o início da animação é curvado demais para só carregar.
+// Com 'ombro', a ferramenta vai apoiada no ombro direito e o resto do corpo anda como se estivesse livre.
 export const TOOLS=Object.freeze({
- plow:{clip:'arar',right:'enxada',lean:0,time:1.6,hit:.98},
+ plow:{clip:'arar',right:'enxada',lean:0,time:1.6,hit:.98,carry:'ombro'},
  seed:{clip:'semear',left:'saco_sementes',lean:0,time:26/30,hit:.45,standing:true},
  harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:1.4,hit:.64,carry:'parado'},
  water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
@@ -98,18 +99,86 @@ export function createFarmer(assets){
  function sit(up,low=up){seat.up=up;seat.low=low;}
  // Depois de update e de posicionar a raiz: leva as mãos a pontos do mundo, como o aro do volante.
  function hold(points,turn,weight){root.updateMatrixWorld(true);for(const [side,point] of Object.entries(points))pose.reach(side,point,turn,weight);}
+ // Enxada no ombro: palma e ferramenta em relação ao peito, medidas na pose parada, e a pose em que o golpe termina.
+ const chest=bone('peito'),palm=bone('pega_D'),shoulder={palm:new T.Vector3(),turn:new T.Quaternion()},ground={palm:new T.Vector3(),turn:new T.Quaternion()};
+ const front={palm:new T.Vector3(-.13,1.04,.33),turn:new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,.2,-.98),new T.Vector3(0,.98,.2)))};
+ let rest=0,lead=0;
+ const at=new T.Vector3(),toolTurn=new T.Quaternion(),now=new T.Quaternion();
+ function shoulderCarry(o,weight){
+  root.updateMatrixWorld(true);
+  const s=T.MathUtils.smoothstep(rest,0,1);
+  chest.getWorldQuaternion(now);
+  at.copy(shoulder.palm).multiplyScalar(FARMER_SCALE).applyQuaternion(now).add(chest.getWorldPosition(from));
+  toolTurn.copy(now).multiply(shoulder.turn);
+  if(!working&&s<1){
+   // Do fim do golpe até o ombro, com o cabo subindo pela frente do corpo.
+   root.getWorldQuaternion(now);root.getWorldPosition(from);
+   const world=p=>aim.copy(p.palm).multiplyScalar(FARMER_SCALE).applyQuaternion(now).add(from),low=s<.5,k=low?s*2:s*2-1;
+   if(low){at.copy(world(ground)).lerp(world(front),k);toolTurn.copy(now).multiply(ground.turn).slerp(now.multiply(front.turn),k);}
+   else{at.lerp(world(front),1-k);toolTurn.slerp(now.multiply(front.turn),1-k);}
+  }
+  o.getWorldQuaternion(now);pose.reach('D',at,toolTurn.multiply(now.invert()),weight);
+ }
+ // Parado e virando, cada pé fica onde pisou até o corpo passar dele; aí dá um passo curto. Yaw e posição são do
+ // mundo, relativos à raiz, que não anda nesse momento.
+ const feet=['E','D'].map(side=>({side,bone:bone('pe_'+side),yaw:0,x:0,z:0,go:null,y:1,down:false})),ankle=new T.Vector3(),up=new T.Vector3(0,1,0);
+ const steps=[];let planted=false,calm=0;
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ function mark(f){if(steps.length<8)steps.push({side:f.side,x:ankle.x,z:ankle.z,yaw:f.yaw});}
+ function stand(dt,still,turn){
+  if(!still){planted=false;return;}
+  root.updateMatrixWorld(true);
+  // Lugar de cada pé na pose parada, em relação ao corpo.
+  for(const f of feet){
+   f.bone.getWorldPosition(ankle).sub(root.position);f.y=ankle.y;
+   const c=Math.cos(heading),s=Math.sin(heading);f.u=ankle.x*c-ankle.z*s;f.v=ankle.x*s+ankle.z*c;
+   if(!planted){f.yaw=heading;f.go=null;f.x=ankle.x;f.z=ankle.z;}
+  }
+  planted=true;calm=Math.abs(turn)>.01?0:calm+dt;
+  const lag=f=>Math.abs(wrap(heading-f.yaw)),moving=feet.find(f=>f.go);
+  if(!moving){
+   // O pé do lado para onde ele vira sai primeiro. Ao parar de virar, um último passo acerta os pés.
+   const [a,b]=wrap(heading+turn-feet[0].yaw)>=0?feet:[feet[1],feet[0]],f=lag(b)>lag(a)+.05?b:a;
+   if(lag(f)>(calm>.10?.07:.36))f.go={t:0,time:T.MathUtils.clamp(.26-lag(f)*.09,.13,.24),x:f.x,z:f.z,yaw:f.yaw};
+  }
+  for(const f of feet){
+   let lift=0;
+   if(f.go){
+    const g=f.go;g.t+=dt;const k=Math.min(1,g.t/g.time),e=k*k*(3-2*k),to=heading+T.MathUtils.clamp(turn,-.5,.5)*(1-k),c=Math.cos(to),s=Math.sin(to);
+    f.yaw=g.yaw+wrap(to-g.yaw)*e;f.x=g.x+(f.u*c+f.v*s-g.x)*e;f.z=g.z+(-f.u*s+f.v*c-g.z)*e;lift=Math.sin(k*Math.PI)*.055;
+    if(k>=1){f.go=null;ankle.set(f.x,0,f.z).add(root.position);mark(f);}
+   }
+   if(!f.go&&!lift&&lag(f)<.002)continue;
+   ankle.set(f.x,f.y+lift,f.z).add(root.position);
+   pose.step(f.side,ankle,now.setFromAxisAngle(up,wrap(f.yaw-heading)));
+  }
+ }
+ // Andando, a pegada sai quando o tornozelo chega à altura de apoio.
+ function footfalls(on){
+  if(!on){for(const f of feet)f.down=true;return;}
+  root.updateMatrixWorld(true);
+  for(const f of feet){
+   f.bone.getWorldPosition(ankle);const h=(ankle.y-root.position.y)/FARMER_SCALE,down=f.down?h<.21:h<.165;
+   if(down&&!f.down){f.yaw=heading;mark(f);}
+   f.down=down;
+  }
+ }
  let tool=null,working=false,speed=0,phase=0,heading=0,jump=-1;
  // swing: segundos desde o início do golpe, contados pelo jogo; null só carrega.
  // Ao guardar, a ferramenta some na hora, sem esperar a transição do corpo.
  function setTool(next,swing=null){
-  next=TOOLS[next]?next:null;working=!!next&&swing!==null;
+  next=TOOLS[next]?next:null;const begin=!working;working=!!next&&swing!==null;
+  // Saindo do ombro, o golpe pula a parte em que a lâmina subiria do chão. A hora de acertar não muda.
+  if(working&&begin)lead=TOOLS[next].carry==='ombro'?rest*.56:0;
   if(next!==tool){tool=next;for(const [id,list] of Object.entries(held))for(const o of list)o.visible=id===tool;}
-  if(tool){const t=TOOLS[tool],p=parts[t.clip];p.time=working?Math.min(swing/t.time*p.length,p.length-.001):0;}
+  if(tool){const t=TOOLS[tool],p=parts[t.clip];const k=working&&swing<t.hit?lead+swing/t.hit*(t.hit-lead):swing;p.time=working?Math.min(k/t.time*p.length,p.length-.001):0;}
  }
  function update(dt,distance,angle,air,impact){
   const soft=1-Math.exp(-dt*14);
   if(dt>0)speed+=(distance/dt-speed)*soft;
-  heading+=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))*(dt?1-Math.exp(-dt*16):1);
+  // Parado, o corpo vira no ritmo dos passos; andando, acompanha a direção quase na hora.
+  const turn=wrap(angle-heading),quick=dt?1-Math.exp(-dt*16):1,still=!distance&&speed<.12&&!air&&jump<0&&!working&&!seat.low;
+  heading+=still&&dt?T.MathUtils.clamp(turn*quick,-dt*5.2,dt*5.2):turn*quick;
   root.rotation.y=heading;
   const move=T.MathUtils.smoothstep(speed,.06,.32),run=T.MathUtils.smoothstep(speed,.55,1.5);
   // A fase avança com o chão percorrido: o pé apoiado não desliza em nenhuma velocidade.
@@ -128,7 +197,9 @@ export function createFarmer(assets){
   const spec=tool&&TOOLS[tool],job=spec&&parts[spec.clip];
   // Pernas: o golpe usa o corpo inteiro. O de semear dá uma passada, então os pés ficam na pose parada.
   const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),correr:move*run};
-  const arms=job?{[!working&&spec.carry||spec.clip]:1}:legs;
+  const onShoulder=!!spec&&spec.carry==='ombro';
+  const arms=job&&!(onShoulder&&!working)?{[!working&&spec.carry||spec.clip]:1}:legs;
+  rest=!onShoulder?1:dt?T.MathUtils.clamp(rest+(working?-dt/.32:dt/.5),0,1):rest;
   const seated=(list,n)=>n?{...Object.fromEntries(Object.entries(list).map(([k,v])=>[k,v*(1-n)])),dirigir:n}:list;
   const wantUp=seated(arms,seat.up),wantLow=seated(legs,seat.low);
   const blend=dt?1-Math.exp(-dt*18):1;
@@ -151,9 +222,29 @@ export function createFarmer(assets){
    spine.quaternion.premultiply(hipTool).premultiply(lean.copy(hips.quaternion).invert());
    spine.quaternion.copy(hipTool.copy(spinePure).slerp(spine.quaternion,share));
   }
+  stand(dt,still&&dt>0,wrap(angle-heading));footfalls(move>.3&&jump<0);
+  const load=onShoulder?(working?T.MathUtils.smoothstep(rest,0,1):1):0;
+  if(load>.001)shoulderCarry(held[tool][0],load);
   const [a,b]=spec?.pour??[1,0];
   pour(dt,working&&job.time>=a&&job.time<=b);
  }
  update(0,0,0,false,false);
- return {root,water,update,setTool,sit,hold,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
+ {
+  // Fim do golpe de arar, medido na própria animação.
+  const read=(p,t,o)=>{root.updateMatrixWorld(true);root.worldToLocal(palm.getWorldPosition(p));o.getWorldQuaternion(t);};
+  const hoe=held.plow[0],p=parts.arar;
+  for(const q of Object.values(parts)){q.up.setEffectiveWeight(0);q.low.setEffectiveWeight(0);}
+  p.up.time=p.low.time=0;p.up.setEffectiveWeight(1);p.low.setEffectiveWeight(1);mixer.update(0);read(ground.palm,ground.turn,hoe);
+  p.up.setEffectiveWeight(0);p.low.setEffectiveWeight(0);
+  parts.parado.up.setEffectiveWeight(1);parts.parado.low.setEffectiveWeight(1);mixer.update(0);root.updateMatrixWorld(true);
+  // Cabo do peito ao ombro direito, lâmina atrás e virada para fora.
+  const z=new T.Vector3(-.05,.66,-.75).normalize(),x=new T.Vector3(.1,.75,.66).addScaledVector(z,-new T.Vector3(.1,.75,.66).dot(z)).normalize();
+  const want=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,new T.Vector3().crossVectors(z,x),z));
+  chest.getWorldQuaternion(now).invert();shoulder.turn.copy(now).multiply(want);
+  shoulder.palm.set(-.21,1.17,.27).multiplyScalar(FARMER_SCALE).sub(chest.getWorldPosition(from)).applyQuaternion(now).divideScalar(FARMER_SCALE);
+  parts.parado.up.setEffectiveWeight(0);parts.parado.low.setEffectiveWeight(0);
+  for(const q of Object.values(parts))q.upWeight=q.lowWeight=0;
+  spinePure.copy(spine.quaternion);update(0,0,0,false,false);
+ }
+ return {root,water,update,setTool,sit,hold,steps,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
 }

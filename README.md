@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.182
+# FABRIK Agro · LAB 0.1.183
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.183 — Enxada no ombro, passos ao virar e rastros
+
+[Testar o fazendeiro](./index.html?visita=fazendeiro) · [Testar com o Q4](./index.html?visita=q4) · [O que mudou e testes](RASTROS-E-PASSOS-0.1.183.md)
+
+O fazendeiro leva a enxada no ombro entre os golpes e pisa para virar. Ele e todos os veículos deixam rastros, que somem aos poucos.
 
 ## LAB 0.1.182 — Implemento solto não trava mais o trator
 

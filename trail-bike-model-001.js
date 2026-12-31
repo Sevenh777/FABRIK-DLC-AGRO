@@ -1,6 +1,6 @@
 import {criarFazendeiro} from './fazendeiro.js?v=002';
-import {loadFarmer} from './fazendeiro-animado-001.js?v=004';
-import {createRider} from './fazendeiro-moto-001.js?v=001';
+import {loadFarmer} from './fazendeiro-animado-001.js?v=005';
+import {createRider} from './fazendeiro-moto-001.js?v=002';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';

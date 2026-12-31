@@ -27,8 +27,9 @@ function lowest(o){
 test('modelo novo tem a altura do antigo e uma única ferramenta por vez',async()=>{
  const f=await make();
  assert.equal(f.root.scale.x,FARMER_SCALE);
+ f.update(DT,0,0,false,false);f.root.updateMatrixWorld(true);
  const size=new T.Box3().setFromObject(f.root.getObjectByName('fazendeiro'));
- assert(Math.abs(size.max.y-size.min.y-1.03)<.06,'altura '+(size.max.y-size.min.y));
+ assert(Math.abs(size.max.y-size.min.y-.967)<.03,'altura '+(size.max.y-size.min.y));
  const names=['enxada','foice','feixe_trigo','regador','saco_sementes'],shown=()=>names.filter(n=>f.root.getObjectByName(n).visible);
  assert.deepEqual(shown(),[]);
  for(const [tool,want] of [['plow',['enxada']],['seed',['saco_sementes']],['harvest',['foice','feixe_trigo']],['water',['regador']]]){f.setTool(tool);assert.deepEqual(shown(),want);}
@@ -117,4 +118,35 @@ test('falha no carregamento avisa quem pediu e permite tentar de novo; sucesso b
  const first=loadFarmer(read);assert.equal(loadFarmer(read),first);
  createFarmer(await first);assert.equal(calls,4);assert.equal(loadFarmer(broken),first);
  assert.deepEqual(Object.keys(TOOLS),['plow','seed','harvest','water']);
+});
+
+test('entre os golpes a enxada vai no ombro: corpo ereto, lâmina no alto e pernas livres',async()=>{
+ const f=await make(),hoe=f.root.getObjectByName('enxada'),chest=f.root.getObjectByName('peito');f.setTool('plow');
+ for(const speed of [0,.7,3.1]){let low=9,lean=1;walk(f,speed,40);
+  walk(f,speed,90,()=>{low=Math.min(low,lowest(hoe)-f.root.position.y);lean=Math.min(lean,V().set(0,1,0).applyQuaternion(chest.getWorldQuaternion(new T.Quaternion())).y);});
+  assert(low>.35,`a ${speed}: ponto mais baixo da enxada ${low.toFixed(2)}`);assert(lean>.85,`a ${speed}: tronco ${lean.toFixed(2)}`);
+ }
+ // Depois do golpe volta ao ombro sem salto de um quadro para o outro.
+ swing(f,'plow');let last=hoe.getWorldPosition(V()),jump=0;
+ walk(f,0,60,()=>{const p=hoe.getWorldPosition(V());jump=Math.max(jump,p.distanceTo(last));last=p;});
+ assert(jump<.06,'maior passo da mão '+jump.toFixed(3));assert(lowest(hoe)>.35);
+});
+
+test('virar parado dá passos: um pé sempre apoiado, sem deslizar, e termina alinhado',async()=>{
+ for(const [rate,total] of [[1.2,1.6],[3,3],[-2,1.5],[60,3]]){
+  const f=await make();walk(f,0,30);f.steps.length=0;
+  const feet=['pe_D','pe_E'].map(n=>f.root.getObjectByName(n)),rest=feet[0].getWorldPosition(V()).y+.004,last=[];let goal=0,slide=0,both=0;
+  for(let i=0;i<200;i++){
+   if(Math.abs(goal)<total)goal+=rate*DT;f.update(DT,0,goal,false,false);f.root.updateMatrixWorld(true);
+   const now=feet.map(o=>o.getWorldPosition(V()));if(now.every(p=>p.y>rest))both++;
+   now.forEach((p,k)=>{if(last[k]&&p.y<rest&&last[k].y<rest)slide+=Math.hypot(p.x-last[k].x,p.z-last[k].z);});now.forEach((p,k)=>last[k]=p);
+  }
+  assert.equal(both,0);assert(slide<.03,`giro ${rate}: deslizou ${slide.toFixed(3)}`);assert(f.steps.length>=3&&f.steps.length<=10,'passos '+f.steps.length);
+  assert(Math.abs(Math.sin((f.root.rotation.y-goal)/2))<.01);
+ }
+});
+test('andando, cada pé deixa uma pegada por passo',async()=>{
+ const f=await make();walk(f,.7,60);f.steps.length=0;const z=f.root.position.z;const sides=[];
+ for(let i=0;i<120;i++){walk(f,.7,1);sides.push(...f.steps.splice(0).map(p=>p.side));}
+ assert(sides.length>=4);sides.forEach((s,i)=>{if(i)assert.notEqual(s,sides[i-1]);});
 });

@@ -1,6 +1,6 @@
 import {kg,impulse,glide} from './agro-mass-001.js';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
-import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=004';
+import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=005';
 import {MINE_HAULER,mineGround,mineFits,createMineHauler} from './mine-hauler-001.js?v=002';
 import {createMineHauler as createMineHaulerModel} from './mine-hauler-model-001.js?v=003';
 import {FIRE_RING,createFireRing} from './meca-fire-001.js?v=001';
@@ -27,7 +27,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=002';
-import {buildVerts} from './verts-model.js?v=005';
+import {buildVerts} from './verts-model.js?v=006';
 import {UTV} from './utv-001.js?v=002';
 import {createUTV} from './utv-model-001.js?v=004';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -49,7 +49,7 @@ import {createBucketWheel} from './bucketwheel-model-001.js?v=002';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
-import {createTrailBike} from './trail-bike-model-001.js?v=006';
+import {createTrailBike} from './trail-bike-model-001.js?v=007';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=003';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=017';
 import {createWeather} from './weather-agro-001.js?v=002';
@@ -103,6 +103,7 @@ import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=002';
 import {createShopOrders} from './shop-orders-001.js?v=001';
 import {TRUCK_GOODS,createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=011';
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
+import {createTracks,CONTACTS} from './tracks-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=009';
 import {placeRoadMud,createMudTraction,mudStatusText,roadMudAt} from './road-mud-001.js?v=002';
 import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=007';
@@ -6357,7 +6358,46 @@ function fitCameraDepth(){
  const near=inside?.05:walk?.12:tractorCam||planeView?.2:Math.min(.6,Math.max(.12,camera.position.distanceTo(orbit.target)*.04));
  if(Math.abs(camera.near-near)>.02){camera.near=near;camera.updateProjectionMatrix();}
 }
+// Rastros: só desenho, a partir de onde cada veículo está depois de andar. Fora do save.
+let wheelTracks=null,footTracks=null,mecaSteps=null;
+function trackGround(x,z){
+ const i=world.idx(Math.round(x),Math.round(z)),y=earth?.height(x,z)??0;
+ if(i<0||world.waterAt(i)&&!isSandbox||(riverTrial?.depth(x,z)??0)>.04||onAirstrip(airstrip,x,z)||marketView?.yard(x,z)||verts?.yard(x,z)||campHome&&insideHouse(campHome,x,z))return {y,kind:0,k:0};
+ // A terra lavrada é desenhada um pouco acima do terreno.
+ if(farm?.contains(i))return {y:y+.045,kind:2,k:.62};
+ const road=world.publicRoads.mask[i]||(sandboxRoads?.strength(x,z)??0)>.4||circuitAt(raptorCircuit,x,z).track;
+ return road?{y:y+.03,kind:3,k:.34}:{y:y+.02,kind:1,k:.5};
+}
+function updateTracks(){
+ if(!world||!earth||campArrival==='cinematic')return;
+ wheelTracks??=createTracks(scene,{ground:trackGround,name:'Rastros dos veículos'});
+ footTracks??=createTracks(scene,{ground:trackGround,capacity:260,name:'Pegadas'});
+ const steps=farmer===farmerModel&&farmerModel?.steps;
+ if(steps){
+  if(walk&&!jumpHeight)for(const p of steps)footTracks.stamp(p.x+Math.sin(p.yaw)*.03,p.z+Math.cos(p.yaw)*.03,p.yaw,{w:.095,length:.19,flip:p.side==='D'});
+  steps.length=0;
+ }
+ if(!isCoop){
+  const seen=new Set(),roll=(id,pose,up=false)=>{seen.add(id);if(up)wheelTracks.lift(id);else wheelTracks.roll(id,pose,CONTACTS[id]);};
+  const shown=r=>({x:r.position.x,z:r.position.z,yaw:r.rotation.y});
+  if(drive?.visual)roll('combine',shown(drive.visual.root));
+  for(const {id,pose} of walkingVehicles())if(CONTACTS[id]&&!seen.has(id)){
+   const held=campAux.meca?.grip?.held;
+   roll(id,id==='tractor'?shown(tractor.root):pose,!!(pose.airborne||pose.recovering||pose.fallen||pose.withinDeck||pose.loopAngle!=null||pose.rigid?.up<.55||id==='plane'&&!pose.ground||held?.kind==='vehicle'&&held.id===id));
+  }
+  const cart=compactHaul?.trailer;if(cart&&compactMesh?.cart?.visible&&!fleetDamage?.erased('trailer'))roll('trailer',cart);
+  const meca=campAux.meca,frame=meca&&!fleetDamage?.erased('meca')&&meca.controller?.frame();
+  if(frame){
+   // Cada pé do MECA marca ao pousar; na queda de um pulo, os dois.
+   const key=frame.steps+(frame.jump==='air'?.5:0);
+   if(mecaSteps!==null&&key!==mecaSteps&&frame.jump!=='air')for(const f of mecaSteps%1?frame.feet:[frame.feet[1-frame.swing]])wheelTracks.stamp(f.x,f.z,f.yaw??meca.pose.yaw,{w:.82,length:1,kind:'belt'});
+   mecaSteps=key;
+  }
+ }
+ wheelTracks.tick();footTracks.tick();
+}
 function drawFrame(now,dt){
+ updateTracks();
  fitCameraDepth();
  if(landsVisual)landsVisual.mesh.visible=mode==='map'&&(landView||marking||!!buildType);
  drawTowCable();if(towing.cable&&towBlocked)uiText(el('operationInfo'),'Cabo esticado · carga bloqueada. Solte ou mude de direção.');
@@ -6843,7 +6883,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.182 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.183 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6876,7 +6916,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.182 · '+(q4Visit?'TESTE Q4':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.182 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.183 · '+(q4Visit?'TESTE Q4':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.183 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
