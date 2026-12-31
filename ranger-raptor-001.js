@@ -1,4 +1,4 @@
-import {circuitAt,raptorRampAhead,raptorRampLip,raptorLoopGate,raptorLoopDeck,raptorLoopPoint,RAPTOR_LOOP_RADIUS} from './raptor-circuit-001.js?v=004';
+import {circuitAt,raptorRampAhead,raptorRampLip,raptorLoopGate,raptorLoopDeck,raptorLoopPoint,RAPTOR_LOOP_RADIUS} from './raptor-circuit-001.js?v=005';
 import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 import {roadMudAt} from './road-mud-001.js?v=002';
 

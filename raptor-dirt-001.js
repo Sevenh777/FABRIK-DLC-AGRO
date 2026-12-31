@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {RAPTOR_WHEELS} from './ranger-raptor-001.js?v=008';
+import {RAPTOR_WHEELS} from './ranger-raptor-001.js?v=009';
 const clay=new T.Color(0x9e7250),dark=new T.Color(0x64462d),light=new T.Color(0xbfa584);
 const MAX=84;
 const rand=(seed)=>(((Math.imul(seed,1664525)+1013904223)>>>0)%65536)/65536;

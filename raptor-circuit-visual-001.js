@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {circuitAt,circuitToWorld,raptorLoopPoint} from './raptor-circuit-001.js?v=004';
+import {circuitAt,circuitToWorld,raptorLoopPoint,raptorLoopSupports} from './raptor-circuit-001.js?v=005';
 
 export function raptorSteelDeck(course,rigid=false){
  const lp=[],ix=[],rows=rigid?96:72,cols=rigid?7:2;
@@ -80,9 +80,9 @@ export function addRaptorCircuit(scene,course,rigid=false){
  const standMat=new T.MeshStandardMaterial({color:0x4a4b48,roughness:.87});
  const beam=(a,b,w)=>{const m=new T.Mesh(new T.BoxGeometry(w,a.distanceTo(b),w),standMat);
   m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());root.add(m);};
- for(const e of [-1.64,1.64])for(const angle of [Math.PI*.73,Math.PI*1.27]){
-  const a=raptorLoopPoint(course,angle,e),b=raptorLoopPoint(course,angle,e*1.68);
-  beam(new T.Vector3(a.x,a.y,a.z),new T.Vector3(b.x,0,b.z),.23);
+ for(const {y,feet:[a,b]} of raptorLoopSupports(course)){
+  for(const p of [a,b])beam(new T.Vector3(p.x,y+.115,p.z),new T.Vector3(p.x,0,p.z),.23);
+  beam(new T.Vector3(a.x,y,a.z),new T.Vector3(b.x,y,b.z),.22);
  }
  stakes.instanceMatrix.needsUpdate=true;stakes.computeBoundingSphere();root.add(stakes);scene.add(root);return root;
 }

@@ -46,6 +46,12 @@ export function raptorRampAhead(r,x,z,yaw,range){
 }
 export const raptorLoopRunup=r=>r?circuitToWorld(r,loopU,7):null;
 export const RAPTOR_LOOP_RADIUS=loopRadius;
+// Dois pórticos seguram o looping pelo lado de fora do aço. As colunas ficam além das faixas de
+// entrada e de saída, e retas: a colisão do Sandbox usa a caixa de cada peça.
+export const raptorLoopSupports=r=>[.73,1.27].map(k=>{
+ const angle=Math.PI*k,R=loopRadius+.32,v=loopV+R*Math.sin(angle),y=(loopRadius-R*Math.cos(angle))*(r.scale??1);
+ return {y,feet:[15.4,24.7].map(u=>circuitToWorld(r,u,v))};
+});
 
 export const COURSE_SIZE=Object.freeze({width:36,depth:47,minimumFromFarm:58});
 export const circuitToWorld=(r,u,v)=>{

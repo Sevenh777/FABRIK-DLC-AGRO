@@ -1,6 +1,6 @@
 // Bake the old off-road course's dirt into the same shared terrain vertices.
 // The steel loop is separate; all earthen ramps can be cut with machinery.
-import {circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=004';
+import {circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=005';
 export function savedCourse(world,raw){
  if(!raw||![raw.x,raw.z,raw.dx,raw.dz,raw.scale,raw.mirror].every(Number.isFinite)||
   Math.abs(Math.hypot(raw.dx,raw.dz)-1)>1e-5||raw.scale<.35||raw.scale>2||Math.abs(raw.mirror)!==1)return null;

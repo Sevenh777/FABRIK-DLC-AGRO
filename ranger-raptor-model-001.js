@@ -2,7 +2,7 @@ import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=008';
+import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=009';
 import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 
 import {drawRaptorScreen} from './raptor-navigation-001.js?v=002';

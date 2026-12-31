@@ -9,6 +9,7 @@ import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {raptorTerrain,METRES_PER_CELL} from '../ranger-raptor-001.js';
 import {createAgroWorld} from '../agro-world.js';
 import {findRaptorCircuit,circuitToWorld,raptorLoopRunup} from '../raptor-circuit-001.js';
+import {structureParts} from '../sandbox-demolition-001.js';
 import {addRaptorCircuit,raptorSteelDeck} from '../raptor-circuit-visual-001.js';
 
 await initRaptorRigid();
@@ -151,4 +152,13 @@ test('recovery relocation resets rigid motion and keeps selected traction and ne
   assert(Math.abs(d.state.speed)<.2);assert(d.state.rigid.up>.95);assert.equal(d.state.mode,'4H');
   assert(Math.hypot(d.snapshot().pose.x-42,d.snapshot().pose.z-46)<.08);
  });
+});
+
+test('apoios do looping são sólidos, mas deixam livres a entrada e a saída',()=>{
+ const [,,,,,...rest]=addRaptorCircuit(new T.Scene(),course,true).children;rest.pop();
+ const low=structureParts(rest).filter(p=>p.y0<1.85&&p.y1>.16);assert.equal(low.length,4,'quatro colunas');
+ for(let v=8;v<=36;v+=.5)for(const u of [16.6,17.3,18,18.7,19.4,20.8,21.5,22.15,22.8,23.5]){
+  const p=circuitToWorld(course,u,v);
+  assert(!low.some(q=>p.x>q.x0-.2&&p.x<q.x1+.2&&p.z>q.z0-.2&&p.z<q.z1+.2),`coluna na pista em u=${u}, v=${v}`);
+ }
 });

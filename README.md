@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.192
+# FABRIK Agro · LAB 0.1.193
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.193 — Looping livre
+
+[Testar o looping](./index.html?visita=raptor) · [O que mudou e testes](LOOPING-LIVRE-0.1.193.md)
+
+Os apoios do looping saíram do caminho da entrada e da saída. A visita da Raptor já começa na reta: é só acelerar.
 
 ## LAB 0.1.192 — Raptor em tamanho perto do real
 

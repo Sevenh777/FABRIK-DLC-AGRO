@@ -1,6 +1,6 @@
 import R from '@dimforge/rapier3d-compat';
 import {Euler,Quaternion,Vector3} from 'three';
-import {createVehicleGround,initRaptorRigid,RIGID_RAPTOR} from './raptor-rigidbody-001.js?v=010';
+import {createVehicleGround,initRaptorRigid,RIGID_RAPTOR} from './raptor-rigidbody-001.js?v=011';
 import {BIKE_SCALE as K} from './bike-size.js?v=001';
 
 export const initTrailBikeRigid=initRaptorRigid;

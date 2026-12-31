@@ -27,12 +27,12 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=009';
-import {buildVerts} from './verts-model.js?v=014';
+import {buildVerts} from './verts-model.js?v=015';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
 import {createSandboxFleet} from './sandbox-fleet-001.js?v=020';
-import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.js?v=001';
+import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.js?v=002';
 import {structureParts} from './sandbox-demolition-001.js?v=003';
 import {createSandboxSurfaces} from './sandbox-surfaces-001.js?v=001';
 import {createSandboxDemolition} from './sandbox-demolition-001.js?v=003';
@@ -108,13 +108,13 @@ import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001
 import {createTracks,CONTACTS} from './tracks-001.js?v=008';
 import {createAgroTruck} from './agro-truck-model-001.js?v=009';
 import {placeRoadMud,createMudTraction,mudStatusText,roadMudAt} from './road-mud-001.js?v=002';
-import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=008';
-import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=010';
-import {createRaptorDirt} from './raptor-dirt-001.js?v=002';
+import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=009';
+import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=011';
+import {createRaptorDirt} from './raptor-dirt-001.js?v=003';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
 import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=003';
-import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup,raptorLoopGate,raptorLoopDeck} from './raptor-circuit-001.js?v=004';
-import {addRaptorCircuit,raptorSteelDeck} from './raptor-circuit-visual-001.js?v=005';
+import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup,raptorLoopGate,raptorLoopDeck} from './raptor-circuit-001.js?v=005';
+import {addRaptorCircuit,raptorSteelDeck} from './raptor-circuit-visual-001.js?v=006';
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=003';
 
@@ -522,8 +522,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01192',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01192',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01193',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01193',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -2317,7 +2317,7 @@ async function startAux(id){
  if(id==='utv'){
   if(bikeLoading)return;bikeLoading=true;
   try{
-   const api=await import('./raptor-rigidbody-001.js?v=010');
+   const api=await import('./raptor-rigidbody-001.js?v=011');
    await api.initRaptorRigid();if(mode!=='map')return;
    const traffic=(x,z,yaw)=>{
     const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -2352,7 +2352,7 @@ async function startAux(id){
    return false;
   };
   try{
-   const physics=await import('./trail-bike-rigid-001.js?v=006');
+   const physics=await import('./trail-bike-rigid-001.js?v=007');
    await physics.initTrailBikeRigid();
    if(mode!=='map')return;
    v.controller=physics.createTrailBikeRigid(bikeLand??raptorLand,v.pose,{deck:loopCourse()&&useRigidRaptor?raptorSteelDeck(loopCourse(),true):null,
@@ -5728,7 +5728,7 @@ async function startRaptor(){
  if(useRigidRaptor&&(!raptorDrive.state.rigid||raptorTerrainRevision!==earth.revision)){
   loadingRaptor=true;
   try{
-   const api=await import('./raptor-rigidbody-001.js?v=010');
+   const api=await import('./raptor-rigidbody-001.js?v=011');
    await api.initRaptorRigid();
    if(mode!=='map')return;
    const {pose,mode:traction}=raptorDrive.snapshot();
@@ -6332,7 +6332,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01192';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01193';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6905,7 +6905,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.192 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.193 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -6943,7 +6943,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.192 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.192 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.193 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.193 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -6970,16 +6970,9 @@ async function boot(){
  if(utvVisit&&campAux.utv)await startAux('utv');
  if(raptorVisit&&raptorDrive){
   await startRaptor();
-  // A visita começa na estrada mais próxima com reta livre à frente, e não de cara para a loja.
-  let road=null;
-  for(let r=2;r<=60&&!road;r++)for(let z=-r;z<=r&&!road;z++)for(let x=-r;x<=r&&!road;x++){
-   if(Math.max(Math.abs(x),Math.abs(z))!==r)continue;
-   for(const yaw of [0,Math.PI*.5,Math.PI,-Math.PI*.5]){
-    const p={x:raptorYard.x+x,z:raptorYard.z+z,yaw};
-    if(Array.from({length:16},(_,k)=>k-2).every(k=>{const a=p.x+k*Math.sin(yaw),b=p.z+k*Math.cos(yaw),i=world.idx(Math.round(a),Math.round(b));return i>=0&&world.publicRoads.mask[i]&&canTractor(a,b,yaw);})){road=p;break;}
-   }
-  }
-  if(road&&isRaptor()){raptorDrive.relocate?.(road);raptorMesh.render(raptorDrive.state);applyTractorCamera(.016,true);}
+  // A visita começa na reta do looping, em 4x4: basta ligar e acelerar.
+  const c=loopCourse();
+  if(c&&isRaptor()){raptorDrive.select('4H');raptorDrive.relocate?.({...raptorLoopRunup(c),yaw:Math.atan2(c.dx,c.dz)});raptorMesh.render(raptorDrive.state);syncRaptorCab();applyTractorCamera(.016,true);}
  }
  if(compactVisit)startCompact();
  if(q4Visit&&campAux.q4)await startAux('q4');

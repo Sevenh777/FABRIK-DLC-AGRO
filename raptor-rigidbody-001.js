@@ -1,6 +1,6 @@
 import R from '@dimforge/rapier3d-compat';
 import {Quaternion,Vector3,Euler} from 'three';
-import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=008';
+import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=009';
 import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 
 // World units are cells, time is seconds, mass is in kg. The geometry of the

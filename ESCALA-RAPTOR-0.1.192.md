@@ -13,8 +13,8 @@ Testar: [Raptor](./index.html?visita=raptor) · [Verts](./index.html?visita=vert
 - Rodas, molas, colisão, rastro, terra dos pneus, câmera, saída do fazendeiro, pátio da loja e vaga na Verts acompanham o tamanho.
 - **Não mudaram:** preço, regra para liberar, peso, velocidade máxima, aceleração e velocímetro. O formato do save também não.
 
-## Defeito antigo encontrado, não corrigido
-No Sandbox, um poste do próprio looping fica no meio da entrada. A Raptor para nele, e a antiga parava no mesmo ponto. Aguarda decisão do proprietário: tirar ou deslocar esse poste.
+## Defeito antigo encontrado
+No Sandbox, um poste do próprio looping fica no meio da entrada. A Raptor para nele, e a antiga parava no mesmo ponto. Corrigido na [0.1.193](LOOPING-LIVRE-0.1.193.md).
 
 ## Testes
 - 535 testes de regras: passaram, incluindo salto, looping completo, queda por falta de velocidade e capotamento, já no tamanho novo.
