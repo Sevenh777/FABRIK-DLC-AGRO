@@ -6,7 +6,7 @@ import * as T from 'three';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {createEnvironment} from '../environment-agro.js';
-import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
+import {RAPTOR,RAPTOR_WHEELS,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {drawRaptorScreen,planRaptorRoute,routeProgress} from '../raptor-navigation-001.js';
 import {createRaptorDirt} from '../raptor-dirt-001.js';
@@ -165,7 +165,7 @@ test('no máximo e com quadros espaçados não atravessa obstáculo de uma célu
  const closed={sample:x=>({...flat.sample(),blocked:x>=155.5&&x<156.5})};
  const d=createRaptorDrive(closed,{x:5,z:30,yaw:Math.PI/2});
  let s,max=0;for(let i=0;i<115;i++){s=d.step(.088,1,0);max=Math.max(max,s.speed);}
- assert(max>31.5);assert(s.x<154&&s.x>152);assert.equal(s.speed,0);assert.match(s.note,/obstáculo/i);
+ assert(max>31.5);assert(s.x<154.2&&s.x>152);assert.equal(s.speed,0);assert.match(s.note,/obstáculo/i);
 });
 test('câmera de velocidade responde nas duas vistas sem exagerar o FOV parado',()=>{
  assert.equal(raptorCameraSpeed(0,true,true).fov,104);
@@ -188,7 +188,7 @@ test('salto na rampa depende do pedal, da aproximação e da inclinação: sem i
    const s=d.step(dt,gas,0);
    if(s.airborne){
     start??={x:s.x,z:s.z};seconds+=dt;
-    const points=[[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]];
+    const points=RAPTOR_WHEELS;
     if(points.every(([a,b],i)=>s.wheelHeight[i]-terrain.sample(s.x+a*Math.cos(s.yaw)+b*Math.sin(s.yaw),s.z-a*Math.sin(s.yaw)+b*Math.cos(s.yaw)).height>.16))full+=dt;
     assert(!Object.hasOwn(d.snapshot().pose,'bodyY'));
    }

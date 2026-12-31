@@ -1,10 +1,11 @@
 import R from '@dimforge/rapier3d-compat';
 import {Quaternion,Vector3,Euler} from 'three';
-import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=007';
+import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=008';
+import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 
 // World units are cells, time is seconds, mass is in kg. The geometry of the
 // prototype pickup is not an engineering model; mass/inertia are tunable.
-export const RIGID_RAPTOR=Object.freeze({mass:3050,cg:.65,steerLow:.69,steerHigh:.12,dt:1/120,gravity:9.81/METRES_PER_CELL});
+export const RIGID_RAPTOR=Object.freeze({mass:3050,cg:.65*K,steerLow:.536,steerHigh:.12*K,dt:1/120,gravity:9.81/METRES_PER_CELL});
 const H=RIGID_RAPTOR.dt,CG=RIGID_RAPTOR.cg,M=RIGID_RAPTOR.mass,DOWN={x:0,y:-1,z:0};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const signed=(v,a)=>Math.min(Math.abs(v),a)*Math.sign(v);
@@ -84,16 +85,17 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
 // Welded internal edges avoid artificial impulses at triangle seams.
 export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
  const CG=profile.cg??RIGID_RAPTOR.cg,M=profile.mass??RIGID_RAPTOR.mass,rideHeight=profile.rideHeight??CG;
- const wheelPoints=profile.wheels??RAPTOR_WHEELS,tire=profile.tire??TIRE,rest=profile.rest??.32,mount=profile.mount??-.055;
+ const wheelPoints=profile.wheels??RAPTOR_WHEELS,tire=profile.tire??TIRE,rest=profile.rest??.32*K,mount=profile.mount??-.055*K;
  const world=new R.World(uniform(0,-RIGID_RAPTOR.gravity,0));world.timestep=H;
  world.integrationParameters.numSolverIterations=6;
  const yawQ=yaw=>({x:0,y:Math.sin(yaw*.5),z:0,w:Math.cos(yaw*.5)});
+ // O giro (eixo Y) usa K, e não K², para o freio de mão derrapar como antes de ela diminuir.
  const ch=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pose.x,land.sample(pose.x,pose.z).height+rideHeight+.08,pose.z)
   .setRotation(yawQ(pose.yaw)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(.014).setAngularDamping(.34)
-  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(...(profile.inertia??[5650,5350,1410])),yawQ(0)));
- const hull=(x,y,z,hx,hy,hz)=>world.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z)
+  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(...(profile.inertia??[5650*K*K,5350*K,1410*K*K])),yawQ(0)));
+ const hull=(...h)=>solid(...h.map(n=>n*K)),solid=(x,y,z,hx,hy,hz)=>world.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z)
   .setDensity(0).setFriction(.56).setRestitution(.07),ch);
- if(profile.hulls){for(const h of profile.hulls)hull(...h);}else{
+ if(profile.hulls){for(const h of profile.hulls)solid(...h);}else{
  hull(0,-.065,0,.72,.22,1.58);
  hull(0,.035,1.77,.69,.14,.27);hull(0,.03,-1.79,.70,.15,.28);
  hull(0,.52,.06,.63,.38,.94);}
@@ -101,10 +103,10 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
  for(let i=0;i<4;i++){
   const [x,z]=wheelPoints[i];
   controller.addWheel(uniform(x,mount,z),DOWN,uniform(-1,0,0),rest,tire);
-  controller.setWheelSuspensionStiffness(i,profile.stiffness??38);
-  controller.setWheelSuspensionCompression(i,profile.compression??6.25);controller.setWheelSuspensionRelaxation(i,profile.relaxation??7.1);
+  controller.setWheelSuspensionStiffness(i,profile.stiffness??38/K);
+  controller.setWheelSuspensionCompression(i,profile.compression??6.25/Math.sqrt(K));controller.setWheelSuspensionRelaxation(i,profile.relaxation??7.1/Math.sqrt(K));
   controller.setWheelMaxSuspensionForce(i,profile.maxForce??28500);
-  controller.setWheelMaxSuspensionTravel(i,profile.travel??.24);
+  controller.setWheelMaxSuspensionTravel(i,profile.travel??.24*K);
   controller.setWheelSideFrictionStiffness(i,1.16);
  }
  const {deckCollider,wheelFilter,stream,obstacleHandles}=createVehicleGround(world,land,deck,profile.waterLimit??.85);
@@ -241,7 +243,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
      // Check the full wheel-width/chassis envelope in the actual physics
      // world. Only an explicit recovery can relocate a trapped vehicle.
      return !world.intersectionWithShape(uniform(p.x,t.height+rideHeight,p.z),yawQ(p.yaw),
-      new R.Cuboid(...(profile.freeBox??[1.03,.46,1.73])),undefined,undefined,undefined,ch);
+      new R.Cuboid(...(profile.freeBox??[1.03*K,.46*K,1.73*K])),undefined,undefined,undefined,ch);
     };
     previous=[...recoveryTrail].reverse().find(p=>Math.hypot(p.x-state.x,p.z-state.z)>1.65&&free(p));
     if(!previous)for(let r=2.4;r<=6&&!previous;r+=.6)for(let k=0;k<8&&!previous;k++){

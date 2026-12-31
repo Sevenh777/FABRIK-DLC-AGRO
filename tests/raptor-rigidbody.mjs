@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
+import {RAPTOR_SCALE as K} from '../raptor-size.js';
 import {createPedalTransmission} from '../wheel-input-001.js';
 import {initRaptorRigid,createRaptorRigid,RIGID_RAPTOR} from '../raptor-rigidbody-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
@@ -27,13 +28,14 @@ test('massa, gravidade em células, suspensão com quatro cargas, visual recebe 
   assert.equal(d.body.mass(),RIGID_RAPTOR.mass);
   const s=step(d,70,0);
   assert.equal(s.rigid.tireContacts,4);
-  assert(s.rigid.wheels.every(x=>x.load>2000&&x.length>.18&&x.length<.34));
+  assert(s.rigid.wheels.every(x=>x.load>2000&&x.length>.18*K&&x.length<.34*K));
   const total=s.rigid.wheels.reduce((a,b)=>a+b.load,0);
   assert(Math.abs(total-d.body.mass()*9.81/METRES_PER_CELL)<1200,total);
   const r=createRangerRaptor(new T.Scene());
   r.render(s);const q=r.root.quaternion;
   assert(Math.abs(q.w-s.rigid.q.w)<.001);
-  assert(Math.abs(r.wheels[0].pivot.position.y+s.rigid.wheels[0].length+.055)<.001);
+  assert(Math.abs(r.wheels[0].pivot.position.y*K+s.rigid.wheels[0].length+.055*K)<.001);
+  r.root.updateMatrixWorld(true);const roof=r.eye(new T.Vector3()).y*1.86;assert(roof>1.5&&roof<2,'olhos do motorista '+roof);
  });
 });
 test('direção, ré, freio, giro da roda traseira e proteção de posição em movimento',()=>{
@@ -117,7 +119,7 @@ test('volante no batente faz curva mais fechada em baixa sem inverter a direçã
    distance+=Math.abs(s.travel);
    if(s.yaw*direction>=Math.PI/2)break;
   }
-  assert(Math.abs(d.state.steer)>.64);
+  assert(Math.abs(d.state.steer)>.50);
   assert(d.state.yaw*direction>=Math.PI/2);
   assert((d.state.x-40)*direction>0);
   assert(distance<7, distance);

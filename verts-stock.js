@@ -7,7 +7,7 @@ import {createBrasa} from './brasa-x6-001.js?v=002';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTrailBike} from './trail-bike-model-001.js?v=008';
-import {createRangerRaptor} from './ranger-raptor-model-001.js?v=009';
+import {createRangerRaptor} from './ranger-raptor-model-001.js?v=010';
 import {createAgroTruck} from './agro-truck-model-001.js?v=009';
 import {createAgroCombine} from './combine-model-001.js?v=010';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';

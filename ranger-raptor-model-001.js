@@ -2,14 +2,15 @@ import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=003';
+import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=008';
+import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 
 import {drawRaptorScreen} from './raptor-navigation-001.js?v=002';
 
 const TAU=Math.PI*2;
 export function createRangerRaptor(scene){
  const root=new T.Group(),body=new T.Group(),cabinBits=new T.Group(),wheelRoot=new T.Group();
- root.name='SET7 Raptor';set7Identity(root,'raptor');body.name='Chassi suspenso';root.add(body,wheelRoot);body.add(cabinBits);scene.add(root);
+ root.scale.setScalar(K);root.name='SET7 Raptor';set7Identity(root,'raptor');body.name='Chassi suspenso';root.add(body,wheelRoot);body.add(cabinBits);scene.add(root);
  const tone=(name,color,metalness=0,roughness=.64)=>{const m=new T.MeshStandardMaterial({color,metalness,roughness});m.name=name;return m;};
  const M={
   paint:tone('Cinza grafite',0x272e34,.32,.33),cap:tone('Reflexos do capô',0x353e46,.28,.33),
@@ -200,7 +201,7 @@ export function createRangerRaptor(scene){
  function finished(p,k,g){const mesh=new T.Mesh(g,M[k]);p.add(mesh);return mesh;}
  // Bake one wheel and share it at all four corners, including tread lugs and bolt circle.
  const template=new T.Group();
- cyl(template,'rubber',0,0,0,TIRE,TIRE,.215,20,0,0,Math.PI/2);
+ cyl(template,'rubber',0,0,0,TIRE/K,TIRE/K,.215,20,0,0,Math.PI/2);
  cyl(template,'rim',.117,0,0,.205,.205,.029,14,0,0,Math.PI/2);
  cyl(template,'black',.138,0,0,.163,.163,.016,16,0,0,Math.PI/2);
  for(let j=0;j<8;j++){const a=j*TAU/8;box(template,'rim',.153,Math.cos(a)*.116,Math.sin(a)*.116,.022,.141,.045,a,0,0);}
@@ -214,7 +215,7 @@ export function createRangerRaptor(scene){
   const g=mergeGeometries(normalized);for(const item of new Set([...gs,...normalized]))item.dispose();if(g)finished(corners,k,g);
  }
  for(let i=0;i<4;i++){
-  const [x,z]=RAPTOR_WHEELS[i],pivot=new T.Group(),spin=new T.Group(),tire=template.clone();
+  const [x,z]=RAPTOR_WHEELS[i].map(n=>n/K),pivot=new T.Group(),spin=new T.Group(),tire=template.clone();
   tire.scale.x=Math.sign(x);spin.add(tire);pivot.add(spin);wheelRoot.add(pivot);
   const shock=finished(root,'fox',new T.CylinderGeometry(.047,.047,1,8)),rod=finished(root,'silver',new T.CylinderGeometry(.023,.023,1,7));
   wheels.push({x,z,pivot,spin,shock,rod});
@@ -240,15 +241,15 @@ export function createRangerRaptor(scene){
   if(rigid){
    root.position.set(rigid.x,rigid.y,rigid.z);
    root.quaternion.set(rigid.q.x,rigid.q.y,rigid.q.z,rigid.q.w);
-   body.position.y=-rigid.cg;body.rotation.x=0;body.rotation.z=0;
+   body.position.y=-rigid.cg/K;body.rotation.x=0;body.rotation.z=0;
   }else{
    root.position.set(s.x,falling?s.bodyY:s.loopY??0,s.z);
-   root.rotation.set(-(s.loopAngle??s.airRotation??0),s.yaw,0,'YXZ');body.position.y=falling?0:s.bodyY??0;
+   root.rotation.set(-(s.loopAngle??s.airRotation??0),s.yaw,0,'YXZ');body.position.y=falling?0:(s.bodyY??0)/K;
    body.rotation.x=-(s.pitch??0);body.rotation.z=s.roll??0;
   }
   body.updateMatrix();roll+=travel;
   for(let i=0;i<4;i++){
-   const w=wheels[i],y=rigid?-.055-rigid.wheels[i].length:TIRE+(falling?0:s.wheelHeight?.[i]??0);
+   const w=wheels[i],y=rigid?-.055-rigid.wheels[i].length/K:(TIRE+(falling?0:s.wheelHeight?.[i]??0))/K;
    w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?s.steer??0:0;w.spin.rotation.x=s.wheelRoll?.[i]??roll/TIRE;
    a.set(w.x*.73,.67,w.z).applyMatrix4(body.matrix);b.set(w.x*.89,y,w.z);connect(w.rod,a,b);
    b.lerp(a,.34);connect(w.shock,a,b);
@@ -272,7 +273,7 @@ export function addRaptorRocks(scene,rocks){
 }
 
 export function addRaptorYard(scene,p){
- const yard=new T.Group();yard.name='Pátio de veículos · Loja Agrícola';yard.position.set(p.x,0,p.z);yard.rotation.y=p.yaw;
+ const yard=new T.Group();yard.name='Pátio de veículos · Loja Agrícola';yard.position.set(p.x,0,p.z);yard.rotation.y=p.yaw;yard.scale.set(K+.08,1,K+.08);
  const gravel=new T.MeshStandardMaterial({color:0x716754,roughness:1}),paint=new T.MeshBasicMaterial({color:0xc4bfa5});
  const ground=new T.Mesh(new T.BoxGeometry(2.76,.021,5.18),gravel);ground.position.y=.013;yard.add(ground);
  for(const x of [-1.23,1.23]){

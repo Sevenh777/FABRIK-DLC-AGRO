@@ -24,7 +24,7 @@ export const bays=[
  // id, x, z, yaw, width, depth in the world axes (measured from the game meshes)
  ['utv',-12.9,3,Math.PI/2,2.32,1.33],
  ['bike',-12.9,5.4,Math.PI/2,1.30,.46],
- ['raptor',-12.5,8.2,Math.PI/2,4.42,1.85],
+ ['raptor',-12.5,8.2,Math.PI/2,3.19,1.34],
  ['truck',-12.6,11.6,Math.PI/2,2.88,1.48],
  ['medium',-12.6,15,Math.PI/2,2.4,1.62],
  ['tracked',-9.6,21,Math.PI,1.76,2.6],

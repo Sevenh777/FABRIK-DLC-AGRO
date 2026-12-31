@@ -24,7 +24,7 @@ export const CONTACTS=Object.freeze({
  backhoe:[...both(.70,-.88,.44),...both(.66,.91,.32)],
  combine:[...both(.66,.46,.44),...both(.55,-.85,.27)],
  truck:both(.58,-.90,.18,'knob',.85),
- raptor:both(.72,-1.29,.23,'knob',.85),
+ raptor:both(.518,-.93,.17,'knob',.65),
  utv:both(.56,-.784,.15,'knob',.6),
  bike:[{x:0,z:-.385,w:.09,kind:'knob',k:.6}],
  plane:both(.63,.56,.14,'knob',.5),

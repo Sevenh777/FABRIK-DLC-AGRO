@@ -1,8 +1,10 @@
 import {circuitAt,raptorRampAhead,raptorRampLip,raptorLoopGate,raptorLoopDeck,raptorLoopPoint,RAPTOR_LOOP_RADIUS} from './raptor-circuit-001.js?v=004';
+import {RAPTOR_SCALE as K} from './raptor-size.js?v=001';
 import {roadMudAt} from './road-mud-001.js?v=002';
 
 // Infer world scale from the procedural pickup's wheelbase, not from a nominal
 // speed cap: 2.584 world units represent 3.270 metres (each cell is one unit).
+// This is the drawing's wheelbase: speed and gravity do not follow the size in the game.
 const WHEELBASE_WORLD=2.584,WHEELBASE_METRES=3.270,TOP_SPEED=32;
 export const METRES_PER_CELL=WHEELBASE_METRES/WHEELBASE_WORLD;
 export const KMH_PER_CELL_RATE=3.6*METRES_PER_CELL;
@@ -15,15 +17,15 @@ export function raptorCameraSpeed(speed,portrait,first){
 }
 export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:WHEELBASE_METRES,tire:'285/70 R17',gameMaxKmh:Math.round(raptorKmh(TOP_SPEED)),gameTopSpeed:TOP_SPEED,gameZeroTo100:5.8,scale:.79});
 export const RAPTOR_MODES=Object.freeze(['2H','4A','4H','4L']);
-export const RAPTOR_WHEELS=Object.freeze([[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]]);
-export const TIRE=.326;
+export const RAPTOR_WHEELS=Object.freeze([[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]].map(p=>p.map(n=>n*K)));
+export const TIRE=.326*K;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const GRAVITY=9.81/METRES_PER_CELL;
 const RAMP_PACE=11.3,RAMP_BRAKE=16;
 const towards=(a,b,n)=>a+clamp(b-a,-n,n);
 const mix=(a,b,t)=>a+(b-a)*t;
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.yaw);
-const points=[...RAPTOR_WHEELS,[0,0],[-.68,1.91],[.68,1.91],[-.69,-1.91],[.69,-1.91]];
+const points=[...RAPTOR_WHEELS,[0,0],...[[-.68,1.91],[.68,1.91],[-.69,-1.91],[.69,-1.91]].map(p=>p.map(n=>n*K))];
 const clean=p=>({x:p.x,z:p.z,yaw:p.yaw});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
@@ -172,7 +174,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
   const t=Math.tan(s.pitch),r=Math.tan(s.roll);
   const deck=flipped?ground.loopDeck?.(s.x,s.z,startY-.045):null;
   const supportY=flipped?Math.max(support(),deck?.y??-Infinity):floorAtTilt();
-  const reach=flipped?Math.max(0,-Math.cos(s.airRotation)*1.5)+Math.abs(Math.sin(s.airRotation))*1.28:0;
+  const reach=flipped?(Math.max(0,-Math.cos(s.airRotation)*1.5)+Math.abs(Math.sin(s.airRotation))*1.28)*K:0;
   const floor=supportY+reach+.028;
   if(s.bodyY<=floor){
    s.airborne=false;s.landing=clamp(-vy/7,.14,1);s.bodyY=Math.max(floor,support());
@@ -190,7 +192,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
   s.recovering=Math.max(0,s.recovering-h);s.note='A Raptor caiu da pista';
   const target=Math.round(s.airRotation/(2*Math.PI))*2*Math.PI;
   s.airRotation=towards(s.airRotation,target,h*6.3);
-  s.bodyY=recoverY+Math.max(0,-Math.cos(s.airRotation)*1.5)+Math.abs(Math.sin(s.airRotation))*1.28;
+  s.bodyY=recoverY+(Math.max(0,-Math.cos(s.airRotation)*1.5)+Math.abs(Math.sin(s.airRotation))*1.28)*K;
   if(!s.recovering){s.airRotation=0;s.bodyY=recoverY;s.wheelHeight.fill(recoverY);}
  }
  function suspension(dt,accel=0){
@@ -201,8 +203,8 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    s.wheelHeight[i]=clamp(s.wheelHeight[i]+s.wheelVelocity[i]*b,s.contacts[i]-.055,s.contacts[i]+.24);
    avg+=s.wheelHeight[i]*.25;
   }
-  const pitch=clamp((s.wheelHeight[0]+s.wheelHeight[1]-s.wheelHeight[2]-s.wheelHeight[3])/5.168+accel*.011,-.23,.23);
-  const roll=clamp((s.wheelHeight[1]+s.wheelHeight[3]-s.wheelHeight[0]-s.wheelHeight[2])/2.88-s.steer*s.speed*.018,-.24,.24);
+  const pitch=clamp((s.wheelHeight[0]+s.wheelHeight[1]-s.wheelHeight[2]-s.wheelHeight[3])/(5.168*K)+accel*.011,-.23,.23);
+  const roll=clamp((s.wheelHeight[1]+s.wheelHeight[3]-s.wheelHeight[0]-s.wheelHeight[2])/(2.88*K)-s.steer/K*s.speed*.018,-.24,.24);
   s.bodyY=mix(s.bodyY,avg,Math.min(1,b*7.8));s.pitch=mix(s.pitch,pitch,Math.min(1,b*8));s.roll=mix(s.roll,roll,Math.min(1,b*8));
  }
  surface(ground,s.x,s.z,s.yaw,s.wheelHeight);s.bodyY=s.wheelHeight.reduce((a,b)=>a+b,0)/4;
@@ -227,7 +229,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    const oldX=s.x,oldZ=s.z;
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
    s.front=p.front;
-   const maxSteer=mix(.69,handbrake?.19:.092,clamp(Math.abs(s.speed)/22,0,1))*(bind?.75:1);
+   const maxSteer=mix(.536,(handbrake?.19:.092)*K,clamp(Math.abs(s.speed)/22,0,1))*(bind?.75:1);
    s.steer=towards(s.steer,turn*maxSteer,h*2.6);
    paceClock-=h;
    if(s.speed>RAMP_PACE*.85&&paceClock<=0&&ground.rampAhead){
@@ -241,7 +243,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    const target=pedal*cap*(bind?.76:1),last=s.speed;
    const burnout=brake&&s.mode==='2H'&&throttle>.32&&Math.abs(last)<.46;
    const pullFront=handbrake&&!brake&&p.front>.10&&throttle>.20;
-   const drift=handbrake&&!brake&&Math.abs(last)>.80&&Math.abs(s.steer)>.11;
+   const drift=handbrake&&!brake&&Math.abs(last)>.80&&Math.abs(s.steer)>.11*K;
    if(brake)s.speed=towards(last,0,h*18*clamp(Number(brake),0,1));
    else if(handbrake){
     if(pullFront&&Math.abs(last)<1.25)s.speed=towards(last,throttle*1.54,h*1.50);
@@ -249,7 +251,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    }else s.speed=towards(last,target,h*(last>pace+1?RAMP_BRAKE:Math.abs(target)<Math.abs(last)||target*last<0?7:p.accel*(.34+.66*Math.abs(pedal))));
    if(burnout)s.speed=0;
    const ds=s.speed*h,lateral=drift?clamp(1.65+Math.abs(s.speed)*.29,1.65,3):1;
-   const yaw=s.yaw+ds*Math.tan(s.steer)*lateral/2.585;
+   const yaw=s.yaw+ds*Math.tan(s.steer)*lateral/(2.585*K);
    const ideal=(s.yaw+yaw)*.5;
    const skidRate=drift?(now.loose?.85:1.15):7.4;
    const nextHeading=s.motionYaw+clamp(Math.atan2(Math.sin(ideal-s.motionYaw),Math.cos(ideal-s.motionYaw)),-h*skidRate,h*skidRate);
