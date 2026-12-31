@@ -1,12 +1,13 @@
+import {BIKE_SCALE as K} from './bike-size.js?v=001';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
 import {loadFarmer} from './fazendeiro-animado-001.js?v=005';
-import {createRider} from './fazendeiro-moto-001.js?v=002';
+import {createRider} from './fazendeiro-moto-001.js?v=003';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function createTrailBike(scene){
- const root=new T.Group();root.name='SET7 Serra 250 · Moto de trilha';set7Identity(root,'bike');scene.add(root);
+ const root=new T.Group();root.name='SET7 Serra 250 · Moto de trilha';root.scale.setScalar(K);set7Identity(root,'bike');scene.add(root);
  const bars=new T.Group();bars.position.set(0,.84,.31);bars.name='Guidão e suspensão';root.add(bars);
  const rear=new T.Group(),front=new T.Group();rear.position.set(0,.285,-.55);front.position.set(0,-.535,.29);
  rear.name='Roda traseira';front.name='Roda dianteira';root.add(rear);bars.add(front);
@@ -190,18 +191,18 @@ export function createTrailBike(scene){
   },
   setInterior(on){inside=on;pilot?.show(occupied,on);},
   render(p,travel,lean=0){
-   root.position.set(p.x,.020+(p.ground??0),p.z);
+   root.position.set(p.x,.020*K+(p.ground??0),p.z);
    root.rotation.set(p.pitch??0,p.yaw,(p.roll??0)*.35+(occupied?lean:.055),'YXZ');
    bars.rotation.y=p.steer??0;spin+=travel;
-   if(occupied)pilot.pose(p.bikePhysics?p.wheelOffset[0]:0);
+   if(occupied)pilot.pose(p.bikePhysics?p.wheelOffset[0]/K:0);
    if(p.bikePhysics){
     root.position.y=p.bodyY;root.quaternion.copy(p.q);
-    const [f,r]=p.wheelOffset;
+    const f=p.wheelOffset[0]/K,r=p.wheelOffset[1]/K;
     front.position.set(0,-.535+f,.29-f*.37);sliders.position.set(0,f,-f*.37);rear.position.y=.285+r;
     front.rotation.x=p.wheelRoll[0];rear.rotation.x=p.wheelRoll[1];
    }else{
     front.position.set(0,-.535,.29);rear.position.y=.285;sliders.position.set(0,0,0);
-    rear.rotation.x=spin/.286;front.rotation.x=spin/.306;
+    rear.rotation.x=spin/(.286*K);front.rotation.x=spin/(.306*K);
    }
   }
  };

@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.190
+# FABRIK Agro · LAB 0.1.191
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.191 — Serra 250 em tamanho perto do real
+
+[Testar a moto](./index.html?visita=moto) · [O que mudou e testes](ESCALA-MOTO-0.1.191.md)
+
+A moto passa de 2,0 m para 1,4 m de altura, e o fazendeiro não cresce mais ao montar nela. A pilotagem continua praticamente a mesma.
 
 ## LAB 0.1.190 — UTV em tamanho perto do real
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {criarFazendeiro} from '../fazendeiro.js';
+import {FARMER_SCALE} from '../fazendeiro-animado-001.js';
 import {createTrailBike} from '../trail-bike-model-001.js';
 import {makeArrivalScene} from '../campaign-home-model-001.js';
 import {ARRIVAL_SECONDS,ARRIVAL_EXIT,doorstep,localPoint} from '../campaign-arrival-001.js';
@@ -74,6 +75,7 @@ test('Serra 250 com o modelo novo: palmas nas manoplas, solas nas pedaleiras e s
  globalThis.fetch=async u=>({ok:true,arrayBuffer:async()=>glbBytes(/modelos\/(\w+)/.exec(u)[1])});
  try{bike.setOccupied(true);for(let i=0;i<300&&!bike.root.getObjectByName('Fazendeiro animado');i++)await new Promise(r=>setTimeout(r,10));}finally{globalThis.fetch=online;}
  const body=bike.root.getObjectByName('Fazendeiro animado');assert(body&&!bike.root.getObjectByName('Fazendeiro'));
+ bike.root.updateMatrixWorld(true);const size=body.getWorldScale(new T.Vector3()).x;assert(Math.abs(size-FARMER_SCALE)<.01,'piloto do mesmo tamanho de quando anda: '+size);
  const skins=[];body.traverse(o=>{if(o.isMesh)skins.push(o);});
  const inner=skins.filter(o=>o.name==='Luvas e braços'),whole=skins.filter(o=>!inner.includes(o));
  assert(inner.length&&inner.every(o=>!o.visible)&&whole.every(o=>o.visible));

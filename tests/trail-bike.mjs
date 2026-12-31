@@ -4,6 +4,7 @@ import * as T from 'three';
 import {vehicleAxes} from '../vehicle-controls-001.js';
 import {createTrailBikeDrive} from '../trail-bike-drive-001.js';
 import {createTrailBike} from '../trail-bike-model-001.js';
+import {BIKE_SCALE as K} from '../bike-size.js';
 import {findVehicleExit,vehicleCovers} from '../vehicle-exit-001.js';
 
 test('trail bike turns right with right input, leans into the curve and brakes on release',()=>{
@@ -38,10 +39,11 @@ test('reference bodywork has curved red guards, an open spoked wheelbase and a w
  const box=name=>new T.Box3().setFromObject(root.getObjectByName(name));
  const front=box('Para-lama dianteiro curvo'),rear=box('Banco comprido e rabeta'),
   badge=box('Placa frontal e farol'),wheel=box('Roda dianteira');
- assert(front.min.y> .51&&front.max.z> .94);
- assert(rear.min.z<-.84&&rear.max.y> .88);
- assert(badge.min.y>.64&&badge.max.y>.89);
- assert(wheel.max.y<.63&&wheel.min.y>-.03);
+ assert(front.min.y> .51*K&&front.max.z> .94*K);
+ assert(rear.min.z<-.84*K&&rear.max.y> .88*K);
+ assert(badge.min.y>.64*K&&badge.max.y>.89*K);
+ assert(wheel.max.y<.63*K&&wheel.min.y>-.03);
+ const height=new T.Box3().setFromObject(root).max.y*1.86;assert(height>1.2&&height<1.5,'altura '+height);
  let triangles=0,draws=0;
  root.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;}});
  assert(triangles<22000&&draws<96,{triangles,draws});

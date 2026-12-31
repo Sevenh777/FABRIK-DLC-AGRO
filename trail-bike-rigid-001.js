@@ -1,11 +1,12 @@
 import R from '@dimforge/rapier3d-compat';
 import {Euler,Quaternion,Vector3} from 'three';
 import {createVehicleGround,initRaptorRigid,RIGID_RAPTOR} from './raptor-rigidbody-001.js?v=009';
+import {BIKE_SCALE as K} from './bike-size.js?v=001';
 
 export const initTrailBikeRigid=initRaptorRigid;
-const H=RIGID_RAPTOR.dt,M=204,CG=.52;
+const H=RIGID_RAPTOR.dt,M=204,CG=.52*K,ROOT=Math.sqrt(K);
 const DOWN={x:0,y:-1,z:0},AXLE={x:-1,y:0,z:0};
-const wheels=[{z:.60,r:.306,rest:.18,top:.485},{z:-.55,r:.286,rest:.17,top:.455}];
+const wheels=[{z:.60,r:.306,rest:.18,top:.485},{z:-.55,r:.286,rest:.17,top:.455}].map(w=>({z:w.z*K,r:w.r*K,rest:w.rest*K,top:w.top*K}));
 const point=(x,y,z)=>({x,y,z});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const clean=({x,z,yaw})=>({x,z,yaw});
@@ -19,15 +20,15 @@ export function createTrailBikeRigid(land,start,{deck=null,traffic=()=>false,ter
  const body=world.createRigidBody(R.RigidBodyDesc.dynamic()
   .setTranslation(start.x,baseline+CG+.035,start.z).setRotation(yawQ(start.yaw))
   .setCcdEnabled(true).setCanSleep(false).setLinearDamping(.065).setAngularDamping(.48)
-  .setAdditionalMassProperties(M,point(0,0,0),point(53,48,22),yawQ(0)));
+  .setAdditionalMassProperties(M,point(0,0,0),point(53*K*K,48*K*K,22*K*K),yawQ(0)));
  for(const [y,z,w,h,l] of [[-.17,0,.146,.146,.40],[.18,-.20,.125,.135,.21],[.10,.20,.105,.13,.16]])
-  world.createCollider(R.ColliderDesc.cuboid(w,h,l).setTranslation(0,y,z).setDensity(0).setFriction(.65).setRestitution(.04),body);
+  world.createCollider(R.ColliderDesc.cuboid(w*K,h*K,l*K).setTranslation(0,y*K,z*K).setDensity(0).setFriction(.65).setRestitution(.04),body);
  const vehicle=world.createVehicleController(body);vehicle.indexUpAxis=1;vehicle.setIndexForwardAxis=2;
  for(const [i,w] of wheels.entries()){
   vehicle.addWheel(point(0,w.top-CG,w.z),DOWN,AXLE,w.rest,w.r);
-  vehicle.setWheelSuspensionStiffness(i,64);
-  vehicle.setWheelSuspensionCompression(i,5.2);vehicle.setWheelSuspensionRelaxation(i,6);
-  vehicle.setWheelMaxSuspensionTravel(i,.12);vehicle.setWheelMaxSuspensionForce(i,6300);
+  vehicle.setWheelSuspensionStiffness(i,64/K);
+  vehicle.setWheelSuspensionCompression(i,5.2/ROOT);vehicle.setWheelSuspensionRelaxation(i,6/ROOT);
+  vehicle.setWheelMaxSuspensionTravel(i,.12*K);vehicle.setWheelMaxSuspensionForce(i,6300);
   vehicle.setWheelSideFrictionStiffness(i,1.38);
  }
  const q=new Quaternion(),f=new Vector3(),up=new Vector3(),angles=new Euler(0,0,0,'YXZ'),torque=new Vector3();
@@ -50,8 +51,8 @@ export function createTrailBikeRigid(land,start,{deck=null,traffic=()=>false,ter
     if(deckCollider&&vehicle.wheelGroundObject(i)?.handle===deckCollider.handle)pose.withinDeck=true;
    }
    pose.wheelRoll[i]=vehicle.wheelRotation(i)??0;
-   const w=wheels[i],isFront=i===0,restY=isFront?.305:.285;
-   pose.wheelOffset[i]=clamp(w.top-(vehicle.wheelSuspensionLength(i)??w.rest)-restY,-.115,.115);
+   const w=wheels[i],isFront=i===0,restY=(isFront?.305:.285)*K;
+   pose.wheelOffset[i]=clamp(w.top-(vehicle.wheelSuspensionLength(i)??w.rest)-restY,-.115*K,.115*K);
   }
   const down=up.y<.5;
   pose.airborne=pose.contacts===0&&!down;
@@ -71,14 +72,15 @@ export function createTrailBikeRigid(land,start,{deck=null,traffic=()=>false,ter
   const contact=Number(vehicle.wheelIsInContact(0))+Number(vehicle.wheelIsInContact(1));
   const falling=up.y<.5;downFor=falling?downFor+H:0;
   if(falling||pose.fallen)gas=turn=0;
-  const target=turn*(.52/(1+abs*.25));
+  // Entre-eixos menor pede menos guidão para fazer a mesma curva de antes.
+  const target=turn*K*(.52/(1+abs*.25));
   steer+=clamp(target-steer,-H*3.9,H*3.9);
   // Simulate the rider balancing the frame instead of locking the bike upright.
   body.resetTorques(false);
   if(contact&&up.y>.45&&!pose.fallen){
-   const lean=-steer*Math.min(1.32,abs*.22);
+   const lean=-steer/K*Math.min(1.32,abs*.22);
    const rollRate=a.x*f.x+a.y*f.y+a.z*f.z;
-   torque.copy(f).multiplyScalar(clamp((lean-angles.z)*1850-rollRate*410,-1650,1650));
+   torque.copy(f).multiplyScalar(clamp((lean-angles.z)*1850-rollRate*410*ROOT,-1650,1650)*K);
    body.addTorque(torque,false);
   }
   const max=gas<0?1.04:(surface.mud??0)>.16?6.6:10.4;

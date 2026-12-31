@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {BIKE_SCALE as K} from './bike-size.js?v=001';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 
 // Piloto com esqueleto na SET7 Serra 250. A animação foi feita com o guidão reto; aqui o tronco e os
@@ -43,7 +44,7 @@ export function createRider(assets,bars){
    adjust.turn(head,about(side,-.28*Math.abs(angle)));
   }else{
    // Na câmera interna só os braços aparecem. Eles saem de baixo e de trás da lente, sem manga na frente da vista.
-   for(const [arm,s] of [[armD,-1],[armE,1]])adjust.shift(arm,point.set(s*.05,-.24,-.10).applyQuaternion(frame));
+   for(const [arm,s] of [[armD,-1],[armE,1]])adjust.shift(arm,point.set(s*.05,-.24,-.10).multiplyScalar(K).applyQuaternion(frame));
   }
   bars.updateWorldMatrix(true,false);about(up,angle);turn.copy(q);
   for(const [s,x] of [['D',-GRIP.x],['E',GRIP.x]])adjust.reach(s,bars.localToWorld(point.set(x,GRIP.y,GRIP.z)),turn);

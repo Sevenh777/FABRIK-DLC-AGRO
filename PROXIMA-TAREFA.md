@@ -3,6 +3,7 @@
 Atualizado em 31/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.191** — [Serra 250 em tamanho perto do real](ESCALA-MOTO-0.1.191.md). No celular: [pilotar a moto](./index.html?visita=moto).
 - **LAB 0.1.190** — [UTV em tamanho perto do real](ESCALA-UTV-0.1.190.md). No celular: [dirigir o UTV](./index.html?visita=utv).
 - **LAB 0.1.189** — [BRASA X6 em tamanho perto do real](ESCALA-BRASA-0.1.189.md). No celular: [dirigir o BRASA](./index.html?visita=brasa), engatar e arar.
 - **LAB 0.1.188** — [MTZ Q4 em tamanho perto do real](ESCALA-Q4-0.1.188.md), aprovado pelo proprietário e mesclado na `main`. No celular: [dirigir o Q4](./index.html?visita=q4), engatar, arar e conferir se a curva mais aberta agrada.
