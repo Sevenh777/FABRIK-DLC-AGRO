@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.220
+# FABRIK Agro · LAB 0.1.221
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.221 — Revisão com mini puzzle na oficina
+
+Na oficina, o jogador faz a revisão de perto: troca o óleo e aperta a roda sem deixar entortar. A máquina revisada paga metade na conta da fazenda por 3 contas. Relatório: [REVISAO-0.1.221.md](REVISAO-0.1.221.md).
 
 ## LAB 0.1.220 — Oficina agrícola e venda de usados
 

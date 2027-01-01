@@ -562,3 +562,17 @@ body[data-fishing] #operate :is(#handTool,#handChoose,#careerAction,#careerCrop,
 body[data-order-board] #operate>:not(#orderCard):not(#vehicleQuickNotice){display:none!important}
 body[data-order-board] #quickMenu{visibility:hidden}
 @media (orientation:portrait){#orderCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom))}}
+
+/* Revisão na oficina: a cena mostra a peça de perto; aqui ficam o passo e a barra com a faixa verde. */
+#serviceCard{position:absolute;z-index:7;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(250px,34vw);box-sizing:border-box;padding:10px 14px 14px;background:#1b3027f2;border:2px solid #b98f45;border-radius:12px;color:#eff1de;pointer-events:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 5px 16px #0008}
+#serviceCard[hidden],#serviceCard [hidden]{display:none!important}
+#serviceCard p{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}#serviceCard strong{font-size:16px;color:#f6d98e}#serviceCard small{font-size:13px;color:#c9d3ba}
+#serviceCard button{min-width:46px;min-height:46px;margin:0;border-radius:8px;font-size:16px}#serviceMain{background:#dfb44d;color:#2b230f;border-color:#f6d98e;font-weight:800}
+#serviceCard div{display:flex;gap:14px;align-items:stretch;min-height:150px}#serviceCard div>span{display:flex;flex-direction:column;gap:8px;justify-content:center}#serviceCard em{font-style:normal;font-weight:800;font-size:18px}
+#serviceCard[data-done=true] div{min-height:0!important}
+#serviceText{font-size:15px;line-height:1.35}#serviceText[data-warn=true]{color:#ffd08a;font-weight:600}
+#serviceMeter{position:relative;flex:0 0 30px;border:2px solid #d8dfc9;border-radius:8px;overflow:hidden;background:linear-gradient(to top,#14211a 64%,#3f9a44 64% 84%,#6d2f27 84%)}
+#serviceMeter b{position:absolute;left:0;right:0;bottom:0;height:var(--level,0%);background:#e9a62fcc;border-top:3px solid #fff}#serviceMeter[data-good=true] b{background:#8be36acc}
+body[data-service] #operate>:not(#serviceCard){display:none!important}
+body[data-service] #quickMenu{visibility:hidden}
+@media (orientation:portrait){#serviceCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom))}#serviceCard div{min-height:120px}}

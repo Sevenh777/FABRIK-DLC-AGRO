@@ -11,12 +11,17 @@ export const UPKEEP=Object.freeze({
 });
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 export const machineUpkeep=price=>Math.max(1,Math.round(price*UPKEEP.machine));
-// machines: [{name,price,count}] → linhas da conta e total.
-export function farmBill({machines=[],cells=0,sprinklers=0}={}){
+// machines: [{name,price,count,serviced}] → linhas da conta e total. Máquina revisada paga menos.
+export const servicedUpkeep=(price,cut)=>Math.max(1,Math.round(machineUpkeep(price)*(1-cut)));
+export function farmBill({machines=[],cells=0,sprinklers=0,cut=0}={}){
  const rows=[{name:'Luz e água da cabana',cost:UPKEEP.house}];
  if(cells>0)rows.push({name:'Cuidado dos campos · '+cells+' células',cost:Math.max(1,Math.round(cells*UPKEEP.cell))});
  if(sprinklers>0)rows.push({name:'Água dos aspersores · '+sprinklers,cost:sprinklers*UPKEEP.sprinkler});
- for(const m of machines)if(m.count>0)rows.push({name:m.name+(m.count>1?' · '+m.count:''),cost:machineUpkeep(m.price)*m.count});
+ for(const m of machines){
+  const done=Math.min(m.count,m.serviced??0),rest=m.count-done;
+  if(rest>0)rows.push({name:m.name+(rest>1?' · '+rest:''),cost:machineUpkeep(m.price)*rest});
+  if(done>0)rows.push({name:m.name+(done>1?' · '+done:'')+' · revisado',cost:servicedUpkeep(m.price,cut)*done});
+ }
  return {rows,total:rows.reduce((n,r)=>n+r.cost,0)};
 }
 // wallet: {cash(),spend(n)}; bill(): conta de agora.
