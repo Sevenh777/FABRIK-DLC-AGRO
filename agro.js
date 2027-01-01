@@ -37,7 +37,7 @@ import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.
 import {structureParts} from './sandbox-demolition-001.js?v=003';
 import {createSandboxSurfaces} from './sandbox-surfaces-001.js?v=001';
 import {createSandboxDemolition} from './sandbox-demolition-001.js?v=003';
-import {createMachineGround} from './sandbox-machine-ground-001.js?v=010';
+import {createMachineGround,onField} from './sandbox-machine-ground-001.js?v=011';
 import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.js?v=001';
 import {createFarmMap,bindMapTab,LOOK as MAP_LOOK,guideAngle,distanceText,mapDistance,ARRIVE} from './farm-map-001.js?v=001';
 import {createMapIrrigation} from './irrigation-map-001.js?v=004';
@@ -228,6 +228,8 @@ const earthJoystick=el('earthJoystick'),loaderTouch=bindWalkStick(el('loaderStic
 const worksButtons=[loaderHitch,scoopButton,guidanceEarth,earthJoystick];
 let sandboxTrees,sandboxRoads,sandboxSurfaces,sandboxCourseGround=()=>0,roadPaintTimer=0,sandboxFieldPatch=null,sandboxHandMode='plow';
 const towing=createTowCable();let towLine=null,towBlocked=false;
+// travelSoil: solo cedendo sob as rodas; só escavar de propósito desfaz a lavoura.
+let travelSoil=false;
 let machineGround=null,demolition=null,fleetDamage=null,runwayRemoved=false;
 const vehicleCovers=(id,...args)=>!fleetDamage?.erased(id)&&physicalVehicleCovers(id,...args);
 // Para o veículo em movimento, implemento e carretinha soltos não são parede: massContact empurra ou segura.
@@ -544,8 +546,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01212',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01212',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01213',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01213',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6807,7 +6809,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01212';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01213';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7030,7 +7032,7 @@ async function boot(){
   const cell={x,z,width:1,depth:1};
   sandboxSurfaces?.clearRect(cell);sandboxRoads?.clearRect(cell);
   if(onAirstrip(airstrip,x,z)){runwayRemoved=true;if(planeMesh)planeMesh.runway.visible=false;}
-  if(farm?.disturb(x,z))compactDirty=true;
+  if(!travelSoil&&farm?.disturb(x,z))compactDirty=true;
  }});
  scene=new T.Scene();requestFarmer(); // Em paralelo: a abertura do jogo não espera o personagem.
  granules=makeGranularView(scene,MAX_GRAINS);scene.background=new T.Color(0xa5bfcc);scene.fog=new T.FogExp2(0xa5bfcc,.0065);
@@ -7055,7 +7057,9 @@ async function boot(){
  preview=new T.Mesh(new T.BoxGeometry(1,.014,1),new T.MeshBasicMaterial({transparent:true,opacity:.35,color:0x99d57f}));scene.add(preview);preview.visible=false;
  if(isSandbox){fleetDamage=createSandboxFleet(saveLocked?null:saveData?.fleetDamage,scene,earth.height);runwayRemoved=saveData?.runwayRemoved===true;sandboxSurfaces=createSandboxSurfaces(world,saveLocked?null:saveData?.roadsRemoved);demolition=createSandboxDemolition(world,scene,earth.height,saveLocked?null:saveData?.demolition);machineGround=createMachineGround(world,e=>{
   const free=p=>!sandboxTrees?.blocks(p.x,p.z,.32,env.treePresent)&&(sandboxRoads?.strength(p.x,p.z)??0)<.5&&!sandboxSurfaces?.roadAt(p.x,p.z);
-  const a=earth.resolution>1?e.fineSource:e.source,b=earth.resolution>1?e.fineDestination:e.destination;return free(a)&&free(b)&&earth.pressure(a,b,e.units);
+  const a=earth.resolution>1?e.fineSource:e.source,b=earth.resolution>1?e.fineDestination:e.destination;
+  if(!free(a)||!free(b)||onField(world,farm.contains,a)||onField(world,farm.contains,b))return false;
+  travelSoil=true;try{return earth.pressure(a,b,e.units);}finally{travelSoil=false;}
  });sandboxTrees=createSandboxTrees(world,saveLocked?null:saveData?.fallenTrees,earth.height,saveLocked?null:saveData?.removedTrees);sandboxRoads=createSandboxRoads(world,saveLocked?null:saveData?.roadsBuilt);sandboxRoads.markAll();}
  if(isSandbox)heavyGround=makeHeavyGround(earth.height,(x,z,r)=>[...sandboxTrees.wheelObstacles(x,z,r),...(env?.movedStoneObstacles(x,z,r)??[])],(x,z,r)=>demolition.rubbleObstacles(x,z,r));
  // Na visita isolada, reserve o campo e a cabeceira antes de gerar árvores.
@@ -7426,7 +7430,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.212 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.213 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7465,7 +7469,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.212 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.212 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.213 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.213 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

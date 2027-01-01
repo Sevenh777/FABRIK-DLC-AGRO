@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.212
+# FABRIK Agro · LAB 0.1.213
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.213 — Veículos não desfazem mais a lavoura no Sandbox
+
+[O problema, a correção e os testes](LAVOURA-SANDBOX-0.1.213.md)
+
+Passar com qualquer máquina por um campo arado ou plantado não muda mais o estado dele, como na Carreira. Escavar de propósito continua desfazendo.
 
 ## LAB 0.1.212 — Mais de um veículo igual e implementos avulsos
 

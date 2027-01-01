@@ -12,6 +12,14 @@ const profiles={
  backhoe:{halfTrack:.70,halfLength:.88,step:1.1,units:6},
  grader:{halfTrack:.76,halfLength:1.0,step:1.45,units:5}
 };
+// Rodas e esteiras não afundam a lavoura, como na Carreira. A folga evita que a terra da beirada escorra para o campo.
+export function onField(world,contains,p,gap=.8){
+ for(const a of [-gap,0,gap])for(const b of [-gap,0,gap]){
+  const i=world.idx(Math.round(p.x+a),Math.round(p.z+b));
+  if(i>=0&&contains(i))return true;
+ }
+ return false;
+}
 export function createMachineGround(world,emit){
  let id=null,carry=0;
  return {sweep(kind,from,to){
