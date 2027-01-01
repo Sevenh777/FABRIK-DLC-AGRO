@@ -1,5 +1,6 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
+import {createBasket} from './pesca-001.js?v=001';
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
@@ -47,10 +48,11 @@ export function createCampaign(old){
  let fertilizer=old?.fertilizer===undefined&&spreads()?STARTER_FERTILIZER:count(old?.fertilizer,1e9);
  let water=old?.water===undefined?WATER_CAN:count(old.water,WATER_CAN);
  let combine=owned&&old?.combine===true;
+ const basket=createBasket(old?.fish);
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(water<WATER_CAN?{water}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(water<WATER_CAN?{water}:{}),...(basket.count()?{fish:basket.snapshot()}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -129,6 +131,13 @@ export function createCampaign(old){
    const price=packs*FERTILIZER_PRICE,n=packs*FERTILIZER_PACK;
    if(cash<price||fertilizer+n>1e9)return 0;
    cash-=price;fertilizer+=n;return price;
+  },
+  // Cesto de peixes: o valor é o do dia da pesca e o mercado paga tudo de uma vez.
+  basket:()=>({count:basket.count(),value:basket.value(),rows:basket.rows()}),
+  keepFish:fish=>basket.add(fish),
+  sellFish(){
+   const n=basket.value();if(!n||cash+n>1e12)return 0;
+   cash+=n;basket.clear();return n;
   },
   waterStock:()=>water,
   takeWater(n){

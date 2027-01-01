@@ -1,7 +1,7 @@
 import {kg,impulse,glide} from './agro-mass-001.js?v=003';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
 import {SWIM,deepEnough,wadeSpeed,createSplash} from './fazendeiro-nado-001.js?v=002';
-import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=008';
+import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=010';
 import {MINE_HAULER,mineGround,mineFits,createMineHauler} from './mine-hauler-001.js?v=002';
 import {createMineHauler as createMineHaulerModel} from './mine-hauler-model-001.js?v=003';
 import {FIRE_RING,createFireRing} from './meca-fire-001.js?v=001';
@@ -28,7 +28,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=013';
-import {buildVerts} from './verts-model.js?v=024';
+import {buildVerts} from './verts-model.js?v=025';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -51,11 +51,13 @@ import {createBucketWheel} from './bucketwheel-model-001.js?v=002';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
-import {createTrailBike} from './trail-bike-model-001.js?v=012';
+import {createTrailBike} from './trail-bike-model-001.js?v=013';
+import {createFishing,castSpot,waterKind,FISHING} from './pesca-001.js?v=001';
+import {createFishingView} from './pesca-visual-001.js?v=001';
 import {createAnimals} from './animals-001.js?v=003';
 import {createAnimalsView} from './animals-model-001.js?v=003';
 import {BICYCLE,bicycleClear,createBicycleDrive} from './bicycle-001.js?v=001';
-import {createBicycle} from './bicycle-model-001.js?v=003';
+import {createBicycle} from './bicycle-model-001.js?v=004';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=028';
 import {createWeather} from './weather-agro-001.js?v=002';
@@ -132,7 +134,7 @@ import {createImplementHelper} from './implement-helper-001.js?v=009';
 import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies as physicalTrailerOccupies,grain} from './compact-tractor-001.js?v=019';
 import {createCompactRig} from './compact-tractor-model-001.js?v=011';
 
-import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED_PRICES,STARTER_SEEDS,seedNeed,createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,CAREER_ORDERS,CAMP_FLEET} from './campaign-001.js?v=032';
+import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED_PRICES,STARTER_SEEDS,seedNeed,createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,CAREER_ORDERS,CAMP_FLEET} from './campaign-001.js?v=033';
 
 import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,houseFloor,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=005';
 import {createLands} from './campaign-lands-001.js?v=002';
@@ -145,7 +147,7 @@ let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNo
 let campArrival=null,campHome=null,campFilm=null,campTime=0,campHomeVisual=null,campKit=introKit(null),careerHint=null,campTractorTaught=false,campGuide={done:false,offerSeen:false},raining=false,campLessonField=0;
 // Links de demonstração antigos abrem sua cena quando não há modo explícito.
 const launch=new URLSearchParams(location.search);
-const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais','onca'].includes(launch.get('visita'));
+const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais','onca','pesca'].includes(launch.get('visita'));
 const gameMode=['sandbox','campanha','rios','coop'].includes(launch.get('modo'))||sandboxVisit?'sandbox':'campanha';
 const isCampaign=gameMode==='campanha',isCoop=gameMode==='coop',isSandbox=gameMode==='sandbox',isWaterMap=gameMode==='rios'||isSandbox;
 let coopClock=0,coopRoom=null,coopState=null,coopPeer=null,coopBusy=false,coopNext=0,coopNote='',coopNoteUntil=0,coopToolMotion=0;
@@ -253,7 +255,8 @@ const bicycleVisit=isSandbox&&launch.get('visita')==='bicicleta';
 const swimVisit=isSandbox&&launch.get('visita')==='nado';
 const animalVisit=isSandbox&&launch.get('visita')==='animais';
 const jaguarVisit=isSandbox&&launch.get('visita')==='onca';
-const AGRO_SAVE_KEY=jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const fishVisit=isSandbox&&launch.get('visita')==='pesca';
+const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -534,8 +537,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01205',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01205',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01206',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01206',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1026,6 +1029,7 @@ function chooseSandboxHand(){
  panelBody.append(list);
 }
 function toggleHand(){
+ if(fishing.active)stopFishing();
  if(walk&&(swimming||footWater(walk.x,walk.z)>.15)){vehicleQuickNotice('Saia da água para usar a ferramenta.');return;}
  if(isSandbox&&walk){handActive=!handActive;handCell=-1;handSwing=null;sandboxHand();syncSandboxHand();setQuickMenu(false);save();return;}
  if(!isCampaign||!walk||campArrival==='house'||el('handTool').hidden)return;
@@ -1078,7 +1082,7 @@ function campaignMarket(note=''){
  if(campGuide.done||campVisit==='shop')campVisit=null;
  showPanel('Mercado Agrícola');
  const s=campaign.state(),have=item=>campaign.available(farm,item);
- inventoryRows([['Saldo',trialMoney(s.cash)],...Object.values(CAMP_CHAINS).filter(r=>r.item==='flour'||have(r.item)).map(r=>[r.crop+' para vender',have(r.item)]),...(s.tractor?[]:[['Trator pequeno',trialMoney(FIRST_TRACTOR_PRICE)]])]);
+ inventoryRows([['Saldo',trialMoney(s.cash)],...Object.values(CAMP_CHAINS).filter(r=>r.item==='flour'||have(r.item)).map(r=>[r.crop+' para vender',have(r.item)]),...campaign.basket().rows.map(q=>[q.name+' no cesto',q.n+' · '+trialMoney(q.value)]),...(s.tractor?[]:[['Trator pequeno',trialMoney(FIRST_TRACTOR_PRICE)]])]);
  lines(note||(s.tractor?'A cooperativa compra trigo, milho e canola neste balcão, em grão ou já beneficiados.':'A cooperativa compra o trigo que você traz até aqui. Use o dinheiro para comprar seu primeiro trator na concessionária.'));
  const row=document.createElement('div');row.className='rows';
  const heading=text=>{const p=document.createElement('p');p.textContent=text;row.append(p);};
@@ -1116,12 +1120,20 @@ function campaignMarket(note=''){
   });
   if(n)row.append(b);
  }
+ const fish=campaign.basket();
+ if(fish.count){
+  const b=button('Vender '+(fish.count>1?fish.count+' peixes':'1 peixe')+' · '+trialMoney(fish.value),()=>{
+   if(!campNear(campSites.market))return;
+   const paid=campaign.sellFish();if(paid){save();campaignMarket('Peixes vendidos: '+trialMoney(paid)+'.');}
+  });
+  row.append(b);
+ }
  const buySeeds=button('Comprar sementes',()=>campaignSeeds());
  if(campaignLesson(farm,farm.get(starterId),s)==='seeds'){buySeeds.className='helper-primary';row.prepend(buySeeds);}else row.append(buySeeds);
  if(s.sold)row.append(button('Comprar aspersor · '+trialMoney(BUILD_COST.sprinkler),buySprinkler));
  if(campaign.spreads())row.append(button('Comprar adubo',()=>campaignFertilizer()));
  if(s.tractor){
-  if(!['flour','cornmeal','oil'].some(have))heading('Nada no saco para vender agora.');
+  if(!fish.count&&!['flour','cornmeal','oil'].some(have))heading('Nada no saco para vender agora.');
   row.append(button(shopOrders.active?'Pedido do caminhão · '+orderLine():'Pedidos para o caminhão',()=>showShopOrders()));
   heading('Missões opcionais, com bônus por entrega:');
   for(const o of CAREER_ORDERS){
@@ -3857,6 +3869,7 @@ function syncFieldStatus(){
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
+ stopFishing();
  el('combineControls').hidden=name!=='combine';implement.disabled=false;
  hideNotice();el('mineControls').hidden=name!=='mineHauler';el('wheelControls').hidden=name!=='bucketwheel';wheelLeft.reset();wheelRight.reset();
  el('mecaVisor').hidden=true;el('mecaJump').hidden=name!=='meca';el('mecaArms').hidden=el('mecaEquip').hidden=el('mecaSawEquip').hidden=name!=='meca';el('mecaEtherBoost').hidden=true;el('mecaEtherEquip').hidden=el('mecaFireEquip').hidden=el('mecaVortexEquip').hidden=name!=='meca'||!isSandbox;mecaLeft.reset();mecaRight.reset();
@@ -3874,6 +3887,7 @@ function enter(name,title){
  if(driving()&&name!=='bicycle')vehicleQuickNotice('Toque em Ligar para dar a partida.');
 }
 function leave(reopen=false,parkOnFoot=false){
+ stopFishing();el('fishStart').hidden=true;
  if(aux?.fab?.busy){vehicleQuickNotice('Aguarde o engate terminar.');return;}
  if(towing.cable){releaseTow();save();}
  if(isSandbox){handActive=false;handCell=-1;handSwing=null;handTools?.use(null,0);el('handChoose').hidden=true;}
@@ -4004,8 +4018,9 @@ function canRoam(x,z){return !footSolid(x,z);}
 function bridged(x,z){return !isSandbox&&!!world.publicRoads.mask[world.idx(Math.round(x),Math.round(z))];}
 // Leito desenhado do rio na Carreira, já com o que foi escavado ou aterrado. null em terra e no Sandbox.
 function riverFloor(x,z){const y=isSandbox||bridged(x,z)?null:env?.riverBed(x,z)??null;return y===null?null:y+(earth?.height(x,z)??0);}
-function footWater(x,z){
- if(bridged(x,z))return 0;
+function footWater(x,z){return bridged(x,z)?0:openWater(x,z);}
+// Água sem contar as pontes, que passam por cima dela.
+function openWater(x,z){
  const bed=riverFloor(x,z);
  if(bed!==null)return Math.max(0,riverLevel(world,x,z)-bed);
  const d=riverTrial?.depth(x,z)??0;if(d||!riverTrial)return d;
@@ -4047,7 +4062,7 @@ function carryTool(){
  farmerModel.setTool(tool,handSwing?.t??null);
 }
 function jumpWalk(){
- if(walk&&!panel.open&&!handSwing&&!swimming&&!jumpHeight&&!jumpSpeed&&!(campHome&&insideHouse(campHome,walk.x,walk.z)))jumpSpeed=3.35;
+ if(walk&&!fishing.active&&!panel.open&&!handSwing&&!swimming&&!jumpHeight&&!jumpSpeed&&!(campHome&&insideHouse(campHome,walk.x,walk.z)))jumpSpeed=3.35;
 }
 function switchWalkView(){
  if(!walk)return;
@@ -4087,13 +4102,13 @@ function applyWalkCamera(dt=0,dx=0,dz=0){
  }
  const distance=Math.hypot(dx,dz),base=waterStep(dt,distance,ground,airborne&&jumpSpeed<=0);
  // No golpe ele olha para a célula; parado, para onde a câmera aponta.
- walkHeading=distance>.0001?Math.atan2(dx,dz):handSwing?handSwing.angle:Math.PI-yaw;
+ walkHeading=distance>.0001?Math.atan2(dx,dz):handSwing?handSwing.angle:fishing.active?fishAngle:Math.PI-yaw;
  pickFarmer();carryTool();farmer.root.position.set(x,base,z);
  farmer.update(dt,distance,walkHeading,jumpHeight>0&&!swimming,airborne&&!jumpHeight,farmer===farmerModel?swim:0);
  // O modelo antigo não tem nado: fica em pé, com a água no peito.
  if(farmer!==farmerModel)farmer.root.position.y-=.62*swim;
  // O modelo antigo não tem ferramenta na mão: com ele, o trabalho segue em primeira pessoa.
- const fly=thirdPerson&&(farmer===farmerModel||!handActive&&!handSwing)&&!(campHome&&insideHouse(campHome,x,z));
+ const fly=thirdPerson&&(farmer===farmerModel||!handActive&&!handSwing&&!fishing.active)&&!(campHome&&insideHouse(campHome,x,z));
  const sx=Math.sin(yaw),cz=Math.cos(yaw);
  let back=0;
  if(fly){
@@ -4117,13 +4132,15 @@ function applyWalkCamera(dt=0,dx=0,dz=0){
   camera.position.set(x,base+face,z);
   walkLook.set(x+sx*Math.cos(pitch),base+face+Math.sin(pitch),z-cz*Math.cos(pitch));
  }
+ if(fishing.active)showCatch(x,base,z);
  camera.lookAt(walkLook);
 }
 function moveWalk(dt,dirs){
  const oldX=walk.x,oldZ=walk.z;
  tickSwing(dt);
  const {x:a,forward:b}=walkingTouch.state.held?walkingTouch.state:walkKeyAxes(dirs);
- if((a||b)&&!handSwing){
+ if(fishing.active&&Math.hypot(a,b)>.35)stopFishing();
+ if((a||b)&&!handSwing&&!fishing.active){
   const s=Math.sin(walk.yaw),c=Math.cos(walk.yaw),v=dt*(swimming?SWIM.speed:wadeSpeed(3.1,jumpHeight>0?0:footWater(walk.x,walk.z)));
   const dx=(a*c+b*s)*v,dz=(a*s-b*c)*v,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));
   for(let i=0;i<n;i++){const x=walk.x+dx/n,z=walk.z+dz/n;if(roamClear(x,walk.z))walk.x=x;if(roamClear(walk.x,z))walk.z=z;}
@@ -4137,6 +4154,88 @@ function moveWalk(dt,dirs){
   campRefresh-=dt;if(campRefresh<=0){campRefresh=.12;campaignWalkStatus();}}
  if(isSandbox){uiText(el('inspectWalk'),verts?.yard(walk.x,walk.z)?'Inspecionar Verts':marketView?.service(walk.x,walk.z)?'Abrir loja agrícola':'Inspecionar');sandboxHand();useHandTool(handActive?sandboxHandMode:null);}
  carryTool();
+ updateFishing(dt);
+}
+// Pesca: o botão aparece a pé, perto de rio ou lago. Andar recolhe a linha.
+const fishing=createFishing();
+let fishView=null,fishSpot=null,fishAngle=0,fishNext=0,fishWater=0,fishYaw=null,fishKept='';
+const LOST={early:'Cedo demais! Espere a boia afundar.',late:'O peixe levou a isca.',snap:'A linha arrebentou! Solte quando ele puxar.',away:'O peixe escapou. Segure para recolher.'};
+function fishPlace(){
+ if(!walk||isCoop||campArrival==='house'||swimming||jumpHeight||jumpSpeed||handActive||handSwing||footWater(walk.x,walk.z)>.2)return null;
+ return castSpot(walk,footWater,(x,z)=>footSolid(x,z));
+}
+function startFishing(){
+ const spot=fishPlace();if(!spot){vehicleQuickNotice('Chegue mais perto da água.');return;}
+ spot.water=waterKind(spot,openWater);walkingTouch.reset();setQuickMenu(false);fishing.cast(spot);fishing.state.landing=null;fishSpot=spot;fishKept='';
+ fishWater=footGround(spot.x,spot.z)+footWater(spot.x,spot.z);fishAngle=Math.atan2(spot.x-walk.x,spot.z-walk.z);
+ // A vista gira um pouco para o lado, senão o corpo dele taparia a boia.
+ fishYaw=Math.PI-fishAngle-(thirdPerson&&farmer===farmerModel?(camera.aspect<1?.17:.40):0);
+ fishView??=createFishingView(scene);if(!splash){splash=createSplash();scene.add(splash.root);}
+ document.body.dataset.fishing='';
+}
+function keepCatch(fish){
+ if(!fish)return;
+ if(isCampaign){campaign.keepFish(fish);save();}
+}
+function stopFishing(){
+ if(!fishing.active)return;
+ keepCatch(fishing.stop());endFishing();
+}
+function endFishing(){fishView?.hide();fishSpot=null;fishYaw=null;fishNext=0;delete document.body.dataset.fishing;el('fishBox').hidden=true;}
+function pressFishing(){
+ if(!walk||panel.open)return;
+ const s=fishing.state;
+ if(s.phase==='idle'){if(!el('fishStart').hidden)startFishing();return;}
+ if(s.phase==='catch'){if(s.t>1.3)stopFishing();return;}
+ fishing.hold(true);fishing.tap();
+}
+function bindFishing(){
+ const pull=el('fishPull'),off=()=>fishing.hold(false);
+ el('fishStart').onclick=()=>{if(!fishing.active)pressFishing();};
+ pull.addEventListener?.('pointerdown',e=>{e.preventDefault();pull.setPointerCapture?.(e.pointerId);pressFishing();});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])pull.addEventListener?.(n,off);
+ pull.addEventListener?.('contextmenu',e=>e.preventDefault());
+ // Leitor de tela e teclado: cada acionamento vale um puxão curto.
+ pull.onclick=e=>{if(e?.detail===0){pressFishing();setTimeout(off,450);}};
+}
+// Na hora do peixe a câmera dá a volta e mostra o fazendeiro de frente.
+function showCatch(x,base,z){
+ const s=fishing.state;if(s.phase!=='catch'||!farmer.root.visible)return;
+ const ease=(a,b)=>{const k=Math.max(0,Math.min(1,(s.t-a)/(b-a)));return k*k*(3-2*k);},k=ease(.25,1)*(1-ease(FISHING.show-.5,FISHING.show));if(!k)return;
+ const a=Math.atan2(camera.position.x-x,camera.position.z-z),to=fishAngle+.42,turn=Math.atan2(Math.sin(to-a),Math.cos(to-a)),r=Math.hypot(camera.position.x-x,camera.position.z-z)*(1-k)+(camera.aspect<1?2.15:1.5)*k,at=a+turn*k;
+ camera.position.set(x+Math.sin(at)*r,Math.max(camera.position.y*(1-k)+(base+.92)*k,fishWater+.25),z+Math.cos(at)*r);walkLook.y=walkLook.y*(1-k)+(base+(camera.aspect<1?.40:.58))*k;
+}
+function updateFishing(dt){
+ if(!walk)return;
+ const s=fishing.state;
+ if(!fishing.active){fishNext-=dt;if(fishNext<=0){fishNext=.25;el('fishStart').hidden=!fishPlace();}return;}
+ if(fishYaw!==null&&s.phase==='cast'){walk.yaw+=Math.atan2(Math.sin(fishYaw-walk.yaw),Math.cos(fishYaw-walk.yaw))*(1-Math.exp(-dt*5));}
+ const body=farmer===farmerModel&&farmer.root.visible?farmer:null;
+ // A fase muda antes do desenho: o que se vê é o estado em que o toque vale.
+ for(const e of fishing.update(dt)){
+  const p=fishView.root.visible?fishView.bobber.position:fishSpot;
+  if(e==='plop'){splash.ripple(fishSpot.x,fishWater,fishSpot.z,.5,1.2);splash.splash(fishSpot.x,fishWater,fishSpot.z,6,.8);}
+  else if(e==='nibble')splash.ripple(fishSpot.x,fishWater,fishSpot.z,.22,.8);
+  else if(e==='bite'){splash.ripple(fishSpot.x,fishWater,fishSpot.z,.6,1.1);splash.splash(fishSpot.x,fishWater,fishSpot.z,8,1);}
+  else if(e==='surge'){splash.ripple(p.x,fishWater,p.z,.5,1);splash.splash(p.x,fishWater,p.z,6+Math.round(8*s.fish.fight),.8+.6*s.fish.fight);}
+  else if(e==='catch'){splash.ripple(p.x,fishWater,p.z,.8,1.3);splash.splash(p.x,fishWater,p.z,14,1.3);
+   const n=isCampaign?campaign.basket().count+1:0;fishKept=isCampaign?'Vale '+trialMoney(s.fish.value)+' no Mercado · '+n+' no cesto':'Solto de volta na água';}
+  else if(e==='keep'){stopFishing();return;}
+  else if(e==='done'){endFishing();return;}
+ }
+ const base=farmer.root.position.y;
+ fishView.update(dt,s,{at:{x:walk.x,y:base,z:walk.z},heading:body?body.root.rotation.y:Math.PI-walk.yaw,farmer:body,eye:.92,spot:{x:fishSpot.x,y:fishWater,z:fishSpot.z},camera});
+ syncFishing();
+}
+function syncFishing(){
+ const s=fishing.state,box=el('fishBox'),reel=s.phase==='reel',danger=reel&&(s.surge||s.tension>.72);box.hidden=false;
+ uiText(el('fishText'),s.phase==='cast'?'Lançando…':s.phase==='wait'?'Espere a boia afundar':s.phase==='bite'?'Puxe agora!':s.phase==='hook'?'Fisgou!':reel?(danger?'Solte! Ele está puxando':'Segure para recolher'):
+  s.phase==='lost'?LOST[s.why]:s.fish.name+' · '+s.fish.kg.toLocaleString('pt-BR')+' kg');
+ const note=el('fishNote');note.hidden=s.phase!=='catch';uiText(note,s.phase==='catch'?fishKept:'');
+ el('fishBars').hidden=!reel;
+ if(reel){const line=el('fishLine');line.style.width=Math.round(s.tension*100)+'%';line.style.background=s.tension>.72?'#e0523c':s.tension>.45?'#e8b54a':'#8fc46a';el('fishNear').style.width=Math.round(s.progress*100)+'%';}
+ const pull=el('fishPull');pull.hidden=['cast','hook','lost'].includes(s.phase);uiText(pull,reel?'Recolher':s.phase==='catch'?'Continuar':'Puxar');
+ const alert=s.phase==='bite'?'puxe':danger?'solte':'';if(alert)box.dataset.alert=alert;else delete box.dataset.alert;
 }
 // Objetos com texto nas ruínas: de perto, surge o botão Ler. Sem aviso, registro nem marcador.
 function noteNear(){return walk&&campArrival!=='house'&&env?.villageNote(walk.x,walk.z)||null;}
@@ -6394,6 +6493,7 @@ function bind(){
   if(aux?.id==='bucketwheel'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)toggleBucketWheel();return;}
   if(aux?.id==='meca'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)toggleMecaGrip();return;}
   if(aux?.id==='meca'&&e.code==='KeyB'){e.preventDefault();if(!e.repeat)activateMecaEther();return;}
+  if(walk&&!panel.open&&(e.code==='KeyF'||e.code==='Space'&&fishing.active)){e.preventDefault();if(!e.repeat)pressFishing();return;}
   if(walk&&(e.code==='KeyJ'||e.code==='KeyC')){e.preventDefault();if(!e.repeat)(e.code==='KeyJ'?jumpWalk:switchWalkView)();return;}
   if(aux?.id==='meca'&&e.code==='Space'){e.preventDefault();if(!e.repeat)mecaJump();return;}
   if(aux?.id==='excavator'&&['KeyT','KeyG','KeyY','KeyH'].includes(e.code)){e.preventDefault();excTrackKeys.add(e.code);return;}
@@ -6421,7 +6521,7 @@ function bind(){
   if(e.repeat)return;
   if(e.code==='Escape')exitOperation();if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive){if(largeRack.attached)applyLargeWork();else if(earth.mounted)workEarth(true);}else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
  });
- window.addEventListener('keyup',e=>{keys.delete(e.code);flightKeys.delete(e.code);loaderKeys.delete(e.code);excTrackKeys.delete(e.code);
+ window.addEventListener('keyup',e=>{if(e.code==='KeyF'||e.code==='Space')fishing.hold(false);keys.delete(e.code);flightKeys.delete(e.code);loaderKeys.delete(e.code);excTrackKeys.delete(e.code);
   if(e.code==='KeyB')raptorHeld.delete('brake');if(e.code==='Space')raptorHeld.delete('handbrake');
  });window.addEventListener('blur',()=>{mapTouch.reset();resetExcInputs();wheelLeft.reset();wheelRight.reset();if(aux?.id==='bucketwheel')aux.controller?.stop();if(aux?.id==='excavator')aux.controller?.stop?.();if(aux?.id==='backhoe'){drivingTouch.reset();loaderTouch.reset();if(aux.pose)aux.pose.speed=0;}walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){mapTouch.reset();resetExcInputs();wheelLeft.reset();wheelRight.reset();if(aux?.id==='bucketwheel')aux.controller?.stop();if(aux?.id==='excavator')aux.controller?.stop?.();if(aux?.id==='backhoe'){drivingTouch.reset();loaderTouch.reset();if(aux.pose)aux.pose.speed=0;}walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
@@ -6432,6 +6532,7 @@ function bind(){
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  compactHitch.onclick=smallHitch;compactTip.onclick=smallTip;compactWork.onclick=smallWork;compactSwitch.onclick=switchSmall;cartUnload.onclick=unloadCart;
+ bindFishing();
  el('walkCamera').onclick=switchWalkView;el('walkJump').onclick=jumpWalk;
  tractorCamera.onclick=toggleTractorCamera;el('mecaJump').onclick=mecaJump;el('mecaEquip').onclick=toggleMecaEquip;el('mecaSawEquip').onclick=toggleMecaSawEquip;el('mecaVortexEquip').onclick=toggleMecaVortexEquip;el('mecaFireEquip').onclick=toggleMecaFireEquip;el('mecaEtherEquip').onclick=toggleMecaEtherEquip;el('mecaEtherBoost').onclick=activateMecaEther;el('mecaGrip').onclick=toggleMecaGrip;el('mecaWrist').onclick=()=>{if(aux?.id==='meca'&&!aux.controller.jumping&&!aux.grip.held?.drop){mecaRight.reset();aux.grip.toggleWrist();syncMeca();}};
  loaderHitch.onclick=applyLoaderHitch;guidanceEarth.onclick=earthHint;
@@ -6539,7 +6640,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01205';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01206';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7152,7 +7253,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.205 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.206 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7191,7 +7292,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.205 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.205 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.206 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.206 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -7214,7 +7315,7 @@ async function boot(){
   else startWalk({x:p.x+p.width+.45,z:p.z+p.depth+1.3,yaw:-.8,pitch:-.29});
  }
  // Na margem do lago, de frente para a água.
- if(swimVisit)startWalk({x:18.5,z:183,yaw:Math.PI/2,pitch:-.2});
+ if(swimVisit||fishVisit)startWalk({x:18.5,z:183,yaw:Math.PI/2,pitch:-.2});
  if(handVisit&&farm.get(starterId)){const p=farm.get(starterId);sandboxHandMode='harvest';startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+1.6,yaw:0,pitch:-.2});}
  if(animalVisit||jaguarVisit){
   // Começa a poucos passos do bando, com a vista mais livre que houver.

@@ -350,12 +350,13 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 @media (orientation:landscape){#careerGuide{width:min(300px,40vw)}#careerAction{max-width:35vw}}
 
 /* Proximity interaction stays reachable even with all menus closed. */
-#boardVehicle,#readNote{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:66px;height:66px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#213c2df2;color:#f2db8d;border:2px solid #e1b951;border-radius:14px;box-shadow:0 3px 12px #0008;font-size:12px;font-weight:800;pointer-events:auto;touch-action:manipulation}
-#boardVehicle[hidden],#readNote[hidden],body[data-menu-open] #operate[data-mode="walk"] #boardVehicle,body[data-menu-open] #readNote{display:none!important}
-#careerAction:not([hidden]) ~ #boardVehicle,#careerAction:not([hidden]) ~ #readNote{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 70px)}
+#boardVehicle,#readNote,#fishStart{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:66px;height:66px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#213c2df2;color:#f2db8d;border:2px solid #e1b951;border-radius:14px;box-shadow:0 3px 12px #0008;font-size:12px;font-weight:800;pointer-events:auto;touch-action:manipulation}
+#boardVehicle[hidden],#readNote[hidden],#fishStart[hidden],body[data-menu-open] #fishStart,body[data-menu-open] #operate[data-mode="walk"] #boardVehicle,body[data-menu-open] #readNote{display:none!important}
+#careerAction:not([hidden]) ~ :is(#boardVehicle,#readNote,#fishStart){bottom:calc(max(22px,env(safe-area-inset-bottom)) + 70px)}
 #careerCrop{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 66px);min-height:46px;background:#213c2df2;color:#f2db8d;border:2px solid #e1b951;font-size:14px;font-weight:700;touch-action:manipulation}
-#careerCrop:not([hidden]) ~ #boardVehicle,#careerCrop:not([hidden]) ~ #readNote{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 124px)}
-#boardVehicle:not([hidden]) ~ #readNote{margin-right:76px}
+#careerCrop:not([hidden]) ~ :is(#boardVehicle,#readNote,#fishStart){bottom:calc(max(22px,env(safe-area-inset-bottom)) + 124px)}
+#boardVehicle:not([hidden]) ~ :is(#readNote,#fishStart),#readNote:not([hidden]) ~ #fishStart{margin-right:76px}
+#boardVehicle:not([hidden]) ~ #readNote:not([hidden]) ~ #fishStart{margin-right:152px}
 /* Dentro do veículo, a ação fica ao lado do pedal; em retrato, acima dele. */
 #operate:not([data-mode="walk"]) #careerAction{right:calc(max(12px,env(safe-area-inset-right)) + 88px);bottom:max(14px,env(safe-area-inset-bottom));min-height:48px;font-size:14px}
 @media (orientation:portrait){
@@ -534,3 +535,16 @@ body[data-swimming] #operate :is(#walkJump,#handTool,#handChoose){display:none}
 #vertsBuy{background:#e1b951;color:#26301d;border:2px solid #fff0bc;font-weight:800}#vertsBuy[hidden]{display:none}
 body[data-verts-offer] :is(#careerAction,#careerCrop,#boardVehicle,#walkExtras,#readNote){display:none!important}
 @media (orientation:portrait){#vertsOffer{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 176px)}}
+
+/* Pesca: um botão grande no polegar direito; em cima dele, o que fazer agora. */
+#fishBox{position:absolute;z-index:6;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(214px,calc(100vw - 168px));box-sizing:border-box;padding:10px 12px;background:#182b24e6;border:1px solid #bd9b5d;border-radius:14px;color:#f7f0dc;display:flex;flex-direction:column;gap:6px;text-align:center;pointer-events:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+#fishBox[hidden],#fishBox [hidden]{display:none}
+#fishText{font-size:15px;line-height:1.25}#fishNote{font-size:12px;line-height:1.3;color:#ffe09b}
+#fishBars{display:grid;gap:5px}#fishBars label{display:grid;grid-template-columns:38px 1fr;align-items:center;font-size:11px;text-align:left}
+#fishBars i{display:block;height:9px;border-radius:5px;background:#0c1713;overflow:hidden}#fishBars b{display:block;height:100%;width:0;border-radius:5px;background:#8fc46a}
+#fishNear{background:#6fb4d6!important}
+#fishPull{min-height:64px;margin:0;font-size:18px;font-weight:800;border-radius:12px;background:#335b43;color:#fff6d8;border:2px solid #7fa584;touch-action:none}
+#fishBox[data-alert] #fishPull{background:#e1b951;color:#26301d;border-color:#fff0bc}
+#fishBox[data-alert="solte"] #fishPull{background:#8d2f24;color:#fff;border-color:#f0a391}
+#fishBox[data-alert="solte"] #fishText{color:#ffb9a8}
+body[data-fishing] #operate :is(#handTool,#handChoose,#careerAction,#careerCrop,#careerFocus,#boardVehicle,#readNote,#walkExtras,#fishStart){display:none!important}

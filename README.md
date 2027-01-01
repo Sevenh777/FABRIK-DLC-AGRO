@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.205
+# FABRIK Agro · LAB 0.1.206
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.206 — Pesca
+
+[Abrir na beira do lago](./index.html?visita=pesca) · [Como pescar, peixes e testes](PESCA-0.1.206.md)
+
+Botão **Pescar** perto de rio ou lago: lançar, esperar a boia afundar, puxar e recolher soltando quando o peixe puxa. Seis peixes, diferentes no rio e no lago. Na Carreira são vendidos no Mercado Agrícola.
 
 ## LAB 0.1.205 — Onça-pintada
 

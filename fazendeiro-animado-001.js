@@ -43,6 +43,7 @@ export function createFarmer(assets){
  const {tools}=assets,root=new T.Group(),model=copyFarmer(assets),bone=n=>model.getObjectByName(n);
  root.name='Fazendeiro animado';root.userData.wholeShadow=true;root.add(model);root.scale.setScalar(FARMER_SCALE);
  model.updateMatrixWorld(true);
+ const [bindD,bindE]=['pega_D','pega_E'].map(n=>bone(n).getWorldQuaternion(new T.Quaternion()).invert());
  // Ferramentas presas na pose inicial, antes de qualquer animação.
  const held={};
  for(const [id,t] of Object.entries(TOOLS)){
@@ -103,6 +104,17 @@ export function createFarmer(assets){
  function sit(up,low=up){seat.up=up;seat.low=low;}
  // Depois de update e de posicionar a raiz: leva as mãos a pontos do mundo, como o aro do volante.
  function hold(points,turn,weight){root.updateMatrixWorld(true);for(const [side,point] of Object.entries(points))pose.reach(side,point,turn,weight);}
+ // Objeto comprido nas mãos, como a vara de pesca: point é onde a palma segura e want, a orientação do cabo (z ao longo dele).
+ const wrists={D:bindD,E:bindE},wish=new T.Quaternion(),own=new T.Quaternion();
+ function grip(side,point,want,weight=1){
+  root.updateMatrixWorld(true);bone('pega_'+side).getWorldQuaternion(own).multiply(wrists[side]);
+  pose.reach(side,point,wish.copy(want).multiply(own.invert()),weight);
+ }
+ // Inclina para a frente e gira o tronco. Antes das mãos.
+ function tilt(forward,twist){
+  root.updateMatrixWorld(true);root.getWorldQuaternion(own);wish.setFromEuler(new T.Euler(forward,twist,0,'YXZ'));
+  pose.turn(spine,wish.premultiply(own).multiply(own.invert()));
+ }
  // Enxada no ombro: palma e ferramenta em relação ao peito, medidas na pose parada, e a pose em que o golpe termina.
  const chest=bone('peito'),palm=bone('pega_D'),shoulder={palm:new T.Vector3(),turn:new T.Quaternion()},ground={palm:new T.Vector3(),turn:new T.Quaternion()};
  const front={palm:new T.Vector3(-.13,1.04,.33),turn:new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,.2,-.98),new T.Vector3(0,.98,.2)))};
@@ -259,5 +271,5 @@ export function createFarmer(assets){
   for(const q of Object.values(parts))q.upWeight=q.lowWeight=0;
   spinePure.copy(spine.quaternion);update(0,0,0,false,false);
  }
- return {root,water,update,setTool,sit,hold,steps,state:()=>({tool,working,speed,phase,strokes,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
+ return {root,water,update,setTool,sit,hold,grip,tilt,steps,state:()=>({tool,working,speed,phase,strokes,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
 }
