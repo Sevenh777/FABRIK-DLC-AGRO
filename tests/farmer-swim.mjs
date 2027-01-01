@@ -46,6 +46,21 @@ test('nadando: corpo deitado, cabeça fora da água, mãos alternando por cima e
  assert.equal(f.steps.length,0,'não há pegada na água');
 });
 
+test('a palma empurra a água para trás e o braço volta com o cotovelo acima da mão',async()=>{
+ const f=await make();swim(f,SWIM.speed,90);
+ const at=n=>f.root.getObjectByName(n).getWorldPosition(V()),seen={push:0,back:0};
+ swim(f,SWIM.speed,134,()=>{
+  for(const [s,x] of [['E',1],['D',-1]]){
+   const shoulder=at('braco_'+s),elbow=at('antebraco_'+s),hand=at('mao_'+s),finger=at('dedos_'+s).sub(hand).normalize(),thumb=at('polegar_'+s).sub(hand);
+   const palm=finger.clone().cross(thumb).multiplyScalar(x).normalize();
+   assert(thumb.x*x<.02,'polegar do lado de dentro');
+   if(hand.y<-.16){seen.push++;assert(palm.z<-.55,'palma para trás na puxada: '+palm.z);assert(elbow.y>hand.y,'cotovelo alto');}
+   if(hand.y>.02&&hand.z>shoulder.z-.12&&hand.z<shoulder.z+.06){seen.back++;assert(elbow.y>hand.y-.005,'na volta a mão vem pendurada');assert(palm.y<.5,'palma não vira para cima');}
+  }
+ });
+ assert(seen.push>20&&seen.back>4,JSON.stringify(seen));
+});
+
 test('parado na água ele boia em pé, sem dar braçada; ao sair volta a andar',async()=>{
  const f=await make();swim(f,SWIM.speed,60);swim(f,0,120);
  const at=n=>f.root.getObjectByName(n).getWorldPosition(V()),before=f.state().strokes;

@@ -84,28 +84,14 @@ export function makeHandTools(camera){
  }};
 }
 
-// Hand-crank press mounted on a small stand next to the existing mill.
-export function addCampaignPress(scene,p){
- const root=new T.Group();root.name='Prensa manual de canola';
- root.position.set(p.x+.78,.026,p.z-.18);scene.add(root);
- const steel=new T.MeshStandardMaterial({color:0x556047,roughness:.79});
- const wood=new T.MeshStandardMaterial({color:0x887159,roughness:.9});
- const oil=new T.MeshStandardMaterial({color:0xd89e34,roughness:.55});
- function mesh(parent,geo,mat,x,y,z){
-  const m=new T.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;
- }
- const box=(parent,mat,x,y,z,w,h,d)=>mesh(parent,new T.BoxGeometry(w,h,d),mat,x,y,z);
- const cylinder=(parent,mat,x,y,z,r1,r2,h)=>mesh(parent,new T.CylinderGeometry(r1,r2,h,9),mat,x,y,z);
- box(root,wood,0,.06,0,.49,.12,.51);
- for(const x of [-.17,.17])box(root,wood,x,.29,0,.075,.43,.37);
- box(root,steel,0,.51,0,.51,.09,.48);
- cylinder(root,steel,0,.70,0,.173,.18,.27);
- cylinder(root,steel,0,.90,0,.22,.103,.18);
- cylinder(root,oil,0,.992,0,.17,.16,.015);
- const spout=cylinder(root,steel,0,.66,.18,.044,.058,.20);spout.rotation.x=1.23;
- cylinder(root,oil,0,.574,.29,.057,.049,.118);
- const handle=new T.Group();handle.position.set(.18,.72,0);root.add(handle);
- const rim=mesh(handle,new T.TorusGeometry(.133,.017,5,10),steel,0,0,0);rim.rotation.y=Math.PI/2;
- box(handle,steel,0,0,0,.036,.265,.035);box(handle,wood,.05,.13,0,.11,.039,.039);
- return {spin(dt){handle.rotation.x-=dt*7;}};
+// Palete com sacos ao lado do campo: onde o caminhão da Carreira carrega a colheita.
+export function addLoadSpot(scene,p){
+ const root=new T.Group();root.name='Ponto de carga';root.position.set(p.x,.02,p.z);scene.add(root);
+ const wood=new T.MeshStandardMaterial({color:0x8a6c49,roughness:.95}),sack=new T.MeshStandardMaterial({color:0xcdb88a,roughness:1,flatShading:true});
+ const add=(geo,mat,x,y,z,turn=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=turn;m.castShadow=m.receiveShadow=true;root.add(m);};
+ for(const x of [-.24,0,.24])add(new T.BoxGeometry(.07,.05,.60),wood,x,.025,0);
+ for(let i=0;i<5;i++)add(new T.BoxGeometry(.64,.018,.095),wood,0,.06,-.25+i*.125);
+ const bag=new T.SphereGeometry(1,8,5).scale(.135,.062,.20);
+ for(const [x,y,z,t] of [[-.15,.125,-.05,.1],[.15,.125,.02,-.12],[-.13,.235,.0,-.15],[.14,.235,-.02,.2],[.0,.34,0,1.5]])add(bag,sack,x,y,z,t);
+ return root;
 }

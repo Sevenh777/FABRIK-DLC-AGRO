@@ -20,22 +20,38 @@ export function deepEnough(depth,x,z,swimming=false){
 export const wadeSpeed=(land,d)=>d<=.06?land:land+(SWIM.wade-land)*Math.min(1,(d-.06)/.24);
 
 const TAU=Math.PI*2,FRAMES=32,made=new WeakMap();
-const bump=(p,a,b)=>p<=a||p>=b?0:Math.sin(Math.PI*(p-a)/(b-a))**2;
 const SIDES=[['E',1,0],['D',-1,.5]];
+// Um braço do crawl, para o lado de x positivo: direção do braço, do antebraço, dos dedos e do polegar.
+// Entrada, deslize, apoio, puxada, empurrão e fim junto à coxa; depois o cotovelo sobe e a mão volta pendurada.
+const STROKE=[
+ [0,   [.14,.10,1],    [.02,-.05,1],   [0,-.12,1],     [-1,-.1,0]],
+ [.13, [.10,.02,1],    [.02,-.10,1],   [0,-.20,1],     [-1,0,0]],
+ [.26, [.36,-.22,.86], [.02,-.78,.62], [-.02,-.94,.34],[-1,0,0]],
+ [.38, [.50,-.60,.30], [-.24,-.95,-.05],[-.10,-1,-.12],[-1,0,0]],
+ [.50, [.30,-.42,-.72],[.02,-.58,-.80],[0,-.66,-.74],  [-1,-.2,0]],
+ [.60, [.22,0,-1],     [.06,-.10,-1],  [0,-.06,-1],    [-.6,-.8,0]],
+ [.70, [.64,.66,-.50], [.40,-.02,-.85],[.22,-.42,-.84],[-.9,-.3,0]],
+ [.80, [.80,.80,.06],  [.54,-.24,.42], [.32,-.74,.38], [-1,0,.1]],
+ [.90, [.54,.56,.72],  [.14,-.16,1],   [.06,-.42,.90], [-1,0,0]]
+];
+// Curva fechada e suave pelos pontos acima.
+function around(keys,p,k,out){
+ const n=keys.length;let i=n-1;while(i&&keys[i][0]>p)i--;
+ const at=j=>keys[(j+n)%n],when=j=>at(j)[0]+Math.floor(j/n),t0=when(i),t1=when(i+1),h=t1-t0,u=(p-t0)/h,w=u*u*(3-2*u);
+ return out.set(...[0,1,2].map(c=>{
+  const v=j=>at(j)[k][c],m0=(v(i+1)-v(i-1))/(t1-when(i-1))*h,m1=(v(i+2)-v(i))/(when(i+2)-t0)*h;
+  return v(i)*(1-w)+v(i+1)*w+u*(1-u)*((1-u)*m0-u*m1);
+ }));
+}
 // nadar: crawl de cabeça erguida, por causa do chapéu. boiar: em pé, mãos e pernas sustentam o corpo.
 const POSES={
- nadar:{time:1.12,draw({p,bone,turn,aim,lift}){
+ nadar:{time:1.12,draw({p,turn,aim,arm,lift}){
   const roll=.36*Math.sin(TAU*p);
   lift(-.060+.018*Math.cos(2*TAU*p));
   turn('quadril',1.36,0,-roll*.7);turn('peito',-.10,0,-roll*.45);
   turn('pescoco',-.50,0,roll*.75);turn('cabeca',-.52,0,roll*.45);
   for(const [s,x,shift] of SIDES){
-   const q=(p+shift)%1,f=q<.56?q/.56*Math.PI:Math.PI+(q-.56)/.44*Math.PI; // puxada, depois volta por cima
-   const pull=bump(q,0,.56),over=bump(q,.56,1);
-   const out=.16+.62*over,bend=.12+.75*pull+1.55*over;
-   aim('braco_'+s,'antebraco_'+s,x*out,-Math.sin(f)*(1-.25*over),Math.cos(f));
-   aim('antebraco_'+s,'mao_'+s,x*(.10-.30*pull+.30*over),-Math.sin(f+bend),Math.cos(f+bend));
-   aim('mao_'+s,'dedos_'+s,x*.05,-Math.sin(f+bend+.15),Math.cos(f+bend+.15));
+   arm(s,x,k=>around(STROKE,(p+shift)%1,k,new T.Vector3()));
    // Seis batidas de perna por ciclo, a partir do quadril.
    const k=Math.sin(3*TAU*(p+shift/3)),late=Math.sin(3*TAU*(p+shift/3)-1.0);
    aim('coxa_'+s,'canela_'+s,x*.05,-.10+.20*k,-1);
@@ -43,14 +59,14 @@ const POSES={
    aim('pe_'+s,'ponta_pe_'+s,0,-.30+.28*late,-1);
   }
  }},
- boiar:{time:2.1,draw({p,turn,aim,lift}){
+ boiar:{time:2.1,draw({p,turn,aim,arm,lift}){
   lift(-.47+.022*Math.sin(TAU*p));
   turn('quadril',.16,.05*Math.sin(TAU*p),0);turn('pescoco',-.10,0,0);turn('cabeca',-.08,.05*Math.sin(TAU*p),0);
   for(const [s,x,shift] of SIDES){
    const w=Math.sin(2*TAU*p),v=Math.cos(2*TAU*p); // mãos varrem para fora e para dentro, juntas
-   aim('braco_'+s,'antebraco_'+s,x*(.95+.10*w),-.42,.42-.08*w);
-   aim('antebraco_'+s,'mao_'+s,x*(.30+.62*w),-.02+.10*v,.90);
-   aim('mao_'+s,'dedos_'+s,x*(.25+.60*w),-.04+.16*v,.92);
+   // Palmas para baixo, inclinadas para o lado em que a mão empurra a água.
+   const scull=[0,[.95+.10*w,-.42,.42-.08*w],[.30+.62*w,-.02+.10*v,.90],[.25+.60*w,-.10+.10*v,.92],[-1,.35*v,0]];
+   arm(s,x,k=>new T.Vector3(...scull[k]));
    const a=TAU*(2*p+shift);
    aim('coxa_'+s,'canela_'+s,x*(.30+.06*Math.cos(a)),-.86,.42+.30*Math.sin(a));
    aim('canela_'+s,'pe_'+s,x*.16*Math.cos(a),-.90,-.34+.42*Math.sin(a-.9));
@@ -70,10 +86,29 @@ function build(assets,name){
  const q=new T.Quaternion(),e=new T.Euler(),a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),hips=bone('quadril'),rest=hips.getWorldPosition(new T.Vector3()).y;
  const turn=(n,x,y,z)=>pose.turn(bone(n),q.setFromEuler(e.set(x,y,z,'YXZ')));
  const aim=(from,to,x,y,z)=>{const o=bone(from);o.getWorldPosition(a);bone(to).getWorldPosition(b);pose.turn(o,q.setFromUnitVectors(b.sub(a).normalize(),d.set(x,y,z).normalize()));};
+ // Braço com a torção definida: o cotovelo dobra para baixo e para dentro e a palma segue o polegar pedido.
+ // Só apontar os ossos deixaria a mão virar para qualquer lado.
+ const frame=(dir,side,m=new T.Matrix4())=>{const u=dir.clone().normalize(),v=side.clone().addScaledVector(u,-side.dot(u)).normalize();return m.makeBasis(u,v,u.clone().cross(v));};
+ const at=n=>bone(n).getWorldPosition(new T.Vector3()),rested={};
+ for(const [s] of SIDES){
+  const [S,E,H,F,P]=['braco_','antebraco_','mao_','dedos_','polegar_'].map(n=>at(n+s)),thumb=P.sub(H);
+  rested[s]=[['braco_',E.clone().sub(S),new T.Vector3(0,0,1)],['antebraco_',H.clone().sub(E),thumb],['mao_',F.clone().sub(H),thumb]]
+   .map(([n,dir,side])=>({o:bone(n+s),keep:frame(dir,side).invert().multiply(new T.Matrix4().makeRotationFromQuaternion(bone(n+s).getWorldQuaternion(new T.Quaternion())))}));
+ }
+ const now=new T.Quaternion();
+ function put({o,keep},dir,side){q.setFromRotationMatrix(frame(dir,side).multiply(keep));pose.turn(o,q.multiply(o.getWorldQuaternion(now).invert()));}
+ function arm(s,x,key){
+  const [upper,fore,hand,thumb]=[1,2,3,4].map(k=>{const v=key(k);v.x*=x;return v.normalize();});
+  const across=(v,u)=>v.clone().addScaledVector(u,-v.dot(u));
+  const flex=across(fore,upper).addScaledVector(across(d.set(-.6*x,-.8,0),upper),.25).normalize();
+  // O antebraço divide a torção entre o cotovelo e a mão.
+  const calm=upper.clone().cross(flex).cross(fore).normalize();
+  put(rested[s][0],upper,flex);put(rested[s][1],fore,calm.add(across(thumb,fore).normalize()));put(rested[s][2],hand,thumb);
+ }
  const lift=y=>pose.shift(hips,d.set(0,y-rest,0));
  const times=[],rows=bones.map(()=>[]),place=[];
  for(let i=0;i<=FRAMES;i++){
-  pose.undo();model.updateMatrixWorld(true);draw({p:(i%FRAMES)/FRAMES,bone,turn,aim,lift});
+  pose.undo();model.updateMatrixWorld(true);draw({p:(i%FRAMES)/FRAMES,turn,aim,arm,lift});
   times.push(i/FRAMES*time);place.push(...hips.position.toArray());
   for(const [n,o] of bones.entries()){const r=rows[n],c=o.quaternion,k=r.length,s=k&&r[k-4]*c.x+r[k-3]*c.y+r[k-2]*c.z+r[k-1]*c.w<0?-1:1;r.push(s*c.x,s*c.y,s*c.z,s*c.w);}
  }

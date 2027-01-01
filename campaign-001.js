@@ -1,12 +1,12 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
-export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
+export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
  utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
  bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
  medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
- truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha, fubá ou óleo da moenda ou do depósito ao mercado.'},
+ truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades da colheita ao mercado. Carrega no ponto de carga do campo ou no depósito.'},
  tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
  tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.03,paint:0xefb631},
  plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
@@ -21,7 +21,6 @@ export const CAMP_CHAINS=Object.freeze({
  corn:{crop:'Milho',item:'cornmeal',name:'Fubá',price:13,seconds:1.25},
  canola:{crop:'Canola',item:'oil',name:'Óleo de canola',price:11,seconds:1.55},
 });
-export const RAW_PRICES=Object.freeze({wheat:4,corn:6,canola:5});
 // Um saco semeia 24 células: o campo inicial inteiro. Preços provisórios.
 export const SEED_PACK=24,SEED_PRICES=Object.freeze({wheat:12,corn:24,canola:20}),STARTER_SEEDS=48;
 // Um tambor aduba 24 células. Preço provisório.
@@ -32,12 +31,11 @@ export const WATER_CAN=24;
 export const fertilizerNeed=p=>p&&p.plantedAt!==null?Math.max(0,Math.ceil((p.seasonArea??p.area)*.5)-(p.fertilized??0)):0;
 export const seedNeed=p=>p?.plantedAt===null?p.cover.replace(/[2.]/g,'').length:0;
 export const CAREER_ORDERS=Object.freeze([
- {id:'flour2',item:'flour',name:'Farinha para a vila',quantity:24,bonus:96},
- {id:'corn1',item:'cornmeal',name:'Fubá para o mercado',quantity:24,bonus:120},
- {id:'oil1',item:'oil',name:'Óleo para a cooperativa',quantity:24,bonus:110}
+ {id:'flour2',item:'flour',name:'Trigo para a vila',quantity:24,bonus:96},
+ {id:'corn1',item:'cornmeal',name:'Milho para o mercado',quantity:24,bonus:120},
+ {id:'oil1',item:'oil',name:'Canola para a cooperativa',quantity:24,bonus:110}
 ]);
-export const campProcessable=(bags,state)=>Object.keys(CAMP_CHAINS).some(k=>(k==='wheat'||state.tractor)&&(bags[k]??0)>0);
-export const campGoods=state=>state.flour+(state.goods?.cornmeal??0)+(state.goods?.oil??0);
+export const campSellable=(bags,state)=>state.flour+(state.goods?.cornmeal??0)+(state.goods?.oil??0)+Object.keys(CAMP_CHAINS).reduce((n,k)=>n+(k==='wheat'||state.tractor?bags[k]??0:0),0);
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
@@ -63,14 +61,25 @@ export function createCampaign(old){
    flour-=FIRST_ORDER_FLOUR;sold+=FIRST_ORDER_FLOUR;cash+=proceeds;order='complete';
    return proceeds;
   },
-  process(farm,crop){
+  // O balcão recebe o grão direto do campo e paga o mesmo que pelo produto já beneficiado:
+  // grão e produto são somados, e o grão só sai do saco na hora da venda ou da entrega.
+  process(farm,crop,limit=Infinity){
    if(!Object.hasOwn(CAMP_CHAINS,crop)||(crop!=='wheat'&&!owned))return 0;
-   const n=Math.min(MILL_BATCH,farm.baggedCrops()[crop]??0),stock={wheat:flour,corn:cornmeal,canola:oil}[crop];
+   const n=Math.min(limit,farm.baggedCrops()[crop]??0),stock={wheat:flour,corn:cornmeal,canola:oil}[crop];
    if(!n||stock+n>1e9||!farm.takeBags(crop,n))return 0;
    if(crop==='wheat')flour+=n;else if(crop==='corn')cornmeal+=n;else oil+=n;
    return n;
   },
-  grind(farm){return this.process(farm,'wheat');},
+  available(farm,item){
+   const crop=Object.keys(CAMP_CHAINS).find(k=>CAMP_CHAINS[k].item===item);
+   return crop?this.productStock(item)+(crop==='wheat'||owned?farm.baggedCrops()[crop]??0:0):0;
+  },
+  // Completa com grão do saco o que falta para n unidades do produto.
+  gather(farm,item,n=this.available(farm,item)){
+   if(!Number.isSafeInteger(n)||n<=0||this.available(farm,item)<n)return false;
+   const need=n-this.productStock(item);
+   return need<=0||this.process(farm,Object.keys(CAMP_CHAINS).find(k=>CAMP_CHAINS[k].item===item),need)===need;
+  },
   sellProduct(item){
    const recipe=Object.values(CAMP_CHAINS).find(r=>r.item===item);
    if(!recipe)return 0;
@@ -81,12 +90,6 @@ export function createCampaign(old){
    return proceeds;
   },
   sell(){return this.sellProduct('flour');},
-  sellRaw(farm,crop){
-   if(!owned||!Object.hasOwn(RAW_PRICES,crop))return 0;
-   const n=farm.baggedCrops()[crop]??0,paid=n*RAW_PRICES[crop];
-   if(!Number.isSafeInteger(n)||n<=0||cash+paid>1e12||!farm.takeBags(crop,n))return 0;
-   cash+=paid;return paid;
-  },
   acceptContract(id){
    if(!owned||contracts[id]||!CAREER_ORDERS.some(o=>o.id===id))return false;
    contracts[id]='active';return true;
@@ -197,15 +200,14 @@ export function handJob(farm,p){
 // byHand: a ferramenta manual está em uso; a colheita começada vai até o fim.
 export function campaignLesson(farm,p,state,{byHand=false,offerSeen=false}={}){
  const bags=farm.baggedCrops(),wheat=bags.wheat??0,work=handJob(farm,p);
- if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
+ if(state.order==='active'&&state.flour+wheat>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
  if(!state.tractor&&state.sold&&state.order==='available'&&!offerSeen)return 'offer';
  if(p&&state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
  if(state.combine&&p?.stock)return 'collect';
  if(state.combine&&p?.tank)return 'driveCombine';
  if(work==='harvest'&&(byHand||!state.combine||!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
- if(campProcessable(bags,state))return 'mill';
- if(campGoods(state)-(state.order==='active'?state.flour:0))return 'sell';
+ if(campSellable(bags,state)-(state.order==='active'?state.flour+wheat:0)>0)return 'sell';
  if(state.seeds&&(work==='seed'||work==='plow'&&!byHand&&!p.cover.includes('1'))){
   const have=state.seeds[p.crop]??0;
   // Antes de arar, já manda buscar o que falta; no meio do serviço, só quando acaba.

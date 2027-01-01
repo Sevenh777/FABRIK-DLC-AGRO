@@ -4,15 +4,6 @@ export function addTrialMarker(scene,p){
  const root=new T.Group(),color=p.kind==='ferrum'?0xd89242:0x93bd65;
  const ring=new T.Mesh(new T.RingGeometry(.42,.72,20).rotateX(-Math.PI*.5),new T.MeshBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false}));
  ring.position.y=.056;root.add(ring);
- const board=document.createElement('canvas');board.width=320;board.height=78;
- const ctx=board.getContext('2d');
- ctx.fillStyle='#192c23';ctx.fillRect(0,0,320,78);
- ctx.lineWidth=6;ctx.strokeStyle=p.kind==='ferrum'?'#dea762':'#abd28a';ctx.strokeRect(3,3,314,72);
- ctx.fillStyle='#fff4d8';ctx.font='bold 29px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(p.sign??(p.kind==='ferrum'?'TROCA DE MINÉRIO':'LOJA AGRÍCOLA'),160,38);
- const tex=new T.CanvasTexture(board);tex.colorSpace=T.SRGBColorSpace;
- const sign=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
- sign.position.y=1.52;sign.scale.set(3.55,.86,1);root.add(sign);
  root.position.set(p.x,0,p.z);scene.add(root);return root;
 }
 export function addTrialMill(scene,p){

@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.201
+# FABRIK Agro · LAB 0.1.202
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.202 — Rastro, bicicleta, nado e Carreira sem moenda
+
+[Abrir a Carreira](./index.html) · [O que mudou e testes](AJUSTES-0.1.202.md)
+
+Rastro não some com o ângulo da câmera, bicicleta apoia na estrada, braçada natural. Saíram as placas de texto flutuantes e a moenda manual: o mercado compra o grão pelo mesmo valor.
 
 ## LAB 0.1.201 — Bicicleta velha
 

@@ -16,8 +16,8 @@ test('manual harvest puts wheat in bags, never the combine tank; flour and money
    for(let z=2;z<8;z++)for(let x=2;x<6;x++)assert.equal(f.work(id,task,x,z,0,1,{hand:true}).changed,1);
   }
   assert.equal(f.get(id).tank,0);
-  for(let i=0;i<4;i++)assert.equal(game.grind(f),6);
-  assert.equal(game.grind(f),0);assert.equal(game.sell(),192);assert.equal(game.sell(),0);
+  assert.equal(game.sell(),0,'o grão só vira dinheiro no balcão');assert.equal(game.available(f,'flour'),24);
+  assert(game.gather(f,'flour'));assert(!game.gather(f,'flour',25));assert.equal(f.baggedCrops().wheat??0,0);assert.equal(game.sell(),192);assert.equal(game.sell(),0);
  }
  assert.equal(game.state().cash,384);
  assert.equal(game.buy(()=>false),false);
@@ -58,9 +58,8 @@ test('guide advances from actual field work, flour and sale rather than UI click
  const work=job=>{for(let z=2;z<8;z++)for(let x=2;x<6;x++)f.work(id,job,x,z,0,1,{hand:true});};
  assert.equal(step(),'plow');work('plow');assert.equal(step(),'seed');
  work('seed');assert.equal(step(),'grow');time=900;assert.equal(step(),'harvest');
- work('harvest');assert.equal(step(),'mill');
- for(let i=0;i<4;i++)g.grind(f);
- assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
+ work('harvest');assert.equal(step(),'sell');
+ g.gather(f,'flour');assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
  assert.equal(campaignLesson(f,f.get(id),g.state(),{offerSeen:true}),'plow','recusar a encomenda não prende o guia');
  g.acceptOrder();assert.equal(step(),'plow');
 });
@@ -80,7 +79,7 @@ test('hand harvest keeps its goal until the field is empty, in any season',()=>{
  // Com a colheitadeira, só segue à mão quem está com a ferramenta em uso.
  const owner={...late,combine:true};
  assert.equal(campaignLesson(f,f.get(id),owner,{byHand:true}),'harvest');assert.notEqual(campaignLesson(f,f.get(id),owner),'harvest');
- work('harvest',[cells[23]]);assert.equal(campaignLesson(f,f.get(id),late),'mill');
+ work('harvest',[cells[23]]);assert.equal(campaignLesson(f,f.get(id),late),'sell');
 });
 
 test('combine is only sold after the tractor, with enough money and a safe delivery',()=>{
@@ -94,7 +93,7 @@ test('combine is only sold after the tractor, with enough money and a safe deliv
  assert(!createCampaign({cash:1,tractor:true}).buyCombine(()=>true));
 });
 
-test('mill and press preserve inputs, sell individually and keep wheat contracts independent',()=>{
+test('counter takes grain straight from the bags, sells individually and keep wheat contracts independent',()=>{
  const bags={wheat:7,corn:8,canola:7};
  const farm={baggedCrops:()=>bags,takeBags(key,n){
   if(!(n>0)||n>bags[key])return false;
@@ -103,9 +102,9 @@ test('mill and press preserve inputs, sell individually and keep wheat contracts
  const locked=createCampaign({cash:500});
  assert.equal(locked.process(farm,'corn'),0);assert.equal(locked.process(farm,'canola'),0);assert.equal(bags.canola,7);
  const g=createCampaign({cash:16,sold:24,tractor:true});
- assert.equal(g.process(farm,'corn'),6);assert.equal(g.process(farm,'corn'),2);assert.equal(g.process(farm,'corn'),0);
- assert.equal(g.process(farm,'canola'),6);assert.equal(g.process(farm,'canola'),1);
- assert.equal(g.grind(farm),6);assert.equal(g.deliverOrder(),0);
+ assert.equal(g.available(farm,'cornmeal'),8);assert(!g.gather(farm,'cornmeal',9));assert.equal(bags.corn,8);
+ assert(g.gather(farm,'cornmeal',3));assert.equal(bags.corn,5);assert(g.gather(farm,'cornmeal'));assert.equal(g.process(farm,'corn'),0);
+ assert(g.gather(farm,'oil'));assert(g.gather(farm,'flour',6));assert(g.gather(farm,'flour',6));assert.equal(bags.wheat,1,'não tira grão que já tem pronto');assert.equal(g.deliverOrder(),0);
  assert.equal(g.state().flour,6);assert.deepEqual(g.state().goods,{cornmeal:8,oil:7});
  const resume=createCampaign(g.state());
  assert.equal(resume.sellProduct('oil'),77);assert.equal(resume.sellProduct('oil'),0);
@@ -132,13 +131,12 @@ test('campaign truck loads real flour and credits delivery once through the shar
  assert(g.loadFlour(20));assert(!g.loadFlour(6));assert.equal(g.state().flour,4);
  assert.equal(g.receiveTruckFlour(20),160);assert.equal(g.state().cash,260);
 });
-test('career market sells raw crops and optional contracts consume exact products only once',()=>{
+test('career market and optional contracts consume exact products only once',()=>{
  const bags={wheat:9,corn:30,canola:28},farm={baggedCrops:()=>bags,takeBags(k,n){if(n>bags[k])return false;bags[k]-=n;return true;}};
- const locked=createCampaign();assert.equal(locked.sellRaw(farm,'wheat'),0);assert(!locked.acceptContract('corn1'));
+ const locked=createCampaign();assert.equal(locked.available(farm,'cornmeal'),0);assert(!locked.acceptContract('corn1'));
  const g=createCampaign({tractor:true,cash:20});
- assert.equal(g.sellRaw(farm,'wheat'),36);assert.equal(g.sellRaw(farm,'wheat'),0);
  assert(g.acceptContract('corn1'));assert(!g.acceptContract('corn1'));assert.equal(g.deliverContract('corn1'),0);
- for(let i=0;i<5;i++)g.process(farm,'corn');
- assert.equal(g.deliverContract('corn1'),432);assert.equal(g.state().goods.cornmeal,6);
- const r=createCampaign(g.state());assert.equal(r.deliverContract('corn1'),0);assert.equal(r.state().contracts.corn1,'complete');assert.equal(r.state().cash,488);
+ assert(g.gather(farm,'cornmeal',24));assert.equal(bags.corn,6);
+ assert.equal(g.deliverContract('corn1'),432);assert.equal(g.state().goods.cornmeal,0);
+ const r=createCampaign(g.state());assert.equal(r.deliverContract('corn1'),0);assert.equal(r.state().contracts.corn1,'complete');assert.equal(r.state().cash,452);
 });

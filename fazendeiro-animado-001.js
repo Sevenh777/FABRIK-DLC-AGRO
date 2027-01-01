@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=001';
-import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=001';
+import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=002';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.

@@ -7,7 +7,8 @@ export const DEPOT_PATIENCE=10;
 // Um produto por viagem.
 export const TRUCK_GOODS=Object.freeze({flour:'farinha',cornmeal:'fubá',oil:'óleo'});
 const goods=Object.keys(TRUCK_GOODS),isGood=k=>typeof k==='string'&&Object.hasOwn(TRUCK_GOODS,k);
-const title=k=>TRUCK_GOODS[k][0].toUpperCase()+TRUCK_GOODS[k].slice(1);
+// Como as mensagens chamam o ponto de carga principal.
+export const MILL_PLACE=Object.freeze({in:'na moenda',to:'à moenda',from:'da moenda',the:'A moenda'}),FIELD_PLACE=Object.freeze({in:'no ponto de carga',to:'ao ponto de carga',from:'do ponto de carga',the:'O ponto de carga'});
 const STOP=.34,MAX_POINTS=900;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -56,7 +57,7 @@ export function haulRoadGuide(w,start,end){
  }
  return [start,end];
 }
-export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAuto=()=>true,prefer=()=>null,traction=null,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
+export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAuto=()=>true,prefer=()=>null,traction=null,names=TRUCK_GOODS,place:spot=MILL_PLACE,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
  let waited=0,seen=0;
  let item='flour',chosen=null;
  let pose=null,cargo=0,delivered=0,trace=null,candidate=null,route=null,auto=false,leg='back',target=0,notice='',rev=0;
@@ -125,13 +126,13 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   trace.push(point(pose));
  }
  function load(){
-  const q=pose&&pickupAt(pose,reach());if(!q)return say(false,'Encoste o caminhão na moenda ou no depósito.');
+  const q=pose&&pickupAt(pose,reach());if(!q)return say(false,'Encoste o caminhão '+spot.in+' ou no depósito.');
   if(!still(pose))return say(false,'Pare o caminhão para carregar.');
   const kind=offer(q),amount=Math.min(HAUL_LIMIT-cargo,q.stock(kind));
-  if(amount<=0)return say(false,cargo>=HAUL_LIMIT?'Caçamba cheia.':(q.kind==='depot'?'O depósito ainda não tem ':'A moenda ainda não tem ')+TRUCK_GOODS[kind]+(cargo&&goods.some(k=>q.stock(k)>0)?'. Entregue esta carga antes de levar outro produto.':'.'));
+  if(amount<=0)return say(false,cargo>=HAUL_LIMIT?'Caçamba cheia.':(q.kind==='depot'?'O depósito ainda não tem ':spot.the+' ainda não tem ')+names[kind]+(cargo&&goods.some(k=>q.stock(k)>0)?'. Entregue esta carga antes de levar outro produto.':'.'));
   if(!q.take(amount,kind))return say(false,'Não foi possível carregar.');
   if(!cargo&&!auto)trace=[point(pose)];item=kind;chosen=null;cargo+=amount;rev++;
-  return say(true,title(kind)+' na caçamba: '+amount+'.',amount);
+  return say(true,names[kind][0].toUpperCase()+names[kind].slice(1)+' na caçamba: '+amount+'.',amount);
  }
  function unload(){
   const q=shop();if(!at(q))return say(false,'Encoste no balcão da Loja agrícola.');
@@ -150,9 +151,9 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
  function routeStatus(){
   if(notice)return notice;
   if(!auto)return '';
-  if(leg==='go')return 'Levando '+TRUCK_GOODS[item]+' à loja';
+  if(leg==='go')return 'Levando '+names[item]+' à loja';
   const depot=place(route&&pickupAt(route[0],HAUL_REACH+.08))==='depósito';
-  return leg==='back'?(depot?'Voltando ao depósito':'Voltando à moenda'):'Aguardando '+TRUCK_GOODS[item]+(depot?' no depósito':' na moenda');
+  return leg==='back'?(depot?'Voltando ao depósito':'Voltando '+spot.to):'Aguardando '+names[item]+(depot?' no depósito':' '+spot.in);
  }
  function pause(){auto=false;stop();notice='Rota pausada.';rev++;}
  function endpointsOk(path){
@@ -164,7 +165,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   if(!allowAuto())return say(false,'Conclua o primeiro pedido dirigindo antes de ligar a rota.');
   if(!pose||!still(pose))return say(false,'Pare o caminhão antes de ligar a rota.');
   const tape=candidate??route;
-  if(!endpointsOk(tape))return say(false,'Faça uma entrega manual da moenda ou do depósito até a loja primeiro.');
+  if(!endpointsOk(tape))return say(false,'Faça uma entrega manual '+spot.from+' ou do depósito até a loja primeiro.');
   let distance=Infinity,index=0;
   for(let i=0;i<tape.length;i++){const d=gap(tape[i],pose);if(d<distance){distance=d;index=i;}}
   if(distance>3)return say(false,'Volte para perto do trajeto gravado.');

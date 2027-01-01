@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
@@ -47,4 +48,8 @@ test('a pegada usa a largura inteira do desenho e espelha o outro pé',()=>{
 });
 test('todo veículo tem contatos válidos',()=>{
  for(const [id,list] of Object.entries(CONTACTS)){assert(list.length,id);for(const c of list)assert(c.w>0&&['tyre','knob','belt'].includes(c.kind)&&Number.isFinite(c.x+c.z),id);}
+});
+test('o rastro é sempre desenhado depois da terra lavrada, de qualquer ângulo da câmera',()=>{
+ const {t}=make(),soil=fs.readFileSync(new URL('../agriculture-visual-001.js',import.meta.url),'utf8').match(/m\.renderOrder=(-?[\d.]+);\n\s*m\.name='agro-soil-'/);
+ assert(t.mesh.renderOrder>Number(soil[1])&&t.mesh.renderOrder<0);
 });

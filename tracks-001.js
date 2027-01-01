@@ -34,6 +34,8 @@ export const CONTACTS=Object.freeze({
  trailer:both(.45,0,.14,'knob',.7)
 });
 
+// A terra lavrada é transparente e usa a ordem -1: o rastro vem sempre logo depois dela. Com a mesma ordem,
+// o ângulo da câmera decidiria quem fica por cima e a marca sumiria.
 // Desenho das marcas, em quatro colunas: garras em V, cravos, travessas de esteira e sola.
 function patterns(){
  const W=32,H=64,data=new Uint8Array(W*4*H*4),soft=(d,r)=>Math.max(0,Math.min(1,(r-d)*9+.5));
@@ -75,7 +77,7 @@ export function createTracks(scene,{ground,capacity=1400,name='Rastros'}){
   s.fragmentShader='varying float vTrack;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=vTrack;');
  };
  material.customProgramCacheKey=()=>'rastros-'+capacity;
- const mesh=new T.Mesh(geometry,material);mesh.name=name;mesh.frustumCulled=false;mesh.renderOrder=-1;mesh.userData.noShadow=true;mesh.visible=false;scene.add(mesh);
+ const mesh=new T.Mesh(geometry,material);mesh.name=name;mesh.frustumCulled=false;mesh.renderOrder=-.5;mesh.userData.noShadow=true;mesh.visible=false;scene.add(mesh);
  const slots=Array.from({length:capacity},()=>null),lines=new Map();
  let serial=0,sweep=0;
 
