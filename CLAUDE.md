@@ -31,6 +31,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Implementos e engate | `farm-implement*`, `implement-helper-001.js`, `auto-hitch-001.js`, `compact-tractor-*` |
 | Terraplanagem e solo | `earthworks-001.js`, `granular-*`, `soil-contact-001.js`, `heavy-ground-001.js` |
 | Rios e irrigação | `river-trial-*`, `irrigation-map-001.js`, `sandbox-hydrology-001.js` |
+| Animais: rotina, alerta e fuga; modelo e animação | `animals-001.js`, `animals-model-001.js`, `modelos/animais.js`; `updateAnimals` em `agro.js` |
 | Bicicleta: condução, modelo e ciclista | `bicycle-001.js`, `bicycle-model-001.js`, `modelos/bicicleta.js`; `parkBicycle` em `agro.js` |
 | Máquinas | `<máquina>-001.js` (regras) e `<máquina>-model-001.js` (3D): `excavator`, `backhoe`, `grader`, `meca`, `utv`, `trail-bike`, `ranger-raptor`, `garage` |
 | Sandbox: demolição, árvores, frota, reboque | `sandbox-*` |
