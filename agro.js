@@ -139,7 +139,7 @@ import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED
 import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,houseFloor,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=005';
 import {createLands} from './campaign-lands-001.js?v=002';
 import {createLandsVisual} from './campaign-lands-visual-001.js?v=001';
-import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=010';
+import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=011';
 import {marketSite,buildMarket,marketRoad,roadsideMarket,roadside,driveway} from './market-001.js?v=005';
 import {addCampaignCounter,addCampaignWell,makeHandTools,addLoadSpot} from './campaign-visual-001.js?v=005';
 
@@ -537,8 +537,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01208',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01208',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01209',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01209',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -648,6 +648,7 @@ function finishArrival(){
 function updateArrival(dt){
  campTime=Math.min(ARRIVAL_SECONDS,campTime+dt);
  campFilm.render(campTime,camera);
+ campHomeVisual?.userData.setNear(false); // Na abertura só se vê a casa por fora.
  if(campTime>=ARRIVAL_SECONDS){finishArrival();return;}
  uiText(el('arrivalCaption'),campTime<2.4?'Chegada à fazenda':campTime>ARRIVAL_CAP+2.76?'Agora é a pé.':'');
 }
@@ -6640,7 +6641,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01208';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01209';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6816,7 +6817,7 @@ function loop(now){
  if(noticeUntil&&now>=noticeUntil)hideNotice();
  // Depois de desligado, o trator velho ainda solta a última fumaça e para de tremer.
  {const o=campAux.old;if(o&&aux!==o&&(o.visual.smoke.active()||o.visual.state.shake>.01))drawAux(o,dt,0);}
- if(campHomeVisual){const p=walk&&worldPoint(campHome,walk.x,walk.z);campHomeVisual.userData.moveDoor(!!p&&(insideHouse(campHome,walk.x,walk.z)||Math.hypot(p.x-doorCenter.x,p.z-doorCenter.z)<1.95),dt);}
+ if(campHomeVisual){const p=walk&&worldPoint(campHome,walk.x,walk.z);campHomeVisual.userData.setNear(Math.hypot(camera.position.x-campHome.x,camera.position.z-campHome.z)<9);campHomeVisual.userData.moveDoor(!!p&&(insideHouse(campHome,walk.x,walk.z)||Math.hypot(p.x-doorCenter.x,p.z-doorCenter.z)<1.95),dt);}
  el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const showTruckYard=!isCampaign&&raptorYard&&mode==='map'&&!panel.open&&!marking&&Math.hypot(orbit.target.x-raptorYard.x,orbit.target.z-raptorYard.z)<2.4;
  el('raptorYardAccess').hidden=!showTruckYard;
@@ -7253,7 +7254,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.208 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.209 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7292,7 +7293,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.208 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.208 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.209 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.209 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

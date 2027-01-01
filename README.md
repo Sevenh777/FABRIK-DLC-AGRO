@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.208
+# FABRIK Agro · LAB 0.1.209
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.209 — Cabana refeita por dentro e por fora
+
+[O que mudou, a porta e os testes](CABANA-0.1.209.md) · [Ver a cabana](./index.html?modo=carreira&visita=chegada)
+
+Interior, ferramentas na parede, exterior e porta remodelados no Blender. As ferramentas penduradas são as mesmas que o fazendeiro usa. A planta da casa, o tutorial e os saves não mudam.
 
 ## LAB 0.1.208 — Caminhão velho da chegada
 

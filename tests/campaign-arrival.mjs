@@ -98,7 +98,7 @@ test('the cabin is one light model: shell, furniture and hinged door in few mesh
  let meshes=0,triangles=0;const box=new T.Box3(),v=new T.Vector3();home.updateMatrixWorld(true);
  home.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position;triangles+=(o.geometry.index?.count??p.count)/3;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);assert(Number.isFinite(v.x+v.y+v.z));box.expandByPoint(v.applyMatrix4(o.matrixWorld));}});
- assert(meshes<=24,'malhas: '+meshes);assert(triangles<11000,'triângulos: '+triangles);
+ assert(meshes<=24,'malhas: '+meshes);assert(triangles<50000,'triângulos: '+triangles);
  assert(box.min.y<0&&box.min.y>-.2&&box.max.y>3.5&&box.max.y<4.4);
  for(const name of ['Porta da cabana','Ferramentas no suporte','Baú de sementes','Tampa articulada','Sementes de trigo'])assert(home.getObjectByName(name),name);
  const {moveDoor,doorOpen,setKit}=home.userData;assert.equal(doorOpen(),0);assert(!moveDoor(false,.1));
