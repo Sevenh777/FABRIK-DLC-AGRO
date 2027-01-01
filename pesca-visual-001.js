@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createFish} from './pesca-peixes-001.js?v=001';
-import {FISHING} from './pesca-001.js?v=001';
+import {FISHING} from './pesca-001.js?v=002';
 
 // Vara com molinete, linha, boia e peixe. Medidas em células: 1,13 é uma vara de 2,1 m.
 export const ROD=Object.freeze({length:1.13,butt:.24,reel:.085,crank:.036});

@@ -548,3 +548,17 @@ body[data-verts-offer] :is(#careerAction,#careerCrop,#boardVehicle,#walkExtras,#
 #fishBox[data-alert="solte"] #fishPull{background:#8d2f24;color:#fff;border-color:#f0a391}
 #fishBox[data-alert="solte"] #fishText{color:#ffb9a8}
 body[data-fishing] #operate :is(#handTool,#handChoose,#careerAction,#careerCrop,#careerFocus,#boardVehicle,#readNote,#walkExtras,#fishStart){display:none!important}
+
+/* Mural de encomendas: a cena enquadra o mural e este cartão mostra o papel escolhido. */
+#orderCard{position:absolute;z-index:7;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(284px,38vw);max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;padding:12px 14px;background:#f3e7c6;border:2px solid #7d5537;border-radius:10px;color:#3d3323;pointer-events:auto;display:flex;flex-direction:column;gap:5px;box-shadow:0 5px 16px #0008}
+#orderCard[hidden]{display:none}
+#orderCard p{margin:0;display:flex;align-items:start;justify-content:space-between;gap:8px}#orderCard strong{font-size:16px;line-height:1.25;padding-top:8px}
+#orderCard b{font-size:21px;line-height:1.15}#orderCard span{font-size:14px;font-weight:700;color:#256b30}#orderCard em{font-size:13px;font-style:normal;font-weight:700;color:#23506b}#orderCard small{font-size:13px;line-height:1.35;color:#5d4f36}
+#orderCard :is(span,em,small):empty{display:none}
+#orderCard div{display:flex;gap:8px;margin-top:5px}#orderCard button{min-height:46px;min-width:46px;margin:0;padding:4px 8px;font-size:15px;background:#e2cf9f;color:#3d3323;border:1px solid #a5855a;border-radius:8px}
+#orderMain{flex:1;background:#2f7d3a!important;color:#fff!important;border-color:#1f5c29!important;font-weight:800}#orderMain:disabled{background:#cdbf99!important;color:#6d6149!important;border-color:#b3a279!important;opacity:1}#orderMain[hidden]{display:none}
+#orderPrev,#orderNext{font-size:24px!important;line-height:1}#orderCard div:has(#orderMain[hidden]) :is(#orderPrev,#orderNext){flex:1}
+#orderDrop{font-size:13px!important;min-height:40px!important;background:none!important;border-color:#b98a72!important;color:#8d3325!important}#orderDrop[hidden]{display:none}
+body[data-order-board] #operate>:not(#orderCard):not(#vehicleQuickNotice){display:none!important}
+body[data-order-board] #quickMenu{visibility:hidden}
+@media (orientation:portrait){#orderCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom))}}

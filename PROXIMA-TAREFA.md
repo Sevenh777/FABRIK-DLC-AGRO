@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.218** — [Mural de encomendas e preço que varia](MURAL-0.1.218.md). No celular: [abrir na frente do mural](./index.html?modo=carreira&visita=mural). Balanceamento futuro: tamanho, bônus e prazo em `BOARD`; queda e recuperação em `PRICES`.
 - **LAB 0.1.217** — [Canola contínua e passagem na lavoura](CANOLA-PASSAGEM-0.1.217.md). No celular: andar pela [canola em flor](./index.html?modo=sandbox&visita=canola).
 - **LAB 0.1.216** — [Canola nova](CANOLA-0.1.216.md). No celular: [ver a florada](./index.html?modo=sandbox&visita=canola) e conferir o FPS.
 - **LAB 0.1.215** — [Passagem no milharal corrigida](PASSAGEM-MILHO-0.1.215.md). No celular: andar por dentro [do milharal](./index.html?modo=sandbox&visita=milho).

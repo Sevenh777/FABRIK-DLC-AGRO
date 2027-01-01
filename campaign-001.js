@@ -1,6 +1,6 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=003';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
-import {createBasket} from './pesca-001.js?v=001';
+import {createBasket} from './pesca-001.js?v=002';
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
@@ -38,7 +38,8 @@ export const CAREER_ORDERS=Object.freeze([
 ]);
 export const campSellable=(bags,state)=>state.flour+(state.goods?.cornmeal??0)+(state.goods?.oil??0)+Object.keys(CAMP_CHAINS).reduce((n,k)=>n+(k==='wheat'||state.tractor?bags[k]??0:0),0);
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
-export function createCampaign(old){
+// prices: mercado que varia (market-prices-001.js). Sem ele, ou antes do primeiro trator, vale o preço de tabela.
+export function createCampaign(old,{prices=null}={}){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  const seeds=Object.fromEntries(Object.keys(SEED_PRICES).map(k=>[k,count(old?.seeds?.[k],1e9)]));
@@ -50,10 +51,14 @@ export function createCampaign(old){
  let water=old?.water===undefined?WATER_CAN:count(old.water,WATER_CAN);
  let combine=owned&&old?.combine===true;
  const basket=createBasket(old?.fish);
+ const base=item=>Object.values(CAMP_CHAINS).find(r=>r.item===item)?.price??0;
+ const worth=(item,n)=>!Number.isSafeInteger(n)||n<=0?0:owned&&prices?prices.quote(item,n):n*base(item);
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
   state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(sprayer?{sprayer}:{}),...(water<WATER_CAN?{water}:{}),...(basket.count()?{fish:basket.snapshot()}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  // Quanto o balcão paga agora por n unidades.
+  worth,
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -84,12 +89,11 @@ export function createCampaign(old){
    return need<=0||this.process(farm,Object.keys(CAMP_CHAINS).find(k=>CAMP_CHAINS[k].item===item),need)===need;
   },
   sellProduct(item){
-   const recipe=Object.values(CAMP_CHAINS).find(r=>r.item===item);
-   if(!recipe)return 0;
-   const n={flour,cornmeal,oil}[item],proceeds=n*recipe.price;
+   if(!base(item))return 0;
+   const n={flour,cornmeal,oil}[item],proceeds=worth(item,n);
    if(!n||cash+proceeds>1e12||item==='flour'&&sold+n>1e9)return 0;
    if(item==='flour'){sold+=n;flour=0;}else if(item==='cornmeal')cornmeal=0;else oil=0;
-   cash+=proceeds;
+   cash+=proceeds;prices?.sold(item,n);
    return proceeds;
   },
   sell(){return this.sellProduct('flour');},
@@ -140,6 +144,8 @@ export function createCampaign(old){
    const n=basket.value();if(!n||cash+n>1e12)return 0;
    cash+=n;basket.clear();return n;
   },
+  fishFor:(id,kg)=>basket.fits(id,kg),
+  takeFish:(id,kg)=>basket.take(id,kg),
   waterStock:()=>water,
   takeWater(n){
    if(!Number.isSafeInteger(n)||n<=0||water<n)return false;
@@ -180,8 +186,9 @@ export function createCampaign(old){
    flour-=n;return true;
   },
   receiveTruckFlour(n){
-   if(!Number.isSafeInteger(n)||n<=0||cash+n*FLOUR_UNIT_PRICE>1e12||sold+n>1e9)return 0;
-   sold+=n;cash+=n*FLOUR_UNIT_PRICE;return n*FLOUR_UNIT_PRICE;
+   const paid=worth('flour',n);
+   if(!paid||cash+paid>1e12||sold+n>1e9)return 0;
+   sold+=n;cash+=paid;prices?.sold('flour',n);return paid;
   },
   spendCash(n){
    if(!Number.isSafeInteger(n)||n<=0||cash<n)return false;
@@ -193,9 +200,9 @@ export function createCampaign(old){
   },
   receiveTruckGoods(k,n){
    if(k==='flour')return this.receiveTruckFlour(n);
-   const price=Object.values(CAMP_CHAINS).find(r=>r.item===k)?.price;
-   if(!price||!Number.isSafeInteger(n)||n<=0||cash+n*price>1e12)return 0;
-   cash+=n*price;return n*price;
+   const paid=base(k)?worth(k,n):0;
+   if(!paid||cash+paid>1e12)return 0;
+   cash+=paid;prices?.sold(k,n);return paid;
   },
   buyCombine(park){
    if(!owned||combine||cash<FIRST_COMBINE_PRICE||!park())return false;

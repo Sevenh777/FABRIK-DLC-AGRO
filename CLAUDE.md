@@ -34,6 +34,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Terraplanagem e solo | `earthworks-001.js`, `granular-*`, `soil-contact-001.js`, `heavy-ground-001.js` |
 | Aspersor da Carreira: retrátil, sem colisão, pode ficar no campo | `isFlush` em `agro-logistics-001.js`; `logisticsBlock` e `sprinklerTraffic` em `agro.js`; rega em `agriculture-001.js` |
 | Rios e irrigação | `river-trial-*`, `irrigation-map-001.js`, `sandbox-hydrology-001.js` |
+| Mural de encomendas (pedidos, prazo, confiança), preço que varia e cartão do mural | `order-board-001.js` (regras), `market-prices-001.js`, `order-board-view-001.js` (papéis e câmera), `modelos/mural.js`; bloco “Mural de encomendas” em `agro.js` |
 | Pesca: regras, peixes e preço por quilo; modelos dos peixes; vara, linha, boia e poses | `pesca-001.js`, `pesca-peixes-001.js`, `pesca-visual-001.js`; `updateFishing` em `agro.js`; cesto em `campaign-001.js` |
 | Animais: rotina, alerta e fuga; modelo e animação | `animals-001.js`, `animals-model-001.js`, `modelos/animais.js`, `modelos/onca.js`; `updateAnimals` em `agro.js` |
 | Bicicleta: condução, modelo e ciclista | `bicycle-001.js`, `bicycle-model-001.js`, `modelos/bicicleta.js`; `parkBicycle` em `agro.js` |

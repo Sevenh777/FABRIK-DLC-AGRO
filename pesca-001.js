@@ -104,16 +104,23 @@ export function createFishing({random=Math.random}={}){
   }};
 }
 
-// Cesto da Carreira: por peixe, quantos e quanto valem. Opcional no save.
+// Cesto da Carreira: por peixe, quantos, quanto valem e, quando se sabe, [peso, valor] de cada um. Opcional no save.
 export function createBasket(old){
  const ok=n=>Number.isSafeInteger(n)&&n>0&&n<=1e9,held={};
- for(const id of Object.keys(FISH)){const q=old?.[id];if(Array.isArray(q)&&ok(q[0])&&ok(q[1]))held[id]=[q[0],q[1]];}
+ for(const id of Object.keys(FISH)){const q=old?.[id];if(!Array.isArray(q)||!ok(q[0])||!ok(q[1]))continue;
+  held[id]=[q[0],q[1],[]];
+  // A lista só vale se couber no total: cesto antigo não tem o peso de cada peixe.
+  const each=Array.isArray(q[2])?q[2].filter(f=>Array.isArray(f)&&Number.isFinite(f[0])&&f[0]>0&&ok(f[1])).map(([kg,v])=>[kg,v]):[];
+  if(each.length<=q[0]&&each.reduce((n,f)=>n+f[1],0)<=q[1])held[id][2]=each;}
  const sum=i=>Object.values(held).reduce((n,q)=>n+q[i],0);
  return {
-  add({id,value}){if(!Object.hasOwn(FISH,id)||!ok(value))return false;const q=held[id]??=[0,0];q[0]++;q[1]+=value;return true;},
+  add({id,value,kg}){if(!Object.hasOwn(FISH,id)||!ok(value))return false;const q=held[id]??=[0,0,[]];q[0]++;q[1]+=value;if(kg>0&&q[2].length<300)q[2].push([kg,value]);return true;},
+  // O menor peixe que atende a um pedido; take tira do cesto e devolve quanto ele vale.
+  fits(id,kg){return held[id]?.[2].filter(f=>f[0]>=kg).sort((a,b)=>a[0]-b[0])[0]??null;},
+  take(id,kg){const f=this.fits(id,kg);if(!f)return 0;const q=held[id];q[2].splice(q[2].indexOf(f),1);q[0]--;q[1]-=f[1];if(!q[0])delete held[id];return f[1];},
   count:()=>sum(0),value:()=>sum(1),
   rows:()=>Object.entries(held).map(([id,[n,value]])=>({id,name:FISH[id].name,n,value})),
   clear(){for(const id of Object.keys(held))delete held[id];},
-  snapshot:()=>Object.fromEntries(Object.entries(held).map(([id,q])=>[id,[...q]]))
+  snapshot:()=>Object.fromEntries(Object.entries(held).map(([id,[n,v,each]])=>[id,each.length?[n,v,each.map(f=>[...f])]:[n,v]]))
  };
 }

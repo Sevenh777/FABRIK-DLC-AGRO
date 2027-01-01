@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.217
+# FABRIK Agro · LAB 0.1.218
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.218 — Mural de encomendas e preço que varia
+
+Na Carreira, um mural físico ao lado do Mercado Agrícola mostra até quatro pedidos que se renovam, com prazo, bônus e confiança do cliente. Cada pedido pode ser entregue aos poucos, no mural, no balcão ou de caminhão. O preço do trigo, do milho e da canola cai quando se vende muito e volta com o tempo. Relatório: [MURAL-0.1.218.md](MURAL-0.1.218.md).
+
+Teste: [abrir na frente do mural](./index.html?modo=carreira&visita=mural).
 
 ## LAB 0.1.217 — Canola contínua e passagem na lavoura
 
