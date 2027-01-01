@@ -52,8 +52,8 @@ import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=012';
-import {createAnimals} from './animals-001.js?v=002';
-import {createAnimalsView} from './animals-model-001.js?v=002';
+import {createAnimals} from './animals-001.js?v=003';
+import {createAnimalsView} from './animals-model-001.js?v=003';
 import {BICYCLE,bicycleClear,createBicycleDrive} from './bicycle-001.js?v=001';
 import {createBicycle} from './bicycle-model-001.js?v=003';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
@@ -64,6 +64,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {villageSite,RESERVE} from './old-village-001.js?v=002';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=032';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
@@ -144,7 +145,7 @@ let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNo
 let campArrival=null,campHome=null,campFilm=null,campTime=0,campHomeVisual=null,campKit=introKit(null),careerHint=null,campTractorTaught=false,campGuide={done:false,offerSeen:false},raining=false,campLessonField=0;
 // Links de demonstração antigos abrem sua cena quando não há modo explícito.
 const launch=new URLSearchParams(location.search);
-const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais'].includes(launch.get('visita'));
+const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais','onca'].includes(launch.get('visita'));
 const gameMode=['sandbox','campanha','rios','coop'].includes(launch.get('modo'))||sandboxVisit?'sandbox':'campanha';
 const isCampaign=gameMode==='campanha',isCoop=gameMode==='coop',isSandbox=gameMode==='sandbox',isWaterMap=gameMode==='rios'||isSandbox;
 let coopClock=0,coopRoom=null,coopState=null,coopPeer=null,coopBusy=false,coopNext=0,coopNote='',coopNoteUntil=0,coopToolMotion=0;
@@ -251,7 +252,8 @@ const handVisit=isSandbox&&launch.get('visita')==='fazendeiro';
 const bicycleVisit=isSandbox&&launch.get('visita')==='bicicleta';
 const swimVisit=isSandbox&&launch.get('visita')==='nado';
 const animalVisit=isSandbox&&launch.get('visita')==='animais';
-const AGRO_SAVE_KEY=animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const jaguarVisit=isSandbox&&launch.get('visita')==='onca';
+const AGRO_SAVE_KEY=jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -532,8 +534,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01204',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01204',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01205',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01205',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6537,7 +6539,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01204';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01205';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6643,11 +6645,14 @@ function animalWild(x,z){
  const i=world.idx(Math.round(x),Math.round(z));
  return trackGround(x,z).kind===1&&!farm.contains(i)&&!animalPlaces.some(p=>Math.hypot(p.x-x,p.z-z)<(p.kind==='shop'||p.kind==='market'?17:7));
 }
+const jaguarWoods=(x,z)=>{const v=villageSite(world);return !animalPlaces.some(p=>Math.hypot(p.x-x,p.z-z)<26)&&!(v&&Math.hypot(v.x-x,v.z-z)<RESERVE+12);};
 const animalWoods=()=>animalWoods.list??=world.deposits.filter(d=>d.k==='wood').map(d=>{const c=d.cells.map(i=>world.coords(i));return {x:c.reduce((n,q)=>n+q.x,0)/c.length,z:c.reduce((n,q)=>n+q.z,0)/c.length};});
 function updateAnimals(now,dt){
  if(isCoop||!world||!earth||!farm||campArrival==='cinematic')return;
  const me=mapPlayer(),focus=me??(mode==='map'?{x:orbit.target.x,z:orbit.target.z}:null);if(!focus)return;
- animals??=createAnimals({clear:animalClear,wild:animalWild,
+ animals??=createAnimals({clear:animalClear,wild:animalWild,guests:jaguarVisit?['jaguar']:[],
+  // A onça só vive longe de casa, loja, ponto de serviço e da vila abandonada.
+  deep:jaguarWoods,
   seen:(x,z)=>animalSight.containsPoint(animalPoint.set(x,earth.height(x,z)+.4,z)),
   wood:(x,z)=>Math.abs(Math.min(60,...animalWoods().map(d=>Math.hypot(d.x-x,d.z-z)))-10)*.35});
  animalView??=createAnimalsView(scene,{ground:(x,z)=>footGround(x,z)+surfaceLift(x,z)});
@@ -7147,7 +7152,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.204 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.205 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7186,7 +7191,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.204 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.204 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.205 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.205 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -7211,18 +7216,46 @@ async function boot(){
  // Na margem do lago, de frente para a água.
  if(swimVisit)startWalk({x:18.5,z:183,yaw:Math.PI/2,pitch:-.2});
  if(handVisit&&farm.get(starterId)){const p=farm.get(starterId);sandboxHandMode='harvest';startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+1.6,yaw:0,pitch:-.2});}
- if(animalVisit){
+ if(animalVisit||jaguarVisit){
   // Começa a poucos passos do bando, com a vista mais livre que houver.
-  startWalk({x:map.spawn.x,z:map.spawn.z,yaw:0,pitch:-.2});updateAnimals(0,0);
-  let best=null;
-  for(const d of animals?.list.filter(a=>a.kind==='deer')??[])for(let i=0;i<32;i++)for(const far of [7,8.5]){
+  startWalk({x:map.spawn.x,z:map.spawn.z,yaw:0,pitch:-.2});
+  if(jaguarVisit){ // no mato livre mais próximo, longe das máquinas expostas e perto de árvores
+   animalPlaces=mapPlaces();let spot=null;
+   for(let x=16;x<world.W-16;x+=6)for(let z=16;z<world.H-16;z+=6){
+    if(!jaguarWoods(x,z))continue;
+    let free=0;for(let i=0;i<12;i++)for(const r of [4,10])if(animalWild(x+Math.sin(i*Math.PI/6)*r,z+Math.cos(i*Math.PI/6)*r))free++;
+    const wood=Math.min(60,...animalWoods().map(d=>Math.hypot(d.x-x,d.z-z))),cost=Math.hypot(x-map.spawn.x,z-map.spawn.z)*.4+(24-free)*12+Math.abs(wood-16)*2;
+    if(!spot||cost<spot.cost)spot={cost,x,z};
+   }
+   if(spot)Object.assign(walk,{x:spot.x,z:spot.z});
+  }
+  updateAnimals(0,0);
+  let best=null;const spots=[];
+  for(const d of animals?.list.filter(a=>a.kind===(jaguarVisit?'jaguar':'deer'))??[])for(let i=0;i<32;i++)for(const far of jaguarVisit?[7.1,8.2]:[7,8.5]){
    const a=i*Math.PI/16,x=d.x+Math.sin(a)*far,z=d.z+Math.cos(a)*far;if(!animalWild(x,z))continue;
    // O cervo fica ao lado do fazendeiro, e a câmera atrás dele não pode cair em árvore nem máquina.
    const yaw=Math.atan2(d.x-x,-(d.z-z))+.2,s=Math.sin(yaw),c=Math.cos(yaw);let free=0,back=true;
    for(let k=0;k<4.2&&back;k+=.35)for(const side of [-.9,-.45,0,.45,.9])back&&=pedestrianClear(x-s*k+c*side,z+c*k+s*side);
    if(!back)continue;
    for(let k=.5;k<far+2;k+=.4)for(const o of [-.06,0,.06])if(canWalk(x+(d.x-x)*k/far+c*o*k,z+(d.z-z)*k/far+s*o*k))free++;
-   free/=far;if(!best||free>best.free)best={free,x,z,yaw,pitch:-.14};
+   // Da câmera até o bicho, sem tronco no meio.
+   const cx=x-s*3.4,cz=z+c*3.4,l=Math.hypot(d.x-cx,d.z-cz);let hidden=0;
+   for(let k=.5;k<l-.5;k+=.25)for(const o of [-.5,0,.5])if(!canWalk(cx+(d.x-cx)*k/l-(d.z-cz)*o/l,cz+(d.z-cz)*k/l+(d.x-cx)*o/l))hidden++;
+   const spot={free:free/far-hidden-(far>8?.8:0),d,x,z,yaw,pitch:-.14};if(!best||spot.free>best.free)best=spot;spots.push(spot);
+  }
+  // Moitas não impedem a passagem, mas tapam a vista: o ponto é conferido com a câmera de verdade.
+  const look=new T.Raycaster();look.params.Line.threshold=look.params.Points.threshold=.01;
+  const from=new T.Vector3(),to=new T.Vector3();let open=-1;
+  for(const q of spots.sort((a,b)=>b.free-a.free).slice(0,12)){
+   Object.assign(walk,{x:q.x,z:q.z,yaw:q.yaw,pitch:q.pitch});applyWalkCamera();camera.updateMatrixWorld();
+   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));env.update(0,'inspect',{x:q.x,y:0,z:q.z},frustum,camera,{dt:0,night:0,settings,pixels:innerHeight});
+   // A vegetação é a mesma malha com outra lista: os limites guardados não valem mais.
+   scene.traverse(o=>{if(o.isInstancedMesh)o.boundingSphere=o.boundingBox=null;});scene.updateMatrixWorld();from.copy(camera.position);let seen=0;
+   for(const h of [.2,.36])for(const o of [-.3,0,.3]){
+    to.set(q.d.x+Math.cos(q.yaw)*o,earth.height(q.d.x,q.d.z)+h,q.d.z+Math.sin(q.yaw)*o).sub(from);const l=to.length();look.set(from,to.normalize());look.near=.1;look.far=l-.8;look.camera=camera;
+    if(!look.intersectObjects(scene.children.filter(c=>c.visible&&c!==animalView?.root),true).length)seen++;
+   }
+   if(seen>open){open=seen;best=q;}if(seen===6)break;
   }
   if(best)Object.assign(walk,{x:best.x,z:best.z,yaw:best.yaw,pitch:best.pitch});
  }

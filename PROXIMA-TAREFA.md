@@ -3,7 +3,8 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.204** — [Cervos e coelhos](ANIMAIS-0.1.204.md). No celular: [abrir perto de um bando](./index.html?visita=animais) e conferir distância de fuga e FPS. Pedidos ainda não feitos: onça e pesca.
+- **LAB 0.1.205** — [Onça-pintada](ONCA-0.1.205.md). No celular: [abrir perto da onça](./index.html?visita=onca) e conferir as distâncias da ameaça e o FPS. Pedido ainda não feito: pesca.
+- **LAB 0.1.204** — [Cervos e coelhos](ANIMAIS-0.1.204.md). No celular: [abrir perto de um bando](./index.html?visita=animais) e conferir distância de fuga e FPS.
 - **LAB 0.1.203** — [Comprar o veículo no próprio pátio](PATIO-0.1.203.md). Mexeu nas vagas (`verts-site.js`)? `tests/verts.mjs` confere se todos ainda saem pelo portão.
 - **LAB 0.1.202** — [Rastro, bicicleta, nado e Carreira sem moenda](AJUSTES-0.1.202.md). Balanceamento futuro: a moenda e a prensa de construir não aumentam mais o valor do grão.
 - **LAB 0.1.201** — [Bicicleta velha](BICICLETA-0.1.201.md). No celular: [andar de bicicleta](./index.html?visita=bicicleta) e procurar a bicicleta ao lado da cabana na Carreira.
