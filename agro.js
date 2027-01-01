@@ -76,7 +76,7 @@ import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isS
 import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=014';
 import {planBeltRoute} from './base-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=005';
-import {createAgricultureVisual} from './agriculture-visual-001.js?v=020';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=021';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {agroFootprintBlock} from './tractor-collision-001.js?v=009';
 import {buildCornHeader,cornWork,cornFootprint,cornContains} from './corn-header-001.js?v=001';
@@ -150,7 +150,7 @@ let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNo
 let campArrival=null,campHome=null,campFilm=null,campTime=0,campHomeVisual=null,campKit=introKit(null),careerHint=null,campTractorTaught=false,campGuide={done:false,offerSeen:false},raining=false,campLessonField=0;
 // Links de demonstração antigos abrem sua cena quando não há modo explícito.
 const launch=new URLSearchParams(location.search);
-const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais','onca','pesca'].includes(launch.get('visita'));
+const sandboxVisit=!launch.has('modo')&&['milho','canola','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado','bicicleta','animais','onca','pesca'].includes(launch.get('visita'));
 const gameMode=['sandbox','campanha','rios','coop'].includes(launch.get('modo'))||sandboxVisit?'sandbox':'campanha';
 const isCampaign=gameMode==='campanha',isCoop=gameMode==='coop',isSandbox=gameMode==='sandbox',isWaterMap=gameMode==='rios'||isSandbox;
 let coopClock=0,coopRoom=null,coopState=null,coopPeer=null,coopBusy=false,coopNext=0,coopNote='',coopNoteUntil=0,coopToolMotion=0;
@@ -245,6 +245,7 @@ let earth,granules,heavyGround,riverTrial,riverTrialVisual,irrigation,loaderDigC
 const lip=new T.Vector3(),loaderEdgeA=Array.from({length:10},()=>new T.Vector3()),loaderEdgeB=Array.from({length:10},()=>new T.Vector3());
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 const cornVisit=isSandbox&&new URLSearchParams(location.search).get('visita')==='milho';
+const canolaVisit=isSandbox&&launch.get('visita')==='canola';
 const q4Visit=isSandbox&&new URLSearchParams(location.search).get('visita')==='q4';
 const borealVisit=isSandbox&&launch.get('visita')==='boreal';
 const brasaVisit=isSandbox&&launch.get('visita')==='brasa';
@@ -265,7 +266,7 @@ const swimVisit=isSandbox&&launch.get('visita')==='nado';
 const animalVisit=isSandbox&&launch.get('visita')==='animais';
 const jaguarVisit=isSandbox&&launch.get('visita')==='onca';
 const fishVisit=isSandbox&&launch.get('visita')==='pesca';
-const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':canolaVisit?LAB_SAVE_KEY+'.sandbox.canola':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -546,8 +547,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01215',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01215',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01216',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01216',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6809,7 +6810,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01215';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01216';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7064,7 +7065,7 @@ async function boot(){
  });sandboxTrees=createSandboxTrees(world,saveLocked?null:saveData?.fallenTrees,earth.height,saveLocked?null:saveData?.removedTrees);sandboxRoads=createSandboxRoads(world,saveLocked?null:saveData?.roadsBuilt);sandboxRoads.markAll();}
  if(isSandbox)heavyGround=makeHeavyGround(earth.height,(x,z,r)=>[...sandboxTrees.wheelObstacles(x,z,r),...(env?.movedStoneObstacles(x,z,r)??[])],(x,z,r)=>demolition.rubbleObstacles(x,z,r));
  // Na visita isolada, reserve o campo e a cabeceira antes de gerar árvores.
- const cornPlot=cornVisit||soilVisit?{...map.starter,x:64,z:110}:handVisit?{...map.starter,x:60,z:110,width:16,depth:13}:null;
+ const cornPlot=cornVisit||canolaVisit||soilVisit?{...map.starter,x:64,z:110}:handVisit?{...map.starter,x:60,z:110,width:16,depth:13}:null;
  env=createEnvironment(scene,floor,grid,{movedStones:saveLocked?[]:saveData?.movedStones,vortexCleared:isSandbox&&!saveLocked?saveData?.vortexCleared:[],sandboxBed,sandboxTrees,demolition,fineTerrain:isSandbox,treeHeight:earth.height,coverCleared:earth.vegetationCleared,onTreesExpired:ids=>{if(towing.cable?.target.id.startsWith('log:')&&ids.includes(Number(towing.cable.target.id.slice(4))))releaseTow();save();},sandboxRoadPaint:isSandbox?(x,z)=>Math.max(sandboxRoads.paint(x,z),circuitAt(raptorCircuit,x,z).track&&!earth.hasGround(x,z)? .78:0):null,footprintClears:structureCovers,villageTaken:(...q)=>!saveLocked&&!!saveData&&oldVillageTaken(saveData,...q),villageSaved:saveLocked?null:saveData?.oldVillage,agricultureClears:(w,i)=>{
   if(farm?.contains(i)||logistics?.exists(i))return true;
   const {x,z}=w.coords(i);if(marketView?.yard(x,z,.32))return true;if(verts?.yard(x,z))return true;
@@ -7092,11 +7093,11 @@ async function boot(){
  return world.protectedCells.has(i)||(!loading&&((isCampaign&&campSites&&walkingVehicleBlocked(x,z))||(!isSandbox&&circuitAt(raptorCircuit,x,z).track)||(compactYard&&Math.hypot(x-compactYard.x,z-compactYard.z)<3.35)||(largeYard&&Math.hypot(x-largeYard.x,z-largeYard.z)<3.35)||(raptorYard&&Math.hypot(x-raptorYard.x,z-raptorYard.z)<2.7)||raptorTrail?.rocks.some(r=>Math.hypot(r.x-x,r.z-z)<r.r)||onAirstrip(airstrip,x,z)||(isSandbox&&sandboxTrees.blocks(x,z,.36,env.treePresent))||(isWaterMap?(riverTrial?.depth(x,z)??0)>.055:earth.hasGround(x,z))||(earth.stand&&Math.abs(x-earth.stand.x)<2&&z>=earth.stand.z-3&&z<=earth.stand.z+4)||world.agroBlockAt(i)||env.agricultureBlocked(i,x,z)));}});
  if(saveData)try{farm.load(saveData.farm);starterId=farm.get(saveData.starterId)?.id??farm.list()[0]?.id??0;}
  catch{saveLocked=true;}
- if(cornVisit&&!saveData&&!saveLocked){
+ if((cornVisit||canolaVisit)&&!saveData&&!saveLocked){
   // Prévia jogável em chave própria, sem substituir a partida do Sandbox.
-  const {x,z,width,depth}=cornPlot,area=width*depth,crop='corn';
+  const {x,z,width,depth}=cornPlot,area=width*depth,crop=canolaVisit?'canola':'corn';
   farm.load({version:6,nextId:2,bagged:0,baggedCrops:{},plots:[{id:1,x,z,width,depth,area,crop,
-   state:'prepared',axis:'z',cover:'2'.repeat(area),plantedAt:world.getClock()-cropTicks({crop}),tank:0,stock:0,stockCrops:{}}]});
+   state:'prepared',axis:'z',cover:'2'.repeat(area),plantedAt:world.getClock()-Math.floor(cropTicks({crop})*(canolaVisit?.62:1)),tank:0,stock:0,stockCrops:{}}]});
   starterId=1;env.refreshAgriculture(farm.get(starterId));
  }
  if(handVisit&&!saveData&&!saveLocked){
@@ -7431,7 +7432,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.215 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.216 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7470,7 +7471,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.215 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.215 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.216 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.216 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

@@ -62,3 +62,22 @@ test('milho: a passagem para o personagem abre a pé e fecha quando ele sai',()=
  const cam=new T.PerspectiveCamera();setCropOpening(cam,{x:1,y:1,z:1},.5);assert.equal(cropOpening(),.5);setCropOpening(cam,null,.5);assert.equal(cropOpening(),0);
  const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8');assert.match(src,/const inCrop=walk\?\?/);
 });
+
+const canola=(w,d,o={})=>plot(w,d,{crop:'canola',...o}),beds=v=>v.root.children[0].children.filter(m=>m.name==='agro-canola'&&m.visible);
+test('canola: modelo alivia com a distância e tem porte real',()=>{
+ for(const form of ['sprout','medium','bloom','pods']){const t=[0,1,2,3].map(l=>cropTriangles('canola',form,l)*[1,1,.5,.25][l]);for(let i=1;i<4;i++)assert(t[i]<t[i-1]*.75,form+' '+t);}
+ assert(cropTriangles('canola','bloom',0)<=700&&cropTriangles('canola','bloom',3)*TUFTS_PER_CELL*.25<=48);
+ const v=createAgricultureVisual(new T.Scene()),p=canola(4,4);v.sync([p],1080);const m=beds(v)[0],h=top(m)*1.86;assert(h>1.1&&h<1.6,'altura em metros: '+h);assert.equal(m.count,16*TUFTS_PER_CELL);v.dispose();
+});
+test('canola: cresce sem saltos, abre as flores em manchas, vira vagem verde e seca',()=>{
+ const v=createAgricultureVisual(new T.Scene()),p=canola(8,8);let last=0;
+ for(let t=146;t<1080;t+=12){v.sync([p],t);const h=top(beds(v)[0]);assert(h>=last-.03,'encolheu em '+t+': '+last+' -> '+h);assert(h-last<.14||!last,'saltou em '+t+': '+last+' -> '+h);last=h;}
+ const at=phase=>{for(let t=1;t<=1080;t++){v.sync([p],t);if(beds(v)[0]?.userData.phase===phase)return t;}};const full=at('full'),ripening=at('ripening');
+ const g=t=>{v.sync([p],t);return gold(beds(v)[0]);};
+ assert(g(full)<.1,'botões ao começar');assert(g(ripening-1)>.95,'florada aberta');assert(g(ripening+1)<.1,'vagens começam verdes');assert(g(1080)>.93,'secas na colheita');
+ g(full+Math.round((ripening-full)*.32));const m=beds(v)[0],each=Array.from({length:m.count},(_,i)=>m.instanceColor.getX(i));assert(Math.max(...each)-Math.min(...each)>.5,'manchas');v.dispose();
+});
+test('canola: colher refaz só o bloco tocado',()=>{
+ const v=createAgricultureVisual(new T.Scene()),p=canola(12,8);v.sync([p],1080);const all=beds(v),n=all[0].count,before=all.map(m=>m.instanceMatrix.version);
+ v.sync([{...p,cover:'0'+p.cover.slice(1)}],1080);assert.deepEqual(all.map((m,i)=>m.instanceMatrix.version!==before[i]),[true,false,false,false,false,false]);assert.equal(all[0].count,n-TUFTS_PER_CELL);v.dispose();
+});

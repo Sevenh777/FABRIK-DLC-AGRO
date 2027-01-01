@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.215
+# FABRIK Agro · LAB 0.1.216
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.216 — Canola nova
+
+[Ver um campo de canola](./index.html?modo=sandbox&visita=canola) · [Etapas, vento e testes](CANOLA-0.1.216.md)
+
+Canola refeita no Blender, com florada que abre em manchas, vagens verdes que secam, vento e campo fechado. Tempos, rendimento e saves não mudam.
 
 ## LAB 0.1.215 — Passagem no milharal corrigida
 
