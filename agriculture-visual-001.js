@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {wheatStage} from './crop-stages-001.js?v=005';
+import {createWheatVisual,swayMaterial,setCropWind} from './wheat-visual-001.js?v=001';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // instance batches, not a mesh/material per cell.
@@ -220,8 +221,8 @@ const CROP_STYLE={
 export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
- const soilTiles=new Map();
- let driving=null,soilMap=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
+ const soilTiles=new Map(),wheat=createWheatVisual(height);
+ let lastClock=0,driving=null,soilMap=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
  const dummy=new T.Object3D(),leafColor=new T.Color(),earColor=new T.Color();
  function material(kind,free=false){
   const key=kind+Number(free);
@@ -335,13 +336,18 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   for(let i=0;i<view.p.cover.length;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);else if(c==='0')raw.push(i);}
   overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.tilled=tilled;view.sown=sown;wetColors(view);
  }
- function crop(view,phase,changed){
+ function crop(view,phase,changed,clock){
   const species=view.p.crop??'wheat';
+  if(species==='wheat'){
+   if(view.crop){discard(view.crop);view.crop=null;}
+   view.phase=phase;view.species=species;wheat.sync(view,phase,clock);return;
+  }
+  wheat.clear(view);
   if(!changed&&phase===view.phase&&species===view.species)return;
   view.phase=phase;view.species=species;
   const style=CROP_STYLE[phase],p=view.p;
   if(!style||!view.sown.length){if(view.crop){view.crop.visible=false;view.crop.count=0;}return;}
-  plantMaterial??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  plantMaterial??=swayMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   // Duas linhas nos mesmos centros da máscara de sementes. Manter o limite de instâncias.
   const places=p.area<=144?[[-.25,-.32],[.25,-.32],[-.25,0],[.25,0],[-.25,.32],[.25,.32]]:
    p.area<=576?[[-.25,-.18],[.25,.24]]:[[.25,0]];
@@ -354,7 +360,7 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   if(!m||m.instanceMatrix.count<count){
    if(m)discard(m);
    m=new T.InstancedMesh(g,plantMaterial,Math.min(1536,2**Math.ceil(Math.log2(count))));
-   m.name='agro-wheat';m.receiveShadow=true;view.mesh.add(m);view.crop=m;
+   m.receiveShadow=true;view.mesh.add(m);view.crop=m;
   }
   m.name='agro-'+species;m.geometry=g;m.visible=true;m.count=count;
   let k=0;
@@ -395,17 +401,20 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  }
  function remove(id){
   const view=views.get(id);if(!view)return;
-  discard(view.crop);for(const m of Object.values(view.layers))discard(m);
+  wheat.clear(view);discard(view.crop);for(const m of Object.values(view.layers))discard(m);
   view.mesh.removeFromParent();view.mesh.geometry?.dispose();views.delete(id);
  }
- return {root,waterChanged(){for(const view of views.values())wetColors(view);},terrainChanged(rects){
+ return {root,grow(clock){lastClock=clock;wheat.grow(clock);},
+  // Vento e detalhe do trigo pela distância da câmera.
+  update(camera,time,{still=false,reach=1}={}){setCropWind(time,still?0:1);wheat.update(camera,reach);},waterChanged(){for(const view of views.values())wetColors(view);},terrainChanged(rects){
   for(const view of views.values()){
    const p=view.p;
    if(p.free&&rects.some(r=>r.x<=p.x+p.width&&r.x+r.width>=p.x&&r.z<=p.z+p.depth&&r.z+r.depth>=p.z)){
-    updateSoil(view);crop(view,view.phase,true);
+    updateSoil(view);wheat.terrainChanged(view);crop(view,view.phase,true,lastClock);
    }
   }
  },setDriving(id){driving=id;for(const v of views.values())if(v.bin)v.bin.visible=v.p.id!==driving&&v.p.stock>0;},sync(plots,clock=0){
+  lastClock=clock;
   const next=new Map(plots.map(p=>[p.id,p]));
   for(const [id,{p}] of views){
    const n=next.get(id);
@@ -417,10 +426,10 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
    const changed=view.cover!==p.cover;if(changed)updateSoil(view);else if(view.watered!==p.watered)wetColors(view);view.watered=p.watered;
    const phase=wheatStage(p,clock);
    if(view.layers.sown?.visible)view.layers.sown.material=material(['sprout','medium','full','ripening','ripe'].includes(phase)?'planted':'sown',p.free);
-   crop(view,phase,changed);view.cover=p.cover;stock(view);
+   crop(view,phase,changed,clock);view.cover=p.cover;stock(view);
   }
  },dispose(){
-  for(const id of views.keys())remove(id);
+  for(const id of views.keys())remove(id);wheat.dispose();
   for(const m of terrain.values())m.dispose();soilMap?.dispose();
   for(const g of forms.values())g.dispose();for(const g of soilTiles.values())g.dispose();plantMaterial?.dispose();
   binGeometry?.dispose();binMaterial?.dispose();fillMaterial?.dispose();root.removeFromParent();

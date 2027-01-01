@@ -41,17 +41,19 @@ test('camadas distintas em instâncias, trigo cresce sem recriar malha por está
  assert(get('agro-soil-sown').count>0&&get('agro-soil-tilled').count>0);
  assert.notEqual(get('agro-soil-sown').material,get('agro-soil-tilled').material);
  plant(w,a,p,'seed',p.x+2,p.x+p.width);draw();assert.equal(get('agro-soil-sown').count,64);assert(!get('agro-soil-tilled').visible);
- let prior,firstHeight=0;
+ let prior,firstHeight=0,lastHeight=0;
  for(const ph of WHEAT_PHASES.slice(1)){
-  set(ph.tick);draw();const m=get('agro-wheat');assert(m.visible&&m.count===384);assert.equal(m.userData.phase,ph.id);
-  if(prior)assert.equal(m,prior);else firstHeight=m.boundingSphere.radius;
-  prior=m;
+  set(ph.tick);draw();const m=get('agro-wheat'),all=field.children.filter(c=>c.name==='agro-wheat'&&c.visible);
+  assert.equal(all.length,4);assert.equal(all.reduce((n,c)=>n+c.count,0),64*8);assert.equal(m.userData.phase,ph.id);
+  m.geometry.computeBoundingBox();const tall=m.geometry.boundingBox.max.y;
+  if(prior)assert.equal(m,prior);else firstHeight=tall;
+  prior=m;lastHeight=tall;
  }
- assert(prior.boundingSphere.radius>firstHeight);
+ assert(lastHeight>firstHeight*2);
  for(let z=p.z;z<p.z+p.depth;z++)for(let x=p.x;x<p.x+p.width;x++){
   const r=a.work(p.id,'harvest',x,z-.62,0,1);if(r.full){a.unload(p.id);a.collect(p.id);}
  }
- draw();assert.equal(visual.root.children.length,1);assert(!get('agro-wheat').visible);
+ draw();assert.equal(visual.root.children.length,1);assert(!get('agro-wheat')?.visible);
  visual.dispose();assert.equal(scene.children.length,0);
 });
 test('trator ignora árvore/jazida, prédio antigo e enfeites, mas respeita rios e objeto Agro',()=>{

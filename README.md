@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.210
+# FABRIK Agro · LAB 0.1.211
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.211 — Trigo novo
+
+[Ver um campo de trigo](./index.html?visita=fazendeiro) · [Etapas, vento, desempenho e testes](TRIGO-0.1.211.md)
+
+Trigo refeito no Blender: touceiras com espigas, campo fechado em qualquer tamanho, crescimento e amadurecimento graduais e rajadas de vento atravessando a lavoura. Tempos, rendimento e saves não mudam.
 
 ## LAB 0.1.210 — Aspersor dentro do campo
 

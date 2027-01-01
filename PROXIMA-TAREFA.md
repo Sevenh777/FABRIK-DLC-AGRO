@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.211** — [Trigo novo](TRIGO-0.1.211.md). No celular: [ver um campo de trigo](./index.html?visita=fazendeiro), andar por dentro e conferir o FPS.
 - **LAB 0.1.210** — [Aspersor dentro do campo](ASPERSOR-0.1.210.md). No celular: colocar um no meio da lavoura e passar com o trator por cima.
 - **LAB 0.1.209** — [Cabana refeita por dentro e por fora](CABANA-0.1.209.md). No celular: [ver a cabana](./index.html?modo=carreira&visita=chegada) e conferir o FPS dentro da casa.
 - **LAB 0.1.208** — [Caminhão velho da chegada](CAMINHAO-0.1.208.md). No celular: [ver a chegada](./index.html?modo=carreira&visita=chegada) e conferir o FPS.
