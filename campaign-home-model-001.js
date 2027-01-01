@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_EXIT,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
 import {makeCabinShell,mergeInto,paint} from './campaign-cabin-shell-001.js?v=003';
-import {createAgroTruck} from './agro-truck-model-001.js?v=009';
+import {createOldTruck,OLD_TRUCK_SEAT as SEAT,OLD_TRUCK_EXHAUST as PIPE} from './old-truck-001.js?v=001';
 
 const colors=[0x926f4e,0xb19672,0x60452d,0xe9dfc7,0x64765f,0x8d7c69,0x77838a,0x363d3c,0x879575,0x806546,0xc2a47b,0xd8c6ac,0x593c25,0x8f988c];
 function grain(kind){
@@ -128,7 +128,7 @@ export function makeCampaignHome(scene,site){
  return root;
 }
 export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
- const truck=createAgroTruck(scene,{old:true});
+ const truck=createOldTruck(scene);
  let actor=farmer.root,animated=false;
  scene.add(actor);
  const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b),mix=T.MathUtils.lerp;
@@ -148,8 +148,9 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
   const exit=smooth(t,ARRIVAL_EXIT-.32,ARRIVAL_EXIT+.61);
   const stand=smooth(t,ARRIVAL_EXIT+.12,ARRIVAL_EXIT+.67);
   const step=smooth(t,ARRIVAL_EXIT+.48,ARRIVAL_EXIT+2.32);
-  const seatX=f.x-.25*Math.cos(f.yaw)+.45*Math.sin(f.yaw);
-  const seatZ=f.z+.25*Math.sin(f.yaw)+.45*Math.cos(f.yaw);
+  // O banco fica rente à coluna de trás: ele se adianta um pouco para passar pelo vão da porta.
+  const c=Math.cos(f.yaw),s=Math.sin(f.yaw),along=SEAT.z+.07*exit;
+  const seatX=f.x+SEAT.x*c+along*s,seatZ=f.z-SEAT.x*s+along*c;
   const x=mix(seatX,doorstep.x,step);
   const z=mix(seatZ+1.29*exit,doorstep.z,step)+.31*Math.sin(step*Math.PI);
   const a=localPoint(site,x,z);
@@ -157,7 +158,7 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
   const heading=site.yaw+mix(f.yaw,0,exit)+mix(0,1.76,smooth(step,0,.32))+2.31*f.lookBack;
   if(animated){
    before.copy(actor.position);
-   actor.position.set(a.x,mix(.244+f.bob,.014,stand),a.z);
+   actor.position.set(a.x,mix(SEAT.y+.027+f.bob,.014,stand),a.z);
    // Anda o que o corpo realmente avançou; girar para olhar o caminhão pede dois passos curtos.
    const walked=step>0&&dt?Math.hypot(a.x-before.x,a.z-before.z)+Math.abs(f.lookBack-lastTurn)*.35:0;
    farmer.sit(1-smooth(t,ARRIVAL_EXIT-.40,ARRIVAL_EXIT+.30),1-smooth(t,ARRIVAL_EXIT-.04,ARRIVAL_EXIT+.62));
@@ -178,7 +179,7 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
   const distance=Math.abs(step-lastStep)*2.06+Math.abs(f.lookBack-lastTurn)*.74;
   farmer.update(dt,dt?distance:0,heading,false,false);
   lastTime=t;lastStep=step;lastTurn=f.lookBack;
-  actor.position.set(a.x,mix(.244+f.bob,.014,stand),a.z);
+  actor.position.set(a.x,mix(SEAT.y+.027+f.bob,.014,stand),a.z);
   actor.rotation.set(f.rattle*.37,heading,f.rattle,'YXZ');
   const seated=1-stand,grip=1-smooth(t,ARRIVAL_EXIT-.57,ARRIVAL_EXIT+.02);
   chest.rotation.x+=.19*seated+.27*Math.sin(Math.PI*stand);
@@ -208,10 +209,10 @@ export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){
    if(birth<-.9||age>2.68)break; // Start with a little smoke already in the air.
    const e=arrivalFrame(Math.max(0,birth));if(e.motor<.06)continue;
    const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
-   const q=localPoint(site,e.x-.47*c-1.38*s-.12*age,e.z+.47*s-1.38*c+.17*age);
+   const q=localPoint(site,e.x+PIPE.x*c+PIPE.z*s-.12*age,e.z-PIPE.x*s+PIPE.z*c+.17*age);
    const hard=.7+.3*Math.sin((latest-j)*2.24),life=age/2.68;
    const size=(.09+.43*life)*hard*e.motor*(1-life**3);
-   puff.position.set(q.x,.35+age*(.37+.14*hard)+.055*Math.sin(age*3.2),q.z);
+   puff.position.set(q.x,PIPE.y+.015+age*(.37+.14*hard)+.055*Math.sin(age*3.2),q.z);
    puff.rotation.set(age*.62,age*.25+j*.44,hard*.33);
    puff.scale.set(size*1.35,size*.88,size);puff.updateMatrix();
    smoke.setMatrixAt(count++,puff.matrix);

@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.207
+# FABRIK Agro · LAB 0.1.208
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.208 — Caminhão velho da chegada
+
+[O modelo, a cena e os testes](CAMINHAO-0.1.208.md) · [Ver a chegada](./index.html?modo=carreira&visita=chegada)
+
+O caminhão da abertura foi refeito no Blender pela imagem de referência: caminhão antigo enferrujado, com carroceria de madeira e rodas traseiras duplas. Porta, capô, para-choque e calota continuam se soltando na cena.
 
 ## LAB 0.1.207 — Piso do BRASA e chapéu na predefinição Leve
 

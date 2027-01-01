@@ -34,6 +34,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Pesca: regras, peixes e preço por quilo; modelos dos peixes; vara, linha, boia e poses | `pesca-001.js`, `pesca-peixes-001.js`, `pesca-visual-001.js`; `updateFishing` em `agro.js`; cesto em `campaign-001.js` |
 | Animais: rotina, alerta e fuga; modelo e animação | `animals-001.js`, `animals-model-001.js`, `modelos/animais.js`, `modelos/onca.js`; `updateAnimals` em `agro.js` |
 | Bicicleta: condução, modelo e ciclista | `bicycle-001.js`, `bicycle-model-001.js`, `modelos/bicicleta.js`; `parkBicycle` em `agro.js` |
+| Caminhão velho da chegada: modelo e quebra | `old-truck-001.js`, `modelos/caminhao-velho.js`; cena em `campaign-home-model-001.js` e tempos em `campaign-arrival-001.js` |
 | Máquinas | `<máquina>-001.js` (regras) e `<máquina>-model-001.js` (3D): `excavator`, `backhoe`, `grader`, `meca`, `utv`, `trail-bike`, `ranger-raptor`, `garage` |
 | Sandbox: demolição, árvores, frota, reboque | `sandbox-*` |
 

@@ -8,7 +8,7 @@ import {createAgroTractor} from './tractor-model-001.js?v=011';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTrailBike} from './trail-bike-model-001.js?v=013';
 import {createRangerRaptor} from './ranger-raptor-model-001.js?v=011';
-import {createAgroTruck} from './agro-truck-model-001.js?v=009';
+import {createAgroTruck} from './agro-truck-model-001.js?v=010';
 import {createAgroCombine} from './combine-model-001.js?v=011';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildGrainHeader} from './grain-header-001.js?v=001';

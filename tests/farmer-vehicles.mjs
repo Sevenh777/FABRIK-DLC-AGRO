@@ -5,6 +5,7 @@ import {criarFazendeiro} from '../fazendeiro.js';
 import {FARMER_SCALE} from '../fazendeiro-animado-001.js';
 import {createTrailBike} from '../trail-bike-model-001.js';
 import {makeArrivalScene} from '../campaign-home-model-001.js';
+import {OLD_TRUCK_SEAT as SEAT} from '../old-truck-001.js';
 import {ARRIVAL_SECONDS,ARRIVAL_EXIT,doorstep,localPoint} from '../campaign-arrival-001.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {glbBytes} from '../tools/glb-node.mjs';
@@ -49,7 +50,7 @@ test('chegada mantém um fazendeiro do banco até a cabana e libera o personagem
   const {root,joints}=farmer;
   film.render(6.7);
   const seat=film.truck.root.worldToLocal(joints.hips.getWorldPosition(new T.Vector3()));
-  assert(Math.abs(seat.x+.25)<.01&&Math.abs(seat.z-.45)<.01);
+  assert(Math.abs(seat.x-SEAT.x)<.01&&Math.abs(seat.z-SEAT.z)<.01);
   assert(joints.limbs[0].thigh.rotation.x < -1);
   let prev=root.position.clone();
   for(let i=0;i<270;i++){
@@ -119,7 +120,7 @@ test('chegada com o modelo novo: mãos no volante, saída contínua e um só faz
    film.render(t);scene.updateMatrixWorld(true);assert.equal(count(),1);
    for(const s of ['D','E']){const p=wheel.worldToLocal(bone('pega_'+s));assert(Math.abs(Math.hypot(p.x,p.y)-.097)<.002&&Math.abs(p.z+.012)<.002,s+' fora do aro em '+t.toFixed(2));}
   }
-  const seat=film.truck.root.worldToLocal(bone('quadril'));assert(Math.abs(seat.x+.25)<.01&&Math.abs(seat.z-.45)<.02);
+  const seat=film.truck.root.worldToLocal(bone('quadril'));assert(Math.abs(seat.x-SEAT.x)<.01&&Math.abs(seat.z-SEAT.z)<.02);
   assert(bone('coxa_D').y-bone('canela_D').y<.08,'coxas deitadas no banco');
   let prev=root.position.clone();
   for(let i=0;i<270;i++){film.render(7+i/60);assert(root.visible&&root.position.distanceTo(prev)<.055);prev.copy(root.position);}
