@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {wheatStage} from './crop-stages-001.js?v=005';
-import {createCropVisual,setCropWind,setCropOpening} from './crop-visual-001.js?v=003';
+import {createCropVisual,setCropWind,setCropOpening} from './crop-visual-001.js?v=004';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // instance batches, not a mesh/material per cell.

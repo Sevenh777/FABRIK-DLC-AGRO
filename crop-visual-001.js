@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {wheat} from './modelos/trigo.js?v=001';
 import {corn} from './modelos/milho.js?v=001';
-import {canola} from './modelos/canola.js?v=001';
+import {canola} from './modelos/canola.js?v=002';
 import {WHEAT_PHASES,WHEAT_MATURE_TICKS,cropTicks} from './crop-stages-001.js?v=005';
 
 // Touceiras de trigo, pés de milho ou de canola: duas linhas de quatro.
@@ -52,7 +52,7 @@ export function ripeness(phase,t,x,z,own=.5,blooms=false){
 // Vento: rajadas que atravessam o campo. Dobra pelo quadrado da altura, sem mexer na raiz.
 const wind={time:{value:0},power:{value:1}},view={eye:{value:new T.Vector4()},focus:{value:new T.Vector3()}};
 export function setCropWind(time,power=1){wind.time.value=time%3600;wind.power.value=power;}
-// Milho alto tapa quem entra nele: os pés entre a câmera e o personagem se afastam na largura do corpo.
+// As plantas se afastam na largura do corpo de quem passa. O milho é alto e tapa a câmera: nele, a abertura vai do personagem até ela.
 export function setCropOpening(camera=null,focus=null,radius=0){
  if(!camera||!focus){view.eye.value.w=0;return;}
  view.eye.value.set(camera.position.x,camera.position.y,camera.position.z,radius);view.focus.value.set(focus.x,focus.y,focus.z);
@@ -81,18 +81,16 @@ if(cropWind>0.0||cropEye.w>0.0){
  transformed.y+=cropReach*cropReach*(.10+.55*cropG)*sin(cropTime*(4.2+1.6*cropSeed)+cropSeed*6.283+atan(transformed.z,transformed.x)*2.0+transformed.y*5.0)*cropWind*min(1.0,cropH*2.0);
 #endif
  vec3 cropPush=vec3(cropDir.x*cropLean-cropDir.y*cropSide,-.55*cropLean*cropLean,cropDir.y*cropLean+cropDir.x*cropSide);
-#ifdef CROP_LEAVES
  if(cropEye.w>0.0){
   vec2 cropLine=cropFocus.xz-cropEye.xz;
   float cropT=clamp(dot(cropRoot.xz-cropEye.xz,cropLine)/max(dot(cropLine,cropLine),.01),0.0,1.0),cropR=cropEye.w;
   vec2 cropOff=cropRoot.xz-cropEye.xz-cropLine*cropT;float cropD=length(cropOff);
-  float cropLow=1.0-smoothstep(1.3,2.0,mix(cropEye.y,cropFocus.y,cropT)-cropRoot.y);
+  float cropLow=1.0-smoothstep(CROP_TALL,CROP_TALL*1.54,mix(cropEye.y,cropFocus.y,cropT)-cropRoot.y);
   // O pé continua em pé: afasta só o que falta para o corpo passar e recolhe as folhas ao lado dele.
   float cropTall=transformed.y*length(instanceMatrix[1].xyz);
   cropPush.xz+=cropOff/max(cropD,.001)*smoothstep(0.0,.012,cropD)*max(0.0,cropR-cropD)*cropLow*smoothstep(0.0,.55,cropTall);
   transformed.xz*=1.0-.62*cropLow*(1.0-smoothstep(cropR,cropR+.30,cropD));
  }
-#endif
  transformed+=vec3(dot(instanceMatrix[0].xyz,cropPush)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),cropPush.y,dot(instanceMatrix[2].xyz,cropPush)/dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
 }
 #endif`;

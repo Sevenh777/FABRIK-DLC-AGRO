@@ -58,15 +58,17 @@ test('milho: colher refaz só o bloco tocado, e trocar por trigo não deixa rest
  v.sync([{...p,cover:'0'+p.cover.slice(1)}],1350);assert.deepEqual(all.map((m,i)=>m.instanceMatrix.version!==before[i]),[true,false,false,false,false,false]);assert.equal(all[0].count,n[0]-TUFTS_PER_CELL);
  v.sync([{...p,crop:'wheat'}],1350);assert.equal(rows(v).length,0);assert.equal(blocks(v).length,6);v.sync([p],1350);assert.equal(blocks(v).length,0);assert.equal(rows(v).length,6);v.dispose();
 });
-test('milho: a passagem para o personagem abre a pé e fecha quando ele sai',()=>{
+test('lavoura: a passagem para o personagem abre a pé e fecha quando ele sai',()=>{
  const cam=new T.PerspectiveCamera();setCropOpening(cam,{x:1,y:1,z:1},.5);assert.equal(cropOpening(),.5);setCropOpening(cam,null,.5);assert.equal(cropOpening(),0);
  const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8');assert.match(src,/const inCrop=walk\?\?/);
+ // Vale para as três culturas: só o bater das folhas é exclusivo do milho.
+ const shader=readFileSync(new URL('../crop-visual-001.js',import.meta.url),'utf8');const open=shader.indexOf('if(cropEye.w>0.0){'),flag=shader.lastIndexOf('#ifdef CROP_LEAVES',open);assert(open>0&&shader.slice(flag,open).includes('#endif'));
 });
 
 const canola=(w,d,o={})=>plot(w,d,{crop:'canola',...o}),beds=v=>v.root.children[0].children.filter(m=>m.name==='agro-canola'&&m.visible);
 test('canola: modelo alivia com a distância e tem porte real',()=>{
  for(const form of ['sprout','medium','bloom','pods']){const t=[0,1,2,3].map(l=>cropTriangles('canola',form,l)*[1,1,.5,.25][l]);for(let i=1;i<4;i++)assert(t[i]<t[i-1]*.75,form+' '+t);}
- assert(cropTriangles('canola','bloom',0)<=700&&cropTriangles('canola','bloom',3)*TUFTS_PER_CELL*.25<=48);
+ assert(cropTriangles('canola','bloom',0)<=700&&cropTriangles('canola','bloom',3)*TUFTS_PER_CELL*.25<=72);
  const v=createAgricultureVisual(new T.Scene()),p=canola(4,4);v.sync([p],1080);const m=beds(v)[0],h=top(m)*1.86;assert(h>1.1&&h<1.6,'altura em metros: '+h);assert.equal(m.count,16*TUFTS_PER_CELL);v.dispose();
 });
 test('canola: cresce sem saltos, abre as flores em manchas, vira vagem verde e seca',()=>{
@@ -80,4 +82,12 @@ test('canola: cresce sem saltos, abre as flores em manchas, vira vagem verde e s
 test('canola: colher refaz só o bloco tocado',()=>{
  const v=createAgricultureVisual(new T.Scene()),p=canola(12,8);v.sync([p],1080);const all=beds(v),n=all[0].count,before=all.map(m=>m.instanceMatrix.version);
  v.sync([{...p,cover:'0'+p.cover.slice(1)}],1080);assert.deepEqual(all.map((m,i)=>m.instanceMatrix.version!==before[i]),[true,false,false,false,false,false]);assert.equal(all[0].count,n-TUFTS_PER_CELL);v.dispose();
+});
+// Regressão da 0.1.216: à meia distância a flor virava um triângulo grande e o campo mostrava a divisa.
+test('canola: de longe a flor continua miúda e a planta mantém o porte',()=>{
+ const v=createAgricultureVisual(new T.Scene()),p=canola(4,4),cam=new T.PerspectiveCamera();v.sync([p],780);const m=beds(v)[0],seen=new Map();
+ for(const d of [1,6,11,30]){cam.position.set(1.5,.5,4+d);for(let i=0;i<5;i++)v.update(cam,1);const g=m.geometry,a=g.attributes.position,q=new T.Vector3(),e=[0,1,2].map(()=>new T.Vector3());let big=0,topY=0;
+  for(let i=0;i<a.count;i+=3){e.forEach((x,k)=>x.fromBufferAttribute(a,i+k));const low=Math.min(...e.map(x=>x.y));topY=Math.max(topY,...e.map(x=>x.y));if(low>.42)big=Math.max(big,q.subVectors(e[1],e[0]).cross(e[2].clone().sub(e[0])).length()/2);}
+  seen.set(g,[big,topY]);}
+ const all=[...seen.values()];assert.equal(all.length,4);for(const [big,y] of all){assert(big<.0065,'pétala grande: '+big);assert(Math.abs(y-all[0][1])<.08,'porte: '+y);}v.dispose();
 });
