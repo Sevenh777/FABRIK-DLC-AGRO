@@ -1,20 +1,28 @@
-// Trigo em touceiras, feito no Blender. O campo é dividido em blocos: cada bloco escolhe
+// Trigo em touceiras e milho em pés, feitos no Blender. O campo é dividido em blocos: cada bloco escolhe
 // o modelo pela distância, e só o bloco que mudou é refeito ao semear ou colher.
 // Só apresentação: etapa, rendimento e save continuam em crop-stages e agriculture.
 import * as T from 'three';
 import {wheat} from './modelos/trigo.js?v=001';
+import {corn} from './modelos/milho.js?v=001';
 import {WHEAT_PHASES,WHEAT_MATURE_TICKS,cropTicks} from './crop-stages-001.js?v=005';
 
+// Touceiras de trigo ou pés de milho: duas linhas de quatro.
 export const TUFTS_PER_CELL=8;
 const BLOCK=4,BIG_BLOCK=8,BIG_FIELD=1600,STEPS=16;
-// Distância do bloco à câmera, em células, em que cada modelo termina.
-const REACH=[2.2,6,13];
 // Modelo de longe vale por uma linha inteira da célula; o médio, por duas touceiras.
 const SHARE=[1,1,.5,.25];
 const SPOTS=[-.125,.375,-.375,.125];
 const FORM={sprout:'sprout',medium:'medium',full:'eared',ripening:'eared',ripe:'eared'};
-// Altura e largura no começo e no fim de cada etapa: a planta cresce entre uma e outra.
-const GROW={sprout:[.5,1,.75,1],medium:[.48,1,.8,1],full:[.72,1,.9,1],ripening:[1,1,1,1],ripe:[.985,.985,1.03,1.03]};
+// reach: distância do bloco à câmera, em células, em que cada modelo termina.
+// grow: altura e largura no começo e no fim de cada etapa; a planta cresce entre uma e outra.
+// size: largura base e variação. tall: altura que dobra por inteiro no vento. mid: meia altura, para o recorte da câmera.
+const SPECIES={
+ wheat:{model:wheat,reach:[2.2,6,13],size:[1.02,.24],tall:.65,mid:.33,
+  grow:{sprout:[.5,1,.75,1],medium:[.48,1,.8,1],full:[.72,1,.9,1],ripening:[1,1,1,1],ripe:[.985,.985,1.03,1.03]}},
+ corn:{model:corn,reach:[2.4,7,15],size:[.92,.20],tall:1.3,mid:.66,
+  grow:{sprout:[.45,1,.6,1],medium:[.36,1,.62,1],full:[.62,1,.82,1],ripening:[1,1,1,1],ripe:[.985,.985,1,1]}}
+};
+export const hasModel=species=>Object.hasOwn(SPECIES,species);
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const hash=(x,z,k)=>{let n=Math.imul(x|0,374761393)^Math.imul(z|0,668265263)^Math.imul(k|0,1597334677);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
 function patch(x,z){
@@ -37,10 +45,16 @@ export function ripeness(phase,t,x,z,own=.5){
 }
 
 // Vento: rajadas que atravessam o campo. Dobra pelo quadrado da altura, sem mexer na raiz.
-const wind={time:{value:0},power:{value:1}};
+const wind={time:{value:0},power:{value:1}},view={eye:{value:new T.Vector4()},focus:{value:new T.Vector3()}};
 export function setCropWind(time,power=1){wind.time.value=time%3600;wind.power.value=power;}
+// Milho alto tapa quem entra nele: os pés entre a câmera e o personagem se deitam para os lados.
+export function setCropOpening(camera=null,focus=null,radius=0){
+ if(!camera||!focus){view.eye.value.w=0;return;}
+ view.eye.value.set(camera.position.x,camera.position.y,camera.position.z,radius);view.focus.value.set(focus.x,focus.y,focus.z);
+}
+export const cropOpening=()=>view.eye.value.w;
 const WIND=`
-uniform float cropTime;uniform float cropWind;
+uniform float cropTime;uniform float cropWind;uniform vec4 cropEye;uniform vec3 cropFocus;
 const vec2 cropDir=vec2(.86,.51);
 float cropGust(vec2 p){
  float a=dot(p,cropDir),b=dot(p,vec2(-.51,.86));
@@ -50,33 +64,48 @@ float cropGust(vec2 p){
 `;
 const BEND=`#include <begin_vertex>
 #ifdef USE_INSTANCING
-if(cropWind>0.0){
+if(cropWind>0.0||cropEye.w>0.0){
  vec3 cropRoot=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;
- float cropH=min(1.1,max(0.0,transformed.y)*length(instanceMatrix[1].xyz)/.65);
+ float cropH=min(1.1,max(0.0,transformed.y)*length(instanceMatrix[1].xyz)/CROP_TALL);
  float cropSeed=fract(sin(dot(cropRoot.xz,vec2(12.99,78.23)))*437.58),cropG=cropGust(cropRoot.xz);
  float cropLean=(.018+.125*cropG+.020*(.35+cropG)*sin(cropTime*5.1+cropSeed*6.283+transformed.y*3.0))*cropWind*cropH*cropH;
  float cropSide=.016*sin(cropTime*3.3+cropSeed*6.283)*cropWind*cropH*cropH;
+#ifdef CROP_LEAVES
+ // Folhas longas batem soltas; o colmo só verga.
+ float cropReach=length(transformed.xz);
+ transformed.y+=cropReach*cropReach*(.10+.55*cropG)*sin(cropTime*(4.2+1.6*cropSeed)+cropSeed*6.283+atan(transformed.z,transformed.x)*2.0+transformed.y*5.0)*cropWind*min(1.0,cropH*2.0);
+#endif
  vec3 cropPush=vec3(cropDir.x*cropLean-cropDir.y*cropSide,-.55*cropLean*cropLean,cropDir.y*cropLean+cropDir.x*cropSide);
+#ifdef CROP_LEAVES
+ if(cropEye.w>0.0){
+  vec2 cropLine=cropFocus.xz-cropEye.xz;
+  float cropT=clamp(dot(cropRoot.xz-cropEye.xz,cropLine)/max(dot(cropLine,cropLine),.01),0.0,1.0),cropR=cropEye.w*mix(1.5,1.0,cropT);
+  vec2 cropOff=cropRoot.xz-cropEye.xz-cropLine*cropT;float cropD=length(cropOff);
+  float cropOpen=(1.0-smoothstep(cropR*.6,cropR,cropD))*(1.0-smoothstep(1.3,2.0,mix(cropEye.y,cropFocus.y,cropT)-cropRoot.y));
+  cropPush.xz+=(cropD>.01?cropOff/cropD:vec2(1.0,0.0))*cropOpen*.42*cropH;transformed.y*=1.0-.80*cropOpen;
+ }
+#endif
  transformed+=vec3(dot(instanceMatrix[0].xyz,cropPush)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),cropPush.y,dot(instanceMatrix[2].xyz,cropPush)/dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
 }
 #endif`;
-// tone: trigo, com cor verde e madura no mesmo modelo. Sem tone, só o balanço.
-export function swayMaterial(mat,tone=false){
+// species: cor verde e madura no mesmo modelo. Sem species, só o balanço.
+export function swayMaterial(mat,species=null){
+ const tone=!!species,tall=SPECIES[species]?.tall??.65,head='#define CROP_TALL '+tall.toFixed(2)+'\n'+(species==='corn'?'#define CROP_LEAVES\n':'');
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.cropTime=wind.time;shader.uniforms.cropWind=wind.power;
-  shader.vertexShader=(tone?'attribute vec3 ripe;\n':'')+WIND+shader.vertexShader.replace('#include <begin_vertex>',BEND);
+  shader.uniforms.cropTime=wind.time;shader.uniforms.cropWind=wind.power;shader.uniforms.cropEye=view.eye;shader.uniforms.cropFocus=view.focus;
+  shader.vertexShader=head+(tone?'attribute vec3 ripe;\n':'')+WIND+shader.vertexShader.replace('#include <begin_vertex>',BEND);
   if(tone)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',`
   vColor=mix(color,ripe,instanceColor.x)*instanceColor.y;
   // A rajada inclina as espigas e mostra o lado claro: é a onda que se vê de longe.
-  vColor*=1.0+.20*(cropGust((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz)-.35)*min(1.0,cropWind)*smoothstep(.12,.5,position.y);`);
+  vColor*=1.0+.20*(cropGust((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz)-.35)*min(1.0,cropWind)*smoothstep(.18,.77,position.y/CROP_TALL);`);
  };
- mat.customProgramCacheKey=()=>'agro-crop-wind-'+tone;return mat;
+ mat.customProgramCacheKey=()=>'agro-crop-wind-'+species;return mat;
 }
 
-let shapes=null;
-function shape(form,lod){
- shapes??={};const key=form+lod;if(shapes[key])return shapes[key];
- const raw=Uint8Array.from(atob(wheat[form][lod]),c=>c.charCodeAt(0)),v=new DataView(raw.buffer),n=raw.length/15,c=new T.Color();
+const shapes={};
+function shape(species,form,lod){
+ const key=species+form+lod;if(shapes[key])return shapes[key];
+ const raw=Uint8Array.from(atob(SPECIES[species].model[form][lod]),c=>c.charCodeAt(0)),v=new DataView(raw.buffer),n=raw.length/15,c=new T.Color();
  const pos=new Float32Array(n*3),nor=new Float32Array(n*3),green=new Float32Array(n*3),gold=new Float32Array(n*3);
  for(let i=0;i<n;i++){
   const o=i*15;for(let k=0;k<3;k++){pos[i*3+k]=v.getInt16(o+k*2,true)/20000;nor[i*3+k]=v.getInt8(o+6+k)/127;}
@@ -87,21 +116,27 @@ function shape(form,lod){
  for(const [name,a] of [['position',pos],['normal',nor],['color',green],['ripe',gold]])g.setAttribute(name,new T.BufferAttribute(a,3));
  return shapes[key]=g;
 }
-export const wheatTriangles=(form,lod)=>shape(form,lod).attributes.position.count/3;
+export const cropTriangles=(species,form,lod)=>shape(species,form,lod).attributes.position.count/3;
 
-export function createWheatVisual(height=()=>0){
+export function createCropVisual(height=()=>0){
  const views=new Set(),pose=new T.Object3D(),color=new T.Color(),at=new T.Vector3();
- let material=null,depth=null;
+ const materials=new Map();
+ function paint(species){
+  if(!materials.has(species))materials.set(species,{
+   body:swayMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),species),
+   depth:swayMaterial(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide}),species)});
+  return materials.get(species);
+ }
  function blocks(view){
   const p=view.p,size=p.area>BIG_FIELD?BIG_BLOCK:BLOCK,out=[];
   for(let z=0;z<p.depth;z+=size)for(let x=0;x<p.width;x+=size)out.push({x,z,w:Math.min(size,p.width-x),d:Math.min(size,p.depth-z),key:null,mesh:null,cells:[],lod:1});
   return {size,list:out};
  }
  function drop(b){if(b.mesh){b.mesh.removeFromParent();b.mesh.dispose();b.mesh=null;}b.key=null;}
- function setLod(b,lod,form){b.lod=lod;b.mesh.geometry=shape(form,lod);b.mesh.count=Math.ceil(b.cells.length*TUFTS_PER_CELL*SHARE[lod]);}
+ function setLod(b,lod,form,species){b.lod=lod;b.mesh.geometry=shape(species,form,lod);b.mesh.count=Math.ceil(b.cells.length*TUFTS_PER_CELL*SHARE[lod]);}
  // Primeiro as touceiras que o modelo de longe usa, depois as que completam o médio e o de perto.
  function fill(view,b){
-  const {p,wheat:w}=view,[h0,h1,s0,s1]=GROW[w.phase],t=w.step/STEPS,grown=h0+(h1-h0)*t,spread=s0+(s1-s0)*t,m=b.mesh;
+  const {p,stand:w}=view,kind=SPECIES[w.species],[h0,h1,s0,s1]=kind.grow[w.phase],t=w.step/STEPS,grown=h0+(h1-h0)*t,spread=s0+(s1-s0)*t,m=b.mesh;
   let k=0,low=Infinity,high=-Infinity;
   for(const spot of SPOTS)for(const i of b.cells)for(const line of [-.25,.25]){
    const cx=i%p.width,cz=Math.floor(i/p.width),X=p.x+cx,Z=p.z+cz,id=k>>1,r=hash(X*8+(spot*8|0),Z*8+(line>0?3:0),1),q=hash(X*8+(spot*8|0),Z*8+(line>0?3:0),2);
@@ -110,21 +145,20 @@ export function createWheatVisual(height=()=>0){
    pose.position.set(x-(p.width-1)/2,y,z-(p.depth-1)/2);
    // As do modelo de longe acompanham a linha; as outras giram à vontade.
    pose.rotation.set(0,(p.axis==='x'?Math.PI/2:0)+(spot===SPOTS[0]?(r<.5?0:Math.PI)+(q-.5)*.5:r*Math.PI*2),0);
-   const s=spread*(1.02+.24*q);pose.scale.set(s,grown*(.90+.20*r),s);pose.updateMatrix();m.setMatrixAt(k,pose.matrix);
+   const s=spread*(kind.size[0]+kind.size[1]*q);pose.scale.set(s,grown*(.90+.20*r),s);pose.updateMatrix();m.setMatrixAt(k,pose.matrix);
    m.setColorAt(k++,color.setRGB(ripeness(w.phase,t,p.x+x,p.z+z,q),.93+.14*hash(X,Z,5)*.5+.07*r,q));
   }
   m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
-  m.boundingSphere??=new T.Sphere();m.boundingSphere.center.set(b.x+(b.w-1)/2-(p.width-1)/2,(low+high)/2+.33,b.z+(b.d-1)/2-(p.depth-1)/2);m.boundingSphere.radius=Math.hypot(b.w/2,b.d/2,.36+(high-low)/2)+.25;
+  m.boundingSphere??=new T.Sphere();m.boundingSphere.center.set(b.x+(b.w-1)/2-(p.width-1)/2,(low+high)/2+kind.mid,b.z+(b.d-1)/2-(p.depth-1)/2);m.boundingSphere.radius=Math.hypot(b.w/2,b.d/2,kind.mid+.03+(high-low)/2)+.25;
   m.userData.phase=w.phase;
  }
- function sync(view,phase,clock){
+ function sync(view,species,phase,clock){
   const p=view.p,form=FORM[phase];
   if(!form||!p.cover.includes('2')){clear(view);return;}
-  material??=swayMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),true);
-  depth??=swayMaterial(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide}));
+  const {body,depth}=paint(species);
   const size=p.area>BIG_FIELD?BIG_BLOCK:BLOCK;
-  if(view.wheat&&view.wheat.size!==size)clear(view);
-  const w=view.wheat??={...blocks(view),phase:null,step:-1,cover:null,bed:0};views.add(view);
+  if(view.stand&&(view.stand.size!==size||view.stand.species!==species))clear(view);
+  const w=view.stand??={...blocks(view),species,phase:null,step:-1,cover:null,bed:0};views.add(view);
   const step=Math.floor(phaseProgress(p,phase,clock)*STEPS),grew=w.phase!==phase||w.step!==step;
   if(!grew&&w.cover===p.cover&&!w.stale)return;
   w.phase=phase;w.step=step;w.cover=p.cover;
@@ -135,30 +169,30 @@ export function createWheatVisual(height=()=>0){
    b.key=key;
    if(!b.cells.length){if(b.mesh){b.mesh.visible=false;b.mesh.count=0;}continue;}
    if(!b.mesh){
-    b.mesh=new T.InstancedMesh(shape(form,b.lod),material,b.w*b.d*TUFTS_PER_CELL);
-    b.mesh.name='agro-wheat';b.mesh.receiveShadow=true;b.mesh.customDepthMaterial=depth;view.mesh.add(b.mesh);
+    b.mesh=new T.InstancedMesh(shape(species,form,b.lod),body,b.w*b.d*TUFTS_PER_CELL);
+    b.mesh.name='agro-'+species;b.mesh.receiveShadow=true;b.mesh.customDepthMaterial=depth;view.mesh.add(b.mesh);
    }
-   b.mesh.visible=true;fill(view,b);setLod(b,b.lod,form);
+   b.mesh.visible=true;fill(view,b);setLod(b,b.lod,form,species);
   }
   w.stale=false;
  }
- function clear(view){if(!view.wheat)return;for(const b of view.wheat.list)drop(b);view.wheat=null;views.delete(view);}
+ function clear(view){if(!view.stand)return;for(const b of view.stand.list)drop(b);view.stand=null;views.delete(view);}
  return {sync,clear,
   // Chamado a cada tique: a planta cresce e amadurece entre uma etapa e outra.
-  grow(clock){for(const view of views)if(view.wheat)sync(view,view.wheat.phase,clock);},
-  terrainChanged(view){if(view.wheat)view.wheat.stale=true;},
+  grow(clock){for(const view of views)if(view.stand)sync(view,view.stand.species,view.stand.phase,clock);},
+  terrainChanged(view){if(view.stand)view.stand.stale=true;},
   // Modelo por distância, com folga para não piscar ao andar na divisa.
   update(camera,reach=1){
    for(const view of views){
-    const form=FORM[view.wheat.phase];
-    for(const b of view.wheat.list){
+    const {species,phase,list}=view.stand,form=FORM[phase],far=SPECIES[species].reach;
+    for(const b of list){
      if(!b.mesh?.visible)continue;
      const s=b.mesh.boundingSphere,d=Math.max(0,at.copy(s.center).add(view.mesh.position).distanceTo(camera.position)-s.radius+.4);
-     let lod=0;while(lod<3&&d>REACH[lod]*reach*(b.lod<=lod?1.1:.94))lod++;
-     if(lod!==b.lod)setLod(b,lod,form);
+     let lod=0;while(lod<3&&d>far[lod]*reach*(b.lod<=lod?1.1:.94))lod++;
+     if(lod!==b.lod)setLod(b,lod,form,species);
     }
    }
   },
-  dispose(){for(const view of [...views])clear(view);material?.dispose();depth?.dispose();}
+  dispose(){for(const view of [...views])clear(view);for(const m of materials.values()){m.body.dispose();m.depth.dispose();}}
  };
 }

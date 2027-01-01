@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {wheatStage} from './crop-stages-001.js?v=005';
-import {createWheatVisual,swayMaterial,setCropWind} from './wheat-visual-001.js?v=001';
+import {createCropVisual,hasModel,swayMaterial,setCropWind,setCropOpening} from './crop-visual-001.js?v=001';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // instance batches, not a mesh/material per cell.
@@ -221,7 +221,7 @@ const CROP_STYLE={
 export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
- const soilTiles=new Map(),wheat=createWheatVisual(height);
+ const soilTiles=new Map(),stands=createCropVisual(height);
  let lastClock=0,driving=null,soilMap=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
  const dummy=new T.Object3D(),leafColor=new T.Color(),earColor=new T.Color();
  function material(kind,free=false){
@@ -235,7 +235,6 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
   const g=new T.BufferGeometry(),points=[],rgb=[];
   leafColor.setHex(leaf);earColor.setHex(ear);
   if(species==='canola'&&type==='ear')earColor.setHex(phase==='full'?0xf4cd43:phase==='ripening'?0xe7cf64:0xbba344);
-  if(species==='corn'&&type==='ear')earColor.setHex(phase==='full'?0x8fb74c:0xe3ae3b);
   function append(tri,c){points.push(...tri.flat());for(let i=0;i<3;i++)rgb.push(c.r,c.g,c.b);}
   for(const angle of [0,Math.PI*.5]){
    const a=Math.cos(angle),b=Math.sin(angle),v=(x,y)=>[x*a,y,x*b];
@@ -246,13 +245,6 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
    else if(species==='canola'){
     append([v(-.091,.52),v(.081,.51),v(.00,.659)],earColor);
     append([v(-.077,.58),v(.08,.59),v(.011,.49)],earColor);
-   }else if(species==='corn'){
-    append([v(-.03,.06),v(-.21,.49),v(.02,.28)],leafColor);
-    append([v(-.008,.22),v(.2,.48),v(.025,.32)],leafColor);
-    append([v(.022,.25),v(.092,.33),v(.022,.49)],earColor);
-   }else {
-    append([v(-.057,.365),v(.059,.375),v(.029,.625)],earColor);
-    append([v(-.057,.365),v(.029,.625),v(-.044,.552)],earColor);
    }
   }
   g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();forms.set(key,g);return g;
@@ -338,11 +330,11 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  }
  function crop(view,phase,changed,clock){
   const species=view.p.crop??'wheat';
-  if(species==='wheat'){
+  if(hasModel(species)){
    if(view.crop){discard(view.crop);view.crop=null;}
-   view.phase=phase;view.species=species;wheat.sync(view,phase,clock);return;
+   view.phase=phase;view.species=species;stands.sync(view,species,phase,clock);return;
   }
-  wheat.clear(view);
+  stands.clear(view);
   if(!changed&&phase===view.phase&&species===view.species)return;
   view.phase=phase;view.species=species;
   const style=CROP_STYLE[phase],p=view.p;
@@ -373,7 +365,7 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
    const z=Math.floor(i/p.width)+(p.axis==='x'?shift:row+j*.16);
    dummy.position.set(x-(p.width-1)/2,(p.free?height(p.x+x,p.z+z):0)+.028,z-(p.depth-1)/2);
    dummy.rotation.set(0,j*5,0);
-   dummy.scale.set(style.spread*(1+j*.34),style.height*(species==='corn'?1.72:species==='canola'?.83:1)*(1+j*.22),style.spread*(1+j*.34));
+   dummy.scale.set(style.spread*(1+j*.34),style.height*(species==='canola'?.83:1)*(1+j*.22),style.spread*(1+j*.34));
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
    m.setColorAt(k++,leafColor.setRGB(mix,phase==='ripening'?(j<0?mix*1.27:mix*.88):mix,phase==='ripening'?(j<0?mix*.78:mix*.61):mix));
   }
@@ -401,16 +393,16 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
  }
  function remove(id){
   const view=views.get(id);if(!view)return;
-  wheat.clear(view);discard(view.crop);for(const m of Object.values(view.layers))discard(m);
+  stands.clear(view);discard(view.crop);for(const m of Object.values(view.layers))discard(m);
   view.mesh.removeFromParent();view.mesh.geometry?.dispose();views.delete(id);
  }
- return {root,grow(clock){lastClock=clock;wheat.grow(clock);},
-  // Vento e detalhe do trigo pela distância da câmera.
-  update(camera,time,{still=false,reach=1}={}){setCropWind(time,still?0:1);wheat.update(camera,reach);},waterChanged(){for(const view of views.values())wetColors(view);},terrainChanged(rects){
+ return {root,grow(clock){lastClock=clock;stands.grow(clock);},
+  // Vento e detalhe da lavoura pela distância da câmera.
+  update(camera,time,{still=false,reach=1,focus=null,opening=0}={}){setCropWind(time,still?0:1);setCropOpening(camera,focus,opening);stands.update(camera,reach);},waterChanged(){for(const view of views.values())wetColors(view);},terrainChanged(rects){
   for(const view of views.values()){
    const p=view.p;
    if(p.free&&rects.some(r=>r.x<=p.x+p.width&&r.x+r.width>=p.x&&r.z<=p.z+p.depth&&r.z+r.depth>=p.z)){
-    updateSoil(view);wheat.terrainChanged(view);crop(view,view.phase,true,lastClock);
+    updateSoil(view);stands.terrainChanged(view);crop(view,view.phase,true,lastClock);
    }
   }
  },setDriving(id){driving=id;for(const v of views.values())if(v.bin)v.bin.visible=v.p.id!==driving&&v.p.stock>0;},sync(plots,clock=0){
@@ -429,7 +421,7 @@ export function createAgricultureVisual(scene,{height=()=>0,moisture=null}={}){
    crop(view,phase,changed,clock);view.cover=p.cover;stock(view);
   }
  },dispose(){
-  for(const id of views.keys())remove(id);wheat.dispose();
+  for(const id of views.keys())remove(id);stands.dispose();
   for(const m of terrain.values())m.dispose();soilMap?.dispose();
   for(const g of forms.values())g.dispose();for(const g of soilTiles.values())g.dispose();plantMaterial?.dispose();
   binGeometry?.dispose();binMaterial?.dispose();fillMaterial?.dispose();root.removeFromParent();

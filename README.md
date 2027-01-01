@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.213
+# FABRIK Agro · LAB 0.1.214
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.214 — Milho novo
+
+[Ver um milharal](./index.html?modo=sandbox&visita=milho) · [Etapas, vento, desempenho e testes](MILHO-0.1.214.md)
+
+Milho refeito no Blender: folhas dobradas, espigas, pendão e raízes, com crescimento gradual, vento e campo fechado. Os pés se deitam para os lados quando o fazendeiro passa. Tempos, rendimento e saves não mudam.
 
 ## LAB 0.1.213 — Veículos não desfazem mais a lavoura no Sandbox
 

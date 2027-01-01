@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {createAgricultureVisual} from '../agriculture-visual-001.js';
-import {wheatTriangles,phaseProgress,ripeness,TUFTS_PER_CELL} from '../wheat-visual-001.js';
+import {cropTriangles,phaseProgress,ripeness,TUFTS_PER_CELL,setCropOpening,cropOpening} from '../crop-visual-001.js';
+const wheatTriangles=(form,lod)=>cropTriangles('wheat',form,lod);
 const plot=(w,d,o={})=>({id:1,x:0,z:0,width:w,depth:d,area:w*d,axis:'z',crop:'wheat',cover:'2'.repeat(w*d),plantedAt:0,stock:0,fertilized:0,...o});
 const blocks=v=>v.root.children[0].children.filter(m=>m.name==='agro-wheat'&&m.visible);
 const scaleY=m=>{const a=new T.Matrix4();let s=0;for(let i=0;i<m.count;i++){m.getMatrixAt(i,a);s+=Math.hypot(...a.elements.slice(4,7));}return s/m.count;};
@@ -27,7 +29,7 @@ test('trigo: colher ou semear refaz só o bloco que mudou, e o campo vazio some'
  assert.deepEqual(all.map((m,i)=>m.instanceMatrix.version!==before[i]),[true,false,false,false,false,false]);assert.equal(all[0].count,n[0]-TUFTS_PER_CELL);
  v.sync([{...p,cover:'0'.repeat(96),plantedAt:null}],900);assert.equal(blocks(v).length,0);
  // Trocar de cultura não deixa trigo para trás.
- v.sync([{...p,crop:'corn'}],900);assert.equal(blocks(v).length,0);assert(v.root.getObjectByName('agro-corn').visible);v.sync([p],900);assert.equal(blocks(v).length,6);assert(!v.root.getObjectByName('agro-corn'));v.dispose();
+ v.sync([{...p,crop:'canola'}],1080);assert.equal(blocks(v).length,0);assert(v.root.getObjectByName('agro-canola').visible);v.sync([p],900);assert.equal(blocks(v).length,6);assert(!v.root.getObjectByName('agro-canola'));v.dispose();
 });
 test('trigo: detalhe acompanha a câmera e o campo grande fica leve de longe',()=>{
  const v=createAgricultureVisual(new T.Scene()),p=plot(40,40),cam=new T.PerspectiveCamera();v.sync([p],900);
@@ -35,4 +37,28 @@ test('trigo: detalhe acompanha a câmera e o campo grande fica leve de longe',()
  const far=settle(20,60,20);assert(far<=40*40*48,far);
  const near=settle(20,1,20);assert(near>far&&near<620000,'todo o campo, antes do recorte da câmera: '+near);
  assert(new Set(blocks(v).map(m=>m.geometry)).size>=3);v.dispose();
+});
+
+const corn=(w,d,o={})=>plot(w,d,{crop:'corn',...o}),rows=v=>v.root.children[0].children.filter(m=>m.name==='agro-corn'&&m.visible);
+const top=m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.max.y*scaleY(m);};
+test('milho: modelo alivia com a distância e tem porte real, com espigas, pendão e raízes',()=>{
+ for(const form of ['sprout','medium','eared']){const t=[0,1,2,3].map(l=>cropTriangles('corn',form,l)*[1,1,.5,.25][l]);for(let i=1;i<4;i++)assert(t[i]<t[i-1]*.75,form+' '+t);}
+ assert(cropTriangles('corn','eared',0)<=560&&cropTriangles('corn','eared',3)*TUFTS_PER_CELL*.25<=72);
+ const v=createAgricultureVisual(new T.Scene()),p=corn(4,4);v.sync([p],1350);const m=rows(v)[0],h=top(m)*1.86;assert(h>2.1&&h<2.7,'altura em metros: '+h);
+ assert.equal(m.count,16*TUFTS_PER_CELL);v.dispose();
+});
+test('milho: cresce sem saltos por todas as etapas, no tempo próprio dele, e amadurece aos poucos',()=>{
+ const v=createAgricultureVisual(new T.Scene()),p=corn(8,8);let last=0,ripe=-1;
+ for(let t=182;t<990;t+=18){v.sync([p],t);const h=top(rows(v)[0]);assert(h>=last-.02,'encolheu em '+t+': '+last+' -> '+h);assert(h-last<.16||!last,'saltou em '+t+': '+last+' -> '+h);last=h;}
+ for(const t of [720,1000,1100,1200,1300,1350]){v.sync([p],t);const g=gold(rows(v)[0]);assert(g>=ripe-1e-6);ripe=g;}
+ assert(ripe>.93);assert.equal(rows(v)[0].userData.phase,'ripe');v.dispose();
+});
+test('milho: colher refaz só o bloco tocado, e trocar por trigo não deixa resto',()=>{
+ const v=createAgricultureVisual(new T.Scene()),p=corn(12,8);v.sync([p],1350);const all=rows(v),n=all.map(m=>m.count),before=all.map(m=>m.instanceMatrix.version);assert.equal(all.length,6);
+ v.sync([{...p,cover:'0'+p.cover.slice(1)}],1350);assert.deepEqual(all.map((m,i)=>m.instanceMatrix.version!==before[i]),[true,false,false,false,false,false]);assert.equal(all[0].count,n[0]-TUFTS_PER_CELL);
+ v.sync([{...p,crop:'wheat'}],1350);assert.equal(rows(v).length,0);assert.equal(blocks(v).length,6);v.sync([p],1350);assert.equal(blocks(v).length,0);assert.equal(rows(v).length,6);v.dispose();
+});
+test('milho: a passagem para o personagem abre a pé e fecha quando ele sai',()=>{
+ const cam=new T.PerspectiveCamera();setCropOpening(cam,{x:1,y:1,z:1},.5);assert.equal(cropOpening(),.5);setCropOpening(cam,null,.5);assert.equal(cropOpening(),0);
+ const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8');assert.match(src,/const inCrop=walk\?\?/);
 });
