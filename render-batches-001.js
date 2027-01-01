@@ -9,7 +9,7 @@ export function createVehicleRenderBatches(scene){
   o.geometry?.attributes.position&&!o.morphTargetInfluences&&!Array.isArray(o.material)&&
   (o.material?.isMeshStandardMaterial||o.material?.isMeshBasicMaterial||o.material?.isMeshLambertMaterial)&&
   !o.material.transparent&&!o.material.wireframe&&!o.material.displacementMap&&
-  o.material.onBeforeCompile===T.Material.prototype.onBeforeCompile&&
+  (o.material.onBeforeCompile===T.Material.prototype.onBeforeCompile||o.material.userData.batchSafe)&&
   o.onBeforeRender===T.Object3D.prototype.onBeforeRender&&o.onAfterRender===T.Object3D.prototype.onAfterRender&&
   !o.customDepthMaterial&&!o.customDistanceMaterial&&
   o.geometry.drawRange.start===0&&o.geometry.drawRange.count===Infinity&&o.matrixWorld.determinant()>0&&

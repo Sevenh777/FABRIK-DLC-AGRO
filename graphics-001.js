@@ -1,6 +1,6 @@
 // Luz, sombras, céu e efeitos de imagem. Só apresentação: nada aqui altera regras, física ou save.
 import * as T from 'three';
-import {createVehicleRenderBatches} from './render-batches-001.js?v=001';
+import {createVehicleRenderBatches} from './render-batches-001.js?v=002';
 import {usesEffects} from './graphics-settings-001.js?v=001';
 
 // As sombras somem aos poucos na borda da área coberta, em vez de cortar em linha reta.

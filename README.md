@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.221
+# FABRIK Agro · LAB 0.1.222
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.222 — Sujar e lavar os veículos
+
+Na Carreira, os veículos pegam barro ao rodar. Ao lado da oficina há um posto de lavagem: o jogador paga e lava em primeira pessoa, com a lavadora de alta pressão na mão. Limpo, o veículo vale mais na venda e a revisão dura mais. Detalhes em [LAVAGEM-0.1.222.md](LAVAGEM-0.1.222.md).
 
 ## LAB 0.1.221 — Revisão com mini puzzle na oficina
 

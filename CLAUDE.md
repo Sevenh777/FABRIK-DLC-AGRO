@@ -38,6 +38,9 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Oficina: lugar no mapa, colisão e modelo | `workshop-view-001.js`, `modelos/oficina.js` |
 | Revisão na oficina: regras, desconto e validade | `service-job-001.js`; bloco “Revisão na oficina” em `agro.js` |
 | Revisão: bancada, câmera e modelo | `service-view-001.js`, `modelos/revisao.js` |
+| Sujeira e lavagem: taxas, preço, grade e contagem | `grime-001.js`; bloco “Sujeira e lavagem” em `agro.js` |
+| Barro na lataria e brilho molhado | `grime-view-001.js` |
+| Posto de lavagem, lavadora, jato e respingos | `wash-view-001.js`, `modelos/lavagem.js` |
 | Contas da fazenda: valores, cobrança e atraso | `farm-upkeep-001.js`; bloco “Contas da fazenda” em `agro.js` |
 | Mural de encomendas (pedidos, prazo, confiança), preço que varia e cartão do mural | `order-board-001.js` (regras), `market-prices-001.js`, `order-board-view-001.js` (papéis e câmera), `modelos/mural.js`; bloco “Mural de encomendas” em `agro.js` |
 | Pesca: regras, peixes e preço por quilo; modelos dos peixes; vara, linha, boia e poses | `pesca-001.js`, `pesca-peixes-001.js`, `pesca-visual-001.js`; `updateFishing` em `agro.js`; cesto em `campaign-001.js` |

@@ -17,7 +17,7 @@ import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=007';
 import {SET7_NAMES} from './set7-identity-001.js?v=005';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
-import {createGraphics} from './graphics-001.js?v=004';
+import {createGraphics} from './graphics-001.js?v=005';
 import {buildGraphicsPanel} from './graphics-panel-001.js?v=001';
 import {readGraphics,writeGraphics,createTrialGuard,GRAPHICS_PRESETS,PLANTS} from './graphics-settings-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
@@ -52,10 +52,13 @@ import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=013';
-import {USED,usedPrice,readScrapped,saleBlock} from './used-market-001.js?v=001';
-import {buildWorkshop,findWorkshop} from './workshop-view-001.js?v=001';
-import {SERVICE,serviceNuts,createOilJob,createWheelJob,createServiceBook} from './service-job-001.js?v=001';
-import {buildService} from './service-view-001.js?v=001';
+import {USED,usedPrice,readScrapped,saleBlock} from './used-market-001.js?v=002';
+import {buildWorkshop,findWorkshop,WASH_PAD} from './workshop-view-001.js?v=002';
+import {SERVICE,serviceNuts,createOilJob,createWheelJob,createServiceBook} from './service-job-001.js?v=002';
+import {GRIME,WASH,createGrime,grimeName,createWashJob,washPrice} from './grime-001.js?v=001';
+import {createGrimeSkin} from './grime-view-001.js?v=001';
+import {buildWash} from './wash-view-001.js?v=001';
+import {buildService} from './service-view-001.js?v=002';
 import {UPKEEP,farmBill,machineUpkeep,servicedUpkeep,createUpkeep} from './farm-upkeep-001.js?v=002';
 import {createMarketPrices} from './market-prices-001.js?v=001';
 import {createOrderBoard,BOARD} from './order-board-001.js?v=001';
@@ -483,7 +486,7 @@ function loadProgress(){
 }
 function snapshotProgress(){
  const p=tractorDrive?.pose??tractorPose;
- return JSON.stringify({version:1,...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+ return JSON.stringify({version:1,...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(grime.size?{grime:grime.snapshot()}:{}),...(grime.paidList.length?{washPaid:grime.paidList}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 // Devolve se a partida ficou mesmo gravada.
@@ -557,8 +560,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01221',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01221',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01222',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01222',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -733,7 +736,7 @@ let vehicleAction=null;
 function updateCareerGuide(){
  if(isCompact()&&compactHaul?.pose||isCombine()&&drive){updateVehicleGuide();return;}
  const guide=el('careerGuide'),marker=el('careerFocus'),action=el('careerAction'),crop=el('careerCrop');vehicleAction=null;
- if(!isCampaign||!walk||orderView||servicing||!careerHint||panel.open||document.body.dataset.menuOpen==='true'){
+ if(!isCampaign||!walk||orderView||servicing||washing||!careerHint||panel.open||document.body.dataset.menuOpen==='true'){
   guide.hidden=marker.hidden=action.hidden=crop.hidden=true;return;
  }
  // Guia concluído: o cartão só aparece quando há algo a fazer ali mesmo, ou no caminho de uma visita pedida.
@@ -1119,6 +1122,7 @@ function placeWorkshop(){
  const site=findWorkshop(world,{home:campHome??campSites.shop,town:campSites.shop},free,old);
  if(!site){delete campSites.workshop;return;}
  campSites.workshop=site;shed=buildWorkshop(scene,site,0);
+ {const q=shed.at(...WASH_PAD);washBay=buildWash(scene,{x:q.x,y:0,z:q.z,yaw:shed.yaw});}
  env.refreshAgriculture({x:site.x-11,z:site.z-11,width:23,depth:23});
 }
 const scrapName={old:'Trator velho e implementos velhos',bicycle:'Bicicleta velha'};
@@ -1133,7 +1137,7 @@ function usedList(){
    busy:kind==='truck'?haul.active:kind==='plane'?!planeState?.ground:false,
    tool:kind==='compact'?!!compactRack?.attached:kind==='tractor'?!!largeRack?.attached||earth.mounted:!!a?.fab?.tool,
    cargo:kind==='compact'?compactHaul.cargo:kind==='truck'?haul.cargo:kind==='combine'?farm.get(lastManualCombine?.id)?.tank??0:0});
-  out.push({uid,kind,scrap,name:scrap?scrapName[uid]:vehicleName(uid),price:scrap?USED.scrap[uid]:usedPrice(vertsPrice(kind)),pose:v.pose,block});
+  out.push({uid,kind,scrap,name:scrap?scrapName[uid]:vehicleName(uid),price:scrap?USED.scrap[uid]:usedPrice(vertsPrice(kind),grime.isClean(uid)),pose:v.pose,block});
  }
  for(const i of fabPool?.items??[])if(i.parked)out.push({uid:i.uid,kind:i.id,item:i,name:implementNames[i.id],price:usedPrice(vertsPrice(i.id)),pose:i.parked,block:''});
  return out;
@@ -1165,10 +1169,10 @@ function sellUsed(uid,at){
  if(spare)return campaign.sellUsed(q.price,()=>{
   // Com outra unidade guardada, ela assume o lugar da vendida.
   if(!uid.includes('#')&&swapUnit(spare.uid)!==null)return false;
-  wheelTracks?.lift?.(spare.uid);coasting.delete(spare.uid);serviceBook.drop(spare.uid);spares.remove(spare);return true;
+  wheelTracks?.lift?.(spare.uid);coasting.delete(spare.uid);serviceBook.drop(spare.uid);dropGrime(spare.uid);spares.remove(spare);return true;
  });
  const paid=campaign.sellUsed(q.price,()=>retireVehicle(q.kind),q.scrap||q.kind==='compact'?null:q.kind);
- if(paid)serviceBook.drop(uid);
+ if(paid){serviceBook.drop(uid);dropGrime(uid);}
  if(paid&&q.scrap)scrapped.add(uid);
  return paid;
 }
@@ -1183,16 +1187,15 @@ function usedYard(at,note='',sure=null){
   lines(verb+' '+pick.name+' por '+trialMoney(pick.price)+'? '+(pick.scrap?'As peças são vendidas e ele não volta mais.':'Para ter outro, será preciso comprar de novo por '+trialMoney(vertsPrice(pick.kind))+'.'));
   const row=document.createElement('div');row.className='rows';
   const yes=button(verb+' por '+trialMoney(pick.price),()=>{const paid=sellUsed(pick.uid,at);if(paid)save();usedYard(at,paid?pick.name+': '+trialMoney(paid)+' recebidos.':'Não deu para vender agora.');});yes.className='helper-primary';
-  row.append(yes,button('Ficar com ele',()=>usedYard(at)));panelBody.append(row);return;
+  row.append(yes,button('Ficar com ele',()=>at==='shed'&&!pick.item&&pick.kind!=='plane'?shedMachine(pick.uid):usedYard(at)));panelBody.append(row);return;
  }
  inventoryRows([['Saldo',trialMoney(campaign.state().cash)],...(upkeep?[['Próxima conta da fazenda',billLine()]]:[])]);
- lines(note||'Estacione aqui no pátio, desça e escolha '+(at==='shed'?'o que revisar ou vender':'o que vender')+'. Na venda, você recebe '+Math.round(USED.rate*100)+'% do preço de loja, e a máquina sai da conta da fazenda.');
+ lines(note||'Estacione aqui no pátio, desça e escolha '+(at==='shed'?'a máquina para lavar, revisar ou vender.':'o que vender. Você recebe '+Math.round(USED.rate*100)+'% do preço de loja, ou '+Math.round((USED.rate+USED.clean)*100)+'% com o veículo limpo, e a máquina sai da conta da fazenda.'));
  const here=all.filter(q=>usedHere(q,at,place)),away=all.filter(q=>!here.includes(q)&&(!q.scrap||at==='shed'||!shed));
- if(at==='shed'){
-  const list=serviceList();
-  if(list.length){const box=vehicleGroup('Revisar · a conta da máquina cai pela metade por '+SERVICE.bills+' contas');for(const q of list)vehicleCard(box,q.name+(q.left?' · revisado':''),q.why||'De '+trialMoney(q.full)+' por '+trialMoney(q.cheap)+' em cada conta. Óleo e aperto da roda.',q.why?null:()=>startService(q.uid));}
- }
- for(const [title,rows] of [['Vender',here.filter(q=>!q.scrap)],['Desmontar',here.filter(q=>q.scrap)]]){
+ // Na oficina, cada veículo do pátio abre a própria ficha; implementos só se vendem.
+ const sheet=q=>at==='shed'&&!q.item&&q.kind!=='plane';
+ if(here.some(sheet)){const list=vehicleGroup('No pátio');for(const q of here.filter(sheet))vehicleCard(list,q.name,machineNews(q.uid),()=>shedMachine(q.uid));}
+ for(const [title,rows] of [['Vender',here.filter(q=>!q.scrap&&!sheet(q))],['Desmontar',here.filter(q=>q.scrap&&!sheet(q))]]){
   if(!rows.length)continue;const list=vehicleGroup(title);
   for(const q of rows)vehicleCard(list,q.name+' · '+trialMoney(q.price),q.block||(q.kind==='plane'?'A equipe busca na pista.':q.scrap?'Vale pelas peças.':'No pátio, pronto para vender.'),q.block?null:()=>usedYard(at,'',q.uid));
  }
@@ -1202,7 +1205,7 @@ function usedYard(at,note='',sure=null){
 }
 function openWorkshop(){
  if(campaign.state().tractor){usedYard('shed');return;}
- campVisit=null;showPanel('Oficina agrícola');lines('Aqui você faz a revisão, vende e desmonta máquinas. Volte depois de comprar o primeiro trator.');
+ campVisit=null;showPanel('Oficina agrícola');lines('Aqui você lava, faz a revisão, vende e desmonta máquinas. Volte depois de comprar o primeiro trator.');
 }
 
 // --- Revisão na oficina: óleo e roda, feitos de perto (Carreira) ---
@@ -1213,19 +1216,19 @@ function serviceList(){
  return usedList().filter(q=>!q.item&&!q.scrap&&q.kind!=='plane'&&shed.yard(q.pose.x,q.pose.z,2.6)).map(q=>{
   const price=vertsPrice(q.kind),left=serviceBook.left(q.uid);
   return {uid:q.uid,kind:q.kind,name:q.name,left,full:machineUpkeep(price),cheap:servicedUpkeep(price,SERVICE.cut),
-   why:left===SERVICE.bills?'Revisão em dia por mais '+left+' contas.':q.kind==='truck'&&haul.active?'Pare o serviço dele primeiro.':''};
+   why:left>=SERVICE.bills+(grime.isClean(q.uid)?SERVICE.clean:0)?'Revisão em dia por mais '+left+' contas.':q.kind==='truck'&&haul.active?'Pare o serviço dele primeiro.':''};
  });
 }
 function startService(uid){
  const q=serviceList().find(v=>v.uid===uid);if(!q||q.why||servicing||saveLocked||!walk)return false;
  const spot=shed.at(1.83,.62);serviceView??=buildService(scene,{x:spot.x,y:shed.root.position.y+shed.floor(spot.x,spot.z),z:spot.z,yaw:shed.yaw});
  closePanel();handActive=false;walkingTouch.reset();keys.clear();lookDrag=null;
- servicing={uid,kind:q.kind,name:q.name,cheap:q.cheap,full:q.full,step:0,job:null,t:0,from:camera.position.clone(),turn:camera.quaternion.clone(),focus:null,pointer:null,note:'',wait:0,done:false};
+ servicing={uid,kind:q.kind,name:q.name,cheap:q.cheap,full:q.full,bills:SERVICE.bills+(grime.isClean(uid)?SERVICE.clean:0),step:0,job:null,t:0,from:camera.position.clone(),turn:camera.quaternion.clone(),focus:null,pointer:null,note:'',wait:0,done:false};
  serviceStep(createOilJob());document.body.dataset.service='true';el('serviceCard').hidden=false;el('readNote').hidden=el('boardVehicle').hidden=true;syncService();return true;
 }
 function serviceStep(job){const s=servicing;s.job=job;s.focus=null;s.note='';s.pointer=null;serviceView.show(job,s.kind);}
 function closeService(){
- if(!servicing)return;
+ closeWash();if(!servicing)return;
  servicing=null;serviceView.hide();el('serviceCard').hidden=true;delete document.body.dataset.service;if(walk)applyWalkCamera();
 }
 const serviceSay={
@@ -1241,7 +1244,7 @@ function serviceGuide(){
 function syncService(){
  const s=servicing;if(!s)return;const {job}=s;
  uiText(el('serviceName'),s.done?'Revisão pronta':(s.step+1)+'/2 · '+(job.kind==='oil'?'Troca de óleo':'Aperto da roda'));uiText(el('serviceWho'),s.name);
- uiText(el('serviceText'),s.done?'A conta desta máquina cai de '+trialMoney(s.full)+' para '+trialMoney(s.cheap)+' nas próximas '+SERVICE.bills+' contas.':s.note||serviceGuide());
+ uiText(el('serviceText'),s.done?'A conta desta máquina cai de '+trialMoney(s.full)+' para '+trialMoney(s.cheap)+' nas próximas '+s.bills+' contas.':s.note||serviceGuide());
  el('serviceText').dataset.warn=String(!s.done&&!!s.note);
  el('serviceMeter').hidden=s.done;el('serviceMeter').style.setProperty('--level',(job.meter*100).toFixed(1)+'%');el('serviceMeter').dataset.good=String(job.meter>=SERVICE.band[0]&&job.meter<=SERVICE.band[1]);
  uiText(el('serviceCount'),s.done?'':job.kind==='oil'?'Nível':(job.n-job.left)+' de '+job.n);el('serviceMain').hidden=!s.done;el('serviceCard').dataset.done=String(s.done);
@@ -1272,7 +1275,7 @@ function serviceKey(e){
  else return false;
  e.preventDefault();return true;
 }
-function finishService(){closeService();if(walk&&shed?.yard(walk.x,walk.z,.5))openWorkshop();}
+function finishService(){const uid=servicing?.uid??washing?.uid;closeService();if(walk&&shed?.yard(walk.x,walk.z,.5)&&uid)shedMachine(uid);}
 const servicePose=new T.Object3D();
 function holdService(dt){
  const s=servicing,box=el('serviceCard').getBoundingClientRect(),W=innerWidth,H=innerHeight;if(!shed){closeService();return;}
@@ -1280,13 +1283,127 @@ function holdService(dt){
  if(s.wait&&!s.done&&(s.wait-=dt)<=0){
   s.wait=0;
   if(s.step===0){s.step=1;serviceStep(createWheelJob(serviceNuts(s.kind)));}
-  else{s.done=true;s.note='';serviceBook.mark(s.uid);save();}
+  else{s.done=true;s.note='';serviceBook.mark(s.uid,grime.isClean(s.uid));save();}
  }
  serviceView.update(dt,s.focus);
  const q=serviceView.frame(camera,W<H?{u0:.02,u1:.98,v0:.03,v1:Math.max(.3,box.top/H-.01)}:{u0:.02,u1:Math.max(.4,box.left/W-.01),v0:.03,v1:.98});
  s.t=Math.min(1,s.t+dt*(quietWeather?60:1.8));const k=s.t*s.t*(3-2*s.t);
  servicePose.matrix.lookAt(q.position,q.target,camera.up);servicePose.quaternion.setFromRotationMatrix(servicePose.matrix);
  camera.position.lerpVectors(s.from,q.position,k);camera.quaternion.slerpQuaternions(s.turn,servicePose.quaternion,k);farmer.root.visible=false;syncService();
+}
+
+// --- Sujeira e lavagem dos veículos (Carreira) ---
+let grime=createGrime(),washBay=null,washing=null,grimeWait=0,grimeTurn=0;
+const grimeSkins=new Map(),grimeLast=new Map();
+function grimeRoot(uid){
+ if(uid.includes('#'))return spares?.get(uid)?.root;
+ return uid==='tractor'?tractor?.root:uid==='compact'?compactMesh?.root:uid==='truck'?truckMesh?.root:uid==='raptor'?raptorMesh?.root:uid==='combine'?drive?.visual?.root??parkedManual?.visual?.root:campAux[uid]?.visual.root;
+}
+function grimeSkin(uid){
+ const root=grimeRoot(uid);if(!root||!renderer.capabilities?.isWebGL2)return null;
+ let skin=grimeSkins.get(uid);if(!skin)grimeSkins.set(uid,skin=createGrimeSkin());
+ skin.attach(root,!uid.includes('#'));return skin;
+}
+function dropGrime(uid){grime.drop(uid);grimeLast.delete(uid);grimeSkins.get(uid)?.reset(0);}
+function swapSkins(a,b){for(const id of [a,b]){grimeLast.delete(id);grimeSkins.get(id)?.reset(grime.level(id));}}
+// Quatro vezes por segundo: quem andou pega barro conforme o chão e a chuva.
+function tickGrime(dt){
+ if(!isCampaign||saveLocked||campArrival==='cinematic')return;
+ if((grimeWait-=dt)<=0){
+  grimeWait=.25;const list=walkingVehicles().filter(v=>!v.id.startsWith('trailer')&&v.id!=='plane'),wet=raining&&!snowActive;
+  for(const {id,pose} of list){
+   const old=grimeLast.get(id),d=old?Math.hypot(pose.x-old.x,pose.z-old.z):0;if(!old||d>.02)grimeLast.set(id,{x:pose.x,z:pose.z});
+   if(d>.02&&d<6&&!pose.airborne)grime.drive(id,d,trackGround(pose.x,pose.z).kind,wet,roadMudAt(mudPatches,pose.x,pose.z)?.strength??0);
+   if(grimeSkins.has(id)&&washing?.uid!==id)grimeSkins.get(id).set(grime.level(id));
+  }
+  // Um veículo por vez confere peças novas na lataria.
+  const next=list[grimeTurn++%Math.max(1,list.length)];if(next&&washing?.uid!==next.id){const fresh=!grimeSkins.has(next.id),skin=grimeSkin(next.id);if(fresh&&skin)skin.reset(grime.level(next.id));}
+ }
+ for(const [id,skin] of grimeSkins)if(skin.root?.visible&&grime.level(id)>0||skin.frame)skin.follow();
+}
+const machineNews=uid=>grimeName(grime.level(uid))+(Object.hasOwn(USED.scrap,uid)?'':serviceBook.left(uid)?' · revisão em dia por '+serviceBook.left(uid)+(serviceBook.left(uid)>1?' contas':' conta'):' · sem revisão');
+// Ficha de uma máquina no pátio da oficina: lavar, revisar, vender ou desmontar.
+function shedMachine(uid,note=''){
+ const q=usedList().find(v=>v.uid===uid);if(!q||!usedPlace('shed').near(q.pose.x,q.pose.z)){usedYard('shed',note);return;}
+ const fix=serviceList().find(v=>v.uid===uid),level=grime.level(uid),clean=grime.isClean(uid);
+ campVisit=null;showPanel(q.name);if(note)lines(note);
+ inventoryRows([['Limpeza',grimeName(level)],...(fix?[['Revisão',fix.left?'Em dia por '+fix.left+(fix.left>1?' contas':' conta'):'Por fazer'],['Parte na conta da fazenda',trialMoney(fix.left?fix.cheap:fix.full)]]:[])]);
+ const list=vehicleGroup('O que fazer'),dirty=level>=GRIME.wash,cost=washCost(q),poor=dirty&&cost>campaign.state().cash;
+ vehicleCard(list,!dirty?'Lavar':grime.paid(uid)?'Continuar a lavagem · já paga':'Lavar · '+trialMoney(cost),!dirty?'Já está limpo.':poor?'Dinheiro insuficiente.':fix?'Você mesmo lava. Limpo, vale mais na venda e a revisão dura '+SERVICE.clean+' conta a mais.':'Você mesmo tira o barro com a lavadora.',dirty&&!poor?()=>startWash(uid):null);
+ if(fix)vehicleCard(list,'Revisar · óleo e roda',fix.why||'A parte dele na conta cai de '+trialMoney(fix.full)+' para '+trialMoney(fix.cheap)+' por '+(SERVICE.bills+(clean?SERVICE.clean:0))+' contas.',fix.why?null:()=>startService(uid));
+ vehicleCard(list,(q.scrap?'Desmontar':'Vender')+' · '+trialMoney(q.price),q.block||(q.scrap?'Vale pelas peças e não volta mais.':clean?'Preço de veículo limpo.':'Lavado, sobe para '+trialMoney(usedPrice(vertsPrice(q.kind),true))+'.'),q.block?null:()=>usedYard('shed','',uid));
+ const row=document.createElement('div');row.className='rows';row.append(button('Ver as outras máquinas',()=>usedYard('shed')));panelBody.append(row);
+}
+const washCost=q=>grime.paid(q.uid)?0:washPrice(Object.hasOwn(USED.scrap,q.uid)?0:vertsPrice(q.kind));
+function startWash(uid){
+ const q=usedList().find(v=>v.uid===uid);if(!q||q.item||washing||servicing||saveLocked||!walk||!washBay||!shed.yard(q.pose.x,q.pose.z,2.6)||grime.level(uid)<GRIME.wash)return false;
+ const skin=grimeSkin(uid);if(!skin)return false;
+ const cost=washCost(q);if(cost&&!campaign.spendCash(cost)){vehicleQuickNotice('Dinheiro insuficiente para lavar.');return false;}
+ grime.pay(uid);save();
+ closePanel();handActive=false;walkingTouch.reset();keys.clear();lookDrag=null;
+ const mean=skin.dirt.reduce((n,v)=>n+v,0)/skin.dirt.length;if(Math.abs(mean-grime.level(uid))>.1)skin.reset(grime.level(uid));
+ const job=createWashJob({occ:skin.occupancy(),dirt:skin.dirt,size:skin.size}),copy=skin.copy();copy.position.set(-skin.min.x-skin.size.x/2,0,-skin.min.z-skin.size.z/2);
+ // O veículo lavado aparece na laje; quem já estava em cima dela sai da cena até o fim.
+ const hidden=[grimeRoot(uid),...walkingVehicles().filter(v=>v.id!==uid&&washBay.over(v.pose.x,v.pose.z,.9)).map(v=>v.id.startsWith('trailer#')?spares.get(v.id.slice(8))?.cart:grimeRoot(v.id)),...(uid==='compact'||washBay.over(compactHaul?.trailer?.x??1e9,compactHaul?.trailer?.z??1e9,.9)?[compactMesh?.cart]:[])].filter(o=>o?.visible);
+ for(const o of hidden)o.visible=false;
+ const z=washBay.start(copy,skin.size);skin.frame=copy;skin.wet.fill(0);
+ // O jogador começa na quina da frente, de frente para o veículo.
+ washing={uid,name:q.name,skin,job,hidden,z,back:{...walk},step:0,pointer:null,key:false,idle:0,done:false,out:0};
+ const ex=skin.size.x/2,ez=z+skin.size.z/2,far=innerWidth<innerHeight?1.7:1.05;let at=null;
+ for(const [x,q] of [[Math.min(1.25,ex+.5),ez+far],[Math.min(1.25,ex+.5),ez+.6],[0,ez+far],[0,ez+.6],[-.6,ez+.6],[ex+.5,ez-.3],[-ex-.5,ez-.3],[ex+.35,z],[-ex-.35,z]]){at=washBay.world(x,q);if(washClear(at.x,at.z))break;}
+ const to=washBay.world(0,z);Object.assign(walk,at,{yaw:Math.atan2(to.x-at.x,-(to.z-at.z)),pitch:-.22});
+ document.body.dataset.service='true';document.body.dataset.wash='true';el('serviceCard').hidden=false;el('readNote').hidden=el('boardVehicle').hidden=true;syncWash();return true;
+}
+function closeWash(){
+ const w=washing;if(!w)return;washing=null;
+ if(!w.done)grime.set(w.uid,w.job.mean());w.skin.adopt(grime.level(w.uid));w.skin.uniforms.uGrimeGlow.value=0;w.skin.frame=null;w.skin.wet.fill(0);w.skin.upload();
+ washBay.stop();for(const o of w.hidden)o.visible=true;if(walk)Object.assign(walk,w.back);
+ walkingTouch.reset();keys.clear();delete document.body.dataset.service;delete document.body.dataset.wash;el('serviceCard').hidden=true;save();if(walk)applyWalkCamera();
+}
+function syncWash(){
+ const w=washing;if(!w)return;const part=w.done?1:Math.min(.99,w.job.progress()/WASH.done);
+ uiText(el('serviceName'),w.done?'Lavado!':'Lavando');uiText(el('serviceWho'),w.name);
+ uiText(el('serviceText'),w.done?'':part>.7?'O barro que sobrou está brilhando.':part<.04?'Segure na tela para lavar.':'');
+ el('serviceText').dataset.warn='false';uiText(el('serviceCount'),Math.round(part*100)+'%');
+ el('serviceMeter').hidden=false;el('serviceMeter').style.setProperty('--level',(part*100).toFixed(1)+'%');el('serviceMeter').dataset.good='false';el('serviceMain').hidden=!w.done;el('serviceCard').dataset.done=String(w.done);
+}
+function washLook(dx,dy){walk.yaw+=dx;walk.pitch=Math.max(-1.24,Math.min(1,walk.pitch-dy));}
+function washKey(e){
+ const w=washing,look={ArrowLeft:[-.06,0],ArrowRight:[.06,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.code];
+ if(e.code==='Escape')closeWash();else if(look)washLook(...look);
+ else if(['KeyE','Enter','Space'].includes(e.code)){if(w.done){if(!e.repeat)finishService();}else w.key=true;}
+ else return false;
+ e.preventDefault();return true;
+}
+// Quem lava anda em volta do veículo, sem sair do posto.
+function washClear(x,z){
+ const w=washing,q=washBay.local(x,z),s=w.skin.size;
+ return Math.abs(q.x)<2.55&&q.z>-1.42&&q.z<Math.max(3.3,w.z+s.z/2+2)&&!shed.blocks(x,z)&&!(Math.abs(q.x)<s.x/2+.20&&Math.abs(q.z-w.z)<s.z/2+.20);
+}
+const washRay=new T.Raycaster(),washPoint=new T.Vector3(),washFrom=new T.Vector3(),washDir=new T.Vector3(),washInv=new T.Matrix4();
+function holdWash(dt,dirs){
+ const w=washing,{skin,job}=w;dt=Math.min(dt,.1);
+ const {x:a,forward:b}=walkingTouch.state.held?walkingTouch.state:walkKeyAxes(dirs);
+ if(a||b){
+  const s=Math.sin(walk.yaw),c=Math.cos(walk.yaw),v=dt*2.1,dx=(a*c+b*s)*v,dz=(a*s-b*c)*v,x=walk.x,z=walk.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));
+  for(let i=0;i<n;i++){if(washClear(walk.x+dx/n,walk.z))walk.x+=dx/n;if(washClear(walk.x,walk.z+dz/n))walk.z+=dz/n;}
+  w.step+=Math.hypot(walk.x-x,walk.z-z)*5;
+ }
+ const eye=(shed.floor(walk.x,walk.z)??0)+.92+Math.sin(w.step*2)*.008,cp=Math.cos(walk.pitch);
+ farmer.root.visible=false;camera.position.set(walk.x,eye,walk.z);walkLook.set(walk.x+Math.sin(walk.yaw)*cp,eye+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*cp);camera.lookAt(walkLook);camera.updateMatrixWorld();
+ // Mira no meio da tela: primeiro a lataria; se passar direto, o piso ou o ar.
+ pointer.set(0,0);washRay.setFromCamera(pointer,camera);const ray=washRay.ray,busy=(w.pointer!==null||w.key)&&!w.done;
+ skin.frame.updateWorldMatrix(true,false);washInv.copy(skin.frame.matrixWorld).invert();washFrom.copy(ray.origin).applyMatrix4(washInv).sub(skin.min);washDir.copy(ray.direction).transformDirection(washInv);
+ const hit=job.trace(washFrom,washDir,WASH.reach),far=hit?hit.t:Math.min(WASH.reach,ray.direction.y<-.02?(ray.origin.y-washBay.top)/-ray.direction.y:WASH.reach);
+ washPoint.copy(ray.origin).addScaledVector(ray.direction,Math.max(.55,far));
+ const big=Math.max(.5,Math.min(1.7,skin.size.z/2.4)),radius=Math.min(.44,.20+.09*far)*big;let out=0;
+ if(busy&&hit)out=job.spray(hit,radius,dt);
+ w.out+=((out>.02?1:0)-w.out)*Math.min(1,dt*8);
+ if((w.idle-=dt)<=0){w.idle=.05;job.drain(.05);skin.wet.set(job.wet);skin.upload();}
+ const part=job.done?1:job.progress();
+ if(!w.done&&part>WASH.done){job.rinse();w.done=true;w.key=false;w.pointer=null;grime.finish(w.uid);save();}
+ skin.uniforms.uGrimeTime.value=(last*.001)%600;skin.uniforms.uGrimeGlow.value=!w.done&&part>.65?.30+.25*Math.sin(last*.007):0;
+ washBay.update(dt,camera,washPoint,{on:busy,hit:!!hit,dirt:w.out*.7,radius:radius/big*(1+(Math.max(1,big)-1)*.5),part,step:w.step});syncWash();
 }
 
 // --- Contas da fazenda (Carreira) ---
@@ -3132,7 +3249,7 @@ function swapUnit(uid){
  }else if(!moveParkedVehicle(kind,s.pose)){if(mine.tool)v.fab.take(mine.tool);return 'Veículo indisponível agora.';}
  if(v?.fab&&next.tool){v.fab.take(next.tool);drawAux(v,0,0);}
  if(kind==='tractor'&&next.rack&&largeRack.take(next.rack,tractorPose))largeTools.render(largeRack,tractorPose,.3);
- wheelTracks?.lift?.(kind);coasting.delete(kind);coasting.delete(uid);serviceBook.swap(kind,uid);
+ wheelTracks?.lift?.(kind);coasting.delete(kind);coasting.delete(uid);serviceBook.swap(kind,uid);grime.swap(kind,uid);swapSkins(kind,uid);
  s.pose=at;s.state=mine;spares.place(s);save();return null;
 }
 function boardUnit(id){
@@ -3428,7 +3545,7 @@ function campaignVehicles(){
  if(walk&&verts?.inside(walk.x,walk.z)){campaignShop();return;}
  showPanel('Veículos');panel.dataset.vehicles='';
  lines(s.tractor||campAux.old||campAux.bicycle?'Suas máquinas ficam no mapa. Aproxime-se a pé para entrar.':'Você ainda não tem veículos. Venda a colheita no Mercado Agrícola para comprar o primeiro.');
- if(verts){const town=vehicleGroup('Concessionária e oficina');vehicleCard(town,'Verts','Ver exposição e traçar caminho.',()=>campaignLocate('shop'));if(shed)vehicleCard(town,'Oficina agrícola','Revisar, vender ou desmontar máquinas. Traçar caminho.',()=>campaignVisit('workshop'));}
+ if(verts){const town=vehicleGroup('Concessionária e oficina');vehicleCard(town,'Verts','Ver exposição e traçar caminho.',()=>campaignLocate('shop'));if(shed)vehicleCard(town,'Oficina agrícola','Lavar, revisar, vender ou desmontar máquinas. Traçar caminho.',()=>campaignVisit('workshop'));}
  const ids=Object.keys(CAMP_FLEET),owned=ids.filter(campOwned),shop=()=>campaignLocate('shop');
  const mine=s.tractor||campAux.old||campAux.bicycle?vehicleGroup('Minhas máquinas'):null;
  if(campAux.old){const near=campNearVehicle('old');vehicleCard(mine,OLD_TRACTOR.name,near?'Pronto para entrar.':'Ao lado da cabana · mostrar no mapa',near?()=>startAux('old'):()=>campLocateVehicle('old'));}
@@ -4697,6 +4814,7 @@ function applyWalkCamera(dt=0,dx=0,dz=0){
 function moveWalk(dt,dirs){
  if(orderView){holdBoard(dt,dirs);return;}
  if(servicing){holdService(dt);return;}
+ if(washing){holdWash(dt,dirs);return;}
  const oldX=walk.x,oldZ=walk.z;
  tickSwing(dt);
  const {x:a,forward:b}=walkingTouch.state.held?walkingTouch.state:walkKeyAxes(dirs);
@@ -4800,7 +4918,7 @@ function syncFishing(){
 }
 // Objetos com texto nas ruínas: de perto, surge o botão Ler. Sem aviso, registro nem marcador.
 function noteNear(){
- if(!walk||campArrival==='house'||orderView||servicing)return null;
+ if(!walk||campArrival==='house'||orderView||servicing||washing)return null;
  return boardView?.near(walk.x,walk.z)?{board:true,action:'Ver o mural de encomendas'}:shed?.yard(walk.x,walk.z)?{workshop:true,action:'Abrir a oficina'}:env?.villageNote(walk.x,walk.z)||null;
 }
 function readNote(){
@@ -7031,13 +7149,14 @@ function bind(){
  el('logisticsMirror').onclick=()=>{buildFlip=!buildFlip;drawLogisticsDraft();};
  el('logisticsCancel').onclick=endLogisticsBuild;el('logisticsSelect').onclick=openLogisticsBuild;
  el('mapNoticeClose').onclick=hideNotice;quickMenu.hidden=false;quickMenu.onclick=toggleQuickMenu;setQuickMenu(false);
- el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('careerCrop').onclick=()=>{if(walk&&careerHint?.pick&&!panel.open)campaignCropMenu();};el('boardVehicle').onclick=boardNearbyVehicle;el('serviceClose').onclick=closeService;el('serviceMain').onclick=finishService;window.addEventListener('keyup',e=>{if(servicing&&['KeyE','Enter','Space'].includes(e.code)&&servicing.pointer===null)serviceRelease();});el('vertsBuy').onclick=buyOffer;el('vertsSkip').onclick=()=>{offerDismissed=offerId;syncVertsOffer();};el('readNote').onclick=readNote;el('orderClose').onclick=closeBoard;el('orderPrev').onclick=()=>stepBoard(-1);el('orderNext').onclick=()=>stepBoard(1);el('orderMain').onclick=boardAction;el('orderDrop').onclick=dropOrder;el('quickDetach').onclick=()=>quickDetach();el('quickDetachLoader').onclick=()=>quickDetach(1);
+ el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('careerCrop').onclick=()=>{if(walk&&careerHint?.pick&&!panel.open)campaignCropMenu();};el('boardVehicle').onclick=boardNearbyVehicle;el('serviceClose').onclick=closeService;el('serviceMain').onclick=finishService;window.addEventListener('keyup',e=>{if(washing&&['KeyE','Enter','Space'].includes(e.code))washing.key=false;if(servicing&&['KeyE','Enter','Space'].includes(e.code)&&servicing.pointer===null)serviceRelease();});el('vertsBuy').onclick=buyOffer;el('vertsSkip').onclick=()=>{offerDismissed=offerId;syncVertsOffer();};el('readNote').onclick=readNote;el('orderClose').onclick=closeBoard;el('orderPrev').onclick=()=>stepBoard(-1);el('orderNext').onclick=()=>stepBoard(1);el('orderMain').onclick=boardAction;el('orderDrop').onclick=dropOrder;el('quickDetach').onclick=()=>quickDetach();el('quickDetachLoader').onclick=()=>quickDetach(1);
  const canvas=renderer.domElement,taps=new Map();
  const mapTouch=bindMapTouch(canvas,{active:()=>mode==='map'&&orbit.enabled&&!panel.open&&document.body.dataset.menuOpen!=='true',pan:panMap,transform:transformMap,tap:mapTap});
  canvas.addEventListener('pointerdown',e=>{
   if(panel.open||e.button!==0)return;
   if(orderView){tapBoard(e);return;}
   if(servicing){tapService(e);return;}
+  if(washing){if(washing.pointer===null){washing.pointer=e.pointerId;washing.px=e.clientX;washing.py=e.clientY;canvas.setPointerCapture?.(e.pointerId);}return;}
   if(mode==='walk'||mode==='plane'||hasVehicleView()){if((mode==='walk'||mode==='plane')&&lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
   if(mode!=='map')return;
   // Tocar no mapa com o menu aberto só fecha o menu.
@@ -7046,6 +7165,7 @@ function bind(){
   if(taps.size>1)for(const p of taps.values())p.moved=true;
  });
  canvas.addEventListener('pointermove',e=>{
+  if(washing){const w=washing;if(w.pointer===e.pointerId){washLook((e.clientX-w.px)*.0062,(e.clientY-w.py)*.0062);w.px=e.clientX;w.py=e.clientY;}return;}
   if(lookDrag?.id===e.pointerId&&(mode==='walk'||mode==='plane'||hasVehicleView())){
    const dx=(e.clientX-lookDrag.x)*.008,dy=(e.clientY-lookDrag.y)*.008;
    if(walk){walk.yaw+=dx;walk.pitch=Math.max(-1.24,Math.min(1.24,walk.pitch-dy));}
@@ -7058,14 +7178,16 @@ function bind(){
  });
  canvas.addEventListener('pointerup',e=>{
   if(servicing?.pointer===e.pointerId){serviceRelease();return;}
+  if(washing?.pointer===e.pointerId){washing.pointer=null;return;}
   if(lookDrag?.id===e.pointerId)lookDrag=null;
   const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(p&&!p.moved&&mode==='map')mapTap(e);
  });
- canvas.addEventListener('pointercancel',e=>{if(servicing?.pointer===e.pointerId)serviceRelease();taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
+ canvas.addEventListener('pointercancel',e=>{if(servicing?.pointer===e.pointerId)serviceRelease();if(washing?.pointer===e.pointerId)washing.pointer=null;taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
  window.addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&!panel.open&&!e.repeat){e.preventDefault();toggleQuickMenu();return;}
   if(orderView&&!panel.open&&boardKey(e))return;
   if(servicing&&!panel.open&&serviceKey(e))return;
+  if(washing&&!panel.open&&washKey(e))return;
   if(mode==='map'&&buildType&&e.code==='Escape'){endLogisticsBuild();return;}
   if(mode==='map'&&!panel.open&&e.code==='Escape'){setQuickMenu(false);return;}
   if(mode==='map'||panel.open)return;
@@ -7172,7 +7294,7 @@ function bind(){
  el('linkFields').onclick=()=>{if(isCampaign)campaignFields();else showSandboxFields();};
  el('trialAccess').onclick=()=>{if(nearTrialFocus())showTrial(trialFocus.kind);};
  el('companies').onclick=el('linkTrade').onclick=()=>{
-  if(isCampaign){showPanel('Comércio');lines('Vá pessoalmente até cada estabelecimento.');panelBody.append(button('Mercado Agrícola · vender, sementes e pedidos',()=>campNear(campSites.market)?campaignMarket():campaignLocate('market')),...(shed?[button('Oficina agrícola · revisar, vender e desmontar',()=>{if(walk)campaignVisit('workshop');else campaignLocate('workshop');})]:[]),...(boardView?[button('Mural de encomendas · pedidos com bônus',()=>{if(walk)campaignVisit('board');else campaignLocate('board');})]:[]),button('Concessionária Verts · comprar veículos',()=>campNear(campSites.shop)?campaignShop():campaignLocate('shop')),button('Moenda e prensa',()=>campNear(campSites.mill)?campaignMill():campaignLocate('mill')));return;}
+  if(isCampaign){showPanel('Comércio');lines('Vá pessoalmente até cada estabelecimento.');panelBody.append(button('Mercado Agrícola · vender, sementes e pedidos',()=>campNear(campSites.market)?campaignMarket():campaignLocate('market')),...(shed?[button('Oficina agrícola · lavar, revisar e vender',()=>{if(walk)campaignVisit('workshop');else campaignLocate('workshop');})]:[]),...(boardView?[button('Mural de encomendas · pedidos com bônus',()=>{if(walk)campaignVisit('board');else campaignLocate('board');})]:[]),button('Concessionária Verts · comprar veículos',()=>campNear(campSites.shop)?campaignShop():campaignLocate('shop')),button('Moenda e prensa',()=>campNear(campSites.mill)?campaignMill():campaignLocate('mill')));return;}
   setMark(false);inspectId=null;showPanel('Comércio');
   lines('Dois balcões independentes para testar trocas de materiais e vendas agrícolas.');
   const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
@@ -7223,7 +7345,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01221';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01222';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7375,7 +7497,7 @@ function drawFrame(now,dt){
  else if(walk||tractorCam?.first)focus.copy(camera.position);
  else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}
  else focus.copy(orbit.target);
- marketView?.update(camera.position,walk,dt);boardView?.update(camera.position,dt,quietWeather);verts?.update(camera.position);shed?.update(camera.position);
+ marketView?.update(camera.position,walk,dt);boardView?.update(camera.position,dt,quietWeather);verts?.update(camera.position);shed?.update(camera.position);washBay?.lod(camera.position);tickGrime(dt);
  holidayVisual?.update(dt,focus);
  env.update(walk||tractorCam?.first?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
  logisticsView?.update(Math.min(1,timeCarry/.4),dt,spraying,camera,sprinklerTraffic);
@@ -7560,7 +7682,7 @@ async function boot(){
   campaign=createCampaign(saveLocked?null:saveData?.campaign,{prices});
   if(!saveLocked&&saveData?.board)openOrders(saveData.board);
   if(!saveLocked&&saveData?.upkeep)openUpkeep(saveData.upkeep);
-  if(!saveLocked){scrapped=readScrapped(saveData?.scrapped);serviceBook=createServiceBook(saveData?.serviced);}
+  if(!saveLocked){scrapped=readScrapped(saveData?.scrapped);serviceBook=createServiceBook(saveData?.serviced);grime=createGrime(saveData?.grime,saveData?.washPaid);}
  }
  millTrial=createMillTrial({clock:()=>world.getClock(),wheat:()=>farm.baggedCrops().wheat??0,takeWheat:n=>farm.takeBags('wheat',n)},saveLocked?null:saveData?.millTrial);
  flourContract=createFlourContract(saveLocked?null:saveData?.flourContract);
@@ -7856,7 +7978,7 @@ async function boot(){
   placeCampaignWell(field);placeOrderBoard();placeWorkshop();
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.221 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.222 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7895,7 +8017,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.221 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.221 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.222 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.222 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -7976,12 +8098,12 @@ async function boot(){
  if(workshopVisit&&shed){
   if(campArrival==='cinematic')finishArrival();
   if(campArrival==='house'){
-   // Partida de teste: um UTV, um trator médio e o trator velho já parados no pátio.
+   // Partida de teste: um UTV, um trator médio e o trator velho já parados no pátio, cobertos de barro.
    campKit.tools=campKit.seeds=true;campHomeVisual?.userData.setKit(campKit);campArrival='farm';setGuide(false);
    campaign.receiveBonus(FIRST_TRACTOR_PRICE+CAMP_FLEET.utv.price+CAMP_FLEET.medium.price);if(campaign.buy(()=>!!compactHaul.ensure(null,campSites.shop,campTractorSpace))){compactMesh??=createCompactRig(scene);campToolsVisible(true);drawCompact(.04);}
    const spot=(x,z)=>({...shed.at(x,z),yaw:shed.yaw});
-   campaign.buyVehicle('utv',()=>prepareCampaignVehicle('utv',null,spot(6.9,1.2)));campaign.buyVehicle('medium',()=>prepareCampaignVehicle('medium',null,spot(5,4.9)));
-   if(campAux.old){campAux.old.pose=spot(6.9,4.3);drawAux(campAux.old,0,0);}
+   campaign.buyVehicle('utv',()=>prepareCampaignVehicle('utv',null,spot(6.72,.4)));campaign.buyVehicle('medium',()=>prepareCampaignVehicle('medium',null,spot(4.2,5)));grime.set('utv',.95);grime.set('medium',.7);campaign.receiveBonus(500);grime.set('old',.5);
+   if(campAux.old){campAux.old.pose=spot(6.9,5);drawAux(campAux.old,0,0);}
    save();
   }
   if(walk)leave();startWalk({...shed.at(1.2,6.3),yaw:-shed.yaw-.12,pitch:-.03});

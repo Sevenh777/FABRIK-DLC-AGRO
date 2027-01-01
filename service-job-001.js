@@ -3,6 +3,7 @@
 export const SERVICE=Object.freeze({
  cut:.5,                                  // desconto da máquina revisada na conta da fazenda
  bills:3,                                 // quantas contas a revisão vale
+ clean:1,                                 // contas a mais quando o veículo chega limpo
  band:Object.freeze([.64,.84]),           // faixa verde do óleo e do aperto
  turn:.62,pour:.36,drain:.5,              // por segundo
  nuts:Object.freeze({bike:4,compact:5,utv:5,medium:6,raptor:6,truck:6,tracked:6}),rest:8
@@ -60,9 +61,9 @@ export const nutAngle=(i,n)=>Math.PI/2+i*Math.PI*2/n;
 // Quais máquinas estão revisadas e por quantas contas ainda.
 export function createServiceBook(old){
  const left=new Map();
- if(old&&typeof old==='object'&&!Array.isArray(old))for(const [id,n] of Object.entries(old))if(/^[a-z]\w*(#\d+)?$/.test(id)&&Number.isInteger(n)&&n>0&&n<=SERVICE.bills)left.set(id,n);
+ if(old&&typeof old==='object'&&!Array.isArray(old))for(const [id,n] of Object.entries(old))if(/^[a-z]\w*(#\d+)?$/.test(id)&&Number.isInteger(n)&&n>0&&n<=SERVICE.bills+SERVICE.clean)left.set(id,n);
  return {
-  left:id=>left.get(id)??0,mark:id=>left.set(id,SERVICE.bills),drop:id=>left.delete(id),
+  left:id=>left.get(id)??0,mark:(id,clean=false)=>left.set(id,SERVICE.bills+(clean?SERVICE.clean:0)),drop:id=>left.delete(id),
   // Duas unidades do mesmo modelo trocam de lugar: a revisão vai com a máquina.
   swap(a,b){const x=left.get(a),y=left.get(b);for(const [id,n] of [[a,y],[b,x]])n?left.set(id,n):left.delete(id);},
   // Passou uma conta. Devolve as que venceram.

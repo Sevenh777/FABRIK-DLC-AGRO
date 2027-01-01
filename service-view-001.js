@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {parts} from './modelos/revisao.js?v=001';
-import {nutAngle} from './service-job-001.js?v=001';
+import {nutAngle} from './service-job-001.js?v=002';
 
 // Bancada da revisão, dentro da oficina. O modelo está em metros; o jogo usa células.
 const M=1/1.86,HUB=.80,NUTS=.175,FACE=.075,UP=new T.Vector3(0,1,0);

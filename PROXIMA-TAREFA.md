@@ -3,7 +3,8 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- **LAB 0.1.221** — [Revisão com mini puzzle na oficina](REVISAO-0.1.221.md). No celular: `?modo=carreira&visita=oficina`. Ideia do proprietário para depois: sujeira e lavagem na oficina.
+- **LAB 0.1.222** — [Sujar e lavar os veículos](LAVAGEM-0.1.222.md). No celular: `?modo=carreira&visita=oficina`.
+- **LAB 0.1.221** — [Revisão com mini puzzle na oficina](REVISAO-0.1.221.md). No celular: `?modo=carreira&visita=oficina`.
 - **LAB 0.1.220** — [Oficina agrícola e venda de usados](OFICINA-0.1.220.md). No celular: `?modo=carreira&visita=oficina`.
 - **LAB 0.1.219** — [Contas da fazenda](CONTAS-0.1.219.md). No celular: Menu → Estoque → Contas da fazenda na Carreira. Balanceamento futuro: valores em `UPKEEP`.
 - **LAB 0.1.218** — [Mural de encomendas e preço que varia](MURAL-0.1.218.md). No celular: [abrir na frente do mural](./index.html?modo=carreira&visita=mural). Balanceamento futuro: tamanho, bônus e prazo em `BOARD`; queda e recuperação em `PRICES`.
