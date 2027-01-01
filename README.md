@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.211
+# FABRIK Agro · LAB 0.1.212
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.212 — Mais de um veículo igual e implementos avulsos
+
+[O que mudou, partidas salvas e testes](FROTA-0.1.212.md)
+
+Na Carreira dá para comprar quantas unidades quiser do mesmo veículo e comprar arado, semeadeira e adubadora separados. Os implementos servem em qualquer trator médio ou grande. Os antigos, feitos de blocos, foram trocados por modelos novos.
 
 ## LAB 0.1.211 — Trigo novo
 

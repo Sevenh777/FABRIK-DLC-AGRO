@@ -130,7 +130,17 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   }
   return {changed,reason};
  }
- return {ids,status,hitch,toggle,work,movementBlock,occupies,ownOccupies,getPos,pinFor,
+ // Guarda o que está no engate no próprio lugar, para o jogador assumir outra unidade do trator, e depois retoma.
+ function stow(p){
+  const id=attached;if(!id||!p)return null;
+  tools[id]=pinFor(p);attached=null;lowered=false;return id;
+ }
+ function take(id,p){
+  const q=Object.hasOwn(tools,id??'')?tools[id]:null;if(attached||!q||!p)return false;
+  const pin=pinFor(p);if(gap(pin,q)>.3||Math.abs(angle(pin.yaw,q.yaw))>.3)return false;
+  attached=id;tools[id]=pin;lowered=false;return true;
+ }
+ return {ids,status,hitch,stow,take,toggle,work,movementBlock,occupies,ownOccupies,getPos,pinFor,
   cutFor:kind=>({offset:IMPLEMENTS[kind].cut-hitchOffset,halfWidth:halfWidth||IMPLEMENTS[kind].width}),
   get attached(){return attached;},get lowered(){return lowered;},raise(){lowered=false;},
   snapshot(p){const positions={};for(const id of ids){const q=getPos(id,p);if(q)positions[id]=copy(q);}return {version:1,attached,yard:yard?{x:yard.x,z:yard.z}:null,tools:positions};}

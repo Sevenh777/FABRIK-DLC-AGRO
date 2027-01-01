@@ -5,9 +5,12 @@ export const VEHICLE_BODY={
  combine:[1.22,1.76,1.31],truck:[.78,1.5,1.47],raptor:[.76,1.39,1.36],plane:[.74,1.68,2.9],
 };
 const angle=p=>p?.yaw??0;
+// Unidades extras têm identificador próprio (medium#2); o contorno é o do modelo.
+const TRAILER_BODY=[.63,.98,.98];
+export const bodyOf=id=>{const kind=String(id).split('#')[0];return VEHICLE_BODY[kind]??(kind==='trailer'?TRAILER_BODY:undefined);};
 export function vehicleCovers(kind,p,x,z,margin=.13){
  if(!p)return false;
- const shape=VEHICLE_BODY[kind];if(!shape)return false;
+ const shape=bodyOf(kind);if(!shape)return false;
  const c=Math.cos(angle(p)),s=Math.sin(angle(p)),dx=x-p.x,dz=z-p.z;
  const a=Math.abs(dx*c-dz*s),b=dx*s+dz*c,[width,nose,tail]=shape;
  if(kind==='backhoe'&&p.outriggers>.05&&Math.abs(a-(.67+.69*p.outriggers))<.25+margin&&Math.abs(b+1.58)<.26+margin)return true;
@@ -16,7 +19,7 @@ export function vehicleCovers(kind,p,x,z,margin=.13){
 }
 // Distance to the oriented physical outline, not the vehicle centre.
 export function vehicleDistance(kind,p,x,z){
- const shape=VEHICLE_BODY[kind];if(!shape||!p||![p.x,p.z,x,z].every(Number.isFinite))return Infinity;
+ const shape=bodyOf(kind);if(!shape||!p||![p.x,p.z,x,z].every(Number.isFinite))return Infinity;
  const c=Math.cos(angle(p)),s=Math.sin(angle(p)),dx=x-p.x,dz=z-p.z;
  const a=Math.abs(dx*c-dz*s),b=dx*s+dz*c,[w,nose,tail]=shape;
  const box=(lo,hi,front,back)=>Math.hypot(Math.max(lo-a,0,a-hi),Math.max(back-b,0,b-front));

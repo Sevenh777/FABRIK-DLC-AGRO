@@ -20,10 +20,12 @@ for(const sign of [-1,1]){
 }
 console.log('mass OK',bike,tool,distance(60));
 import {readFileSync} from 'node:fs';
-import {vehicleCovers,VEHICLE_BODY} from '../vehicle-exit-001.js';
+import {kindOf} from '../fleet-spares-001.js';
+import {vehicleCovers,VEHICLE_BODY,bodyOf} from '../vehicle-exit-001.js';
 const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8');
 const contact=src.slice(src.indexOf('const coasting=new Map();'),src.indexOf('function fleetImpact('));
-const trial=new Function('kg','impulse','glide','createTractorDrive','vehicleCovers','VEHICLE_BODY','wall','tool',`
+const trial=new Function('kg','impulse','glide','createTractorDrive','vehicleCovers','VEHICLE_BODY','wall','tool','bodyOf','kindOf',`
+ const fabPool=null,spares=null;
  const earth={height:()=>0},campAux={},compactHaul=null,largeRack=null,fleetDamage=null,aux=null,mode='tractor';
  const fabKits=()=>[],canWalk=(x,z)=>z<wall;
  const p={x:0,z:4,yaw:0};
@@ -37,7 +39,7 @@ const trial=new Function('kg','impulse','glide','createTractorDrive','vehicleCov
  for(let i=0;i<90;i++){driver.update(1/60,1,0);coastTick(1/60);}
  return [p.z,driver.pose.z];
 `);
-const simulate=(wall,tool)=>trial(kg,impulse,glide,createTractorDrive,vehicleCovers,VEHICLE_BODY,wall,tool);
+const simulate=(wall,tool)=>trial(kg,impulse,glide,createTractorDrive,vehicleCovers,VEHICLE_BODY,wall,tool,bodyOf,kindOf);
 const free=simulate(100,false),blocked=simulate(5,false),light=simulate(100,true);
 assert.ok(free[0]>5&&free[1]>3);
 assert.ok(blocked[0]<5&&blocked[1]<3);

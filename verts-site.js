@@ -39,10 +39,9 @@ export const bays=[
  ['trailer',1,21.64,Math.PI,1.26,1.95],
  ['combine',11,12.5,-Math.PI/2,4.5,3.82]
 ];
-// Os implementos ficam na frente da oficina, fora do caminho de saída.
+// Os implementos ficam na frente da oficina, com o engate virado para o pátio: o trator chega de ré e leva.
 export const exhibits=[...bays,
- ['plow',1.9,9.15,Math.PI,2.32,.78],['seed',4.6,9.15,Math.PI,2.15,1.34],
- ['fertilizer',7.95,9.15,Math.PI,3.48,1.9]];
+ ['fertilizer',1.6,9.15,0,3.48,1.9],['plow',4.65,9.15,0,2.32,.78],['seed',7.05,9.15,0,2.15,1.34]];
 export function vertsLayout(site){
  const {x:X,z:Z,end}=site,sold=new Set();
  const yard=(x,z,r=0)=>z>=Z-.5-r&&z<=Z+23.5+r&&x>=X-15.5-r&&x<=X+14.5+r||

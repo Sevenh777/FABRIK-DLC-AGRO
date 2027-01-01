@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {bays,exhibits,vertsLayout} from './verts-site.js?v=013';
-import {showroomModel} from './verts-stock.js?v=025';
+import {bays,exhibits,vertsLayout} from './verts-site.js?v=014';
+import {showroomModel} from './verts-stock.js?v=026';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();
@@ -43,20 +43,13 @@ export function buildVerts(scene,site){
   const x=(i*7.358)%29-15,z=(i*3.7563)%23;
   flat(2,i%3?0xb39e7f:0xe0ccae,x,z,.03+i%4*.022,.044,i);
  }
- function pad(x,z,w,d){
-  for(const [y,c,r] of [[.065,0xc1bba9,0],[.092,0x92aa52,.14]]){
-   box(c,x,y,z,w-.8-r*.1,.042,d-2*r);box(c,x,y-.001,z,w-2*r,.042,d-.8-r*.1);
-   for(const a of [-1,1])for(const b of [-1,1])
-    box(c,x+a*(w/2-.4),y,z+b*(d/2-.4),.565-r*1.42,.04,.565-r*1.42,0,Math.PI/4);
-  }
- }
- pad(5.3,9.2,10.1,2.5);
- for(const [x,z,w,d] of [[-12.52,10.66,5.35,12.9],[-9.65,20.92,4.35,4.12],[6.25,20.95,7.45,4.08],[11.2,14.1,5.4,7.9],[-6.6,10,2.3,3.9]]){
+ for(const [x,z,w,d] of [[-12.52,10.66,5.35,12.9],[-9.65,20.92,4.35,4.12],[6.25,20.95,7.45,4.08],[11.2,14.1,5.4,7.9],[-6.6,10,2.3,3.9],[4.1,9.25,8.7,2.3]]){
   flat(2,0xa49d8d,x,z,w,d);
   for(const s of [-1,1])flat(3,cream,x+s*(w/2-.055),z,.074,d);
  }
  for(const z of [4.25,6.55,9.96,13.28,17])flat(3,cream,-12.5,z,5.26,.076);
  for(const z of [10.2,14.72,18])flat(3,cream,11.2,z,5.26,.076);
+ for(const x of [3.42,5.89])flat(3,cream,x,9.25,.074,2.3);
  flat(2,0x998e77,1,20.95,2.8,4.08);
  for(const x of [-.36,2.38])flat(3,gold,x,20.95,.087,4.04);
  flat(3,gold,1,22.84,2.78,.086);
@@ -234,9 +227,9 @@ export function buildVerts(scene,site){
  for(const x of [2.45,10.12])for(let j=0;j<4;j++)
   part(tire,black,x,.206+j*.203,2.39,.76,.76,.8,0,0,matte,Math.PI/2);
  layer=root;
- const onPad=id=>id==='plow'||id==='seed'||id==='fertilizer',shadows={};
+ const shadows={};
  for(const [id,x,z,,w,d] of exhibits){
-  const y=onPad(id)?.116:.02,m=onPad(id)?shade:spot;
+  const y=.02,m=spot;
   shadows[id]=[cyl(0x322a1f,x+.1,y,z+.09,w*1.17,.004,d*1.05,0,0,m),cyl(0x211e18,x,y+.004,z,w,.004,d*.92,0,0,m)];
  }
  for(const b of batches){
@@ -255,7 +248,7 @@ export function buildVerts(scene,site){
  function show([id,x,z,yaw]){
   if(layout.sold.has(id)||models[id])return;
   const model=models[id]=showroomModel(id);
-  model.position.set(x,onPad(id)?.115:.004,z);model.rotation.y=yaw;
+  model.position.set(x,.004,z);model.rotation.y=yaw;
   stock.add(model);
  }
  // Vendido: o modelo de exposição sai e o veículo de verdade assume a mesma vaga.
@@ -271,7 +264,7 @@ export function buildVerts(scene,site){
  }
  // Pose de direção do veículo exatamente onde ele está exposto.
  function bayPose(id){
-  const bay=bays.find(b=>b[0]===id);if(!bay)return null;
+  const bay=exhibits.find(b=>b[0]===id);if(!bay)return null;
   const [,x,z,yaw]=bay,o=showroomModel(id).userData.offset,c=Math.cos(yaw),s=Math.sin(yaw);
   return {x:site.x+x+o.x*c+o.z*s,z:site.z+z-o.x*s+o.z*c,yaw};
  }

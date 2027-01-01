@@ -28,7 +28,9 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Carreira: terras e lotes | `campaign-lands-001.js` (regras), `campaign-lands-visual-001.js` (malha no mapa); `openLands`, `landCheck` em `agro.js` |
 | Concessionária, vagas e compra no pátio | `verts-site.js` (vagas), `verts-model.js`, `verts-stock.js`; `buyOnLot` e `syncVertsOffer` em `agro.js` |
 | Esteiras, silo, depósito, moenda, prensa | `agro-logistics-001.js`, `agro-logistics-visual-001.js`; funções `*Logistics*` em `agro.js` |
-| Implementos e engate | `farm-implement*`, `implement-helper-001.js`, `auto-hitch-001.js`, `compact-tractor-*` |
+| Implementos e engate | `farm-implement*`, `implement-helper-001.js`, `auto-hitch-001.js`, `compact-tractor-*`, `compact-implements-001.js` (modelos) |
+| Implementos avulsos da Carreira (preço, save, migração) | `implement-stock-001.js`; `createFabPool` em `fabse7-hitch-001.js` |
+| Mais de uma unidade do mesmo veículo | `fleet-spares-001.js`; `swapUnit` e `restockVerts` em `agro.js` |
 | Terraplanagem e solo | `earthworks-001.js`, `granular-*`, `soil-contact-001.js`, `heavy-ground-001.js` |
 | Aspersor da Carreira: retrátil, sem colisão, pode ficar no campo | `isFlush` em `agro-logistics-001.js`; `logisticsBlock` e `sprinklerTraffic` em `agro.js`; rega em `agriculture-001.js` |
 | Rios e irrigação | `river-trial-*`, `irrigation-map-001.js`, `sandbox-hydrology-001.js` |

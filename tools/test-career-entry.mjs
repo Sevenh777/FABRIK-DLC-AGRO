@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.211 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.212 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -140,7 +140,7 @@ try {
   for(let j=z+5;j<end;j+=.125)assert(g.pedestrianClear(x-3,j),'acesso ao balcão em '+j);
   assert(!g.logisticsFree(g.world.idx(x-3,z+12)));
   assert(!g.farm.check({x:x-3,z:z+12,width:1,depth:1}).ok);
-  for(const [name,dx] of [['Arado',1.9],['Semeadeira',4.6],['Adubadora líquida',7.95]]){
+  for(const [name,dx] of [['Arado',4.65],['Semeadeira',7.05],['Adubadora líquida',1.6]]){
    move({x:x+dx,z:z+10.3});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,name);
    els.get('panel').close();
   }
@@ -272,7 +272,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01211';
+ location.search='?modo=carreira&v=01212';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
@@ -476,7 +476,7 @@ try {
   const key=storageReopen.AGRO_SAVE_KEY;storageReopen.save();const keep=storage.get(key),j=JSON.parse(keep);
   j.campaign.fleet={...j.campaign.fleet,medium:true};storage.set(key,JSON.stringify(j));
   const first=await import(entry.href+'?medio-novo');first.save();const m=JSON.parse(storage.get(key)).fleetPos.medium;assert(m,'médio salvo');j.fleetPos??={};
-  j.fleetPos.medium={x:m.x,z:m.z,yaw:m.yaw,tool:'plow',down:false};storage.set(key,JSON.stringify(j));
+  delete j.implements;j.fleetPos.medium={x:m.x,z:m.z,yaw:m.yaw,tool:'plow',down:false};storage.set(key,JSON.stringify(j));
   const t=await import(entry.href+'?engatado');assert.equal(t.campAux.medium.tool,'plow');assert(t.campAux.medium.fab.fertilizer.parked);
   storage.set(key,keep);
  }
@@ -616,12 +616,13 @@ try {
   assert(card&&!card.disabled);card.onclick();
   assert.equal(shop.campaign.state().cash,100);
   const q=shop.campAux.q4;
-  assert(q.fab.plow.parked&&q.fab.seed.parked&&q.fab.fertilizer.parked);
-  assert.notDeepEqual(q.fab.plow.parked,shop.campAux.medium.fab.plow.parked);
+  assert(q.fab.plow.parked&&q.fab.seed.parked);assert.equal(q.fab.fertilizer.holder,shop.campAux.medium,'a adubadora continua no engate do FABSE7');
+  // O conjunto é um só: o segundo trator grande usa os implementos que o primeiro trouxe.
+  assert.equal(q.fab.items.length,3);assert.equal(q.fab.plow,shop.campAux.medium.fab.plow);
   const reload=await import(entry.href+'?entrega-q4');
   assert(reload.campaign.owns('q4'));assert.equal(reload.campaign.state().cash,100);
   assert.deepEqual(reload.campAux.q4.fab.seed.parked,q.fab.seed.parked);
-  console.log('Q4 · compra pela concessionária, entrega junto ao FABSE7 e reabertura.');
+  console.log('Q4 · compra pela concessionária, implementos em comum com o FABSE7 e reabertura.');
  }
  {
   // Topo de linha: comprado no catálogo, sai da vaga de exposição e ainda lá depois de reabrir.
@@ -641,10 +642,10 @@ try {
   assert(!offer().disabled);offer().onclick();
   assert.equal(shop.campaign.state().cash,100);
   const b=shop.campAux.brasa;assert(b&&shop.campaign.owns('brasa'));
-  assert(b.fab.plow.parked&&b.fab.seed.parked&&b.fab.fertilizer.parked,'três implementos entregues');
+  assert(b.fab.plow.parked&&b.fab.seed.parked&&b.fab.fertilizer.holder===shop.campAux.medium,'os mesmos três implementos');
   const sx=Math.sin(b.pose.yaw),cz=Math.cos(b.pose.yaw),lot=shop.verts.bayPose('brasa');
   assert(Math.hypot(b.pose.x-lot.x,b.pose.z-lot.z)<.001&&shop.verts.sold.has('brasa'),'fica na vaga onde estava exposto');
-  for(const t of ['plow','seed','fertilizer'])assert(!shop.verts.yard(b.fab[t].parked.x,b.fab[t].parked.z),'implemento fora do pátio');
+  for(const t of ['plow','seed'])assert(!shop.verts.yard(b.fab[t].parked.x,b.fab[t].parked.z),'implemento fora do pátio');
   Object.assign(shop.walk,{x:b.pose.x-1.3*cz+sx,z:b.pose.z+1.3*sx+cz});
   await shop.startAux('brasa');assert.equal(shop.mode,'brasa');
   const from={...b.pose};for(let i=0;i<50;i++)shop.moveAux(1/60,new Set(['up']));

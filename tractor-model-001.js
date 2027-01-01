@@ -2,6 +2,7 @@ import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {parts as MODEL,keys as MODEL_KEYS,colors as MODEL_COLORS} from './modelos/trator-grande.js?v=001';
+import {buildCompactImplement,EYE_HEIGHT} from './compact-implements-001.js?v=001';
 import {buildTrackedBody,createCrawlerTracks,TRACKED_PAINT} from './tracked-tractor-model-001.js?v=001';
 
 const paint={green:0x426f43,light:0x608653,shadow:0x294b32,gold:0xc89735,goldEdge:0xe0b657,
@@ -13,6 +14,8 @@ export function loaderCurl(arm,tilt){return Math.max(Math.max(-1.32,LOADER_ROLLB
 export const TRACTOR_EYE=Object.freeze([-.09,1.365,-.465]);
 // Trator de pneus: corpo, rodas, pá e cabine vêm do Blender, uma malha por peça móvel.
 // O de esteiras continua montado aqui embaixo. Pontos de engate, eixos e pinos são os mesmos nos dois.
+// Unidade dos implementos grandes e ângulo do engate livre: iguais aos do FABSE7.
+const HITCH_UNIT=.014,HITCH_UP=.29;
 const WHEEL_EYE=Object.freeze([0,1.365,-.475]),MODEL_PAINT=Object.fromEntries(MODEL_KEYS.map((k,i)=>[k,parseInt(MODEL_COLORS[i],16)]));
 const decoded=new Map();
 function modelPart(name){
@@ -29,7 +32,7 @@ function modelPart(name){
 }
 
 /** Shared flat-shaded materials, with static surfaces merged per color and pivot. */
-export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false}={}){
+export function createAgroTractor(scene,{accent,scale=1,tracked=false}={}){
  const base0=tracked?{...paint,...TRACKED_PAINT}:MODEL_PAINT;
  const palette=tracked||!accent?base0:{...base0,green:accent,light:new T.Color(accent).multiplyScalar(1.24).getHex(),shadow:new T.Color(accent).multiplyScalar(.65).getHex()};
  const root=new T.Group();root.scale.setScalar(scale);root.name='agro_tractor';set7Identity(root,tracked?'tracked':accent?'medium':'tractor');scene.add(root);
@@ -176,18 +179,24 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   }
   bucketCylinders.push({basePin:new T.Vector3(s*.46,.04,.79),tipPin:new T.Vector3(s*.46,.18,-.105)});
  }
- const plow=new T.Group(),seeder=new T.Group();
- plow.position.set(0,.365,-.79);seeder.position.copy(plow.position);
- root.add(plow,seeder);
- for(const part of [plow,seeder]){
-  beam(part,'steel',[-.25,-.04,-.05],[.25,-.04,-.05],.061);
-  beam(part,'dark',[0,0,0],[0,-.12,-.43],.072);part.visible=false;
+ // Trator de pneus: implemento compacto no engate. Esteiras: três pontos na mesma medida do FABSE7, para os implementos grandes.
+ const tools=tracked?null:Object.fromEntries(['plow','seed'].map(id=>{
+  const def=buildCompactImplement(id);root.add(def.group);def.stands.visible=def.group.visible=false;
+  def.group.position.set(0,-.027,-.88);return [id,def];
+ }));
+ let lift=null,socket=null,upper=null,tow=null,hitched=false,hitchAngle=HITCH_UP;
+ if(tracked){
+  const rear=new T.Group();rear.name='Engate de três pontos';rear.scale.setScalar(HITCH_UNIT);root.add(rear);
+  lift=new T.Group();lift.name='braços inferiores';lift.position.set(0,26,-58);socket=new T.Group();socket.name='engate_3p';socket.position.z=-19;
+  upper=new T.Group();upper.name='terceiro ponto';upper.position.set(0,42,-58);tow=new T.Group();tow.position.set(0,20,-72);
+  rear.add(lift,upper,tow);lift.add(socket);
+  box(rear,'dark',0,33,-60,25,24,6);box(rear,'shadow',0,44,-61,15,4,5);box(rear,'steel',0,19,-66,7,3,12);cyl(rear,'steel',0,22,-70,1.5,1.5,6,8);
+  box(upper,'steel',0,0,-9.5,2.2,2.2,19);cyl(upper,'dark',0,0,-19,2.1,2.1,4,10,Math.PI/2);
+  for(const s of [-1,1]){
+   box(lift,'green',s*10,0,-9.5,2.8,3,19);cyl(lift,'dark',s*10,0,-19,2.5,2.5,3.6,10,Math.PI/2);cyl(lift,'chrome',s*10,0,-19,1.3,1.3,4,8,Math.PI/2);
+   beam(lift,'steel',[s*10,1,-12],[s*10,12,-7],1.8);
+  }
  }
- box(plow,'gold',0,-.199,-.493,1.09,.079,.123);
- for(let i=-2;i<=2;i++){const x=i*.217;beam(plow,'steel',[x,-.19,-.47],[x,-.325,-.63],.049,.092);}
- box(seeder,'green',0,-.058,-.405,1.08,.226,.31);
- box(seeder,'goldEdge',0,.065,-.403,1.10,.05,.34);
- for(let i=-2;i<=2;i++)beam(seeder,'steel',[i*.215,-.15,-.36],[i*.215,-.317,-.48],.038);
  function attachBatch(parent,geos,material){
   if(!geos.length)return;
   const g=mergeGeometries(geos);for(const a of geos)a.dispose();
@@ -234,8 +243,15 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   tireRoll+=travel;if(crawler&&travel)crawler.update(travel/scale,steer);
   for(const w of wheels){w.pivot.rotation.y=w.front?steer*(1+w.s*steer*.18):0;w.wheel.rotation.x=tireRoll/w.r;}
   steering.rotation.y=-steer*3.7;
-  plow.scale.x=seeder.scale.x=toolSpan;plow.visible=tool==='plow';seeder.visible=tool==='seed';
-  for(const g of [plow,seeder])g.rotation.x+=(Number(!down)*.43-g.rotation.x)*Math.min(1,dt*9);
+  if(tracked){
+   const goal=down?-.48:hitched?.17:HITCH_UP;
+   hitchAngle=dt?hitchAngle+Math.max(-dt*1.16,Math.min(dt*1.16,goal-hitchAngle)):goal;
+   lift.rotation.x=upper.rotation.x=hitchAngle;socket.rotation.x=-hitchAngle;
+  }else for(const id of ['plow','seed']){
+   const def=tools[id];def.group.visible=tool===id;if(tool!==id)continue;
+   def.lift.rotation.x+=(Number(!down)*.28-def.lift.rotation.x)*Math.min(1,dt*9);
+   if(down)def.spin+=travel/def.radius;for(const d of def.rollers)d.rotation.x=def.spin;
+  }
   if(!loaderMounted&&!loaderStand)return;
   loaderDump=Math.max(0,loaderDump-dt);
   const trim=Math.max(-.11,Math.min(.58,.19+(ground-cutGround-1.74*pitch)*.67));
@@ -253,7 +269,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
    jackSpan(barrelMesh,i,jackA,jackB,0,.61);jackSpan(rodMesh,i++,jackA,jackB,.56,1);}
   barrelMesh.instanceMatrix.needsUpdate=rodMesh.instanceMatrix.needsUpdate=true;
  }
- return {root,render,stats:{drawCalls:meshes.length+2+Number(!!crawler),triangles:4*(barrelMesh.geometry.attributes.position.count+rodMesh.geometry.attributes.position.count)/3+meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
+ return {root,render,lift,socket,hitchBack:0,setAttached(on){hitched=!!on;},towPoint:out=>tow.getWorldPosition(out),stats:{drawCalls:meshes.length+2+Number(!!crawler),triangles:4*(barrelMesh.geometry.attributes.position.count+rodMesh.geometry.attributes.position.count)/3+meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
   eye:out=>root.localToWorld(out.copy(eye)),
   setInterior(value){glass.opacity=value?.08:.27;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},

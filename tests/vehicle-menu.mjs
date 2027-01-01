@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {SET7_NAMES} from '../set7-identity-001.js';
+import {kindOf} from '../fleet-spares-001.js';
 
 const source=readFileSync(new URL('../agro.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -10,7 +11,7 @@ function setup({fields=[],mill=null,depot=null,pose=null,plane=false}={}){
  const events=[];
  const element=()=>({children:[],append(...nodes){this.children.push(...nodes);}});
  const body=element(),panel={dataset:{}},fn=id=>(...args)=>events.push([id,...args]);
- const ctx={SET7_NAMES,isCampaign:false,isSandbox:false,verts:null,combineTransit:false,fleetDamage:null,campAux:{},document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
+ const ctx={SET7_NAMES,kindOf,isCampaign:false,isSandbox:false,verts:null,combineTransit:false,fleetDamage:null,campAux:{},document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
   showPanel:title=>{body.children=[];panel.title=title;},lines:()=>{},farm:{list:()=>fields,stage:p=>p.stage},
   startCompact:fn('compact'),startTractor:fn('tractor'),startDrive:fn('drive'),startHaul:fn('truck'),startPlane:fn('plane'),
   earth:null,mudPatches:[],raptorYard:null,raptorCircuit:null,compactYard:null,largeYard:null,haul:{pose},millTrial:{state:()=>({mill})},truckPickup:()=>mill??depot,planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};

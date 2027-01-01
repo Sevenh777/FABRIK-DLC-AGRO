@@ -6,10 +6,10 @@ export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
  utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
  bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
- medium:{name:SET7_NAMES.medium,price:620,help:'Arado, semeadeira e adubadora líquida, que usa adubo do mercado. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
+ medium:{name:SET7_NAMES.medium,price:620,help:'Trator médio para arado, semeadeira e adubadora líquida. Levante o engate e dê ré alinhado ao implemento.',width:1.15,power:3.8,scale:1.03,paint:0x367d38},
  truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades da colheita ao mercado. Carrega no ponto de carga do campo ou no depósito.'},
- tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
- tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.03,paint:0xefb631},
+ tractor:{name:SET7_NAMES.tractor,price:900,help:'Vem com arado e semeadeira compactos e a pá de terraplanagem.'},
+ tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração. Usa os mesmos arado, semeadeira e adubadora dos outros tratores.',width:1.92,power:4.2,scale:1.03,paint:0xefb631},
  plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo comprado no mercado.'},
  raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
  boreal:{name:'Trator SET7 Boreal',price:5400,help:'Duas esteiras largas, alta tração no barro e giro curto. Levante o engate e dê ré para acoplar arado, semeadeira ou adubadora líquida.',width:1.15,power:4.9,scale:1.03,paint:0xffb12b},
@@ -43,7 +43,8 @@ export function createCampaign(old){
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  const seeds=Object.fromEntries(Object.keys(SEED_PRICES).map(k=>[k,count(old?.seeds?.[k],1e9)]));
  const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
- const spreads=()=>!!(fleet.medium||fleet.q4||fleet.boreal||fleet.brasa||fleet.plane);
+ let sprayer=owned&&old?.sprayer===true;
+ const spreads=()=>!!(sprayer||fleet.medium||fleet.tracked||fleet.q4||fleet.boreal||fleet.brasa||fleet.plane);
  // Partida que já adubava de graça recebe dois tambores para seguir de onde parou.
  let fertilizer=old?.fertilizer===undefined&&spreads()?STARTER_FERTILIZER:count(old?.fertilizer,1e9);
  let water=old?.water===undefined?WATER_CAN:count(old.water,WATER_CAN);
@@ -52,7 +53,7 @@ export function createCampaign(old){
  const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(water<WATER_CAN?{water}:{}),...(basket.count()?{fish:basket.snapshot()}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},seeds:{...seeds},...(spreads()||fertilizer?{fertilizer}:{}),fleet:{...fleet},...(sprayer?{sprayer}:{}),...(water<WATER_CAN?{water}:{}),...(basket.count()?{fish:basket.snapshot()}:{}),...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -154,6 +155,12 @@ export function createCampaign(old){
    return crop;
   },
   owns:id=>fleet[id]===true,
+  // Implemento avulso ou mais uma unidade de um veículo que já é do jogador.
+  buyMore(price,park){
+   if(!owned||!Number.isSafeInteger(price)||price<=0||cash<price||!park())return false;
+   cash-=price;return true;
+  },
+  gotSprayer(){sprayer=true;},
   buyVehicle(id,park){
    if(!Object.hasOwn(CAMP_FLEET,id)||!owned||fleet[id]||cash<CAMP_FLEET[id].price||!park())return false;
    cash-=CAMP_FLEET[id].price;fleet[id]=true;return true;

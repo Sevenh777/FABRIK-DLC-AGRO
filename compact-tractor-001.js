@@ -162,7 +162,15 @@ export function createCompactHaul(w,saved=null){
   if(!candidate)return msg(false,'Falta espaço para engatar.');
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
  }
- return {ensure,place,canDrive,driveBlock,moved,hitch,
+ // Assume trator, carretinha e carga de outro conjunto e devolve os deste.
+ function exchange(next){
+  if(!pose||![next?.pose,next?.trailer].every(p=>p&&[p.x,p.z,p.yaw].every(Number.isFinite)))return null;
+  const mine={pose:clean(pose),trailer:clean(trailer),attached,cargo,crop};
+  pose={...clean(next.pose),speed:0,steer:0};trailer=clean(next.trailer);attached=next.attached===true&&dist(hitchOf(pose),noseOf(trailer))<.13;
+  cargo=Number.isSafeInteger(next.cargo)&&next.cargo>=0&&next.cargo<=CART_LIMIT?next.cargo:0;crop=Object.hasOwn(CROPS,next.crop??'')?next.crop:'wheat';
+  return mine;
+ }
+ return {ensure,place,exchange,canDrive,driveBlock,moved,hitch,
   relocate(p){
    if(!compactClear(w,p))return false;
    const next=attached?parkedTrailerBehind(p):trailer;

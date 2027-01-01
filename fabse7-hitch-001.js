@@ -86,50 +86,64 @@ function placement(p,free,back){
  }
  return null;
 }
-export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random,solid=()=>true}){
+// Implementos no mundo. Cada um é uma peça própria: fica no chão ou no engate de um trator (holder).
+// Um jogo pode ser de um trator só ou de todos os que receberem o mesmo pool.
+export function createFabPool(scene,{height,random=Math.random,solid=()=>true}){
+ const items=[];
+ function add(id,uid=id){
+  const spec=models[id];if(!spec||items.some(i=>i.uid===uid))return null;
+  const item={uid,id,...spec,...spec.build(),parked:null,holder:null};
+  if(item.jams)for(const row of item.rows){row.jam=0;row.jamIn=1+3*random();}
+  item.root.visible=false;items.push(item);return item;
+ }
+ function park(item,pin){
+  const {root,tip}=item;
+  item.parked=pin;item.holder=null;scene.add(root);root.visible=true;root.scale.setScalar(unit);
+  const end=world(pin,0,-tip),a=world(pin,-70,-tip),b=world(pin,70,-tip);
+  root.position.set(pin.x,height(pin.x,pin.z)+DEPTH*unit,pin.z);
+  root.rotation.set(Math.atan2(height(end.x,end.z)-height(pin.x,pin.z),tip*unit),pin.yaw,
+   Math.atan2(height(b.x,b.z)-height(a.x,a.z),140*unit),'YXZ');
+  if(item.deck)item.deck.rotation.x=0;
+  item.animate?.(0,0,item.id!=='fertilizer',height,unit);
+ }
+ function parkedAt(x,z,pad=0,except=null){
+  return items.some(i=>i!==except&&i.uid!==except&&i.parked&&covers(i.parked,x,z,pad,i.id)&&solid(i.uid));
+ }
+ const clear=(item,pin,pad=.13)=>!footprint(pin,(x,z)=>parkedAt(x,z,pad,item),item.id);
+ return {items,add,park,parkedAt,clear,get:uid=>items.find(i=>i.uid===uid),
+  remove(item){const k=items.indexOf(item);if(k<0)return;items.splice(k,1);item.dispose();},
+  dispose(){for(const item of items)item.dispose();items.length=0;}};
+}
+export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,kit=FAB_KIT,random=Math.random,solid=()=>true,pool:shared=null}){
  const tractor=v.visual,back=tractor.hitchBack??0,auto=createAutoHitch({armed:true});
- const items=kit.map(id=>[id,models[id]]).map(([id,spec])=>({id,...spec,...spec.build(),parked:null,
-  cut:{offset:-(reach(LOW)+spec.tip)*unit-back,halfWidth:spec.half*unit}}));
- const pick=id=>items.find(i=>i.id===id),plow=pick('plow'),seed=pick('seed'),fertilizer=pick('fertilizer');
- const sows=item=>!!item&&(item.work??item.id)==='seed';
- for(const item of items)if(item.jams)for(const row of item.rows){row.jam=0;row.jamIn=1+3*random();}
+ const pool=shared??createFabPool(scene,{height,random,solid}),items=pool.items,{park}=pool;
+ if(!shared)for(const id of kit)pool.add(id);
+ const pick=id=>mounted?.id===id?mounted:items.find(i=>i.id===id),sows=item=>!!item&&(item.work??item.id)==='seed';
  let hop=0,hopIn=0,choke=0,chokeIn=2+3*random();
  let bend=0,axle=null;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // Project the axle behind the swivel without mutating state during collision probes.
  function hitchPose(p,angle=tractor.lift.rotation.x){
   const pin=pinAt(p,angle,back);
-  if(mounted!==fertilizer)return pin;
+  if(mounted?.id!=='fertilizer')return pin;
   const pivot=world(pin,0,-16);
   const diff=axle?wrap(Math.atan2(pivot.x-axle.x,pivot.z-axle.z)-p.yaw):bend;
   const yaw=p.yaw+T.MathUtils.clamp(diff,-.95,.95);
   return {...world({...pivot,yaw},0,16),yaw};
  }
  let mounted=null,cycle=null,lowered=false,searchTime=0;
- function park(item,pin){
-  const {root,tip}=item;
-  item.parked=pin;scene.add(root);root.visible=true;root.scale.setScalar(unit);
-  const end=world(pin,0,-tip),a=world(pin,-70,-tip),b=world(pin,70,-tip);
-  root.position.set(pin.x,height(pin.x,pin.z)+DEPTH*unit,pin.z);
-  root.rotation.set(Math.atan2(height(end.x,end.z)-height(pin.x,pin.z),tip*unit),pin.yaw,
-   Math.atan2(height(b.x,b.z)-height(a.x,a.z),140*unit),'YXZ');
-  if(item.deck)item.deck.rotation.x=0;
-  item.animate?.(0,0,item!==fertilizer,height,unit);
- }
  function mount(item){
   const {root}=item;
   tractor.socket.add(root);root.position.set(0,0,0);root.rotation.set(0,0,0);
-  if(item===fertilizer){
+  if(item.id==='fertilizer'){
    axle=null;bend=Number.isFinite(saved?.bend)&&!item.parked?T.MathUtils.clamp(saved.bend,-.95,.95):0;
    if(item.parked)bend=wrap(item.parked.yaw-v.pose.yaw);
   }
-  root.scale.setScalar(1);item.parked=null;mounted=item;v.tool=item.id;tractor.setAttached(true);
+  root.visible=true;root.scale.setScalar(1);item.parked=null;item.holder=v;mounted=item;v.tool=item.id;tractor.setAttached(true);
  }
- function parkedAt(x,z,pad=0,except=null){
-  return items.some(i=>i.id!==except&&covers(i.parked,x,z,pad,i.id)&&solid(i.id));
- }
+ const {parkedAt}=pool;
  function clear(item,pin,delivery=false){
-  if(footprint(pin,(x,z)=>parkedAt(x,z,.13,item.id),item.id))return false;
+  if(!pool.clear(item,pin))return false;
   if(delivery&&item.id!=='plow'&&!item.id.startsWith('old')){
    // Preserve the departure lane for the tractor with the plow fitted.
    for(const z of [75,120,165,210,255])for(const x of back?[-68,0,68]:[-50,0,50]){
@@ -138,23 +152,26 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
    }
    for(const z of back?[15,60,120,180,225,270]:[15,60,120,180,225])for(const x of back?[-68,0,68]:[-50,0,50]){
     const p=world(pin,x,z);
-    if(parkedAt(p.x,p.z,.12,item.id))return false;
+    if(parkedAt(p.x,p.z,.12,item))return false;
    }
   }
-  return free(pin,item.id,delivery);
+  return free(pin,item.id,delivery,item);
  }
  // Restore the exact parked positions first. Only the missing tools need a new bay.
  v.tool=null;v.down=false;tractor.setAttached(false);
- for(const item of items){
+ if(shared){
+  const item=saved?.tool&&(items.find(i=>i.uid===saved.toolUid&&!i.holder)??(saved.toolUid?null:items.find(i=>i.id===saved.tool&&!i.holder)));
+  if(item){item.parked=null;mount(item);v.down=saved.down===true;}
+ }else for(const item of items){
   if(saved?.tool===item.id){mount(item);v.down=saved.down===true;continue;}
   const q=saved?.[item.id];
   if(q&&[q.x,q.z,q.yaw].every(Number.isFinite)&&valid(q,item.id)&&
-    !footprint(q,(x,z)=>parkedAt(x,z,.05),item.id)){
+    pool.clear(item,q,.05)){
    park(item,{x:q.x,z:q.z,yaw:q.yaw});
-   if(saved[item.id+'Released']===true)auto.hold(item.id);
+   if(saved[item.id+'Released']===true)auto.hold(item.uid);
   }
  }
- for(const item of items)if(item!==mounted&&!item.parked){
+ if(!shared)for(const item of items)if(item!==mounted&&!item.parked){
   const q=placement(v.pose,p=>clear(item,p,true)&&(!mounted||
    !footprint(p,(x,z)=>covers(hitchPose(v.pose,v.down?LOW:HIGH),x,z,.14,mounted.id),item.id)),back);
   if(q)park(item,q);else item.root.visible=false;
@@ -163,21 +180,24 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   if(!item.parked)return item.label+' sem vaga';
   const pin=pinAt(v.pose,LOW,back),a=item.parked.x-pin.x,b=item.parked.z-pin.z;
   const angle=Math.atan2(a,b)-v.pose.yaw,d=Math.hypot(a,b);
-  if(d<.18)return item.label+' · '+(auto.held(item.id)?'avance 0,7 célula':compatible(v.pose,item.parked,back)?'dê ré para engatar':'alinhe os pinos');
+  if(d<.18)return item.label+' · '+(auto.held(item.uid)?'avance 0,7 célula':compatible(v.pose,item.parked,back)?'dê ré para engatar':'alinhe os pinos');
   const side=Math.sin(angle)>.38?'à esquerda':Math.sin(angle)<-.38?'à direita':'';
   return item.label+' a '+d.toFixed(1)+' cél. '+(Math.cos(angle)<-.38?'atrás ':Math.cos(angle)>.38?'à frente ':'')+side;
  }
  function message(){
   if(cycle)return (cycle.pick?'Engatando ':'Soltando ')+cycle.item.label.toLowerCase()+'…';
-  if(mounted===fertilizer)return dry()?'Adubadora vazia · compre adubo no Mercado Agrícola':v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
+  if(mounted?.id==='fertilizer')return dry()?'Adubadora vazia · compre adubo no Mercado Agrícola':v.down?'Adubadora baixada · avance para aplicar':'Adubadora em transporte';
   if(mounted)return mounted.label+(v.down?(sows(mounted)?' baixada · avance para semear':mounted.chokes?(choke>0?' embuchada · siga em frente e repasse':' baixada · avance para colher'):' baixado · avance para arar'):(sows(mounted)||mounted.chokes?' levantada':' levantado'));
   if(v.down)return 'Levante o engate e dê ré com os pinos alinhados';
-  return items.map(direction).join(' • ');
+  // De cada tipo, só o mais próximo que está solto.
+  const near=new Map();
+  for(const i of items){if(i.holder||!i.parked&&shared)continue;const d=i.parked?Math.hypot(i.parked.x-v.pose.x,i.parked.z-v.pose.z):1e9;if(!near.has(i.id)||d<near.get(i.id).d)near.set(i.id,{i,d});}
+  return near.size?[...near.values()].map(q=>direction(q.i)).join(' • '):'Engate livre · compre implementos na concessionária';
  }
  function approach(travel,blocked=false){
   if(cycle||mounted)return false;
   const p=v.pose,pin=pinAt(p,LOW,back),ready=!v.down&&tractor.lift.rotation.x>=.28&&!blocked;
-  return !!auto.update(items.map(item=>({id:item.id,pin,socket:item.parked,ready:ready&&!!item.parked,attach(){
+  return !!auto.update(items.filter(i=>!i.holder).map(item=>({id:item.uid,pin,socket:item.parked,ready:ready&&!!item.parked,attach(){
    if(!clear(item,pin))return false;
    cycle={item,pick:true,pin,phase:0};return true;
   }})),p.speed??0,travel<0&&p.speed<0,p);
@@ -188,7 +208,7 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   if(Math.abs(v.pose.speed??0)>.005)return 'Pare o trator para operar o engate.';
   if(v.down||tractor.lift.rotation.x<HIGH-.01)return 'Levante o engate e aguarde o fim do movimento.';
   const pin=pinAt(v.pose,LOW,back);
-  if(mounted===fertilizer&&Math.abs(bend)>.10)return 'Alinhe a adubadora antes de soltar.';
+  if(mounted.id==='fertilizer'&&Math.abs(bend)>.10)return 'Alinhe a adubadora antes de soltar.';
   if(!clear(mounted,pin))return 'Sem espaço livre atrás do trator.';
   cycle={item:mounted,pick:false,pin,phase:0};return message();
  }
@@ -199,12 +219,31 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
    cycle.switched=true;
    if(cycle.pick)mount(cycle.item);
    else{
-    park(mounted,cycle.pin);auto.hold(mounted.id);
+    park(mounted,cycle.pin);auto.hold(mounted.uid);
     mounted=null;tractor.setAttached(false);v.tool=null;
    }
   }
   if(cycle.phase<1.86)return false;
   cycle=null;return true;
+ }
+ // Troca de unidade: o implemento fica no chão, no lugar do engate, e volta se ninguém o tirou dali.
+ function stow(){
+  if(!mounted)return null;
+  const kept={uid:mounted.uid};
+  cycle=null;park(mounted,hitchPose(v.pose,LOW));auto.hold(mounted.uid);
+  mounted=null;axle=null;bend=0;v.tool=null;v.down=false;tractor.setAttached(false);return kept;
+ }
+ function take(kept){
+  const item=kept?pool.get(kept.uid):null;
+  if(mounted||!item?.parked||item.holder)return false;
+  const pin=pinAt(v.pose,LOW,back);if(Math.hypot(item.parked.x-pin.x,item.parked.z-pin.z)>.45)return false;
+  cycle=null;v.down=false;mount(item);return true;
+ }
+ // Entrega um implemento perto do trator recém-chegado, com corredor de saída livre.
+ function deliver(item){
+  const q=placement(v.pose,p=>clear(item,p,true)&&(!mounted||
+   !footprint(p,(x,z)=>covers(hitchPose(v.pose,v.down?LOW:HIGH),x,z,.14,mounted.id),item.id)),back);
+  if(q)park(item,q);return !!q;
  }
  const h=new T.Vector3();
  let previousYaw=v.pose.yaw;
@@ -213,9 +252,9 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   previousYaw=v.pose.yaw;
   lowered=false;
   if(!mounted){
-   if(!cycle&&Math.abs(v.pose.speed??0)<.005&&(searchTime-=dt)<=0){
+   if(!shared&&!cycle&&Math.abs(v.pose.speed??0)<.005&&(searchTime-=dt)<=0){
     searchTime=.5;
-    for(const item of items)if(!item.parked){
+    for(const item of items)if(!item.parked&&!item.holder){
      const pin=pinAt(v.pose,HIGH,back);
      if(clear(item,pin))park(item,pin);
     }
@@ -235,13 +274,13 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
    if(choke>0)lowered=false;
    return;
   }
-  if(mounted===fertilizer){
+  if(mounted.id==='fertilizer'){
    const pin=hitchPose(v.pose),next=world(pin,0,-AXLE);
    const turn=wrap(pin.yaw-previousYaw+delta-bend);
    const roll=axle&&travel?((next.x-axle.x)*Math.sin(pin.yaw)+(next.z-axle.z)*Math.cos(pin.yaw)):0;
    bend=wrap(pin.yaw-v.pose.yaw);axle=next;
-   fertilizer.animate(dt,roll,lowered,height,unit,bend,travel?turn:0);
-   if(dry())fertilizer.mist.visible=false;
+   mounted.animate(dt,roll,lowered,height,unit,bend,travel?turn:0);
+   if(dry())mounted.mist.visible=false;
    return;
   }
   // Dosador emperrado: a linha passa sem soltar semente por um ou dois segundos.
@@ -274,30 +313,31 @@ export function createFabHitch(scene,v,saved,{height,free,valid,dry=()=>false,ki
   }
  }
  function spray(){
-  if(mounted!==fertilizer||!fertilizer.mist.visible||!lowered)return [];
+  if(mounted?.id!=='fertilizer'||!mounted.mist.visible||!lowered)return [];
   // The ground end of each fan lies 18 units behind the boom.
   return NOZZLES.map(x=>{
-   h.set(x,-27,-18);fertilizer.bar.localToWorld(h);
+   h.set(x,-27,-18);mounted.bar.localToWorld(h);
    return {x:Math.round(h.x),z:Math.round(h.z)};
   });
  }
  function snapshot(){
   const state={down:!!mounted&&v.down};
-  if(mounted===fertilizer)state.bend=bend;
+  if(mounted?.id==='fertilizer')state.bend=bend;
+  if(shared){if(mounted)state.toolUid=mounted.uid;return state;}
   for(const item of items){
    state[item.id]=item.parked?{...item.parked}:null;
-   if(item.parked&&auto.held(item.id))state[item.id+'Released']=true;
+   if(item.parked&&auto.held(item.uid))state[item.id+'Released']=true;
   }
   return state;
  }
  function attachedAt(x,z,pad=0){
   return !!mounted&&covers(hitchPose(v.pose),x,z,pad,mounted.id);
  }
- return {plow,seed,fertilizer,items,shiftParked(item,q){if(item.parked&&items.includes(item))park(item,q);},get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get choked(){return !!mounted?.chokes&&choke>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
+ return {get plow(){return pick('plow');},get seed(){return pick('seed');},get fertilizer(){return pick('fertilizer');},pool,items,shiftParked(item,q){if(item.parked&&items.includes(item))park(item,q);},get work(){return mounted?.work??mounted?.id;},get hopping(){return hop>0;},get choked(){return !!mounted?.chokes&&choke>0;},get jammed(){return !!mounted?.jams&&mounted.rows.some(r=>r.jam>0);},straighten(){axle=null;bend=0;},hitchPose,stow,take,deliver,spray,approach,release,driveInput:auto.driveInput,message,direction,step,update,sow,snapshot,
   get busy(){return !!cycle;},get working(){return lowered&&v.down&&!cycle;},
   get lower(){return cycle?cycle.phase<1.19:v.down;},
-  get cut(){return mounted?.cut;},fill(amount){mounted?.fill?.(amount);},get label(){return mounted?.label;},
-  parkedAt,attachedAt,contains:(x,z,pad=0)=>parkedAt(x,z,pad)||attachedAt(x,z,pad),
-  dispose(){for(const item of items)item.dispose();}
+  get cut(){return mounted&&{offset:-(reach(LOW)+mounted.tip)*unit-back,halfWidth:mounted.half*unit};},get tool(){return mounted;},fill(amount){mounted?.fill?.(amount);},get label(){return mounted?.label;},
+  parkedAt,attachedAt,contains:(x,z,pad=0,except=null)=>parkedAt(x,z,pad,except)||attachedAt(x,z,pad),
+  dispose(){if(!shared)pool.dispose();}
  };
 }
