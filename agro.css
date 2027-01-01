@@ -524,3 +524,13 @@ body[data-menu-open] #operate :is(#mapTab,#miniMap){display:none}
 @media (orientation:portrait){.map-page{grid-template-columns:minmax(0,1fr)}.map-page canvas{width:min(100%,56dvh);margin:auto}.map-places{max-height:none;overflow:visible}#panel[data-map]{overflow:auto}}
 body[data-mini-map] #operate:not([data-mode="walk"]) #careerGuide{display:none}
 body[data-swimming] #operate :is(#walkJump,#handTool,#handChoose){display:none}
+
+/* Veículo à venda no pátio: aparece sozinho ao chegar perto. */
+#vertsOffer{position:absolute;z-index:6;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(290px,calc(100vw - 24px));box-sizing:border-box;padding:11px 13px;background:#182b24f2;border:1px solid #bd9b5d;border-radius:12px;color:#f7f0dc;pointer-events:auto;display:grid;grid-template-columns:1fr auto;gap:3px 10px;box-shadow:0 4px 14px #0007}
+#vertsOffer[hidden]{display:none}
+#vertsOffer strong{font-size:16px;line-height:1.2}#vertsOffer b{font-size:17px;color:#ffe09b;white-space:nowrap}
+#vertsOffer small,#vertsOffer em{grid-column:1/-1;font-size:12px;line-height:1.3;font-style:normal}#vertsOffer em{color:#ffd58a}
+#vertsOffer div{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}#vertsOffer button{flex:1;min-height:46px;margin:0;font-size:15px}
+#vertsBuy{background:#e1b951;color:#26301d;border:2px solid #fff0bc;font-weight:800}#vertsBuy[hidden]{display:none}
+body[data-verts-offer] :is(#careerAction,#careerCrop,#boardVehicle,#walkExtras,#readNote){display:none!important}
+@media (orientation:portrait){#vertsOffer{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 176px)}}

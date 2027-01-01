@@ -110,10 +110,10 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
  const place=s=>s?.kind==='depot'?'depósito':'moenda';
  const at=(q)=>!!q&&!!pose&&gap(pose,q)<=HAUL_REACH;
  const stop=()=>{if(pose){pose.speed=0;pose.steer=0;}};
- function ensure(){
+ function ensure(bay=null){
   if(pose)return pose;
-  let home=null;
-  for(const s of sources())for(const c of s.cells)home??=findTruckStart(w,c);
+  let home=bay;
+  if(!home)for(const s of sources())for(const c of s.cells)home??=findTruckStart(w,c);
   if(!home)return null;
   pose={...home,speed:0,steer:0};return pose;
  }

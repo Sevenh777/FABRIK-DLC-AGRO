@@ -20,29 +20,31 @@ export function findVerts(world,occupied,last){
  return null;
 }
 
+// Cada veículo é vendido na própria vaga: quem compra entra nele ali e sai pelo portão.
+// tests/verts.mjs confere que todos conseguem sair dirigindo, com os outros ainda expostos.
 export const bays=[
  // id, x, z, yaw, width, depth in the world axes (measured from the game meshes)
- ['utv',-12.9,3,Math.PI/2,2.32,1.33],
+ ['utv',-12.9,8.2,Math.PI/2,2.32,1.33],
  ['bike',-12.9,5.4,Math.PI/2,1.30,.46],
- ['raptor',-12.5,8.2,Math.PI/2,3.19,1.34],
+ ['raptor',-6.6,10,0,1.34,3.19],
  ['truck',-12.6,11.6,Math.PI/2,2.88,1.48],
  ['medium',-12.6,15,Math.PI/2,2.4,1.62],
  ['tracked',-9.6,21,Math.PI,1.46,2.16],
  ['tractor',4.4,21,Math.PI,1.52,2.04],
  ['boreal',-12.6,18.05,Math.PI/2,3.64,2.32],
  ['q4',8.1,21,Math.PI,1.98,3.53],
- ['brasa',12.2,19.2,0,2.35,4.65],
- ['compact',-6.6,9.5,0,.95,1.5],
- ['combine',11,11,0,3.82,4.5],
- ['trailer',0,9.5,0,1.26,1.95],
- ['delivery',1,20.9,Math.PI,2.56,4.12]
+ ['brasa',11,16.5,-Math.PI/2,4.65,2.35],
+ // O trator pequeno fica na vaga amarela, ao lado do portão, já com a carretinha engatada.
+ ['compact',1,20.06,Math.PI,.95,1.5],
+ ['trailer',1,21.64,Math.PI,1.26,1.95],
+ ['combine',11,12.5,-Math.PI/2,4.5,3.82]
 ];
-// Fourteen bays, one reserved for handover. Three full-size tools on the island.
-export const exhibits=[...bays.filter(([id])=>id!=='delivery'),
- ['plow',-.5,15.8,Math.PI,2.32,.78],['seed',3,15.8,Math.PI,2.15,1.34],
- ['fertilizer',7.2,15.8,Math.PI,3.48,1.9]];
+// Os implementos ficam na frente da oficina, fora do caminho de saída.
+export const exhibits=[...bays,
+ ['plow',1.9,9.15,Math.PI,2.32,.78],['seed',4.6,9.15,Math.PI,2.15,1.34],
+ ['fertilizer',7.95,9.15,Math.PI,3.48,1.9]];
 export function vertsLayout(site){
- const {x:X,z:Z,end}=site;
+ const {x:X,z:Z,end}=site,sold=new Set();
  const yard=(x,z,r=0)=>z>=Z-.5-r&&z<=Z+23.5+r&&x>=X-15.5-r&&x<=X+14.5+r||
   Math.abs(x-X+3)<=2.5+r&&z>=Z+23.5-r&&z<=end-.5+r;
  const inside=(x,z)=>x>X-8&&x<X+10.5&&z>Z+1&&z<Z+7.6;
@@ -58,6 +60,7 @@ export function vertsLayout(site){
  function nearest(x,z,range=1.1){
   let id=null;
   for(const [key,a,b,,w,d] of exhibits){
+   if(sold.has(key))continue;
    const dist=Math.hypot(Math.max(0,Math.abs(x-X-a)-w/2),Math.max(0,Math.abs(z-Z-b)-d/2));
    if(dist<=range){id=key;range=dist;}
   }
@@ -69,5 +72,5 @@ export function vertsLayout(site){
   if(vehicle&&inside(x,z)||nearest(x,z,r))return true;
   return walls.some(([l,h,m,n])=>a>=l-r&&a<=h+r&&b>=m-r&&b<=n+r);
  }
- return {site,yard,inside,blocks,nearest,shop:{x:X-3,z:Z+9},delivery:{x:X+1,z:Z+17}};
+ return {site,yard,inside,blocks,nearest,sold,shop:{x:X-3,z:Z+9}};
 }

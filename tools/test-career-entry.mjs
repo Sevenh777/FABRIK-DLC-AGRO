@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.202 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.203 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -140,14 +140,21 @@ try {
   for(let j=z+5;j<end;j+=.125)assert(g.pedestrianClear(x-3,j),'acesso ao balcão em '+j);
   assert(!g.logisticsFree(g.world.idx(x-3,z+12)));
   assert(!g.farm.check({x:x-3,z:z+12,width:1,depth:1}).ok);
-  for(const [name,dx] of [['Arado',-.5],['Semeadeira',3],['Adubadora líquida',7.2]]){
-   move({x:x+dx,z:z+14.5});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,name);
+  for(const [name,dx] of [['Arado',1.9],['Semeadeira',4.6],['Adubadora líquida',7.95]]){
+   move({x:x+dx,z:z+10.3});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,name);
    els.get('panel').close();
   }
   assert.equal(g.campaign.state().cash,384);assert(!g.compactHaul.pose);
   move({x:x-3,z:z+5.1});g.inspectAhead();assert.equal(els.get('panelTitle').textContent,'Concessionária Verts');
-  click(/Comprar trator/);assert(g.campaign.state().tractor);
-  assert.deepEqual([g.compactHaul.pose.x,g.compactHaul.pose.z],[x+1,z+20]);
+  els.get('close').onclick();assert(els.get('vertsOffer').hidden,'longe dos veículos não há oferta');
+  // Só o trator pequeno pode ser o primeiro; o preço aparece sozinho ao chegar perto.
+  move({x:x-10.4,z:z+13.3});g.frames(3);assert(!els.get('vertsOffer').hidden);assert.match(els.get('vertsWhy').textContent,/trator pequeno primeiro/);assert(els.get('vertsBuy').hidden);
+  move({x:x+2.1,z:z+20});g.frames(3);assert(!els.get('vertsOffer').hidden);assert.match(els.get('vertsName').textContent,/Trator pequeno/);assert.equal(els.get('vertsPrice').textContent,'R$ 320');
+  els.get('vertsSkip').onclick();g.frames(3);assert(els.get('vertsOffer').hidden,'Agora não fecha o cartão');assert(!g.campaign.state().tractor);
+  move({x:x-3,z:z+20});g.frames(3);move({x:x+2.1,z:z+20});g.frames(3);assert(!els.get('vertsOffer').hidden,'volta ao chegar de novo');
+  els.get('vertsBuy').onclick();assert(g.campaign.state().tractor);g.frames(3);assert(els.get('vertsOffer').hidden);
+  assert(Math.hypot(g.compactHaul.pose.x-x-1,g.compactHaul.pose.z-z-20)<.02&&g.compactHaul.attached,'é o próprio trator exposto, com a carretinha');
+  assert(v.sold.has('compact')&&v.sold.has('trailer'));
   assert.equal(g.campaign.state().cash,64);
   move(v.shop);
  }
@@ -265,7 +272,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01202';
+ location.search='?modo=carreira&v=01203';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
@@ -608,7 +615,7 @@ try {
   console.log('Q4 · compra pela concessionária, entrega junto ao FABSE7 e reabertura.');
  }
  {
-  // Topo de linha: comprado no catálogo, entregue inteiro fora do pátio e ainda lá depois de reabrir.
+  // Topo de linha: comprado no catálogo, sai da vaga de exposição e ainda lá depois de reabrir.
   const key=g.AGRO_SAVE_KEY,data=JSON.parse(storage.get(key));
   data.campaign={...data.campaign,cash:12399};storage.set(key,JSON.stringify(data));
   const short=await import(entry.href+'?loja-brasa-falta');
@@ -626,8 +633,9 @@ try {
   assert.equal(shop.campaign.state().cash,100);
   const b=shop.campAux.brasa;assert(b&&shop.campaign.owns('brasa'));
   assert(b.fab.plow.parked&&b.fab.seed.parked&&b.fab.fertilizer.parked,'três implementos entregues');
-  const sx=Math.sin(b.pose.yaw),cz=Math.cos(b.pose.yaw);
-  for(const d of [-1.1,0,1.2,2.5])assert(!shop.verts.yard(b.pose.x+sx*d,b.pose.z+cz*d),'fora do pátio');
+  const sx=Math.sin(b.pose.yaw),cz=Math.cos(b.pose.yaw),lot=shop.verts.bayPose('brasa');
+  assert(Math.hypot(b.pose.x-lot.x,b.pose.z-lot.z)<.001&&shop.verts.sold.has('brasa'),'fica na vaga onde estava exposto');
+  for(const t of ['plow','seed','fertilizer'])assert(!shop.verts.yard(b.fab[t].parked.x,b.fab[t].parked.z),'implemento fora do pátio');
   Object.assign(shop.walk,{x:b.pose.x-1.3*cz+sx,z:b.pose.z+1.3*sx+cz});
   await shop.startAux('brasa');assert.equal(shop.mode,'brasa');
   const from={...b.pose};for(let i=0;i<50;i++)shop.moveAux(1/60,new Set(['up']));
@@ -636,6 +644,6 @@ try {
   const reload=await import(entry.href+'?entrega-brasa');
   assert(reload.campaign.owns('brasa')&&reload.campaign.owns('q4'));assert.equal(reload.campaign.state().cash,100);
   assert(Math.hypot(reload.campAux.brasa.pose.x-at.x,reload.campAux.brasa.pose.z-at.z)<.001);
-  console.log('BRASA X6 · catálogo, compra por 12.400, entrega fora do pátio, condução e reabertura.');
+  console.log('BRASA X6 · catálogo, compra por 12.400, na própria vaga do pátio, condução e reabertura.');
  }
 } finally {unlinkSync(entry);}

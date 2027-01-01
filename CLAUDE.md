@@ -26,6 +26,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Cultivo e campos | `agriculture-*`, `crop-stages-001.js`, `farm-helpers-001.js` |
 | Carreira: economia, cabana, objetivos | `campaign-*`; funções `campaign*` em `agro.js` |
 | Carreira: terras e lotes | `campaign-lands-001.js` (regras), `campaign-lands-visual-001.js` (malha no mapa); `openLands`, `landCheck` em `agro.js` |
+| Concessionária, vagas e compra no pátio | `verts-site.js` (vagas), `verts-model.js`, `verts-stock.js`; `buyOnLot` e `syncVertsOffer` em `agro.js` |
 | Esteiras, silo, depósito, moenda, prensa | `agro-logistics-001.js`, `agro-logistics-visual-001.js`; funções `*Logistics*` em `agro.js` |
 | Implementos e engate | `farm-implement*`, `implement-helper-001.js`, `auto-hitch-001.js`, `compact-tractor-*` |
 | Terraplanagem e solo | `earthworks-001.js`, `granular-*`, `soil-contact-001.js`, `heavy-ground-001.js` |

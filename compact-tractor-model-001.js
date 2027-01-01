@@ -1,7 +1,7 @@
 import {farmFinish} from './farm-finish-001.js?v=001';
 import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
-import {COMPACT_SCALE} from './compact-tractor-001.js?v=018';
+import {COMPACT_SCALE} from './compact-tractor-001.js?v=019';
 
 const GRAIN={wheat:[0xdebb72,0xebdba8],corn:[0xe0a02c,0xf2bf48],canola:[0x3d3029,0x594538]};
 export function createCompactRig(scene){

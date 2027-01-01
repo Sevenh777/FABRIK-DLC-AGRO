@@ -105,6 +105,13 @@ export function createCompactHaul(w,saved=null){
   if(!start)return null;
   pose={...start,speed:0,steer:0};trailer=parkedTrailerBehind(start);attached=true;return pose;
  }
+ // Comprado na exposição: assume a vaga onde já estava, com a carretinha engatada.
+ function place(at,move=false){
+  if(pose&&!move)return null;
+  const cart=parkedTrailerBehind(at);
+  if(!compactClear(w,at)||!compactClear(w,cart,true))return null;
+  pose={...clean(at),speed:0,steer:0};trailer=cart;attached=true;return pose;
+ }
  const inside=(p,edge)=>edge.reduce((n,at)=>n+(agroFootprintBlock(w,p.x,p.z,p.yaw,[at])?1:0),0);
  // Quem já está encaixado (save antigo, por exemplo) pode sair, sem se aprofundar.
  function edgeBlock(p,edge,previous){
@@ -155,7 +162,7 @@ export function createCompactHaul(w,saved=null){
   if(!candidate)return msg(false,'Falta espaço para engatar.');
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
  }
- return {ensure,canDrive,driveBlock,moved,hitch,
+ return {ensure,place,canDrive,driveBlock,moved,hitch,
   relocate(p){
    if(!compactClear(w,p))return false;
    const next=attached?parkedTrailerBehind(p):trailer;

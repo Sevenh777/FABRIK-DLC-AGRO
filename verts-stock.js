@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createCompactRig} from './compact-tractor-model-001.js?v=010';
+import {createCompactRig} from './compact-tractor-model-001.js?v=011';
 import {createMedium,UNIT} from './medium-fabse7-001.js?v=002';
 import {createBoreal} from './boreal-001.js?v=003';
 import {createQ4} from './mtz-q4-001.js?v=002';
@@ -49,6 +49,8 @@ export function displayModel(id){
  center.y=box.min.y;
  for(const child of g.children)child.position.sub(center);
  g.userData.size=box.getSize(new T.Vector3());
+ // Onde fica a origem de direção do veículo em relação ao centro da vaga.
+ g.userData.offset={x:-center.x,z:-center.z};
  return g;
 }
 
@@ -98,6 +100,6 @@ export function showroomModel(id){
  for(const [m,list] of lights)result.add(new T.Mesh(mergeGeometries(list),m));
  geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('color',new T.BufferAttribute(rgb,3));
  geo.setIndex(new T.BufferAttribute(index,1));
- result.add(new T.Mesh(geo,paint));result.name=src.name;
+ result.add(new T.Mesh(geo,paint));result.name=src.name;result.userData.offset=src.userData.offset;
  templates.set(id,result);return result.clone();
 }

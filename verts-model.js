@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {exhibits,vertsLayout} from './verts-site.js?v=012';
-import {showroomModel} from './verts-stock.js?v=022';
+import {bays,exhibits,vertsLayout} from './verts-site.js?v=013';
+import {showroomModel} from './verts-stock.js?v=023';
 
 export function buildVerts(scene,site){
  const layout=vertsLayout(site),root=new T.Group(),inside=new T.Group(),stock=new T.Group();
@@ -12,8 +12,11 @@ export function buildVerts(scene,site){
  const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(.5,.5,1,14),
   tire=new T.TorusGeometry(.37,.125,7,20),bush=new T.IcosahedronGeometry(.5),
   matte=new T.MeshStandardMaterial({roughness:.89,flatShading:true}),
+  // O piso fica rente ao terreno, na altura em que as rodas e os pés apoiam, e é desenhado por cima dele.
+  ground=[1,2,3].map(n=>new T.MeshStandardMaterial({roughness:.89,flatShading:true,polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*6})),
   glass=new T.MeshBasicMaterial({transparent:true,opacity:.23,depthWrite:false}),
-  lit=new T.MeshBasicMaterial(),shade=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+  lit=new T.MeshBasicMaterial(),shade=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),
+  spot=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-26});
  // Duas peças de cores diferentes nunca dividem o mesmo plano: a mais de 5 mm uma da outra, não piscam.
  const batches=[],o=new T.Object3D();
  let layer=root;
@@ -21,9 +24,10 @@ export function buildVerts(scene,site){
   let b=batches.find(b=>b.parent===layer&&b.g===g&&b.m===m);
   if(!b){b={parent:layer,g,m,parts:[]};batches.push(b);}
   o.position.set(x,y,z);o.rotation.set(rx,ry,rz,'YXZ');o.scale.set(w,h,d);o.updateMatrix();
-  b.parts.push([o.matrix.clone(),new T.Color(c)]);
+  b.parts.push([o.matrix.clone(),new T.Color(c)]);return [b,b.parts.length-1];
  }
  const box=(...a)=>part(cube,...a),cyl=(...a)=>part(tube,...a);
+ const flat=(n,c,x,z,w,d,ry=0)=>box(c,x,n*.004-.01,z,w,.02,d,0,ry,ground[n-1]);
  function sign(text,x,y,z,w,h,fg='#fff7da',bg='#254731'){
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
   const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,768,192);
@@ -34,10 +38,10 @@ export function buildVerts(scene,site){
   panel.position.set(x,y,z);layer.add(panel);
  }
  // A gravel court with inset concrete bays and chamfered planting strips.
- box(0xcdb794,-.5,.022,11.5,30,.04,24);
+ flat(1,0xcdb794,-.5,11.5,30,24);
  for(let i=0;i<290;i++){
   const x=(i*7.358)%29-15,z=(i*3.7563)%23;
-  box(i%3?0xb39e7f:0xe0ccae,x,.044,z,.03+i%4*.022,.004,.044,0,i);
+  flat(2,i%3?0xb39e7f:0xe0ccae,x,z,.03+i%4*.022,.044,i);
  }
  function pad(x,z,w,d){
   for(const [y,c,r] of [[.065,0xc1bba9,0],[.092,0x92aa52,.14]]){
@@ -46,24 +50,25 @@ export function buildVerts(scene,site){
     box(c,x+a*(w/2-.4),y,z+b*(d/2-.4),.565-r*1.42,.04,.565-r*1.42,0,Math.PI/4);
   }
  }
- pad(3.35,15.8,12.8,3.3);pad(-6.6,9.53,3.75,3.35);pad(-.03,9.53,2.94,3.35);
- for(const [x,z,w,d] of [[-12.52,9.1,5.35,16],[-9.65,20.92,4.35,4.12],[6.25,20.95,7.45,4.08],[11.05,11,5.25,5.55]]){
-  box(0xa49d8d,x,.053,z,w,.018,d);
-  for(const s of [-1,1])box(cream,x+s*(w/2-.055),.064,z,.074,.01,d);
+ pad(5.3,9.2,10.1,2.5);
+ for(const [x,z,w,d] of [[-12.52,10.66,5.35,12.9],[-9.65,20.92,4.35,4.12],[6.25,20.95,7.45,4.08],[11.2,14.1,5.4,7.9],[-6.6,10,2.3,3.9]]){
+  flat(2,0xa49d8d,x,z,w,d);
+  for(const s of [-1,1])flat(3,cream,x+s*(w/2-.055),z,.074,d);
  }
- for(const z of [1.2,4.23,6.55,9.96,13.28,17])box(cream,-12.5,.064,z,5.26,.012,.076);
- box(0x998e77,1,.053,20.95,2.8,.018,4.08);
- for(const x of [-.36,2.38])box(gold,x,.066,20.95,.087,.01,4.04);
- box(gold,1,.066,22.84,2.78,.012,.086);
- box(cream,6.25,.064,20.95,.08,.012,4.04);
- for(const x of [-4.3,-3.43,-2.56,-1.69])for(let j=0;j<5;j++)box(0xc8bba4,x,.069,7.86+.79*j,.851,.05,.77);
- for(const x of [-8.03,-7.74,-5.15,-1,.9,1.3,-9.55,-9.06,12.75,13.3,-13.6,-12.9]){
-  const z=x>11?15:x<-12?21.8:x<-8.1?6.35:8.08;
+ for(const z of [4.25,6.55,9.96,13.28,17])flat(3,cream,-12.5,z,5.26,.076);
+ for(const z of [10.2,14.72,18])flat(3,cream,11.2,z,5.26,.076);
+ flat(2,0x998e77,1,20.95,2.8,4.08);
+ for(const x of [-.36,2.38])flat(3,gold,x,20.95,.087,4.04);
+ flat(3,gold,1,22.84,2.78,.086);
+ flat(3,cream,6.25,20.95,.08,4.04);
+ for(const x of [-4.3,-3.43,-2.56,-1.69])for(let j=0;j<5;j++)flat(2,0xc8bba4,x,7.86+.79*j,.851,.77);
+ for(const x of [-8.03,-7.74,-5.15,-1,-9.55,-9.06,12.75,13.3,-13.6,-12.9]){
+  const z=x>11?20.9:x<-12?21.8:x<-8.1?6.35:8.08;
   part(bush,x<0?0x597039:0x68824a,x,.32,z,.86,.72,.83,.12,x);
  }
- // Dark plinth with a red light line for the flagship, on the road corner.
- box(black,12.2,.055,19.2,2.9,.09,5.2);box(iron,12.2,.102,19.2,2.7,.012,5);
- for(const e of [-1,1]){box(0xff2010,12.2+e*1.39,.106,19.2,.05,.02,5.08,0,0,lit);box(0xff2010,12.2,.106,19.2+e*2.52,2.82,.02,.05,0,0,lit);}
+ // Dark bay with a red light line for the flagship. It is flush, so the tractor can roll out.
+ flat(2,black,11.2,16.36,5.3,3.1);
+ for(const e of [-1,1]){flat(3,0xff2010,11.2,16.36+e*1.5,5.3,.06);flat(3,0xff2010,11.2+e*2.62,16.36,.06,3.06);}
  // Rails stop at the driveway. The two end posts carry amber reflectors.
  function fence(x,z,n,dx,dz){
   for(let i=0;i<=n;i++){
@@ -228,25 +233,46 @@ export function buildVerts(scene,site){
  for(const x of [2.45,10.12])for(let j=0;j<4;j++)
   part(tire,black,x,.206+j*.203,2.39,.76,.76,.8,0,0,matte,Math.PI/2);
  layer=root;
- for(const [id,x,z,yaw,w,d] of exhibits){
-  const y=z===15.8||id==='compact'||id==='trailer'||id==='brasa'?.116:.066;
-  cyl(0x322a1f,x+.1,y,z+.09,w*1.17,.004,d*1.05,0,0,shade);
-  cyl(0x211e18,x,y+.004,z,w,.004,d*.92,0,0,shade);
+ const onPad=id=>id==='plow'||id==='seed'||id==='fertilizer',shadows={};
+ for(const [id,x,z,,w,d] of exhibits){
+  const y=onPad(id)?.116:.012,m=onPad(id)?shade:spot;
+  shadows[id]=[cyl(0x322a1f,x+.1,y,z+.09,w*1.17,.004,d*1.05,0,0,m),cyl(0x211e18,x,y+.004,z,w,.004,d*.92,0,0,m)];
  }
- for(const {g,m,parts,parent} of batches){
-  const mesh=new T.InstancedMesh(g,m,parts.length);
+ for(const b of batches){
+  const {g,m,parts,parent}=b,mesh=b.mesh=new T.InstancedMesh(g,m,parts.length);
   parts.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});
   parent.add(mesh);
  }
  // Render only the nearby inventory, independent of the simulation and saves.
- let next=0;
+ let next=0;const models={},gone=new T.Matrix4().makeScale(0,0,0);
  function update(camera){
   const dist=Math.hypot(camera.x-site.x,camera.z-site.z-12,camera.y);
   inside.visible=dist<44;stock.visible=dist<52;
   if(!stock.visible||next===exhibits.length)return;
-  const [id,x,z,yaw]=exhibits[next++],model=showroomModel(id);
-  model.position.set(x,z===15.8||id==='compact'||id==='trailer'||id==='brasa'?.115:.064,z);model.rotation.y=yaw;
+  show(exhibits[next++]);
+ }
+ function show([id,x,z,yaw]){
+  if(layout.sold.has(id)||models[id])return;
+  const model=models[id]=showroomModel(id);
+  model.position.set(x,onPad(id)?.115:.004,z);model.rotation.y=yaw;
   stock.add(model);
  }
- return {...layout,root,stock,update};
+ // Vendido: o modelo de exposição sai e o veículo de verdade assume a mesma vaga.
+ function sell(id){
+  if(layout.sold.has(id))return;
+  layout.sold.add(id);if(models[id]){stock.remove(models[id]);delete models[id];}
+  for(const [b,i] of shadows[id]){b.mesh.setMatrixAt(i,gone);b.mesh.instanceMatrix.needsUpdate=true;}
+ }
+ function unsell(id){
+  if(!layout.sold.delete(id))return;
+  show(exhibits.find(e=>e[0]===id));
+  for(const [b,i] of shadows[id]){b.mesh.setMatrixAt(i,b.parts[i][0]);b.mesh.instanceMatrix.needsUpdate=true;}
+ }
+ // Pose de direção do veículo exatamente onde ele está exposto.
+ function bayPose(id){
+  const bay=bays.find(b=>b[0]===id);if(!bay)return null;
+  const [,x,z,yaw]=bay,o=showroomModel(id).userData.offset,c=Math.cos(yaw),s=Math.sin(yaw);
+  return {x:site.x+x+o.x*c+o.z*s,z:site.z+z-o.x*s+o.z*c,yaw};
+ }
+ return {...layout,root,stock,update,sell,unsell,bayPose};
 }
