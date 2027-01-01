@@ -17,7 +17,7 @@ import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=007';
 import {SET7_NAMES} from './set7-identity-001.js?v=005';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
-import {createGraphics} from './graphics-001.js?v=003';
+import {createGraphics} from './graphics-001.js?v=004';
 import {buildGraphicsPanel} from './graphics-panel-001.js?v=001';
 import {readGraphics,writeGraphics,createTrialGuard,GRAPHICS_PRESETS,PLANTS} from './graphics-settings-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
@@ -28,7 +28,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=013';
-import {buildVerts} from './verts-model.js?v=025';
+import {buildVerts} from './verts-model.js?v=026';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -537,8 +537,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01206',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01206',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01207',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01207',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -6640,7 +6640,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01206';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01207';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7253,7 +7253,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.206 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.207 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7292,7 +7292,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.206 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.206 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.207 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.207 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);

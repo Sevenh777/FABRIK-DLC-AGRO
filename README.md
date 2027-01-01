@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.206
+# FABRIK Agro · LAB 0.1.207
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.207 — Piso do BRASA e chapéu na predefinição Leve
+
+[O que era e como ficou](CORRECOES-0.1.207.md)
+
+O piso da vaga do BRASA não pisca mais. Na predefinição Leve, o chapéu não sai mais da cabeça do fazendeiro quando ele anda.
 
 ## LAB 0.1.206 — Pesca
 

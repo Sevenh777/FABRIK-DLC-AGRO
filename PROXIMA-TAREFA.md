@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.207** — [Piso do BRASA e chapéu na Leve](CORRECOES-0.1.207.md). No celular: andar com Gráficos em Leve e olhar a vaga do BRASA.
 - **LAB 0.1.206** — [Pesca](PESCA-0.1.206.md). No celular: [pescar no lago](./index.html?visita=pesca) e conferir se dá tempo de puxar e soltar. Balanceamento futuro: preço por quilo.
 - **LAB 0.1.205** — [Onça-pintada](ONCA-0.1.205.md). No celular: [abrir perto da onça](./index.html?visita=onca) e conferir as distâncias da ameaça e o FPS.
 - **LAB 0.1.204** — [Cervos e coelhos](ANIMAIS-0.1.204.md). No celular: [abrir perto de um bando](./index.html?visita=animais) e conferir distância de fuga e FPS.

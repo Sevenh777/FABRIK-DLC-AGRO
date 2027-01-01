@@ -13,10 +13,10 @@ export function buildVerts(scene,site){
   tire=new T.TorusGeometry(.37,.125,7,20),bush=new T.IcosahedronGeometry(.5),
   matte=new T.MeshStandardMaterial({roughness:.89,flatShading:true}),
   // O piso fica rente ao terreno, na altura em que as rodas e os pés apoiam, e é desenhado por cima dele.
-  ground=[1,2,3].map(n=>new T.MeshStandardMaterial({roughness:.89,flatShading:true,polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*6})),
+  ground=[1,2,3,4].map(n=>new T.MeshStandardMaterial({roughness:.89,flatShading:true,polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*6})),
   glass=new T.MeshBasicMaterial({transparent:true,opacity:.23,depthWrite:false}),
   lit=new T.MeshBasicMaterial(),shade=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),
-  spot=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-26});
+  spot=new T.MeshBasicMaterial({transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-32});
  // Duas peças de cores diferentes nunca dividem o mesmo plano: a mais de 5 mm uma da outra, não piscam.
  const batches=[],o=new T.Object3D();
  let layer=root;
@@ -67,8 +67,9 @@ export function buildVerts(scene,site){
   part(bush,x<0?0x597039:0x68824a,x,.32,z,.86,.72,.83,.12,x);
  }
  // Dark bay with a red light line for the flagship. It is flush, so the tractor can roll out.
- flat(2,black,11.2,16.36,5.3,3.1);
- for(const e of [-1,1]){flat(3,0xff2010,11.2,16.36+e*1.5,5.3,.06);flat(3,0xff2010,11.2+e*2.62,16.36,.06,3.06);}
+ // Uma camada acima do piso cinza e por dentro das faixas brancas: na mesma altura, os dois piscariam.
+ flat(3,black,11.2,16.36,5.19,3.1);
+ for(const e of [-1,1]){flat(4,0xff2010,11.2,16.36+e*1.5,5.19,.06);flat(4,0xff2010,11.2+e*2.565,16.36,.06,2.94);}
  // Rails stop at the driveway. The two end posts carry amber reflectors.
  function fence(x,z,n,dx,dz){
   for(let i=0;i<=n;i++){
@@ -235,7 +236,7 @@ export function buildVerts(scene,site){
  layer=root;
  const onPad=id=>id==='plow'||id==='seed'||id==='fertilizer',shadows={};
  for(const [id,x,z,,w,d] of exhibits){
-  const y=onPad(id)?.116:.012,m=onPad(id)?shade:spot;
+  const y=onPad(id)?.116:.02,m=onPad(id)?shade:spot;
   shadows[id]=[cyl(0x322a1f,x+.1,y,z+.09,w*1.17,.004,d*1.05,0,0,m),cyl(0x211e18,x,y+.004,z,w,.004,d*.92,0,0,m)];
  }
  for(const b of batches){

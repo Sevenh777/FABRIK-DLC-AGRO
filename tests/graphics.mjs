@@ -61,3 +61,11 @@ test('efeitos leem a profundidade em alta precisão, sem a qual o celular mostra
  const src=readFileSync(new URL('../graphics-001.js',import.meta.url),'utf8');
  assert(src.includes("PRECISE='precision highp float;precision highp sampler2D;"));assert(src.includes('fragmentShader:PRECISE+fragmentShader'));
 });
+test('Com sombra, cada desenho conta como quadro novo para os esqueletos',()=>{
+ // O Three só refaz a pele quando o número do quadro muda, e o passe de sombra adianta esse número.
+ const {camera,scene,renderer,g}=stage(GRAPHICS_PRESETS.light.values),seen=new Set();let skins=0;
+ renderer.info={render:{frame:0}};
+ renderer.render=()=>{const n=renderer.info.render;if(!seen.has(n.frame)){seen.add(n.frame);skins++;}n.frame++;if(renderer.shadowMap.needsUpdate)seen.add(n.frame);renderer.shadowMap.needsUpdate=false;};
+ for(let i=0;i<20;i++){g.update(.03,new T.Vector3(),5);g.render(scene,camera);}
+ assert.equal(skins,20);
+});

@@ -271,6 +271,9 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
   sunScreen.power=.72*fade*clear;sunScreen.color.copy(sun.color);return fade>0?sunScreen:null;
  }
  function render(target,cam){
+  // O Three atualiza cada esqueleto uma vez por número de quadro, e o passe de sombra já conta para o quadro
+  // seguinte. Quando a sombra pula um quadro (na Leve), a pele ficava atrasada e o chapéu saía da cabeça.
+  const count=renderer.info?.render;if(count&&shadowed())count.frame++;
   const draw=()=>{if(!floats||lost||!usesEffects(s)){renderer.render(target,cam);return;}
    effects??=createEffects(renderer);effects.render(target,cam,s,sunOnScreen());};
   if(target===scene)vehicleBatches.render(draw);else draw();

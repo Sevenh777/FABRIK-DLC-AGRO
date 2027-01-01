@@ -79,3 +79,19 @@ test('todo veículo comprado sai da vaga pelo portão de frente, com os outros a
   assert(out,id+' não consegue sair do pátio');
  }
 });
+test('Pisos pintados da mesma altura nunca se sobrepõem em cores diferentes',async()=>{
+ const pen=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:1}):()=>({addColorStop(){}}),set:()=>true}),old=globalThis.document;
+ globalThis.document={createElement:()=>({getContext:()=>pen,style:{}}),createElementNS:()=>({style:{}})};
+ try{
+  const {buildVerts}=await import('../verts-model.js'),scene=new T.Scene();buildVerts(scene,site);
+  const m=new T.Matrix4(),c=new T.Color(),p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),plates=[];
+  scene.traverse(o=>{if(o.isInstancedMesh&&o.material.polygonOffset&&!o.material.transparent)for(let i=0;i<o.count;i++){
+   o.getMatrixAt(i,m);m.decompose(p,q,s);o.getColorAt(i,c);
+   // As pedrinhas espalhadas têm poucos centímetros e não contam.
+   if(Math.max(s.x,s.z)>.2)plates.push({m:o.material,c:c.getHex(),x:p.x,z:p.z,w:s.x/2,d:s.z/2});
+  }});
+  assert(plates.length>40);const clash=[];
+  plates.forEach((a,i)=>plates.slice(i+1).forEach(b=>{if(a.m===b.m&&a.c!==b.c&&a.w+b.w-Math.abs(a.x-b.x)>.001&&a.d+b.d-Math.abs(a.z-b.z)>.001)clash.push([a,b].map(k=>k.c.toString(16)+' em '+k.x.toFixed(2)+','+k.z.toFixed(2)).join(' × '));}));
+  assert.deepEqual(clash,[]);
+ }finally{globalThis.document=old;}
+});
