@@ -581,3 +581,10 @@ body[data-wash] #serviceMain{grid-column:1/3}body[data-wash] #serviceCard[data-d
 body[data-service] #operate>:not(#serviceCard,#walkStick){display:none!important}body[data-service]:not([data-wash]) #walkStick{display:none!important}body[data-wash] #operate::after{content:'';position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-4px;border-radius:50%;border:1px solid #0008;background:#fffd;pointer-events:none}
 body[data-service] #quickMenu{visibility:hidden}
 @media (orientation:portrait){#serviceCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom))}#serviceCard div{min-height:120px}}
+
+/* Dia e noite: véu de dormir e hora no minimapa. */
+#sleepFade{position:fixed;inset:0;z-index:8;background:#05070d;opacity:0}
+#sleepFade[hidden]{display:none}
+#miniMapClock{position:absolute;right:0;top:0;padding:2px 7px;border-radius:0 0 0 8px;font-size:12px;font-weight:700;background:#14241bd1;pointer-events:none;font-variant-numeric:tabular-nums}
+#miniMapClock:empty{display:none}
+#readNote .note-bed,#readNote[data-bed] .note-page{display:none}#readNote[data-bed] .note-bed{display:block}

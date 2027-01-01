@@ -1,3 +1,4 @@
+import {unlit} from '../unlit-001.js?v=001';
 import * as T from 'three';
 import {companySites} from './village-roads-001.js?v=007';
 import {TIMBER_REGION} from './timber-site-001.js?v=004';
@@ -13,7 +14,7 @@ export function createVillageScenery(scene){
  grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;
  grain.colorSpace=T.SRGBColorSpace;grain.generateMipmaps=true;grain.anisotropy=4;grain.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,alphaTest:.42,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
- const verge=new T.MeshBasicMaterial({vertexColors:true,transparent:true,alphaTest:.018,side:T.DoubleSide});
+ const verge=unlit(new T.MeshBasicMaterial({vertexColors:true,transparent:true,alphaTest:.018,side:T.DoubleSide}));
  verge.forceSinglePass=true;
  let coverage=null,surfaces=null,roadMask=null;
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});

@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {SPRINKLER_REACH} from './agriculture-001.js?v=027';
 import {addConveyor,treadTexture,distanceGeometry} from './base-3d/conveyors-001.js';
@@ -139,7 +140,7 @@ export function createLogisticsVisual(scene,world,network,height){
  }
  // Aspersor retrátil: anel de concreto rente ao chão, haste telescópica e bico que gira.
  const DROP=1.16;
- const brass=material(0xc79a3e,.6,.38),jetMat=new T.PointsMaterial({color:0xd6f1ff,size:.085,transparent:true,opacity:.75,depthWrite:false}),jetGeo=new T.BufferGeometry();
+ const brass=material(0xc79a3e,.6,.38),jetMat=unlit(new T.PointsMaterial({color:0xd6f1ff,size:.085,transparent:true,opacity:.75,depthWrite:false})),jetGeo=new T.BufferGeometry();
  {
   // Gotas em arco do bico até o limite do alcance, abrindo e caindo no fim.
   const drops=[];

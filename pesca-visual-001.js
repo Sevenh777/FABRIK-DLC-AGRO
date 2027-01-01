@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {createFish} from './pesca-peixes-001.js?v=001';
 import {FISHING} from './pesca-001.js?v=002';
@@ -58,7 +59,7 @@ export function createFishingView(scene){
  // Linha: fita fina sempre de frente para a câmera, com largura mínima na tela.
  const N=20,line=new T.BufferGeometry(),spots=new Float32Array((N+1)*6),index=[];
  line.setAttribute('position',new T.BufferAttribute(spots,3).setUsage(T.DynamicDrawUsage));for(let i=0;i<N;i++)index.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);line.setIndex(index);
- const string=new T.Mesh(line,new T.MeshBasicMaterial({color:'#f4f2e6',transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false}));string.frustumCulled=false;string.userData.noShadow=true;string.name='Linha';root.add(string);
+ const string=new T.Mesh(line,unlit(new T.MeshBasicMaterial({color:'#f4f2e6',transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false})));string.frustumCulled=false;string.userData.noShadow=true;string.name='Linha';root.add(string);
  for(const o of [rod,bobber])o.traverse(m=>{if(m.isMesh)m.castShadow=true;});
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3(),tip=new T.Vector3(),from=new T.Vector3(),mouth=new T.Vector3(),grip=new T.Vector3(),left=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),pull=new T.Vector3();
  const pose=[0,0,0,0,0],shown=[...READY],fishes={};let fish=null,spin=0,bend=0,time=0,bob=0,lean=0,twist=0;

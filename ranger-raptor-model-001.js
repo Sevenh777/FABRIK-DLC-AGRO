@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
@@ -274,7 +275,7 @@ export function addRaptorRocks(scene,rocks){
 
 export function addRaptorYard(scene,p){
  const yard=new T.Group();yard.name='Pátio de veículos · Loja Agrícola';yard.position.set(p.x,0,p.z);yard.rotation.y=p.yaw;yard.scale.set(K+.08,1,K+.08);
- const gravel=new T.MeshStandardMaterial({color:0x716754,roughness:1}),paint=new T.MeshBasicMaterial({color:0xc4bfa5});
+ const gravel=new T.MeshStandardMaterial({color:0x716754,roughness:1}),paint=unlit(new T.MeshBasicMaterial({color:0xc4bfa5}));
  const ground=new T.Mesh(new T.BoxGeometry(2.76,.021,5.18),gravel);ground.position.y=.013;yard.add(ground);
  for(const x of [-1.23,1.23]){
   const line=new T.Mesh(new T.BoxGeometry(.042,.004,4.76),paint);line.position.set(x,.027,0);yard.add(line);

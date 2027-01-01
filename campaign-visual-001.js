@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 
 // Small roadside cooperative counter; the marked service area stays free.
@@ -73,7 +74,7 @@ export function makeHandTools(camera){
  const rose=add(can,new T.CylinderGeometry(.042,.018,.035,10),steel,-.225,.193,0);rose.rotation.z=.95;
  const grip=add(can,new T.TorusGeometry(.075,.011,6,14,Math.PI),tin,.05,.165,0);grip.rotation.z=0;
  const drops=new T.Group();can.add(drops);
- const wet=new T.MeshBasicMaterial({color:0xa9dcf2,transparent:true,opacity:.75});
+ const wet=unlit(new T.MeshBasicMaterial({color:0xa9dcf2,transparent:true,opacity:.75}));
  for(let i=0;i<14;i++)add(drops,new T.BoxGeometry(.006,.035,.006),wet,-.26-.012*(i%5)-.02*Math.floor(i/5),.15-.055*(i%4)-.02*Math.floor(i/4),((i*5)%7-3)*.018);
  return {use(name,swing){
   root.visible=!!tools[name];if(!root.visible)return;

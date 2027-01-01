@@ -7,7 +7,7 @@ const onOff=[['off','Desligado'],['on','Ligado']];
 export const GRAPHICS_GROUPS=Object.freeze([
  {name:'Luz',options:[
   opt('light','Iluminação',[['classic','Clássica'],['real','Realista']],'Céu com sol e nuvens, luz quente, reflexos em metal, vidro e água.'),
-  opt('hour','Posição do sol',[['morning','Manhã'],['day','Dia'],['evening','Fim de tarde']],'Só muda o visual. Exige iluminação realista.'),
+  opt('time','Hora do dia',[['auto','Passa sozinha'],['morning','Sempre manhã'],['day','Sempre dia'],['evening','Sempre fim de tarde'],['night','Sempre noite']],'Só muda o visual. Manhã e fim de tarde fixos pedem iluminação realista.'),
   opt('shadows','Sombras',[['off','Desligadas'],['low','Baixas'],['medium','Médias'],['high','Altas']]),
   opt('ao','Sombra de contato',[['off','Desligada'],['soft','Suave'],['high','Alta']],'Escurece cantos e o encontro dos objetos com o chão.'),
   opt('bloom','Brilho da luz',onOff),
@@ -28,7 +28,7 @@ export const GRAPHICS_GROUPS=Object.freeze([
  ]}
 ]);
 const OPTIONS=GRAPHICS_GROUPS.flatMap(g=>g.options);
-const base={light:'classic',hour:'day',shadows:'off',ao:'off',bloom:'off',rays:'off',plants:'normal',wind:'off',soil:'off',water:'on',scale:'100',aa:'2',sharp:'off',color:'natural',fps:'off'};
+const base={light:'classic',time:'auto',shadows:'off',ao:'off',bloom:'off',rays:'off',plants:'normal',wind:'off',soil:'off',water:'on',scale:'100',aa:'2',sharp:'off',color:'natural',fps:'off'};
 // "Clássica" reproduz exatamente o jogo até a LAB 0.1.173.
 export const GRAPHICS_PRESETS=Object.freeze({
  classic:{name:'Clássica',values:{...base}},
@@ -38,7 +38,7 @@ export const GRAPHICS_PRESETS=Object.freeze({
  ultra:{name:'Ultra',values:{...base,light:'real',shadows:'high',ao:'high',bloom:'on',rays:'on',plants:'ultra',wind:'on',soil:'on',aa:'4',scale:'125',sharp:'on',color:'vivid'}}
 });
 // Escolhas de gosto: não definem a qualidade e sobrevivem à troca de predefinição.
-const PERSONAL=['hour','fps'];
+const PERSONAL=['time','fps'];
 const allowed=(o,v)=>o.values.some(([id])=>id===v);
 export function graphicsDefault(mobile){return {...GRAPHICS_PRESETS[mobile?'classic':'medium'].values};}
 export function normalizeGraphics(value,mobile){

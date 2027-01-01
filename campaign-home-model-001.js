@@ -1,7 +1,7 @@
 import {criarFazendeiro} from './fazendeiro.js?v=002';
 import * as T from 'three';
 import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_EXIT,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
-import {makeCabinInterior,makeCabinShell} from './cabin-model-001.js?v=001';
+import {makeCabinInterior,makeCabinShell} from './cabin-model-001.js?v=002';
 import {createOldTruck,OLD_TRUCK_SEAT as SEAT,OLD_TRUCK_EXHAUST as PIPE} from './old-truck-001.js?v=001';
 
 function grain(kind){
@@ -25,13 +25,14 @@ export function makeCampaignHome(scene,site){
  inside.name='Interior da cabana';inside.position.y=CABIN.floor-.038;root.add(inside);
  const finish=(o={})=>new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,...o});
  const surface={wood:finish({map:wood}),cloth:finish({map:cloth}),plain:finish({metalness:.06}),tin:finish({roughness:.72,metalness:.18,side:T.DoubleSide})};
- root.userData.setKit=makeCabinInterior(inside,surface).setKit;
+ const room=makeCabinInterior(inside,surface);root.userData.setKit=room.setKit;
  // De longe não se enxerga o que há dentro: os móveis só são desenhados perto da casa.
  root.userData.setNear=near=>{inside.visible=near;};
  // Cascalho sob o caminhão, preso ao nível do terreno.
  const gravel=new T.Mesh(new T.BoxGeometry(3.6,.024,1.63),new T.MeshStandardMaterial({color:0x8d7c69,roughness:.95}));
  gravel.name='Cascalho';gravel.position.set(-2.65,.002,2.62);root.add(gravel);
  Object.assign(root.userData,makeCabinShell(root,surface));
+ root.userData.setNight=(night,indoors)=>{room.setLamp(night);root.userData.setWindows(indoors?0:night);};
  return root;
 }
 export function makeArrivalScene(scene,site,farmer=criarFazendeiro()){

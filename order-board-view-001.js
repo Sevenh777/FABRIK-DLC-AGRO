@@ -94,6 +94,7 @@ export function buildOrderBoard(scene,site,ground=0){
  const ray=new T.Raycaster(),cos=Math.cos(yaw),sin=Math.sin(yaw);let time=0,picked=-1,started=false;
  const world=(a,b)=>({x:x+a*cos+b*sin,z:z-a*sin+b*cos});
  return {root,notes,site,ground,
+  setNight(n){paper.emissiveIntensity=.36*(1-.72*n);},
   front:world(0,1.25),
   near(px,pz){const dx=px-x,dz=pz-z,a=dx*cos-dz*sin,b=dx*sin+dz*cos;return Math.abs(a)<1.55&&b>.35&&b<2.7;},
   set(papers,sel=-1){

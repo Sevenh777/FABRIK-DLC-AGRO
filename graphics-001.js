@@ -1,7 +1,10 @@
 // Luz, sombras, céu e efeitos de imagem. Só apresentação: nada aqui altera regras, física ou save.
 import * as T from 'three';
 import {createVehicleRenderBatches} from './render-batches-001.js?v=002';
-import {usesEffects} from './graphics-settings-001.js?v=001';
+import {usesEffects} from './graphics-settings-001.js?v=002';
+import {dayLook} from './day-cycle-001.js?v=001';
+import {createNightSky} from './night-sky-001.js?v=001';
+import {dimUnlit} from './unlit-001.js?v=001';
 
 // As sombras somem aos poucos na borda da área coberta, em vez de cortar em linha reta.
 const chunk=T.ShaderChunk?.shadowmap_pars_fragment;
@@ -19,7 +22,7 @@ const SHADOWS={low:{size:1024,type:T.PCFShadowMap,span:.8,small:.55,skip:2},medi
 const CLEAR_SUN=2.3;
 
 const SKY_VERTEX=`varying vec3 vDir;void main(){vDir=(modelMatrix*vec4(position,0.0)).xyz;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*vDir,1.0);gl_Position.z=gl_Position.w*0.9999999;}`;
-const SKY_FRAGMENT=`varying vec3 vDir;uniform vec3 zenith,horizon,below,sunDir,sunColor;uniform float clear,time,disc;
+const SKY_FRAGMENT=`varying vec3 vDir;uniform vec3 zenith,horizon,below,sunDir,sunColor;uniform float clear,time,disc,lumen;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.0;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
@@ -27,14 +30,14 @@ void main(){
  vec3 d=normalize(vDir);float up=max(d.y,0.0);
  vec3 c=mix(horizon,zenith,1.0-exp(-up*3.4));
  float s=max(dot(d,sunDir),0.0),rise=smoothstep(0.0,0.09,up);
- c+=sunColor*(pow(s,5.0)*.10+pow(s,48.0)*.32)*clear*rise;
- c+=sunColor*smoothstep(.99955,.99985,s)*14.0*disc*clear;
+ c+=sunColor*(pow(s,5.0)*.10+pow(s,48.0)*.32)*clear*rise*mix(.28,1.0,lumen);
+ c+=sunColor*smoothstep(.99955,.99985,s)*14.0*disc*clear*step(.5,lumen);
  if(d.y>0.015){
   vec2 p=d.xz/(d.y+.16)*1.25+vec2(time*.006,time*.0024);
   float n=fbm(p),cover=mix(.30,.50,clear);
   float m=smoothstep(cover,cover+.26,n)*smoothstep(.015,.20,d.y);
   float lit=m>0.0?clamp(.62+(fbm(p+sunDir.xz*.16)-n)*-1.6,.35,1.15):0.0;
-  vec3 cloud=mix(horizon*.72,vec3(1.0)*.55+sunColor*.62,clear)*lit;
+  vec3 cloud=mix(horizon*.72,(vec3(1.0)*.55+sunColor*.62)*lumen+horizon*.55*(1.0-lumen),clear)*lit;
   c=mix(c,cloud,m*mix(.55,.82,clear));
  }
  c=mix(c,below,smoothstep(0.0,-0.03,d.y));
@@ -157,14 +160,22 @@ function createEffects(renderer){
 export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
  // O clima continua calculando a luz clássica aqui; este módulo decide como mostrá-la.
  const vehicleBatches=createVehicleRenderBatches(scene);
- const look={sun:{intensity:sun.intensity},ambient:{intensity:ambient.intensity},background:scene.background.clone(),fog:{color:scene.fog.color.clone(),density:scene.fog.density}};
+ const look={glow:0,sun:{intensity:sun.intensity},ambient:{intensity:ambient.intensity},background:scene.background.clone(),fog:{color:scene.fog.color.clone(),density:scene.fog.density}};
  const classic={sun:sun.color.clone(),dir:sun.position.clone().normalize(),position:sun.position.clone(),sky:ambient.color.clone(),ground:ambient.groundColor.clone()};
  // Sem WebGL 2 com cor de ponto flutuante, só o visual clássico com sombras fica disponível.
  const gl2=renderer.capabilities?.isWebGL2===true,floats=gl2&&(renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'));
- let s=settings,effects=null,sky=null,environment=null,pmrem=null,envKey='',scan=0,clock=0,lost=false,turn=0;
+ let s=settings,effects=null,sky=null,environment=null,pmrem=null,envKey='',scan=0,clock=0,lost=false,turn=0,shine=1;
  const lightDir=new T.Vector3(),center=new T.Vector3(),ahead=new T.Vector3(),side=new T.Vector3(),top=new T.Vector3(),view=new T.Vector3();
  const zenith=new T.Color(),horizon=new T.Color(),tint=new T.Color(),up=new T.Vector3(0,1,0),sunScreen={at:new T.Vector2(),color:new T.Color(),power:0};
  scene.add(sun.target);
+ // Hora mostrada: o relógio da partida, ou uma hora fixa escolhida nas opções.
+ let clockHour=12,frame=null,dimmed=-1;const night=createNightSky(scene),white=new T.Color(1,1,1),dusk=new T.Color(),pale=new T.Color(),arc=new T.Vector3();
+ function currentHour(){
+  if(HOURS[s.time]){frame=null;return HOURS[s.time];}
+  const now=Math.round((s.time==='night'?.6:clockHour)*100)/100;
+  if(frame?.hour!==now){const d=dayLook(now);frame={...d,hour:now,dir:arc.clone().set(d.arc.x,d.arc.y,d.arc.z).normalize(),key:'h'+Math.floor(now*4)};}
+  return frame;
+ }
  const real=()=>floats&&!lost&&s.light==='real',shadowed=()=>gl2&&!lost&&s.shadows!=='off';
  renderer.domElement?.addEventListener?.('webglcontextlost',e=>{e.preventDefault?.();lost=true;api.onLost?.();});
  renderer.domElement?.addEventListener?.('webglcontextrestored',()=>{
@@ -172,7 +183,7 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
   lost=false;effects=null;pmrem=null;environment=null;envKey='';scene.environment=null;sun.shadow.map=null;api.onRestored?.();
  });
  function skyMaterial(){return new T.ShaderMaterial({vertexShader:SKY_VERTEX,fragmentShader:SKY_FRAGMENT,side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{zenith:{value:new T.Color()},horizon:{value:new T.Color()},below:{value:new T.Color()},sunDir:{value:new T.Vector3()},sunColor:{value:new T.Color()},clear:{value:1},time:{value:0},disc:{value:1}}});}
+  uniforms:{zenith:{value:new T.Color()},horizon:{value:new T.Color()},below:{value:new T.Color()},sunDir:{value:new T.Vector3()},sunColor:{value:new T.Color()},clear:{value:1},time:{value:0},disc:{value:1},lumen:{value:1}}});}
  function makeSky(){
   const g=new T.SphereGeometry(1,32,20),dome=new T.Mesh(g,skyMaterial());dome.name='Céu realista';dome.frustumCulled=false;dome.renderOrder=900;dome.castShadow=dome.receiveShadow=false;dome.userData.noShadow=true;scene.add(dome);
   const probe=new T.Scene(),ball=new T.Mesh(g,skyMaterial());ball.scale.setScalar(20);ball.frustumCulled=false;probe.add(ball);
@@ -183,22 +194,23 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
   if(sky){sky.dome.removeFromParent();sky.dome.geometry.dispose();sky.dome.material.dispose();sky.ball.material.dispose();sky=null;}
  }
  function paint(material,hour,clear){
-  const u=material.uniforms;u.zenith.value.copy(zenith);u.horizon.value.copy(horizon);u.sunDir.value.copy(hour.dir);u.sunColor.value.setHex(hour.sun);u.clear.value=clear;u.time.value=clock;
+  const u=material.uniforms;u.zenith.value.copy(zenith);u.horizon.value.copy(horizon);u.sunDir.value.copy(hour.dir);u.sunColor.value.setHex(hour.sun);u.clear.value=clear;u.time.value=clock;u.lumen.value=hour.lumen??1;
  }
  function realistic(){
   if(!sky)makeSky();
-  const hour=HOURS[s.hour],level=Math.min(1.2,look.sun.intensity/CLEAR_SUN),t=Math.min(1,Math.max(0,(level-.38)/.55)),clear=t*t*(3-2*t);
+  const hour=currentHour(),level=Math.min(1.2,look.sun.intensity/CLEAR_SUN),t=Math.min(1,Math.max(0,(level-.38)/.55)),clear=t*t*(3-2*t);
+  dusk.setHex(frame?.tint??0xffffff);pale.copy(white).lerp(tint.setHex(0x8fa9dc),frame?.night??0);shine=clear;
   // Céu fechado puxa para a cor do clima do jogo; céu limpo, para a hora escolhida.
-  zenith.copy(look.background).multiplyScalar(.82).lerp(tint.setHex(hour.zenith),clear);
-  horizon.copy(look.background).multiplyScalar(1.05).lerp(tint.setHex(hour.horizon),clear);
-  sun.color.setHex(0xe6ebef).lerp(tint.setHex(hour.sun),clear);sun.intensity=hour.power*level*(.62+.38*clear);
-  ambient.color.setHex(0xdde4ea).lerp(tint.setHex(hour.sky),clear);ambient.groundColor.setHex(hour.ground);
+  zenith.copy(look.background).multiplyScalar(.82).multiply(dusk).lerp(tint.setHex(hour.zenith),clear);
+  horizon.copy(look.background).multiplyScalar(1.05).multiply(dusk).lerp(tint.setHex(hour.horizon),clear);
+  sun.color.setHex(0xe6ebef).multiply(pale).lerp(tint.setHex(hour.sun),clear);sun.intensity=hour.power*level*(.62+.38*clear)+look.glow*1.4*(frame?.night??0);
+  ambient.color.setHex(0xdde4ea).multiply(pale).lerp(tint.setHex(hour.sky),clear);ambient.groundColor.setHex(hour.ground);
   ambient.intensity=hour.fill*(.75+.25*look.ambient.intensity/2.5)*(1.18-.18*clear);
   scene.fog.color.copy(horizon);scene.fog.density=look.fog.density*.72;scene.background.copy(horizon);
   sky.dome.material.uniforms.below.value.copy(horizon);paint(sky.dome.material,hour,clear);
   lightDir.copy(hour.dir);
   // O mapa de reflexo só é refeito quando a luz muda de verdade.
-  const key=s.hour+Math.round(clear*7)+':'+Math.round(level*7);
+  const key=(frame?.key??s.time)+Math.round(clear*7)+':'+Math.round(level*7);
   if(key!==envKey&&(!environment||clock-(environment.userTime??0)>1.2)){
    pmrem??=new T.PMREMGenerator(renderer);
    const m=sky.ball.material;m.uniforms.below.value.setHex(hour.ground).multiplyScalar(.55);m.uniforms.disc.value=0;paint(m,hour,clear);
@@ -209,6 +221,15 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
   if(sky)dropSky();
   scene.background.copy(look.background);scene.fog.color.copy(look.fog.color);scene.fog.density=look.fog.density;
   sun.color.copy(classic.sun);sun.intensity=look.sun.intensity;ambient.color.copy(classic.sky);ambient.groundColor.copy(classic.ground);ambient.intensity=look.ambient.intensity;lightDir.copy(classic.dir);
+  currentHour();shine=Math.min(1,Math.max(0,(look.sun.intensity/CLEAR_SUN-.38)/.55));dusk.setHex(frame?.tint??0xffffff);
+  if(!frame)return;
+  // A cor de cada hora entra por cima da luz clássica; no meio do dia ela é neutra.
+  const away=1-Math.min(1,Math.max(0,(frame.sunMul-.9)/.1)),b=look.background,light=Math.min(1,(b.r+b.g+b.b)/1.47);
+  tint.setHex(frame.horizon).multiplyScalar(light*(1-.3*frame.night));
+  scene.background.multiply(dusk).lerp(tint,.65*away);scene.fog.color.multiply(dusk).lerp(tint,.65*away);
+  sun.color.lerp(tint.setHex(frame.sun),away);sun.intensity=look.sun.intensity*frame.sunMul+look.glow*.7*frame.night;
+  ambient.color.lerp(tint.setHex(frame.sky),away);ambient.groundColor.lerp(tint.setHex(frame.ground),away*.8);ambient.intensity*=frame.hemiMul;
+  lightDir.copy(frame.dir);
  }
  const lit=m=>m&&(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial);
  // Modelos aparecem durante a partida (máquinas, obras, lavoura): a varredura marca os novos.
@@ -258,6 +279,8 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
  function update(dt,focus,distance){
   clock+=dt;
   if(real())realistic();else classicLook();
+  night.update(frame?.night??0,shine,frame?.arc??{moon:false,x:0,y:1,z:0},clock,renderer.getPixelRatio?.()??1);
+  const key=dusk.getHex();if(key!==dimmed){dimmed=key;dimUnlit(dusk);}
   if(shadowed())placeShadow(focus,distance);
   else{sun.position.copy(lightDir).multiplyScalar(130);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();}
  }
@@ -278,6 +301,6 @@ export function createGraphics({renderer,scene,camera,sun,ambient,settings}){
    effects??=createEffects(renderer);effects.render(target,cam,s,sunOnScreen());};
   if(target===scene)vehicleBatches.render(draw);else draw();
  }
- const api={look,configure,update,render,get full(){return floats;},get shadows(){return gl2;},onLost:null,onRestored:null};
+ const api={look,setHour(h){clockHour=h;},get night(){return frame?.night??0;},get tint(){return dusk;},get dim(){return (dusk.r+dusk.g+dusk.b)/3;},configure,update,render,get full(){return floats;},get shadows(){return gl2;},onLost:null,onRestored:null};
  configure(settings);return api;
 }

@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {circuitAt,circuitToWorld,raptorLoopPoint,raptorLoopSupports} from './raptor-circuit-001.js?v=005';
 
@@ -76,7 +77,7 @@ export function addRaptorCircuit(scene,course,rigid=false){
  const arrowsGeo=new T.BufferGeometry();arrowsGeo.setAttribute('position',new T.Float32BufferAttribute(arrows,3));
  const ar=[];for(let i=0;i<arrows.length/3;i+=6)ar.push(i,i+3,i+4,i,i+4,i+2,i+2,i+4,i+1,i+1,i+4,i+5);
  arrowsGeo.setIndex(ar);arrowsGeo.computeVertexNormals();
- root.add(new T.Mesh(arrowsGeo,new T.MeshBasicMaterial({color:0xead2a1,side:T.DoubleSide})));
+ root.add(new T.Mesh(arrowsGeo,unlit(new T.MeshBasicMaterial({color:0xead2a1,side:T.DoubleSide}))));
  const standMat=new T.MeshStandardMaterial({color:0x4a4b48,roughness:.87});
  const beam=(a,b,w)=>{const m=new T.Mesh(new T.BoxGeometry(w,a.distanceTo(b),w),standMat);
   m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());root.add(m);};

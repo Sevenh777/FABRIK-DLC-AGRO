@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 
@@ -119,8 +120,8 @@ function build(assets,name){
 // Anéis na água e gotas. Duas malhas instanciadas; nada é criado durante o jogo.
 export function createSplash(){
  const root=new T.Group(),RINGS=14,DROPS=36,rings=[],drops=[],put=new T.Object3D(),tint=new T.Color(),water=new T.Color(0x3c7284),foam=new T.Color(0xd6ebe9);
- const ring=new T.InstancedMesh(new T.RingGeometry(.88,1,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false}),RINGS);
- const drop=new T.InstancedMesh(new T.OctahedronGeometry(.016),new T.MeshBasicMaterial({color:0xd9eef0,transparent:true,opacity:.9}),DROPS);
+ const ring=new T.InstancedMesh(new T.RingGeometry(.88,1,24).rotateX(-Math.PI/2),unlit(new T.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false})),RINGS);
+ const drop=new T.InstancedMesh(new T.OctahedronGeometry(.016),unlit(new T.MeshBasicMaterial({color:0xd9eef0,transparent:true,opacity:.9})),DROPS);
  for(const m of [ring,drop]){m.frustumCulled=false;m.userData.noShadow=true;m.count=0;root.add(m);}
  root.name='Respingos do nado';ring.setColorAt(0,foam);
  return {root,

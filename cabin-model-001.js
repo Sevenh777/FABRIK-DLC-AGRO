@@ -33,13 +33,13 @@ function piece(set,name,parent,label,mats){
 }
 // surface: materiais da cabana {wood, cloth, plain, tin}. Devolve o que o guia controla.
 export function makeCabinInterior(parent,surface){
- const mats={...surface,glow:new T.MeshStandardMaterial({vertexColors:true,emissive:0xb38742,emissiveIntensity:.45,roughness:.6})};
+ const mats={...surface,glow:new T.MeshStandardMaterial({vertexColors:true,emissive:0xb38742,emissiveIntensity:.45,roughness:.6})};const glow=mats.glow;
  piece('inside','Room',parent,'Móveis da cabana',mats);piece('inside','Lantern',parent,'Lampião',mats);
  const tools=piece('inside','Tools',group('Ferramentas no suporte',parent),'Ferramentas',mats);
  const chest=piece('inside','Chest',group('Baú de sementes',parent),'Baú',mats);chest.position.set(1.30,0,.88);chest.rotation.y=-Math.PI/2;
  const lid=piece('inside','Lid',group('Tampa articulada',chest),'Tampa',mats);lid.position.set(0,.407,-.235);
  const bags=piece('inside','Bags',group('Sementes de trigo',chest),'Sacos',mats);
- return {setKit(kit){tools.visible=!kit.tools;lid.rotation.x=kit.seeds?-1.38:0;bags.visible=!kit.seeds;}};
+ return {setLamp(n){glow.emissiveIntensity=.45+1.5*n;},setKit(kit){tools.visible=!kit.tools;lid.rotation.x=kit.seeds?-1.38:0;bags.visible=!kit.seeds;}};
 }
 // Casca com a folha da porta no próprio pivô (batente direito, abre para fora e encosta na parede da varanda).
 export function makeCabinShell(root,surface){
@@ -47,8 +47,9 @@ export function makeCabinShell(root,surface){
  const clear=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.26,roughness:.15,metalness:.1,side:T.DoubleSide,depthWrite:false});
  piece('outside','Glass',root,'Vidros',{plain:clear});
  const door=piece('outside','Door',group('Porta da cabana',root),'Folha da porta',surface);door.position.set(.435,.32,1.70);
- let openness=0;
- return {doorOpen:()=>openness,moveDoor(near,dt){
+ // À noite, de fora, a luz do lampião enche as janelas; de dentro o vidro continua transparente.
+ const glow=new T.Color(0xffae4e);let openness=0;
+ return {setWindows(n){clear.emissive.copy(glow);clear.emissiveIntensity=.95*n;clear.opacity=.26+.60*n;},doorOpen:()=>openness,moveDoor(near,dt){
   const next=Math.max(0,Math.min(1,openness+(near?1:-1)*dt*1.9));if(next===openness)return false;
   openness=next;door.rotation.y=2.78*next*next*(3-2*next);return true;
  }};

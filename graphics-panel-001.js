@@ -1,4 +1,4 @@
-import {GRAPHICS_GROUPS,GRAPHICS_PRESETS,presetOf,applyPreset} from './graphics-settings-001.js?v=001';
+import {GRAPHICS_GROUPS,GRAPHICS_PRESETS,presetOf,applyPreset} from './graphics-settings-001.js?v=002';
 // Cada linha é um grupo de botões; tocar aplica na hora e o jogo continua visível ao lado.
 export function buildGraphicsPanel(body,{get,change,note}){
  const marks=[],node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};

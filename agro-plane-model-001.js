@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -103,7 +104,7 @@ export function createAgroPlane(scene,r){
  for(const end of [-1,1])for(let i=-3;i<=3;i++)stripe(i*.54,end*(L*.5-.70),.23,.68,0xe9dba8,.008);
  for(const [color,gs] of runwayBatches){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());
-  runway.add(new T.Mesh(g,new T.MeshBasicMaterial({color})));
+  runway.add(new T.Mesh(g,unlit(new T.MeshBasicMaterial({color}))));
  }
  const shadow=new T.Mesh(new T.CircleGeometry(1,18).rotateX(-Math.PI*.5),new T.MeshBasicMaterial({color:0x23302a,transparent:true,opacity:.33,depthWrite:false}));
  scene.add(shadow);

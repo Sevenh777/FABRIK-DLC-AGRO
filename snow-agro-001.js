@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 // Seasonal visual override. Local calendar controls only presentation,
 // never the saved weather state or agricultural simulation.
@@ -21,7 +22,7 @@ function flakeTexture(){
 export function createSnowView(scene){
  const g=new T.BufferGeometry(),values=new Float32Array(MAX*3),attr=new T.BufferAttribute(values,3).setUsage(T.DynamicDrawUsage);
  g.setAttribute('position',attr);g.setDrawRange(0,0);
- const mat=new T.PointsMaterial({color:0xf4faff,size:.145,map:flakeTexture(),transparent:true,opacity:.87,depthWrite:false,sizeAttenuation:true});
+ const mat=unlit(new T.PointsMaterial({color:0xf4faff,size:.145,map:flakeTexture(),transparent:true,opacity:.87,depthWrite:false,sizeAttenuation:true}));
  const flakes=new T.Points(g,mat);flakes.name='Neve do Agro';flakes.frustumCulled=false;flakes.visible=false;scene.add(flakes);
  const seeds=new Float32Array(MAX*5);let seed=24425,time=0,cover=0,snow=0;const forward=new T.Vector3();
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};

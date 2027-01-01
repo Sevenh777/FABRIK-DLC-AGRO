@@ -38,6 +38,10 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Oficina: lugar no mapa, colisão e modelo | `workshop-view-001.js`, `modelos/oficina.js` |
 | Revisão na oficina: regras, desconto e validade | `service-job-001.js`; bloco “Revisão na oficina” em `agro.js` |
 | Revisão: bancada, câmera e modelo | `service-view-001.js`, `modelos/revisao.js` |
+| Dia e noite: duração, horas, noites contadas e cores | `day-cycle-001.js`; bloco “Dia e noite” em `agro.js` |
+| Lua, estrelas e luz da noite (lanterna, farol e cômodo) | `night-sky-001.js`, `night-lamp-001.js` |
+| Material sem luz própria (MeshBasic e parecidos) | registrar com `unlit()` de `unlit-001.js`, senão brilha à noite |
+| Marcas da madrugada | `night-marks-001.js`; sem aviso, menu nem explicação em texto do jogo ou relatório |
 | Sujeira e lavagem: taxas, preço, grade e contagem | `grime-001.js`; bloco “Sujeira e lavagem” em `agro.js` |
 | Barro na lataria e brilho molhado | `grime-view-001.js` |
 | Posto de lavagem, lavadora, jato e respingos | `wash-view-001.js`, `modelos/lavagem.js` |

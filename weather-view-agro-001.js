@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {WEATHER_LOOK} from './weather-agro-001.js?v=002';
 const MAX=288,HEIGHT=18,AREA=15;
@@ -5,7 +6,7 @@ export function createWeatherView(scene,sun,ambient,shelter,look=scene){
  const geometry=new T.BufferGeometry(),points=new Float32Array(MAX*6),data=[];
  const positions=new T.BufferAttribute(points,3).setUsage(T.DynamicDrawUsage);
  geometry.setAttribute('position',positions);geometry.setDrawRange(0,0);
- const material=new T.LineBasicMaterial({color:0xc2daeb,transparent:true,opacity:.55,depthWrite:false});
+ const material=unlit(new T.LineBasicMaterial({color:0xc2daeb,transparent:true,opacity:.55,depthWrite:false}));
  const drops=new T.LineSegments(geometry,material);drops.name='Chuva do Agro';drops.visible=false;drops.frustumCulled=false;scene.add(drops);
  let seed=1821,phase=0;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -16,7 +17,7 @@ export function createWeatherView(scene,sun,ambient,shelter,look=scene){
   const {target,intensity,glow}=weather,blend=1-Math.exp(-dt*1.29);
   mix.lerp(sky.setHex(target.sky),blend);look.background.copy(mix);look.fog.color.copy(mix);
   look.fog.density+=(target.fog-look.fog.density)*blend;
-  sunlight+=(target.sun-sunlight)*blend;sun.intensity=sunlight+glow;
+  sunlight+=(target.sun-sunlight)*blend;sun.intensity=sunlight+glow;look.glow=glow;
   ambient.intensity+=(target.hemi-ambient.intensity)*blend;
   drops.visible=intensity>.025;
   if(!drops.visible)return;

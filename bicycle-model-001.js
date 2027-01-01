@@ -3,8 +3,8 @@ import {BICYCLE as K} from './bicycle-001.js?v=001';
 import {parts as MODEL,colors as COLORS} from './modelos/bicicleta.js?v=001';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 import {armsOf} from './fazendeiro-moto-001.js?v=004';
-import {loadFarmer,FARMER_SCALE} from './fazendeiro-animado-001.js?v=010';
-import {mountFarmer} from './trail-bike-model-001.js?v=013';
+import {loadFarmer,FARMER_SCALE} from './fazendeiro-animado-001.js?v=011';
+import {mountFarmer} from './trail-bike-model-001.js?v=014';
 
 const GRIP=Object.freeze([.172,.607,.078]); // palma na manopla, na posição reta do guidão
 const decoded=new Map();

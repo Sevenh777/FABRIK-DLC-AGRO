@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.223** — [Dia e noite](DIA-E-NOITE-0.1.223.md). No celular: conferir se a noite está clara o bastante para jogar e o FPS com a lanterna acesa. Ritmo do dia: `DAY` em `day-cycle-001.js`.
 - **LAB 0.1.222** — [Sujar e lavar os veículos](LAVAGEM-0.1.222.md). No celular: `?modo=carreira&visita=oficina`.
 - **LAB 0.1.221** — [Revisão com mini puzzle na oficina](REVISAO-0.1.221.md). No celular: `?modo=carreira&visita=oficina`.
 - **LAB 0.1.220** — [Oficina agrícola e venda de usados](OFICINA-0.1.220.md). No celular: `?modo=carreira&visita=oficina`.

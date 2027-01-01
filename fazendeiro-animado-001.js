@@ -1,7 +1,8 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=001';
-import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=002';
+import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=003';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
@@ -76,7 +77,7 @@ export function createFarmer(assets){
  const spinePure=spine.quaternion.clone(),hipTool=new T.Quaternion(),lean=new T.Quaternion(),axis=new T.Vector3(1,0,0);
 
  // Gotas em coordenadas do mundo. Saem com a velocidade de quem anda e caem perto do bico.
- const drops=22,water=new T.InstancedMesh(new T.BoxGeometry(.010,.034,.010),new T.MeshBasicMaterial({color:0xa9dcf2,transparent:true,opacity:.75}),drops);
+ const drops=22,water=new T.InstancedMesh(new T.BoxGeometry(.010,.034,.010),unlit(new T.MeshBasicMaterial({color:0xa9dcf2,transparent:true,opacity:.75})),drops);
  water.name='Água do regador';water.frustumCulled=false;water.userData.noShadow=true;water.count=0;
  const fall=[],from=new T.Vector3(),aim=new T.Vector3(),put=new T.Object3D(),was=new T.Vector3(),drift=new T.Vector3();let spill=0;
  function pour(dt,on){

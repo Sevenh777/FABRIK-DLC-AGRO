@@ -1,3 +1,4 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {mudCoordinates} from './road-mud-001.js?v=002';
 
@@ -25,6 +26,6 @@ export function addRoadMud(scene,patches){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));
  geo.setIndex(indices);geo.computeBoundingSphere();
  const group=new T.Group();group.name='Trechos de lama do Agro';
- group.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
+ group.add(new T.Mesh(geo,unlit(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))));
  scene.add(group);return group;
 }

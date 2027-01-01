@@ -23,8 +23,8 @@ test('celular começa na Clássica, computador na Média, e valor inválido não
  const kept=store();writeGraphics(kept,s);assert.deepEqual(readGraphics(kept,false),s);
 });
 test('trocar de qualidade preserva posição do sol e contador de FPS',()=>{
- const s=applyPreset({...GRAPHICS_PRESETS.classic.values,hour:'evening',fps:'on'},'high');
- assert.equal(s.hour,'evening');assert.equal(s.fps,'on');assert.equal(presetOf(s),'high');
+ const s=applyPreset({...GRAPHICS_PRESETS.classic.values,time:'evening',fps:'on'},'high');
+ assert.equal(s.time,'evening');assert.equal(s.fps,'on');assert.equal(presetOf(s),'high');
  assert(!usesEffects(GRAPHICS_PRESETS.classic.values)&&!usesEffects(GRAPHICS_PRESETS.light.values)&&usesEffects(s));
 });
 test('fechamento durante o teste de gráficos pesados é percebido na abertura seguinte',()=>{
@@ -38,8 +38,8 @@ function stage(settings){
  const renderer={capabilities:{isWebGL2:true},extensions:{has:()=>false},shadowMap:{},drawn:0,render(){this.drawn++;}};
  return {scene,sun,ambient,camera,renderer,g:createGraphics({renderer,scene,camera,sun,ambient,settings})};
 }
-test('Clássica devolve exatamente a luz calculada pelo clima',()=>{
- const {scene,sun,ambient,camera,renderer,g}=stage(GRAPHICS_PRESETS.classic.values);
+test('Clássica com o dia parado devolve exatamente a luz calculada pelo clima',()=>{
+ const {scene,sun,ambient,camera,renderer,g}=stage({...GRAPHICS_PRESETS.classic.values,time:'day'});
  g.look.sun.intensity=1.1;g.look.ambient.intensity=1.9;g.look.fog.density=.02;g.look.background.setHex(0x556676);g.look.fog.color.setHex(0x556676);
  g.update(.03,new T.Vector3(),0);g.render(scene,camera);
  assert.equal(sun.intensity,1.1);assert.equal(ambient.intensity,1.9);assert.equal(scene.fog.density,.02);assert.equal(scene.background.getHex(),0x556676);

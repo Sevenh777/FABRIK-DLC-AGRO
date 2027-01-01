@@ -2,7 +2,7 @@ import {campo01} from './campo-01.js';
 import {riverLevel} from './river-trial-001.js?v=001';
 import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=005';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
-import {createVillageScenery} from './base-3d/village-scenery-001.js?v=012';
+import {createVillageScenery} from './base-3d/village-scenery-001.js?v=013';
 import * as T from 'three';
 import {createForestRelic} from './base-3d/forest-relic-001.js?v=001';
 import {createOldVillage,villageSite,RESERVE,TRAIL} from './old-village-001.js?v=002';

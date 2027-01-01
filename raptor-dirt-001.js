@@ -1,10 +1,11 @@
+import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
 import {RAPTOR_WHEELS} from './ranger-raptor-001.js?v=009';
 const clay=new T.Color(0x9e7250),dark=new T.Color(0x64462d),light=new T.Color(0xbfa584);
 const MAX=84;
 const rand=(seed)=>(((Math.imul(seed,1664525)+1013904223)>>>0)%65536)/65536;
 export function createRaptorDirt(scene,ground){
- const material=new T.MeshBasicMaterial({color:0xffffff});
+ const material=unlit(new T.MeshBasicMaterial({color:0xffffff}));
  const mesh=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),material,MAX);
  mesh.name='Terra lançada pelos pneus da Raptor';mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);
  let cursor=0,serial=1,carry=0,tireAngle=null;
