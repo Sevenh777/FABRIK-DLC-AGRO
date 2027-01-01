@@ -2,7 +2,7 @@
 // Só leitura: nada daqui entra no save.
 export const CELL_METERS=1.86,ARRIVE=4;
 const PX=4,TAU=Math.PI*2;
-export const LOOK={home:['#f7e2a2','C'],field:['#f0c04a','L'],shop:['#ffa94d','V'],market:['#8fd3ff','M'],mill:['#e6a5ff','F'],well:['#62c8ea','P'],board:['#ffd166','E'],vehicle:['#ff8d7a','']};
+export const LOOK={home:['#f7e2a2','C'],field:['#f0c04a','L'],shop:['#ffa94d','V'],market:['#8fd3ff','M'],mill:['#e6a5ff','F'],well:['#62c8ea','P'],board:['#ffd166','E'],workshop:['#c9a27a','O'],vehicle:['#ff8d7a','']};
 export const mapDistance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function distanceText(cells){
  const m=cells*CELL_METERS;return m<100?Math.max(5,Math.round(m/5)*5)+' m':Math.round(m/10)*10+' m';

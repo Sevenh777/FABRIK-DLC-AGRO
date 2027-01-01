@@ -15,7 +15,7 @@ import {buildGrainHeader} from './grain-header-001.js?v=001';
 import {buildPlow} from './fabse7-plow-001.js?v=005';
 import {buildSeeder} from './fabse7-seeder-001.js?v=002';
 import {buildFertilizer} from './fabse7-fertilizer-001.js?v=001';
-import {CAMP_FLEET} from './campaign-001.js?v=035';
+import {CAMP_FLEET} from './campaign-001.js?v=036';
 
 const tools={plow:buildPlow,seed:buildSeeder,fertilizer:buildFertilizer};
 const vehicles={trailer:createCompactRig,compact:createCompactRig,medium:g=>createMedium(g,CAMP_FLEET.medium.scale),boreal:createBoreal,q4:createQ4,brasa:createBrasa,tractor:createAgroTractor,

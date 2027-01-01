@@ -112,7 +112,7 @@ export function createAgroPlane(scene,r){
  spray.frustumCulled=false;spray.visible=false;scene.add(spray);
  let spin=0,roll=0,age=0;
  const eye=new T.Vector3(0,1.37,-.56);
- return {root,runway,eye:out=>root.localToWorld(out.copy(eye)),
+ return {root,runway,dispose(){for(const m of [root,runway,shadow])m.removeFromParent();},eye:out=>root.localToWorld(out.copy(eye)),
   interior:on=>{mats.glass.opacity=on?.06:.36;},
   render(s,dt=0,active=false,ground=0){
    const agl=Math.max(0,s.y-ground);

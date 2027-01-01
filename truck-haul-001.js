@@ -210,6 +210,11 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   Object.assign(pose,{x,z,yaw:heading,speed:travel/t,steer:0});return {travel,changed:false};
  }
  // Assume a posição e a carga de outro caminhão e devolve as deste.
+ // Caminhão vendido: some do mapa. O total entregue continua valendo.
+ function retire(){
+  if(auto||cargo)return false;
+  pose=null;trace=candidate=route=null;rev++;return true;
+ }
  function exchange(next){
   if(auto||!validPoint(next?.pose,w))return null;
   const mine={pose:{x:pose.x,z:pose.z,yaw:pose.yaw},cargo,item};
@@ -217,7 +222,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   cargo=int(next.cargo)&&next.cargo<=HAUL_LIMIT?next.cargo:0;if(isGood(next.item))item=next.item;
   trace=cargo?[point(pose)]:null;chosen=null;rev++;return mine;
  }
- return {ensure,exchange,snapshot,load,unload,updatePose,enable,pause,step,
+ return {ensure,exchange,retire,snapshot,load,unload,updatePose,enable,pause,step,
   tow(p){if(!auto&&validPoint(p,w)){pose=p;stop();trace=null;notice="Rebocado";return true;}return false;},
   get pose(){return pose;},get cargo(){return cargo;},get item(){return item;},get offer(){return offer(pose?pickupAt(pose):null);},get options(){return options();},nextGood,get delivered(){return delivered;},get pendingRoute(){return !!candidate;},
   get savedRoute(){return !!route;},get active(){return auto;},get revision(){return rev;},get canLoad(){return !!pose&&still(pose)&&cargo<HAUL_LIMIT&&!!pickupAt(pose)?.full;},get pickup(){return pose?pickupAt(pose):null;},

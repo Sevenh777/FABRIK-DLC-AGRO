@@ -166,6 +166,12 @@ export function createCampaign(old,{prices=null}={}){
    if(!owned||!Number.isSafeInteger(price)||price<=0||cash<price||!park())return false;
    cash-=price;return true;
   },
+  // Venda de uma unidade: remove() tira a máquina do mundo; id só quando era a última daquele modelo.
+  sellUsed(price,remove,id=null){
+   if(!owned||!Number.isSafeInteger(price)||price<=0||cash+price>1e12||id&&!(id==='combine'?combine:fleet[id])||!remove())return 0;
+   if(id==='combine')combine=false;else if(id)delete fleet[id];
+   cash+=price;return price;
+  },
   gotSprayer(){sprayer=true;},
   buyVehicle(id,park){
    if(!Object.hasOwn(CAMP_FLEET,id)||!owned||fleet[id]||cash<CAMP_FLEET[id].price||!park())return false;
