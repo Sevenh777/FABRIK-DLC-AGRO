@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.215** — [Passagem no milharal corrigida](PASSAGEM-MILHO-0.1.215.md). No celular: andar por dentro [do milharal](./index.html?modo=sandbox&visita=milho).
 - **LAB 0.1.214** — [Milho novo](MILHO-0.1.214.md). No celular: [ver um milharal](./index.html?modo=sandbox&visita=milho), andar por dentro e conferir o FPS.
 - **LAB 0.1.213** — [Veículos não desfazem mais a lavoura no Sandbox](LAVOURA-SANDBOX-0.1.213.md). No celular: passar com um trator em [um campo arado](./index.html?modo=sandbox&visita=arado).
 - **LAB 0.1.212** — [Mais de um veículo igual e implementos avulsos](FROTA-0.1.212.md). No celular: comprar dois tratores iguais e um arado avulso, e conferir os preços provisórios.

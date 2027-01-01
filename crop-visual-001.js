@@ -47,7 +47,7 @@ export function ripeness(phase,t,x,z,own=.5){
 // Vento: rajadas que atravessam o campo. Dobra pelo quadrado da altura, sem mexer na raiz.
 const wind={time:{value:0},power:{value:1}},view={eye:{value:new T.Vector4()},focus:{value:new T.Vector3()}};
 export function setCropWind(time,power=1){wind.time.value=time%3600;wind.power.value=power;}
-// Milho alto tapa quem entra nele: os pés entre a câmera e o personagem se deitam para os lados.
+// Milho alto tapa quem entra nele: os pés entre a câmera e o personagem se afastam na largura do corpo.
 export function setCropOpening(camera=null,focus=null,radius=0){
  if(!camera||!focus){view.eye.value.w=0;return;}
  view.eye.value.set(camera.position.x,camera.position.y,camera.position.z,radius);view.focus.value.set(focus.x,focus.y,focus.z);
@@ -79,10 +79,13 @@ if(cropWind>0.0||cropEye.w>0.0){
 #ifdef CROP_LEAVES
  if(cropEye.w>0.0){
   vec2 cropLine=cropFocus.xz-cropEye.xz;
-  float cropT=clamp(dot(cropRoot.xz-cropEye.xz,cropLine)/max(dot(cropLine,cropLine),.01),0.0,1.0),cropR=cropEye.w*mix(1.5,1.0,cropT);
+  float cropT=clamp(dot(cropRoot.xz-cropEye.xz,cropLine)/max(dot(cropLine,cropLine),.01),0.0,1.0),cropR=cropEye.w;
   vec2 cropOff=cropRoot.xz-cropEye.xz-cropLine*cropT;float cropD=length(cropOff);
-  float cropOpen=(1.0-smoothstep(cropR*.6,cropR,cropD))*(1.0-smoothstep(1.3,2.0,mix(cropEye.y,cropFocus.y,cropT)-cropRoot.y));
-  cropPush.xz+=(cropD>.01?cropOff/cropD:vec2(1.0,0.0))*cropOpen*.42*cropH;transformed.y*=1.0-.80*cropOpen;
+  float cropLow=1.0-smoothstep(1.3,2.0,mix(cropEye.y,cropFocus.y,cropT)-cropRoot.y);
+  // O pé continua em pé: afasta só o que falta para o corpo passar e recolhe as folhas ao lado dele.
+  float cropTall=transformed.y*length(instanceMatrix[1].xyz);
+  cropPush.xz+=cropOff/max(cropD,.001)*smoothstep(0.0,.012,cropD)*max(0.0,cropR-cropD)*cropLow*smoothstep(0.0,.55,cropTall);
+  transformed.xz*=1.0-.62*cropLow*(1.0-smoothstep(cropR,cropR+.30,cropD));
  }
 #endif
  transformed+=vec3(dot(instanceMatrix[0].xyz,cropPush)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),cropPush.y,dot(instanceMatrix[2].xyz,cropPush)/dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));

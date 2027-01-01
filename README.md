@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.214
+# FABRIK Agro · LAB 0.1.215
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.215 — Passagem no milharal corrigida
+
+[O que mudou e os testes](PASSAGEM-MILHO-0.1.215.md)
+
+O milho não se deita mais no chão quando o fazendeiro anda: os pés ficam em pé e se afastam só na largura do corpo.
 
 ## LAB 0.1.214 — Milho novo
 
