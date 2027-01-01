@@ -1,7 +1,7 @@
 import {BIKE_SCALE as K} from './bike-size.js?v=001';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
 import {loadFarmer} from './fazendeiro-animado-001.js?v=007';
-import {createRider} from './fazendeiro-moto-001.js?v=003';
+import {createRider} from './fazendeiro-moto-001.js?v=004';
 import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -210,13 +210,14 @@ export function createTrailBike(scene){
 
 // Todas as medidas da pose são locais à moto. A suspensão e o rolamento
 // do chassi já são herdados pelo piloto e pelo guidão.
-function mountFarmer(bars){
+const MOTO_FIT={scale:.0088,name:'Piloto da moto',y:.896,z:-.159,lean:.62,grip:(s,out)=>out.set(s*.264,.183,-.026),foot:(s,out)=>out.set(s*.196,.418+10*.0088,-.155)};
+export function mountFarmer(bars,fit=MOTO_FIT){
  const farmer=criarFazendeiro(),body=farmer.root,{hips,chest,head,limbs}=farmer.joints;
- const scale=.0088;
+ const scale=fit.scale;
  chest.position.y=7;head.position.y=48;
- body.scale.setScalar(scale);body.position.set(0,.896-74*scale,-.159);
+ body.scale.setScalar(scale);body.position.set(0,fit.y-74*scale,fit.z);
  const rider=new T.Group(),arms=new T.Group();
- rider.name='Piloto da moto';arms.name='Luvas e braços';
+ rider.name=fit.name;arms.name='Luvas e braços';
  body.add(rider,arms);rider.add(hips);
  const down=new T.Vector3(0,-1,0),dir=new T.Vector3(),bend=new T.Vector3(),end=new T.Vector3();
  const target=new T.Vector3(),inverse=new T.Quaternion();
@@ -237,19 +238,25 @@ function mountFarmer(bars){
  for(const {s,arm,hand,thigh,leg,foot} of limbs){
   arms.add(arm);
   hand.name='Luva '+s;foot.name='Bota '+s;
-  target.set(s*.196,.418+10*scale,-.155).sub(body.position).divideScalar(scale).sub(hips.position);
-  reach(thigh,leg,31,s*.48,0,1);
-  foot.quaternion.copy(thigh.quaternion).multiply(leg.quaternion).invert();
  }
+ function feet(){
+  for(const {s,thigh,leg,foot} of limbs){
+   fit.foot(s,target).sub(body.position).divideScalar(scale).sub(hips.position);
+   reach(thigh,leg,31,s*.48,0,1);
+   foot.quaternion.copy(thigh.quaternion).multiply(leg.quaternion).invert();
+  }
+ }
+ feet();
  function pose(compression){
   const angle=bars.rotation.y;
-  chest.rotation.set(.62+.26*Math.abs(angle)+Math.max(-.032,Math.min(.032,compression*.35)),angle*.65,0,'YXZ');
+  if(fit!==MOTO_FIT)feet();
+  chest.rotation.set(fit.lean+.26*Math.abs(angle)+Math.max(-.032,Math.min(.032,compression*.35)),angle*.65,0,'YXZ');
   head.rotation.set(-chest.rotation.x+.07,angle*.28,0);
   // Os mesmos braços permanecem visíveis quando a câmera esconde o corpo.
   arms.position.copy(hips.position).add(chest.position);arms.quaternion.copy(chest.quaternion);
   for(const {s,arm,hand} of limbs){
    inverse.copy(arms.quaternion).invert();
-   target.set(s*.264,.183,-.026).applyQuaternion(bars.quaternion).add(bars.position)
+   fit.grip(s,target).applyQuaternion(bars.quaternion).add(bars.position)
     .sub(body.position).divideScalar(scale).sub(arms.position).applyQuaternion(inverse);
    reach(arm,hand,27,s*.75,-1,-.15);
   }

@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.201** — [Bicicleta velha](BICICLETA-0.1.201.md). No celular: [andar de bicicleta](./index.html?visita=bicicleta) e procurar a bicicleta ao lado da cabana na Carreira.
 - **LAB 0.1.200** — [Fazendeiro nadando](NADAR-0.1.200.md). No celular: [nadar no lago](./index.html?visita=nado) e atravessar um rio na Carreira.
 - **LAB 0.1.199** — [Trator grande SET7 refeito no Blender](TRATOR-GRANDE-0.1.199.md). Aguarda opinião do proprietário sobre o visual.
 - **LAB 0.1.198** — [Corrida do fazendeiro](CORRIDA-0.1.198.md): trote e corrida novos, mesma velocidade. Conferir no celular.

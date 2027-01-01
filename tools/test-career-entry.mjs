@@ -46,7 +46,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.200 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.201 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -166,6 +166,19 @@ try {
  assert(g.world.scenerySolid(site.x-6.6,site.z+7)&&!g.world.scenerySolid(site.x+.3,site.z-2));
  move(back);g.frames(2);
  {
+  // Bicicleta velha: encostada na cabana desde o início, sem compra e sem partida.
+  const bike=g.walkingVehicles().find(v=>v.id==='bicycle');assert(bike?.boardable,'bicicleta na Carreira desde o início');
+  assert(Math.hypot(bike.pose.x-g.campHome.x,bike.pose.z-g.campHome.z)<5,'ao lado da cabana');assert(!g.campaign.owns('bicycle'));
+  const {findVehicleExit}=await import('../vehicle-exit-001.js');const side=findVehicleExit('bicycle',bike.pose,g.pedestrianClear);assert(side);
+  const money=JSON.stringify(g.campaign.snapshot?.()??null);
+  move(side);g.frames(8);assert.equal(els.get('boardVehicle').hidden,false);els.get('boardVehicle').onclick();assert.equal(g.mode,'bicycle');
+  assert(els.get('engineStart').hidden,'bicicleta não tem botão Ligar');
+  const b=g.campAux.bicycle,from={x:b.pose.x,z:b.pose.z};for(let i=0;i<20;i++)g.moveAux(1/30,new Set(['up']));
+  assert(Math.hypot(b.pose.x-from.x,b.pose.z-from.z)>.3,'pedala direto');assert.equal(JSON.stringify(g.campaign.snapshot?.()??null),money,'não custa nada');
+  els.get('boardVehicle').onclick();assert.equal(g.mode,'bicycle','andando, não desce');
+  for(let i=0;i<90;i++)g.moveAux(1/30,new Set());els.get('boardVehicle').onclick();assert.equal(g.mode,'walk');
+ }
+ {
   // Trator velho: já espera ao lado da cabana, sem compra, e funciona.
   const old=g.walkingVehicles().find(v=>v.id==='old');assert(old?.boardable,'trator velho na Carreira desde o início');
   assert(Math.hypot(old.pose.x-g.campHome.x,old.pose.z-g.campHome.z)<9,'ao lado da cabana');assert(!g.campaign.owns('old'));
@@ -253,7 +266,7 @@ try {
   const legacy=await import(entry.href+'?sem-terras');assert.deepEqual(legacy.lands.snapshot(),JSON.parse(raw).lands);assert(legacy.lands.covers(legacy.farm.get(legacy.starterId)));assert.equal(legacy.campaign.state().cash,old.campaign.cash);
   els.get('exit').onclick();storage.set(g.AGRO_SAVE_KEY,raw);
  }
- location.search='?modo=carreira&v=01200';
+ location.search='?modo=carreira&v=01201';
  const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
  assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.

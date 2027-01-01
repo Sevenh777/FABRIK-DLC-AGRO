@@ -8,7 +8,7 @@ export const RIDER_SCALE=.80,GRIP=Object.freeze({x:.264,y:.183,z:-.026});
 const ARM=/^(braco|antebraco|mao|dedos|pontas|polegar|pega)_/;
 
 // Só os triângulos presos aos ossos do braço, para a câmera interna. Usa os mesmos vértices da malha inteira.
-function armsOf(mesh){
+export function armsOf(mesh){
  const g=mesh.geometry,{skinIndex,skinWeight}=g.attributes,bones=mesh.skeleton.bones.map(b=>ARM.test(b.name)),keep=[];
  const share=i=>{let n=0;for(let k=0;k<4;k++)if(bones[skinIndex.getComponent(i,k)])n+=skinWeight.getComponent(i,k);return n;};
  for(let i=0;i<g.index.count;i+=3){

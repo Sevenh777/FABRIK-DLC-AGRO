@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.200
+# FABRIK Agro · LAB 0.1.201
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.201 — Bicicleta velha
+
+[Andar de bicicleta](./index.html?visita=bicicleta) · [O que mudou e testes](BICICLETA-0.1.201.md)
+
+Bicicleta azul enferrujada, feita no Blender pela referência. Na Carreira já espera encostada na cabana, de graça; também está no Sandbox.
 
 ## LAB 0.1.200 — Fazendeiro nadando
 

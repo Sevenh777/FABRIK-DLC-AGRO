@@ -5,7 +5,7 @@ import {createSawDrive} from './meca-saw-001.js?v=001';
 // to the arm; the world adapter owns every actual object (never duplicates).
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const approach=(a,b,d)=>a+clamp(b-a,-d,d);
-export const MECA_GRIP=Object.freeze({reach:.83,speed:1.65,lightVehicles:['bike','utv']});
+export const MECA_GRIP=Object.freeze({reach:.83,speed:1.65,lightVehicles:['bike','bicycle','utv']});
 export function createMecaArms(saved={},allowVortex=false){
  const arm=()=>({lift:.22,yaw:0,active:false});
  const arms=[arm(),arm()];let attachment=allowVortex&&saved?.tool==='fire'?'fire':allowVortex&&saved?.tool==='vortex'?'vortex':saved?.tool==='saw'?'saw':saved?.equipped===true?'grapple':null,opening=1,target=1,held=null;const saw=createSawDrive(),vortex=createVortexCharge();
