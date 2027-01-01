@@ -30,6 +30,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Esteiras, silo, depósito, moenda, prensa | `agro-logistics-001.js`, `agro-logistics-visual-001.js`; funções `*Logistics*` em `agro.js` |
 | Implementos e engate | `farm-implement*`, `implement-helper-001.js`, `auto-hitch-001.js`, `compact-tractor-*` |
 | Terraplanagem e solo | `earthworks-001.js`, `granular-*`, `soil-contact-001.js`, `heavy-ground-001.js` |
+| Aspersor da Carreira: retrátil, sem colisão, pode ficar no campo | `isFlush` em `agro-logistics-001.js`; `logisticsBlock` e `sprinklerTraffic` em `agro.js`; rega em `agriculture-001.js` |
 | Rios e irrigação | `river-trial-*`, `irrigation-map-001.js`, `sandbox-hydrology-001.js` |
 | Pesca: regras, peixes e preço por quilo; modelos dos peixes; vara, linha, boia e poses | `pesca-001.js`, `pesca-peixes-001.js`, `pesca-visual-001.js`; `updateFishing` em `agro.js`; cesto em `campaign-001.js` |
 | Animais: rotina, alerta e fuga; modelo e animação | `animals-001.js`, `animals-model-001.js`, `modelos/animais.js`, `modelos/onca.js`; `updateAnimals` em `agro.js` |

@@ -1,5 +1,7 @@
 # LAB 0.1.141 — Aspersor na Carreira
 
+> Desde a LAB 0.1.210 ele também pode ficar dentro do campo e não bloqueia mais veículos: [ASPERSOR-0.1.210.md](ASPERSOR-0.1.210.md).
+
 ## Como funciona
 1. Depois da primeira venda, o Mercado Agrícola mostra **Comprar aspersor · R$ 120**. O botão leva ao mapa para escolher o lugar. A mesma peça está em **Mapa → Construção → Irrigação**.
 2. Toque numa célula livre ao lado da lavoura. Um círculo azul mostra o alcance e a barra diz quantas células de lavoura ele cobre. O dinheiro só sai em **Construir**.

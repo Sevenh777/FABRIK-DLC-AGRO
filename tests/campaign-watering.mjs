@@ -49,3 +49,7 @@ test('aspersor rega sozinho o que alcança, uma célula por vez, e o guia só pe
  s.f.setSprinklers([]);assert.equal(s.f.dryByHand(s.plot()),left);
  const free=setup({});free.f.setSprinklers([{id:9,x:7,z:4}]);free.work('plow','seed');assert.equal(free.f.sprinkle().size,0);
 });
+test('aspersor no meio do campo: o ciclo inteiro segue igual e a própria célula dele também é regada',()=>{
+ const s=setup(),q=s.plot();s.f.setSprinklers([{id:9,x:q.x+1,z:q.z+2}]);assert.equal(s.f.sprinklerCover(q.x+1,q.z+2),q.area);
+ s.work('plow','seed');let n=0;while(s.f.sprinkle().size)n++;assert.equal(n,q.area);assert.equal(s.f.dryByHand(s.plot()),0);
+});

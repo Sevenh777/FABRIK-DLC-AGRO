@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {SPRINKLER_REACH} from './agriculture-001.js?v=027';
 import {addConveyor,treadTexture,distanceGeometry} from './base-3d/conveyors-001.js';
-import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=009';
+import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=010';
 const BELT_WIDTH=.72,BELT_TRACK=.60,BELT_SURFACE=.26,TUNNEL_DROP=.26,tunnelSlope=-Math.atan(TUNNEL_DROP);
 export function createLogisticsVisual(scene,world,network,height){
  const root=new T.Group();root.name='Logística agrícola';scene.add(root);
@@ -55,7 +55,7 @@ export function createLogisticsVisual(scene,world,network,height){
   if(!geo){geo=new T.CylinderGeometry(rt,rb,h,segments);if(axis==='x')geo.rotateZ(Math.PI/2);if(axis==='z')geo.rotateX(Math.PI/2);cylinders.set(k,geo);}
   const m=new T.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m;
  }
- const moving=new Map();
+ const moving=new Map(),raised=new Map();
  function processorModel(i,m,p,parent){
   const g=new T.Group();parent.add(g);g.position.set(p.x,0,p.z);g.rotation.y=-m.dir*Math.PI/2;
   // Two connected belt segments through the exact footprint, exposed at the ends.
@@ -137,7 +137,8 @@ export function createLogisticsVisual(scene,world,network,height){
   }
   return g;
  }
- // Aspersor de impacto: base de concreto, tubo galvanizado, registro e bico que gira.
+ // Aspersor retrátil: anel de concreto rente ao chão, haste telescópica e bico que gira.
+ const DROP=1.16;
  const brass=material(0xc79a3e,.6,.38),jetMat=new T.PointsMaterial({color:0xd6f1ff,size:.085,transparent:true,opacity:.75,depthWrite:false}),jetGeo=new T.BufferGeometry();
  {
   // Gotas em arco do bico até o limite do alcance, abrindo e caindo no fim.
@@ -150,21 +151,21 @@ export function createLogisticsVisual(scene,world,network,height){
  }
  function sprinklerModel(i,m,p,parent){
   const g=new T.Group();parent.add(g);g.position.set(p.x,0,p.z);
-  box(.62,.10,.62,0,.05,0,concrete,g);cylinder(.13,.15,.05,0,.125,0,logisticsFrame,g);
-  for(const [x,z] of [[-.10,-.10],[.10,-.10],[-.10,.10],[.10,.10]])cylinder(.016,.016,.04,x,.16,z,cast,g,'y',6);
-  cylinder(.045,.045,.76,0,.50,0,galvanized,g);
-  for(const y of [.22,.86])cylinder(.062,.062,.05,0,y,0,logisticsSteel,g,'y',6);
-  // Entrada de água com registro vermelho e três pés de apoio.
-  cylinder(.035,.035,.30,-.17,.30,0,pipeBlue,g,'x');cylinder(.05,.05,.06,-.20,.30,0,brass,g,'x');
-  cylinder(.012,.012,.10,-.20,.37,0,cast,g);box(.13,.022,.035,-.20,.425,0,tunnelEntry,g);
-  for(let k=0;k<3;k++){const leg=cylinder(.014,.014,.46,Math.cos(k*2.094+.5)*.12,.32,Math.sin(k*2.094+.5)*.12,galvanized,g,'y',6);leg.rotation.set(Math.sin(k*2.094+.5)*-.5,0,Math.cos(k*2.094+.5)*.5);}
-  const head=new T.Group();head.position.y=.93;head.userData.processorMoving=true;g.add(head);
+  // Parte fixa: cabe entre as linhas da plantação e a roda passa por cima.
+  cylinder(.20,.235,.11,0,.055,0,concrete,g,'y',16);cylinder(.135,.135,.012,0,.114,0,tunnelDark,g,'y',14);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.785;cylinder(.014,.014,.016,Math.cos(a)*.165,.116,Math.sin(a)*.165,cast,g,'y',6);}
+  // Parte que sobe e desce. A haste é mais funda que o anel para nunca aparecer solta.
+  const lift=new T.Group();lift.userData.processorMoving=true;g.add(lift);
+  cylinder(.062,.062,.80,0,.10,0,logisticsSteel,lift);cylinder(.072,.072,.05,0,.50,0,pipeBlue,lift);
+  cylinder(.040,.040,.50,0,.68,0,galvanized,lift);
+  const head=new T.Group();head.position.y=.93;head.userData.processorMoving=true;lift.add(head);
   cylinder(.045,.05,.08,0,0,0,brass,head);
   const nozzle=cylinder(.016,.032,.24,.11,.06,0,brass,head);nozzle.rotation.z=-1.1;
   const tail=cylinder(.02,.03,.12,-.07,.04,0,brass,head);tail.rotation.z=1.2;
   box(.025,.13,.02,.02,.11,0,cast,head);box(.21,.02,.03,.03,.175,0,cast,head);box(.02,.07,.06,.135,.15,0,cast,head);
   const jet=new T.Points(jetGeo,jetMat);jet.name='agro-sprinkler-jet';jet.position.y=-.93;jet.visible=false;head.add(jet);
-  moving.set(i,{wheel:head,g,jet});return g;
+  lift.name='agro-sprinkler-lift';
+  moving.set(i,{wheel:lift,head,g,jet,x:p.x,z:p.z,up:raised.get(i)??1,down:false,wait:0});return g;
  }
  const pose=new T.Object3D(),cargoGeo=new T.BoxGeometry(.38,.18,.36),sackGeo=new T.CapsuleGeometry(.145,.14,3,6).rotateZ(Math.PI/2),oilGeo=new T.CylinderGeometry(.115,.115,.25,8);
  const cargoMats={wheat:material(0xd8b16a,.0,.95),corn:material(0xf0c747,.0,.95),canola:material(0x6a8137,.0,.95),flour:material(0xece6cf,.0,.92),cornmeal:material(0xe8bc62,.0,.91),oil:material(0xe8a226,.15,.48)};
@@ -205,7 +206,8 @@ export function createLogisticsVisual(scene,world,network,height){
    const m=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((v,i)=>m.setMatrixAt(i,v));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();staticRoot.add(m);
    const low=distanceGeometry(geo);if(low)lod.push({m,geo,low,bounds:m.boundingSphere});
   }
-  for(const {wheel} of moving.values()){wheel.matrixWorld.decompose(wheel.position,wheel.quaternion,wheel.scale);staticRoot.add(wheel);}
+  for(const o of moving.values()){const {wheel}=o;wheel.matrixWorld.decompose(wheel.position,wheel.quaternion,wheel.scale);o.ground=wheel.position.y;if(o.jet)wheel.position.y-=DROP*(1-o.up);staticRoot.add(wheel);}
+  for(const i of raised.keys())if(!moving.get(i)?.jet)raised.delete(i);
   for(const m of Object.values(cargo)){root.remove(m);m.dispose();}
   for(const [k,mat] of Object.entries(cargoMats)){const m=new T.InstancedMesh(k==='oil'?oilGeo:k==='flour'||k==='cornmeal'?sackGeo:cargoGeo,mat,Math.max(1,network.nodes.size));m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.userData.poses=new Float64Array(m.instanceMatrix.count*4);cargo[k]=m;root.add(m);}
  }
@@ -221,7 +223,8 @@ export function createLogisticsVisual(scene,world,network,height){
    }
   }
  }
- function update(alpha,dt,spraying=null,camera=null){
+ // traffic(x,z) diz se há alguém sobre o aspersor; basta consultar umas 8 vezes por segundo.
+ function update(alpha,dt,spraying=null,camera=null,traffic=null){
   if(camera)for(const {m,geo,low,bounds} of lod){
    // Full geometry remains near the camera. Hysteresis avoids flicker during pans.
    const gap=camera.position.distanceTo(bounds.center)-bounds.radius;
@@ -229,8 +232,13 @@ export function createLogisticsVisual(scene,world,network,height){
   }
   texture.offset.y=(texture.offset.y+dt*2.5)%1;tunnelTexture.offset.x=(tunnelTexture.offset.x+dt*2.5)%1;
   const counts=Object.fromEntries(Object.keys(LOGISTICS_ITEMS).map(k=>[k,0])),dirty=new Set();
-  for(const [i,{wheel,jet}] of moving){const m=network.nodes.get(i);
-   if(jet){jet.visible=!!spraying?.has(i);if(jet.visible)wheel.rotation.y-=dt*.9;continue;}
+  for(const [i,o] of moving){const {wheel,jet}=o,m=network.nodes.get(i);
+   if(jet){
+    if((o.wait-=dt)<=0){o.wait=.12;o.down=!!traffic?.(o.x,o.z);}
+    o.up=Math.max(0,Math.min(1,o.up+(o.down?-dt*2.8:dt*1.1)));raised.set(i,o.up);
+    wheel.position.y=o.ground-DROP*(1-o.up*o.up*(3-2*o.up));
+    jet.visible=o.up>.97&&!!spraying?.has(i);if(jet.visible)o.head.rotation.y-=dt*.9;continue;
+   }
    if(m?.input&&!m.item)wheel.rotateY(dt*12);}
   for(const [i,m] of network.nodes){if(!m.item)continue;const end=world.coords(network.outputCell(i,m)),t=network.moves.get(i);let x=end.x,z=end.z,y=height(x,z)+(m.item==='oil'?.395:.36);
    if(t&&t.underground){if(alpha<.72)continue;const [dx,dz]=DIRECTIONS[m.dir],a=(alpha-.72)/.28;x-=dx*.5*(1-a);z-=dz*.5*(1-a);y=height(x,z)+.12+.24*a;}

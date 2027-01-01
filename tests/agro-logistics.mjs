@@ -192,6 +192,14 @@ test('peças antigas não devolvem dinheiro e valor adulterado é limitado ao pr
  const h=createAgroLogistics(world(),()=>true,saved);assert.equal(h.refundOf(at(w,1)),160);assert.equal(h.refundOf(at(w,6)),0);
 });
 
+test('aspersor não é sólido, antes e depois de mover ou reabrir, e continua reservando a célula',()=>{
+ const {w,g}=setup();assert(g.build('sprinkler',[p(5)],0,false).ok);assert(g.build('depot',[p(8)],0,false).ok);
+ const solid=i=>w.agroSolids.has(at(w,i));assert(!solid(5)&&solid(8));assert(!g.plan('belt',[p(5)],0).ok,'nada é construído por cima');
+ g.planMove(at(w,5),p(6),0,false);assert(!solid(5)&&!solid(6),'só ensaiar não endurece');assert(g.move(at(w,5),p(6),0,false).ok);assert(!solid(5)&&!solid(6)&&g.exists(at(w,6)));
+ const w2=world(),h=createAgroLogistics(w2,()=>true,JSON.parse(JSON.stringify(g.snapshot())));assert(h.exists(at(w2,6))&&!w2.agroSolids.has(at(w2,6))&&w2.agroSolids.has(at(w2,8)));
+ // O tipo chega a quem decide o lugar: um campo aceita aspersor e recusa o resto.
+ const f=createAgroLogistics(world(),(i,type)=>type==='sprinkler'||'Há uma plantação aqui.');assert(f.plan('sprinkler',[p(5)]).ok);assert.match(f.plan('silo',[p(5)]).reason,/plantação/);
+});
 test('aspersor ocupa uma célula, não recebe nem desvia produtos, move, volta no save e devolve o preço',()=>{
  const {w,g,build}=setup();let cash=130;
  assert(g.build('sprinkler',[p(5)],0,false,n=>cash>=n&&(cash-=n,true)).ok);assert.equal(cash,10);

@@ -20,6 +20,8 @@ export const isStorage=type=>Object.hasOwn(STORAGE,type);
 export const isLongMachine=type=>isProcessor(type)||isStorage(type);
 const storageAccepts=(m,k)=>m.type==='silo'?Object.hasOwn(CROPS,k):Object.hasOwn(LOGISTICS_ITEMS,k);
 const storageCount=m=>Object.values(m.stock).reduce((n,q)=>n+q,0)+Number(!!m.item);
+// O aspersor é retrátil: desce para o chão e não barra pessoas, veículos nem a lavoura.
+export const isFlush=type=>type==='sprinkler';
 const quantity=n=>Number.isSafeInteger(n)&&n>0;
 const validItem=k=>Object.hasOwn(LOGISTICS_ITEMS,k);
 const fail=reason=>({ok:false,reason});
@@ -55,13 +57,13 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return isLongMachine(m.type)?[i,near(i,m.dir)]:[i];
  };
  const owner=i=>owners.get(i),at=i=>nodes.get(owner(i)),exists=i=>owners.has(i);
- function claim(i,m){nodes.set(i,m);for(const j of cells(i,m)){owners.set(j,i);world.agroSolids.add(j);}}
+ function claim(i,m){nodes.set(i,m);for(const j of cells(i,m)){owners.set(j,i);if(!isFlush(m.type))world.agroSolids.add(j);}}
  const check=(entries,loading=false)=>{
   const used=new Set();
   for(const [i,m] of entries)for(const j of cells(i,m)){
    if(j<0||j>=world.W*world.H||used.has(j)||exists(j))return fail('Célula ocupada ou fora do mapa.');
    if(!loading){
-    const spot=free(j);
+    const spot=free(j,m.type);
     if(spot!==true)return fail(typeof spot==='string'?spot:'Área indisponível: libere o terreno e evite plantações, estradas e obstáculos.');
    }
    used.add(j);
@@ -218,7 +220,7 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   const held=r.ids.flatMap(j=>cells(j,nodes.get(j)).map(c=>[c,j]));
   for(const [c] of held){owners.delete(c);world.agroSolids.delete(c);}
   const out=check(r.entries);
-  for(const [c,j] of held){owners.set(c,j);world.agroSolids.add(c);}
+  for(const [c,j] of held){owners.set(c,j);if(!isFlush(nodes.get(j).type))world.agroSolids.add(c);}
   return out.ok?{...out,ids:r.ids,left:held.map(([c])=>c)}:out;
  }
  function move(i,p,dir,flip){

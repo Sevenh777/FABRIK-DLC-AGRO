@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.209
+# FABRIK Agro · LAB 0.1.210
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.210 — Aspersor dentro do campo
+
+[Como usar e o que mudou](ASPERSOR-0.1.210.md)
+
+Na Carreira, o aspersor pode ficar em cima da lavoura. Ele é retrátil: desce para o chão quando o fazendeiro ou um veículo passa e sobe depois. A célula dele continua sendo cultivada.
 
 ## LAB 0.1.209 — Cabana refeita por dentro e por fora
 
