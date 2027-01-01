@@ -523,3 +523,4 @@ body[data-menu-open] #operate :is(#mapTab,#miniMap){display:none}
 .map-places small{font-size:12px;white-space:nowrap}
 @media (orientation:portrait){.map-page{grid-template-columns:minmax(0,1fr)}.map-page canvas{width:min(100%,56dvh);margin:auto}.map-places{max-height:none;overflow:visible}#panel[data-map]{overflow:auto}}
 body[data-mini-map] #operate:not([data-mode="walk"]) #careerGuide{display:none}
+body[data-swimming] #operate :is(#walkJump,#handTool,#handChoose){display:none}

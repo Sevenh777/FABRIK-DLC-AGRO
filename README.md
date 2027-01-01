@@ -1,8 +1,14 @@
-# FABRIK Agro · LAB 0.1.199
+# FABRIK Agro · LAB 0.1.200
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.200 — Fazendeiro nadando
+
+[Nadar no lago](./index.html?visita=nado) · [O que mudou e testes](NADAR-0.1.200.md)
+
+Entra na água andando, nada no fundo, boia parado e sai por qualquer margem, na Carreira e no Sandbox.
 
 ## LAB 0.1.199 — Trator grande SET7 refeito no Blender
 

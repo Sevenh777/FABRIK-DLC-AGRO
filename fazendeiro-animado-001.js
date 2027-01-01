@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
 import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=001';
+import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=001';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
@@ -23,7 +24,7 @@ export const TOOLS=Object.freeze({
  harvest:{clip:'colher',right:'foice',left:'feixe_trigo',lean:.12,time:1.4,hit:.64,carry:'parado'},
  water:{clip:'regar',right:'regador',lean:0,time:2.8,hit:1.3,pour:[.3,2.5]}
 });
-const CLIPS=['parado','andar','trote','correr','pular','dirigir',...Object.values(TOOLS).map(t=>t.clip)];
+const CLIPS=['parado','andar','trote','correr','pular','dirigir',...SWIM_CLIPS,...Object.values(TOOLS).map(t=>t.clip)];
 const UPPER=/^(coluna|peito|ombro|braco|antebraco|mao|dedos|pontas|polegar|pega|pescoco|cabeca)/;
 
 let pending=null;
@@ -62,7 +63,7 @@ export function createFarmer(assets){
  // Cada animação vira duas: da coluna para cima e da cintura para baixo.
  const mixer=new T.AnimationMixer(model),parts={};
  for(const name of CLIPS){
-  const clip=RUNS[name]?runClip(assets,name):farmerClip(assets,name);
+  const clip=RUNS[name]?runClip(assets,name):SWIM_CLIPS.includes(name)?swimClip(assets,name):farmerClip(assets,name);
   const cut=(tag,upper)=>{
    const a=mixer.clipAction(new T.AnimationClip(name+tag,clip.duration,clip.tracks.filter(k=>UPPER.test(k.name)===upper)));
    a.play();a.setEffectiveWeight(0);return a;
@@ -166,7 +167,7 @@ export function createFarmer(assets){
    f.down=down;
   }
  }
- let tool=null,working=false,speed=0,phase=0,heading=0,jump=-1;
+ let tool=null,working=false,speed=0,phase=0,strokes=0,heading=0,jump=-1;
  // swing: segundos desde o início do golpe, contados pelo jogo; null só carrega.
  // Ao guardar, a ferramenta some na hora, sem esperar a transição do corpo.
  function setTool(next,swing=null){
@@ -176,18 +177,26 @@ export function createFarmer(assets){
   if(next!==tool){tool=next;for(const [id,list] of Object.entries(held))for(const o of list)o.visible=id===tool;}
   if(tool){const t=TOOLS[tool],p=parts[t.clip];const k=working&&swing<t.hit?lead+swing/t.hit*(t.hit-lead):swing;p.time=working?Math.min(k/t.time*p.length,p.length-.001):0;}
  }
- function update(dt,distance,angle,air,impact){
+ // swim: 0 em pé, 1 nadando. Nadando, root.position.y é a linha da água.
+ function update(dt,distance,angle,air,impact,swim=0){
   const soft=1-Math.exp(-dt*14);
   if(dt>0)speed+=(distance/dt-speed)*soft;
   // Parado, o corpo vira no ritmo dos passos; andando, acompanha a direção quase na hora.
-  const turn=wrap(angle-heading),quick=dt?1-Math.exp(-dt*16):1,still=!distance&&speed<.12&&!air&&jump<0&&!working&&!seat.low;
+  const turn=wrap(angle-heading),quick=dt?1-Math.exp(-dt*16):1,still=!distance&&speed<.12&&!air&&jump<0&&!working&&!seat.low&&!swim;
   heading+=still&&dt?T.MathUtils.clamp(turn*quick,-dt*5.2,dt*5.2):turn*quick;
   root.rotation.y=heading;
   const move=T.MathUtils.smoothstep(speed,.06,.32),run=T.MathUtils.smoothstep(speed,.55,1.4),fast=T.MathUtils.smoothstep(speed,1.6,2.9);
   // A fase avança com o chão percorrido: o pé apoiado não desliza em nenhuma velocidade.
   const cycle=distance/T.MathUtils.lerp(T.MathUtils.lerp(WALK_STRIDE,JOG_STRIDE,run),RUN_STRIDE,fast);
   phase=(phase+cycle)%1;
-  if(air&&jump<0||air&&jump>AIR)jump=0;
+  const stroke=T.MathUtils.smoothstep(speed,.15,.9);
+  if(swim){
+   // Ao arrancar e ao parar, as braçadas seguem um ritmo mínimo.
+   strokes=(strokes+Math.max(distance/SWIM.stride,dt*.35*stroke))%1;parts.nadar.time=strokes*parts.nadar.length;
+   parts.boiar.time=(parts.boiar.time+dt)%parts.boiar.length;
+  }
+  if(swim>.5)jump=-1;
+  else if(air&&jump<0||air&&jump>AIR)jump=0;
   else if(jump>=0){
    jump+=dt;
    if(air)jump=Math.min(jump,AIR);
@@ -199,7 +208,8 @@ export function createFarmer(assets){
   if(jump>=0)parts.pular.time=Math.min(jump,parts.pular.length-.001);
   const spec=tool&&TOOLS[tool],job=spec&&parts[spec.clip];
   // Pernas: o golpe usa o corpo inteiro. O de semear dá uma passada, então os pés ficam na pose parada.
-  const legs=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),trote:move*run*(1-fast),correr:move*run*fast};
+  const dry=jump>=0?{pular:1}:{[working&&!spec.standing?spec.clip:'parado']:1-move,andar:move*(1-run),trote:move*run*(1-fast),correr:move*run*fast};
+  const legs=swim?{...Object.fromEntries(Object.entries(dry).map(([k,v])=>[k,v*(1-swim)])),nadar:swim*stroke,boiar:swim*(1-stroke)}:dry;
   const onShoulder=!!spec&&spec.carry==='ombro';
   const arms=job&&!(onShoulder&&!working)?{[!working&&spec.carry||spec.clip]:1}:legs;
   rest=!onShoulder?1:dt?T.MathUtils.clamp(rest+(working?-dt/.32:dt/.5),0,1):rest;
@@ -225,7 +235,7 @@ export function createFarmer(assets){
    spine.quaternion.premultiply(hipTool).premultiply(lean.copy(hips.quaternion).invert());
    spine.quaternion.copy(hipTool.copy(spinePure).slerp(spine.quaternion,share));
   }
-  stand(dt,still&&dt>0,wrap(angle-heading));footfalls(move>.3&&jump<0);
+  stand(dt,still&&dt>0,wrap(angle-heading));footfalls(move>.3&&jump<0&&!swim);
   const load=onShoulder?(working?T.MathUtils.smoothstep(rest,0,1):1):0;
   if(load>.001)shoulderCarry(held[tool][0],load);
   const [a,b]=spec?.pour??[1,0];
@@ -249,5 +259,5 @@ export function createFarmer(assets){
   for(const q of Object.values(parts))q.upWeight=q.lowWeight=0;
   spinePure.copy(spine.quaternion);update(0,0,0,false,false);
  }
- return {root,water,update,setTool,sit,hold,steps,state:()=>({tool,working,speed,phase,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
+ return {root,water,update,setTool,sit,hold,steps,state:()=>({tool,working,speed,phase,strokes,jump,drops:fall.length,clip:tool&&TOOLS[tool].clip})};
 }

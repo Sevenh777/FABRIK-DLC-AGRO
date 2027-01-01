@@ -272,6 +272,23 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   return false;
  }
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
+ const WATER_STEP=.5,SHORE=.605;
+ // Campo do rio em (u,v), ponto da malha que pertence à célula molhada (x,z). Na borda seca, o leito encosta no terreno.
+ function riverField(core,value,x,z,u,v){
+  const sx=Math.abs(u-x)===.5,sz=Math.abs(v-z)===.5,dry=(a,b)=>!core.waterAt(core.idx(a,b));
+  const edge=sx&&dry(x+Math.sign(u-x),z)||sz&&dry(x,z+Math.sign(v-z))||sx&&sz&&dry(x+Math.sign(u-x),z+Math.sign(v-z));
+  return edge?SHORE+level(u,v):Math.max(value(u,v)+.13*(noise(u*.37,v*.37,123)-.5),.32);
+ }
+ const bedHeight=(u,v,f)=>Math.min(0,level(u,v)+SHORE-f);
+ // Altura do leito desenhado, na mesma malha. null fora dos rios e lagos do mapa.
+ function riverBed(x,z){
+  const cx=Math.round(x),cz=Math.round(z);
+  if(!waterField||sandboxBed||!current.waterAt(current.idx(cx,cz)))return null;
+  const u=x<cx?cx-.5:cx,v=z<cz?cz-.5:cz,a=(x-u)/WATER_STEP,b=(z-v)/WATER_STEP;
+  const h=(i,j)=>{const p=u+i*WATER_STEP,q=v+j*WATER_STEP;return bedHeight(p,q,riverField(current,waterField,cx,cz,p,q));};
+  const B=h(1,0),C=h(0,1);
+  return a+b<=1?h(0,0)*(1-a-b)+B*a+C*b:h(1,1)*(a+b-1)+B*(1-b)+C*(1-a);
+ }
  const waterTime={value:0},waterDetail={value:1};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
  const bankMat=snowTopMaterial(terrainDetailMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true})),.78);
@@ -316,7 +333,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   // Reconstruct a continuous shoreline from a smoothed occupancy field.
   // Sample twice per axis and clip the triangles at the water contour.
   // Sector meshes share the exact same scalar field, avoiding seams.
-  const step=.5,threshold=.605,value=waterField=shorelineField(core);
+  const step=WATER_STEP,threshold=SHORE,value=waterField=shorelineField(core);
   if(sandboxBed)return; // The same terrain mesh now forms the riverbed.
   const sectors=new Map(),shallow=new T.Color(0x83b8a6),deep=new T.Color(0x28647d),color=new T.Color(),bankSand=new T.Color(0xb3a07b);
   const processed=new Set();
@@ -341,14 +358,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     let a=sectors.get(key);if(!a){a={pos:[],col:[],idx:[],depth:[],bankPos:[],bankCol:[],bankIdx:[]};sectors.set(key,a);}
     for(let vz=0;vz<2;vz++)for(let vx=0;vx<2;vx++){
      const px=x-.5+vx*step,pz=z-.5+vz*step;
-     const pt=(u,v)=>{
-      const f=value(u,v)+.13*(noise(u*.37,v*.37,123)-.5);
-      // Keep shared dry edges flush. Clip water and bed against the same contour.
-      const edge=(Math.abs(u-x)===.5&&!core.waterAt(core.idx(x+Math.sign(u-x),z)))||
-       (Math.abs(v-z)===.5&&!core.waterAt(core.idx(x,z+Math.sign(v-z))))||
-       (Math.abs(u-x)===.5&&Math.abs(v-z)===.5&&!core.waterAt(core.idx(x+Math.sign(u-x),z+Math.sign(v-z))));
-      return [u,v,edge?threshold+level(u,v):Math.max(f,.32)];
-     };
+     const pt=(u,v)=>[u,v,riverField(core,value,x,z,u,v)];
      const A=pt(px,pz),B=pt(px+step,pz),C=pt(px,pz+step),D=pt(px+step,pz+step);
      addTriangle(a,[A,C,B]);addTriangle(a,[B,C,D]);
      // A separate tessellated riverbed replaces the terrain within wet cells.
@@ -357,7 +367,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
       for(const p of [A,B,C,D]){
        const f=p[2],edge=1-smooth((f-.38)/.35),grain=noise(p[0]*2.6,p[1]*2.6,233);
        color.setHex(0x535c48).lerp(bankSand,edge*.85).multiplyScalar(.88+grain*.22);
-       const height=Math.min(0,level(p[0],p[1])+threshold-f);
+       const height=bedHeight(p[0],p[1],f);
        a.bankPos.push(p[0],height,p[1]);a.bankCol.push(color.r,color.g,color.b);
       }
       a.bankIdx.push(base,base+2,base+1,base+1,base+2,base+3);
@@ -932,7 +942,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   },paintSandboxRoads,refreshAgriculture(plot){
    if(!current)return;
    for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}
-  },villageSnapshot:()=>oldVillage?{v:1,off:oldVillage.off}:undefined,villageNote:(x,z)=>oldVillage?.note(x,z)??null,villageBlocks:(x,z,r=.1)=>!demolition&&!!oldVillage?.blocks(x,z,r),blocksCamera:(x,z)=>demolition?demolition.blocks(x,z,.17):village.blocks(x,z,.17)||oldVillage?.blocks(x,z,.17)||relic.blocks(x,z)||gladeSolid(x,z),releaseGlade,waterMaterial:waterMat,
+  },riverBed,villageSnapshot:()=>oldVillage?{v:1,off:oldVillage.off}:undefined,villageNote:(x,z)=>oldVillage?.note(x,z)??null,villageBlocks:(x,z,r=.1)=>!demolition&&!!oldVillage?.blocks(x,z,r),blocksCamera:(x,z)=>demolition?demolition.blocks(x,z,.17):village.blocks(x,z,.17)||oldVillage?.blocks(x,z,.17)||relic.blocks(x,z)||gladeSolid(x,z),releaseGlade,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }

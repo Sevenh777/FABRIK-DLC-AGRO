@@ -19,6 +19,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 |---|---|
 | Integração, interface, câmera, save, laço (`boot`, `loop`, `save`, `mapTap`, `showPanel`) | `agro.js`, `index.html`, `agro.css` |
 | Mundo e chave-base do save | `agro-world.js`, `environment-agro.js` |
+| Fazendeiro na água: nado, vadear, respingos | `fazendeiro-nado-001.js`; `canRoam`, `footWater`, `waterStep` em `agro.js`; `riverBed` em `environment-agro.js` |
 | Mapa: aba, minimapa, mapa grande e destino | `farm-map-001.js`; `updateMiniMap`, `showFarmMap`, `mapPlaces` em `agro.js` |
 | Menu principal e a pé | `<header id="hud">` e `#farmLinks` em `index.html`; `syncMenu`, `setQuickMenu`, `panelGroup`, `vehicleGroup` em `agro.js`; avisos no mapa: `announce`; fim de `agro.css` |
 | Gráficos: opções, painel, luz, sombras, céu e efeitos | `graphics-settings-001.js`, `graphics-panel-001.js`, `graphics-001.js`; `showGraphics`, `graphicsFrame` em `agro.js` |

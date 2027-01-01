@@ -1,6 +1,7 @@
 import {kg,impulse,glide} from './agro-mass-001.js?v=002';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
-import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=006';
+import {SWIM,deepEnough,wadeSpeed,createSplash} from './fazendeiro-nado-001.js?v=001';
+import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=007';
 import {MINE_HAULER,mineGround,mineFits,createMineHauler} from './mine-hauler-001.js?v=002';
 import {createMineHauler as createMineHaulerModel} from './mine-hauler-model-001.js?v=003';
 import {FIRE_RING,createFireRing} from './meca-fire-001.js?v=001';
@@ -27,7 +28,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts} from './verts-site.js?v=012';
-import {buildVerts} from './verts-model.js?v=020';
+import {buildVerts} from './verts-model.js?v=021';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -40,7 +41,7 @@ import {createMachineGround} from './sandbox-machine-ground-001.js?v=010';
 import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.js?v=001';
 import {createFarmMap,bindMapTab,LOOK as MAP_LOOK,guideAngle,distanceText,mapDistance,ARRIVE} from './farm-map-001.js?v=001';
 import {createMapIrrigation} from './irrigation-map-001.js?v=004';
-import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
+import {riverLevel,chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
 import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,excavatorTerrainPassable,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=015';
 import {bindTrackSlider} from './excavator-slider-001.js?v=001';
@@ -50,7 +51,7 @@ import {createBucketWheel} from './bucketwheel-model-001.js?v=002';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
-import {createTrailBike} from './trail-bike-model-001.js?v=009';
+import {createTrailBike} from './trail-bike-model-001.js?v=010';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=027';
 import {createWeather} from './weather-agro-001.js?v=002';
@@ -59,7 +60,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=031';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=032';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
 import {makeGranularView} from './granular-visual-001.js?v=004';
@@ -139,7 +140,7 @@ let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNo
 let campArrival=null,campHome=null,campFilm=null,campTime=0,campHomeVisual=null,campKit=introKit(null),careerHint=null,campTractorTaught=false,campGuide={done:false,offerSeen:false},raining=false,campLessonField=0;
 // Links de demonstração antigos abrem sua cena quando não há modo explícito.
 const launch=new URLSearchParams(location.search);
-const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro'].includes(launch.get('visita'));
+const sandboxVisit=!launch.has('modo')&&['milho','q4','boreal','brasa','pequeno','umido','arado','moto','utv','raptor','esteira','colheitadeira','mercado','verts','estrada','fazendeiro','nado'].includes(launch.get('visita'));
 const gameMode=['sandbox','campanha','rios','coop'].includes(launch.get('modo'))||sandboxVisit?'sandbox':'campanha';
 const isCampaign=gameMode==='campanha',isCoop=gameMode==='coop',isSandbox=gameMode==='sandbox',isWaterMap=gameMode==='rios'||isSandbox;
 let coopClock=0,coopRoom=null,coopState=null,coopPeer=null,coopBusy=false,coopNext=0,coopNote='',coopNoteUntil=0,coopToolMotion=0;
@@ -243,7 +244,8 @@ const vertsVisit=isSandbox&&launch.get('visita')==='verts';
 const roadVisit=isSandbox&&launch.get('visita')==='estrada';
 // Campo pronto para testar as quatro ferramentas de mão, inclusive o regador, que no Sandbox comum não existe.
 const handVisit=isSandbox&&launch.get('visita')==='fazendeiro';
-const AGRO_SAVE_KEY=handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const swimVisit=isSandbox&&launch.get('visita')==='nado';
+const AGRO_SAVE_KEY=swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -524,8 +526,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01199',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01199',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01200',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01200',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -1015,6 +1017,7 @@ function chooseSandboxHand(){
  panelBody.append(list);
 }
 function toggleHand(){
+ if(walk&&(swimming||footWater(walk.x,walk.z)>.15)){vehicleQuickNotice('Saia da água para usar a ferramenta.');return;}
  if(isSandbox&&walk){handActive=!handActive;handCell=-1;handSwing=null;sandboxHand();syncSandboxHand();setQuickMenu(false);save();return;}
  if(!isCampaign||!walk||campArrival==='house'||el('handTool').hidden)return;
  handActive=!handActive;handCell=-1;handSwing=null;campaignHand();campaignWalkStatus();
@@ -2780,8 +2783,9 @@ function walkingVehicleBlocked(x,z){
    !!(compactTools?.root.visible&&compactRack?.ownOccupies(x,z))||!!(largeTools?.root.visible&&largeRack?.ownOccupies(x,z));
 }
 function pedestrianClear(x,z){return canWalk(x,z)&&!walkingVehicleBlocked(x,z);}
+function roamClear(x,z){return canRoam(x,z)&&!walkingVehicleBlocked(x,z);}
 function safeWalkPose(p){
- if(pedestrianClear(p.x,p.z))return p;
+ if(roamClear(p.x,p.z))return p;
  for(let r=.25;r<=8;r+=.25)for(let i=0;i<24;i++){
   const a=i*Math.PI/12,x=p.x+r*Math.cos(a),z=p.z+r*Math.sin(a);
   if(pedestrianClear(x,z))return {...p,x,z};
@@ -3889,7 +3893,8 @@ function leave(reopen=false,parkOnFoot=false){
   drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();
  }
  tractorCam=null;applyVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=campOwned('tractor');tractor.render(gradeTractor(tractorPose));
- if(farmer)farmer.root.visible=false;if(farmerModel)farmerModel.water.visible=false;
+ if(farmer)farmer.root.visible=false;if(farmerModel)farmerModel.water.visible=false;if(splash)splash.root.visible=false;
+ swimming=false;swim=0;document.body.toggleAttribute?.('data-swimming',false);
  jumpHeight=jumpSpeed=0;
  walk=null;lookDrag=null;mode='map';drivingTouch.reset();walkingTouch.reset();keys.clear();
  el('hud').hidden=false;hint.hidden=false;op.hidden=true;el('careerGuide').hidden=el('careerAction').hidden=el('careerCrop').hidden=el('careerFocus').hidden=el('boardVehicle').hidden=el('readNote').hidden=el('quickDetach').hidden=el('quickDetachLoader').hidden=el('vehicleQuickNotice').hidden=true;orbit.enabled=true;setQuickMenu(false);
@@ -3936,16 +3941,37 @@ function startWalk(spawnPose=null){
  walk=safeWalkPose(walk);handActive=false;handCell=-1;handSwing=null;
  enter('walk',isCampaign?'Campanha · A pé':'Exploração a pé');uiText(el('operationInfo'),'Analógico para andar · Arraste a visão para olhar');applyWalkCamera();if(isCampaign)campaignWalkStatus();else if(isSandbox)syncSandboxHand();updateBoardButton();
 }
+// Chão firme. Vagas, saídas de veículos e pontos de entrega continuam usando só ele.
 function canWalk(x,z){
- if(headerObstacle(x,z,.12))return false;
- if(marketView?.blocks(x,z))return false;
- if(verts?.blocks(x,z))return false;
- if(sandboxTrees?.blocks(x,z,.18,env.treePresent)||env?.movedStoneObstacles(x,z,.18).some(q=>Math.hypot(x-q.a.x,z-q.a.z)<q.radius+.12))return false;
+ if(footSolid(x,z))return false;
  const i=world.idx(Math.round(x),Math.round(z));
- if(i<0||(!isSandbox&&(world.grid[i]||world.publicRoads.buildings[i]))||(campHome||isSandbox||verts?.yard(x,z)?world.agroSolids.has(i):baseAgroBlock(i))||env.blocksCamera(x,z)||campHome&&houseBlocks(campHome,x,z))return false;
  return ((isSandbox||!world.waterAt(i))&&(riverTrial?.depth(x,z)??0)<.38)||(!isSandbox&&!!world.publicRoads.mask[i]);
 }
+// A pé também se entra na água: no raso ele caminha, no fundo nada.
+function canRoam(x,z){return !footSolid(x,z);}
+function bridged(x,z){return !isSandbox&&!!world.publicRoads.mask[world.idx(Math.round(x),Math.round(z))];}
+// Leito desenhado do rio na Carreira, já com o que foi escavado ou aterrado. null em terra e no Sandbox.
+function riverFloor(x,z){const y=isSandbox||bridged(x,z)?null:env?.riverBed(x,z)??null;return y===null?null:y+(earth?.height(x,z)??0);}
+function footWater(x,z){
+ if(bridged(x,z))return 0;
+ const bed=riverFloor(x,z);
+ if(bed!==null)return Math.max(0,riverLevel(world,x,z)-bed);
+ const d=riverTrial?.depth(x,z)??0;if(d||!riverTrial)return d;
+ // Na borda a água entra meia célula no vizinho seco.
+ const wet=riverTrial.active(),near=(a,b)=>wet.has(world.idx(Math.round(x+a),Math.round(z+b)));
+ return near(.5,0)||near(-.5,0)||near(0,.5)||near(0,-.5)?Math.max(0,riverLevel(world,x,z)-(earth?.height(x,z)??0)):0;
+}
+function footGround(x,z){return riverFloor(x,z)??earth?.height(x,z)??0;}
+function footSolid(x,z){
+ if(headerObstacle(x,z,.12))return true;
+ if(marketView?.blocks(x,z))return true;
+ if(verts?.blocks(x,z))return true;
+ if(sandboxTrees?.blocks(x,z,.18,env.treePresent)||env?.movedStoneObstacles(x,z,.18).some(q=>Math.hypot(x-q.a.x,z-q.a.z)<q.radius+.12))return true;
+ const i=world.idx(Math.round(x),Math.round(z));
+ return i<0||(!isSandbox&&(world.grid[i]||world.publicRoads.buildings[i]))||(campHome||isSandbox||verts?.yard(x,z)?world.agroSolids.has(i):baseAgroBlock(i))||env.blocksCamera(x,z)||campHome&&houseBlocks(campHome,x,z);
+}
 // A câmera e o salto são transitórios. O save continua guardando apenas a pose a pé.
+let swim=0,swimming=false,splash=null,splashNext=0,splashSide=1,splashFeet=0;
 let farmer,farmerBase=null,farmerModel=null,thirdPerson=true,jumpHeight=0,jumpSpeed=0,walkHeading=0;
 // farmerBase é o fazendeiro de peças: vale enquanto o modelo novo carrega e se ele falhar.
 function requestFarmer(){
@@ -3965,28 +3991,55 @@ function pickFarmer(){
 // Mostra na mão do personagem a ferramenta em uso; guardar tira o objeto no mesmo quadro.
 function carryTool(){
  if(!farmerModel||farmer!==farmerModel)return;
- const tool=handSwing?.tool??(!handActive?null:isSandbox?sandboxHandMode:handTask(farm.get(starterId)));
+ const tool=swim>.2?null:handSwing?.tool??(!handActive?null:isSandbox?sandboxHandMode:handTask(farm.get(starterId)));
  farmerModel.setTool(tool,handSwing?.t??null);
 }
 function jumpWalk(){
- if(walk&&!panel.open&&!handSwing&&!jumpHeight&&!jumpSpeed&&!(campHome&&insideHouse(campHome,walk.x,walk.z)))jumpSpeed=3.35;
+ if(walk&&!panel.open&&!handSwing&&!swimming&&!jumpHeight&&!jumpSpeed&&!(campHome&&insideHouse(campHome,walk.x,walk.z)))jumpSpeed=3.35;
 }
 function switchWalkView(){
  if(!walk)return;
  thirdPerson=!thirdPerson;applyWalkCamera();
 }
+// Altura dos pés ou, nadando, da linha da água. Também solta os anéis e as gotas.
+function waterStep(dt,distance,ground,falling){
+ const {x,z}=walk,depth=footWater(x,z),level=ground+depth,feet=ground+jumpHeight;
+ const was=swimming;swimming=jumpHeight<.05&&deepEnough(footWater,x,z,was);
+ swim=dt?swim+(Number(swimming)-swim)*(1-Math.exp(-dt*7)):Number(swimming);if(Math.abs(swim-Number(swimming))<.01)swim=Number(swimming);
+ document.body.toggleAttribute?.('data-swimming',swimming);
+ const base=feet+(level-feet)*swim;
+ if(!splash){if(depth<.05)return base;splash=createSplash();scene.add(splash.root);}
+ if(dt&&depth>.14){
+  // Queda na água: um anel grande e gotas altas.
+  if(splashFeet>level+.02&&feet<=level&&falling){splash.ripple(x,level,z,.8,1.3);splash.splash(x,level,z,16,1.5);splashNext=.3;}
+  splashNext-=dt;
+  if(splashNext<=0){
+   const a=walkHeading,s=Math.sin(a),c=Math.cos(a),v=distance/dt;splashSide*=-1;
+   if(v<.15){splashNext=swimming?1:2.2;splash.ripple(x,level,z,.55,1.7);}
+   else if(swimming){ // mão que entra à frente e pés que batem atrás
+    splashNext=.30;splash.ripple(x+s*.34+c*.13*splashSide,level,z+c*.34-s*.13*splashSide,.30,.9);splash.ripple(x-s*.45,level,z-c*.45,.42,1.2);
+    splash.splash(x-s*.50,level,z-c*.50,4,.8);splash.splash(x+s*.36+c*.14*splashSide,level,z+c*.36-s*.14*splashSide,2,.6);
+   }else{splashNext=.26;splash.ripple(x+c*.07*splashSide,level,z-s*.07*splashSide,.20+depth*.9,1);splash.splash(x,level,z,2,.5+depth);}
+  }
+ }
+ splashFeet=feet;
+ splash.root.visible=true;splash.update(dt);
+ return base;
+}
 function applyWalkCamera(dt=0,dx=0,dz=0){
- const {x,z,yaw,pitch}=walk,ground=(earth?.height(x,z)??0)+(campHome?houseFloor(campHome,x,z):0)+(marketView?.floor(x,z)??0)+(verts?.inside(x,z)?.115:verts?.yard(x,z)?.045:0);
+ const {x,z,yaw,pitch}=walk,ground=footGround(x,z)+(campHome?houseFloor(campHome,x,z):0)+(marketView?.floor(x,z)??0)+(verts?.inside(x,z)?.115:verts?.yard(x,z)?.045:0);
  const airborne=jumpHeight>0||jumpSpeed>0;
  if(airborne){
   jumpHeight=Math.max(0,jumpHeight+dt*(jumpSpeed-5*dt));
   jumpSpeed=jumpHeight?jumpSpeed-10*dt:0;
  }
- const distance=Math.hypot(dx,dz),base=ground+jumpHeight;
+ const distance=Math.hypot(dx,dz),base=waterStep(dt,distance,ground,airborne&&jumpSpeed<=0);
  // No golpe ele olha para a célula; parado, para onde a câmera aponta.
  walkHeading=distance>.0001?Math.atan2(dx,dz):handSwing?handSwing.angle:Math.PI-yaw;
  pickFarmer();carryTool();farmer.root.position.set(x,base,z);
- farmer.update(dt,distance,walkHeading,jumpHeight>0,airborne&&!jumpHeight);
+ farmer.update(dt,distance,walkHeading,jumpHeight>0&&!swimming,airborne&&!jumpHeight,farmer===farmerModel?swim:0);
+ // O modelo antigo não tem nado: fica em pé, com a água no peito.
+ if(farmer!==farmerModel)farmer.root.position.y-=.62*swim;
  // O modelo antigo não tem ferramenta na mão: com ele, o trabalho segue em primeira pessoa.
  const fly=thirdPerson&&(farmer===farmerModel||!handActive&&!handSwing)&&!(campHome&&insideHouse(campHome,x,z));
  const sx=Math.sin(yaw),cz=Math.cos(yaw);
@@ -4001,14 +4054,16 @@ function applyWalkCamera(dt=0,dx=0,dz=0){
   }
  }
  farmer.root.visible=back>.6;
+ const eye=.68-.40*swim;
  uiText(el('walkCamera'),thirdPerson?'1ª pessoa':'3ª pessoa');
  if(farmer.root.visible){
   const px=x-sx*back,pz=z+cz*back;
-  camera.position.set(px,Math.max((earth?.height(px,pz)??0)+.27,base+.68-back*Math.tan(pitch)),pz);
-  walkLook.set(x,base+.68,z);
+  camera.position.set(px,Math.max((earth?.height(px,pz)??0)+.27,swim>.2?base+.10:-9,base+eye-back*Math.tan(pitch)),pz);
+  walkLook.set(x,base+eye,z);
  }else{
-  camera.position.set(x,base+.92,z);
-  walkLook.set(x+sx*Math.cos(pitch),base+.92+Math.sin(pitch),z-cz*Math.cos(pitch));
+  const face=.92+(SWIM.eye-.92)*swim;
+  camera.position.set(x,base+face,z);
+  walkLook.set(x+sx*Math.cos(pitch),base+face+Math.sin(pitch),z-cz*Math.cos(pitch));
  }
  camera.lookAt(walkLook);
 }
@@ -4017,11 +4072,14 @@ function moveWalk(dt,dirs){
  tickSwing(dt);
  const {x:a,forward:b}=walkingTouch.state.held?walkingTouch.state:walkKeyAxes(dirs);
  if((a||b)&&!handSwing){
-  const s=Math.sin(walk.yaw),c=Math.cos(walk.yaw),v=dt*3.1;
+  const s=Math.sin(walk.yaw),c=Math.cos(walk.yaw),v=dt*(swimming?SWIM.speed:wadeSpeed(3.1,jumpHeight>0?0:footWater(walk.x,walk.z)));
   const dx=(a*c+b*s)*v,dz=(a*s-b*c)*v,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10));
-  for(let i=0;i<n;i++){const x=walk.x+dx/n,z=walk.z+dz/n;if(pedestrianClear(x,walk.z))walk.x=x;if(pedestrianClear(walk.x,z))walk.z=z;}
+  for(let i=0;i<n;i++){const x=walk.x+dx/n,z=walk.z+dz/n;if(roamClear(x,walk.z))walk.x=x;if(roamClear(walk.x,z))walk.z=z;}
  }
  applyWalkCamera(dt,walk.x-oldX,walk.z-oldZ);
+ // Ferramenta não funciona dentro da água: guarda e espera ele sair.
+ const wet=swimming||footWater(walk.x,walk.z)>.15;
+ if(wet&&handActive&&!handSwing){handActive=false;handCell=-1;if(isSandbox)syncSandboxHand();}
  if(isCampaign){
   campaignHand();useHandTool(handActive?handTask(farm.get(starterId)):null);
   campRefresh-=dt;if(campRefresh<=0){campRefresh=.12;campaignWalkStatus();}}
@@ -6417,7 +6475,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01199';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01200';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -6962,7 +7020,7 @@ async function boot(){
   let q=saveData?.walker;
   // Save antigo com o jogador onde hoje há barril, lareira ou pilar: sai para o ponto livre mais próximo.
   if(q&&campHome&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&houseBlocks(campHome,q.x,q.z))near:for(let r=.1;r<=1.2;r+=.1)for(let i=0;i<16;i++){const x=q.x+r*Math.cos(i*Math.PI/8),z=q.z+r*Math.sin(i*Math.PI/8);if(canWalk(x,z)){q={...q,x,z};break near;}}
-  campWalker=q&&[q.x,q.z,q.yaw,q.pitch].every(Number.isFinite)&&canWalk(q.x,q.z)?q:campArrival==='house'?campFilm.walkStart():{...map.spawn,yaw:0,pitch:-.32};
+  campWalker=q&&[q.x,q.z,q.yaw,q.pitch].every(Number.isFinite)&&canRoam(q.x,q.z)?q:campArrival==='house'?campFilm.walkStart():{...map.spawn,yaw:0,pitch:-.32};
   scene.add(camera);handTools=makeHandTools(camera);
   campMarker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdf79}));
   campMarker.name='Destino da Campanha';campMarker.visible=false;scene.add(campMarker);
@@ -6990,7 +7048,7 @@ async function boot(){
   placeCampaignWell(field);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.199 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.200 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -7028,7 +7086,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.199 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.199 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.200 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.200 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -7050,6 +7108,8 @@ async function boot(){
   if(wetVisit)startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+.2,yaw:0,pitch:-.37});
   else startWalk({x:p.x+p.width+.45,z:p.z+p.depth+1.3,yaw:-.8,pitch:-.29});
  }
+ // Na margem do lago, de frente para a água.
+ if(swimVisit)startWalk({x:18.5,z:183,yaw:Math.PI/2,pitch:-.2});
  if(handVisit&&farm.get(starterId)){const p=farm.get(starterId);sandboxHandMode='harvest';startWalk({x:p.x+(p.width-1)/2,z:p.z+p.depth+1.6,yaw:0,pitch:-.2});}
  if(bikeVisit&&campAux.bike)await startAux('bike');
  if(utvVisit&&campAux.utv)await startAux('utv');
