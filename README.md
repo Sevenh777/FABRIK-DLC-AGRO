@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.218
+# FABRIK Agro · LAB 0.1.219
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.219 — Contas da fazenda
+
+Na Carreira, a cada 20 min de jogo a fazenda paga uma conta leve pela cabana, pelos campos, pelos aspersores e pelas máquinas. A cobrança nunca deixa o jogador com menos de R$ 100, e o que faltar sai das próximas vendas, sem juros. Relatório: [CONTAS-0.1.219.md](CONTAS-0.1.219.md).
 
 ## LAB 0.1.218 — Mural de encomendas e preço que varia
 
