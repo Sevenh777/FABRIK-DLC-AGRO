@@ -83,6 +83,8 @@ import {createDayClock,clockText as hourText,DAY} from './day-cycle-001.js?v=002
 import {createNightLamp} from './night-lamp-001.js?v=001';
 import {createNightMarks} from './night-marks-001.js?v=001';
 import {createNightFigure,FIGURE} from './night-figure-001.js?v=002';
+import {KEEP,KEEP_ITEMS,LETTER,createKeepsake} from './keepsake-001.js?v=001';
+import {createKeepsakeView} from './keepsake-view-001.js?v=001';
 import {createNightFigureView} from './night-figure-model-001.js?v=002';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=033';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
@@ -159,7 +161,7 @@ import {WATER_CAN,FERTILIZER_PACK,FERTILIZER_PRICE,fertilizerNeed,SEED_PACK,SEED
 import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,houseFloor,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=005';
 import {createLands} from './campaign-lands-001.js?v=002';
 import {createLandsVisual} from './campaign-lands-visual-001.js?v=001';
-import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=012';
+import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=013';
 import {marketSite,buildMarket,marketRoad,roadsideMarket,roadside,driveway} from './market-001.js?v=005';
 import {addCampaignCounter,addCampaignWell,makeHandTools,addLoadSpot} from './campaign-visual-001.js?v=006';
 
@@ -275,7 +277,7 @@ const raptorVisit=isSandbox&&launch.get('visita')==='raptor';
 const trackedVisit=isSandbox&&launch.get('visita')==='esteira';
 // Abre a Carreira na frente do mural de encomendas, numa partida própria.
 const boardVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='mural',workshopVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='oficina';
-const nightVisit=isCampaign&&launch.get('visita')==='noite';
+const nightVisit=isCampaign&&launch.get('visita')==='noite',keepVisit=isCampaign&&launch.get('visita')==='caixa';
 const filmVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='chegada';
 const vertsVisit=isSandbox&&launch.get('visita')==='verts';
 const roadVisit=isSandbox&&launch.get('visita')==='estrada';
@@ -286,7 +288,7 @@ const swimVisit=isSandbox&&launch.get('visita')==='nado';
 const animalVisit=isSandbox&&launch.get('visita')==='animais';
 const jaguarVisit=isSandbox&&launch.get('visita')==='onca';
 const fishVisit=isSandbox&&launch.get('visita')==='pesca';
-const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':nightVisit?LAB_SAVE_KEY+'.career.noite':boardVisit?LAB_SAVE_KEY+'.career.mural':workshopVisit?LAB_SAVE_KEY+'.career.oficina':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':canolaVisit?LAB_SAVE_KEY+'.sandbox.canola':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':nightVisit?LAB_SAVE_KEY+'.career.noite':keepVisit?LAB_SAVE_KEY+'.career.caixa':boardVisit?LAB_SAVE_KEY+'.career.mural':workshopVisit?LAB_SAVE_KEY+'.career.oficina':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':canolaVisit?LAB_SAVE_KEY+'.sandbox.canola':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -493,7 +495,7 @@ function loadProgress(){
 }
 function snapshotProgress(){
  const p=tractorDrive?.pose??tractorPose;
- return JSON.stringify({version:1,...(dayClock&&!isCoop?{day:dayClock.snapshot()}:{}),...(nightFigure?.snapshot()?{figure:nightFigure.snapshot()}:{}),...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(grime.size?{grime:grime.snapshot()}:{}),...(grime.paidList.length?{washPaid:grime.paidList}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+ return JSON.stringify({version:1,...(dayClock&&!isCoop?{day:dayClock.snapshot()}:{}),...(nightFigure?.snapshot()?{figure:nightFigure.snapshot()}:{}),...(keepsake?.snapshot()?{keepsake:keepsake.snapshot()}:{}),...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(grime.size?{grime:grime.snapshot()}:{}),...(grime.paidList.length?{washPaid:grime.paidList}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 // Devolve se a partida ficou mesmo gravada.
@@ -567,8 +569,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01228',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01228',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01229',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01229',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -757,7 +759,7 @@ let vehicleAction=null;
 function updateCareerGuide(){
  if(isCompact()&&compactHaul?.pose||isCombine()&&drive){updateVehicleGuide();return;}
  const guide=el('careerGuide'),marker=el('careerFocus'),action=el('careerAction'),crop=el('careerCrop');vehicleAction=null;
- if(!isCampaign||!walk||orderView||servicing||washing||!careerHint||panel.open||document.body.dataset.menuOpen==='true'){
+ if(!isCampaign||!walk||orderView||keepView||servicing||washing||!careerHint||panel.open||document.body.dataset.menuOpen==='true'){
   guide.hidden=marker.hidden=action.hidden=crop.hidden=true;return;
  }
  // Guia concluído: o cartão só aparece quando há algo a fazer ali mesmo, ou no caminho de uma visita pedida.
@@ -3335,7 +3337,7 @@ function detachableOptions(){
  return options;
 }
 function updateBoardButton(){
- const note=mode==='walk'&&!panel.open?noteNear():null,read=el('readNote');read.hidden=!note;if(note){if(note.bed)read.dataset.bed='1';else delete read.dataset.bed;read.setAttribute('aria-label',note.action);uiText(read.querySelector('span'),note.workshop?'Oficina':note.bed?'Dormir':'Ler');}
+ const note=mode==='walk'&&!panel.open?noteNear():null,read=el('readNote');read.hidden=!note;if(note){if(note.bed)read.dataset.bed='1';else delete read.dataset.bed;read.setAttribute('aria-label',note.action);uiText(read.querySelector('span'),note.workshop?'Oficina':note.bed?'Dormir':note.keepsake?'Abrir':'Ler');}
  const b=el('boardVehicle'),detach=el('quickDetach'),loader=el('quickDetachLoader');
  const driving=mode!=='map'&&mode!=='walk'&&!panel.open;
  const interaction=mode==='walk'&&walk&&!panel.open&&document.body.dataset.menuOpen!=='true'?nearbyBoardable(walkingVehicles(),walk.x,walk.z,.85,true):null;
@@ -4834,6 +4836,7 @@ function applyWalkCamera(dt=0,dx=0,dz=0){
 }
 function moveWalk(dt,dirs){
  if(orderView){holdBoard(dt,dirs);return;}
+ if(keepView){holdKeep(dt,dirs);return;}
  if(servicing){holdService(dt);return;}
  if(washing){holdWash(dt,dirs);return;}
  const oldX=walk.x,oldZ=walk.z;
@@ -4984,7 +4987,7 @@ function drawNight(dt){
  autoLights();nightLamp?.update(dt,night,night>.3?lampSpot():null);
  const near=!!campHome&&Math.hypot(camera.position.x-campHome.x,camera.position.z-campHome.z)<MARK_QUIET,inside=!!(campHome&&insideHouse(campHome,camera.position.x,camera.position.z));
  campHomeVisual?.userData.setNight?.(night,inside);boardView?.setNight?.(night);
- updateNightFigure(dt);
+ updateNightFigure(dt);updateKeep(dt);
  if(nightMarks&&campArrival==='farm')nightMarks.update(dayClock.hour,dayClock.nights,!near||inside||!!sleeping);
 }
 const MARK_QUIET=11,BED={x:-.72,z:-.72,r:.62};
@@ -5038,19 +5041,74 @@ function updateNightFigure(dt){
 function tickSleep(dt){
  if(!sleeping)return;
  const s=sleeping,veil=el('sleepFade');s.t+=dt;keys.clear();walkingTouch.reset();
- if(!s.done&&s.t>=1.25){s.done=true;if(!stirAwake())dayClock.sleep();save();}
+ if(!s.done&&s.t>=1.25){s.done=true;if(!stirAwake()){dayClock.sleep();updateKeep(0);}save();}
  veil.style.opacity=String(Math.max(0,Math.min(1,s.t<1.25?s.t/1:(3.3-s.t)/1.2)));
  if(s.t>=3.3){sleeping=null;veil.hidden=true;vehicleQuickNotice((dayClock.hour<DAY.dawn?'São ':'Bom dia. São ')+hourText(dayClock.hour)+'.');}
 }
+// ---- A caixa na cabana: aparece numa manhã, sem aviso, e pode ser aberta quantas vezes quiser.
+let keepsake=null,keepsakeView=null,keepView=null,keepArea={u0:.02,u1:.8,v0:.04,v1:.96},keepFirst=true;
+const faceKeep=()=>{const q=localPoint(campHome,KEEP.spot.x,KEEP.spot.z);walk.yaw=Math.atan2(q.x-walk.x,-(q.z-walk.z));walk.pitch=-.52;};
+function updateKeep(dt){
+ if(!keepsake||!campHomeVisual||campArrival!=='farm')return;
+ const asleep=!!sleeping?.done,far=!walk||Math.hypot(walk.x-campHome.x,walk.z-campHome.z)>KEEP.away;
+ if(keepsake.update(dayClock.hour,dayClock.nights,nightFigure?.met||nightFigure?.woke,asleep||far||keepFirst)&&asleep&&walk)faceKeep();
+ keepFirst=false;
+ if(!keepsake.here)return;
+ keepsakeView??=createKeepsakeView(campHomeVisual.userData.inside,{wood:campHomeVisual.userData.grain,photo:'./modelos/foto-antiga.webp?v=001'});
+ keepsakeView.update(dt,!!keepView,keepView?.held??null,camera,keepArea);
+}
+// Perto da caixa e mais perto dela que do travesseiro; fechada, ela chama mais.
+function keepNear(){
+ if(!keepsake?.here||!walk||!campHome||campArrival!=='farm'||sleeping||!insideHouse(campHome,walk.x,walk.z))return false;
+ const p=worldPoint(campHome,walk.x,walk.z);if(!keepsake.near(p.x,p.z))return false;
+ return !nearBed()||Math.hypot(p.x-KEEP.spot.x,p.z-KEEP.spot.z)*(keepsake.opened?1:.6)<Math.hypot(p.x-BED.x,p.z-BED.z);
+}
+function openKeep(){
+ if(keepView||!keepsakeView||!keepsake.open())return;
+ keepView={t:0,held:null,from:camera.position.clone(),turn:camera.quaternion.clone()};
+ handActive=false;walkingTouch.reset();keys.clear();lookDrag=null;document.body.dataset.keep='true';el('keepCard').hidden=false;el('readNote').hidden=el('boardVehicle').hidden=true;holdItem(null);if(!saveLocked)save();
+}
+function closeKeep(){
+ if(!keepView)return;keepView=null;el('keepCard').hidden=true;delete document.body.dataset.keep;if(walk)applyWalkCamera();
+}
+const keepButton=id=>el('keep-'+id);
+const KEEP_TEXT={foto:'Foto antiga: um homem de barba e chapéu, com uma corda amarrada na cintura, em frente a esta cabana.',carta:LETTER.join(' '),medalha:'Medalha com o nome Moraes.',corda:'Um pedaço de corda grossa.'};
+function holdItem(id){
+ if(!keepView)return;keepView.held=id===keepView.held?null:id;
+ for(const q of KEEP_ITEMS)keepButton(q).setAttribute('aria-pressed',String(q===keepView.held));
+ uiText(el('keepText'),KEEP_TEXT[keepView.held]??'');
+}
+function holdKeep(dt,dirs){
+ const pad=walkKeyAxes(dirs);if(Math.hypot(pad.x,pad.forward)>.35){closeKeep();return;}
+ const o=keepView,box=el('keepCard').getBoundingClientRect(),W=innerWidth,H=innerHeight;
+ keepArea=W<H?{u0:.03,u1:.97,v0:.04,v1:Math.max(.3,box.top/H-.02)}:{u0:.02,u1:Math.max(.4,box.left/W-.015),v0:.04,v1:.96};
+ const q=keepsakeView.frame(camera,keepArea);o.t=Math.min(1,o.t+dt*(quietWeather?60:1.7));const k=o.t*o.t*(3-2*o.t);
+ boardPose.position.copy(q.position);boardPose.up.copy(camera.up);boardPose.matrix.lookAt(q.position,q.target,camera.up);boardPose.quaternion.setFromRotationMatrix(boardPose.matrix);
+ camera.position.lerpVectors(o.from,q.position,k);camera.quaternion.slerpQuaternions(o.turn,boardPose.quaternion,k);camera.updateMatrixWorld();farmer.root.visible=false;
+}
+// Tocar num objeto pega; tocar de novo, ou fora dele, devolve.
+function tapKeep(e){
+ const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
+ if(keepView.held)holdItem(keepView.held);else{const id=keepsakeView.pick(pointer,camera);if(id)holdItem(id);}
+}
+function keepKey(e){
+ const n=KEEP_ITEMS.length,at=KEEP_ITEMS.indexOf(keepView.held);
+ if(e.code==='Escape'){if(keepView.held)holdItem(keepView.held);else closeKeep();}
+ else if(e.code==='KeyE'||e.code==='Enter'&&e.target?.tagName!=='BUTTON'){if(!e.repeat){if(at===n-1)holdItem(keepView.held);else holdItem(KEEP_ITEMS[at+1]);}}
+ else return false;
+ e.preventDefault();return true;
+}
 // Objetos com texto nas ruínas: de perto, surge o botão Ler. Sem aviso, registro nem marcador.
 function noteNear(){
- if(!walk||campArrival==='house'||orderView||servicing||washing)return null;
+ if(!walk||campArrival==='house'||orderView||keepView||servicing||washing)return null;
+ if(keepNear())return {keepsake:true,action:'Abrir a caixa'};
  return boardView?.near(walk.x,walk.z)?{board:true,action:'Ver o mural de encomendas'}:nearBed()&&!sleeping?{bed:true,action:'Dormir até amanhecer'}:shed?.yard(walk.x,walk.z)?{workshop:true,action:'Abrir a oficina'}:env?.villageNote(walk.x,walk.z)||null;
 }
 function readNote(){
  const note=noteNear();if(!note)return false;
  if(note.board){openBoard();return true;}
  if(note.bed)return startSleep();
+ if(note.keepsake){openKeep();return true;}
  if(note.workshop){openWorkshop();return true;}
  showPanel(note.title);lines(...note.text);for(const p of panelBody.children)p.className='old-note '+note.id;
  return true;
@@ -7276,12 +7334,13 @@ function bind(){
  el('logisticsMirror').onclick=()=>{buildFlip=!buildFlip;drawLogisticsDraft();};
  el('logisticsCancel').onclick=endLogisticsBuild;el('logisticsSelect').onclick=openLogisticsBuild;
  el('mapNoticeClose').onclick=hideNotice;quickMenu.hidden=false;quickMenu.onclick=toggleQuickMenu;setQuickMenu(false);
- el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('careerCrop').onclick=()=>{if(walk&&careerHint?.pick&&!panel.open)campaignCropMenu();};el('boardVehicle').onclick=boardNearbyVehicle;el('serviceClose').onclick=closeService;el('serviceMain').onclick=finishService;window.addEventListener('keyup',e=>{if(washing&&['KeyE','Enter','Space'].includes(e.code))washing.key=false;if(servicing&&['KeyE','Enter','Space'].includes(e.code)&&servicing.pointer===null)serviceRelease();});el('vertsBuy').onclick=buyOffer;el('vertsSkip').onclick=()=>{offerDismissed=offerId;syncVertsOffer();};el('readNote').onclick=readNote;el('orderClose').onclick=closeBoard;el('orderPrev').onclick=()=>stepBoard(-1);el('orderNext').onclick=()=>stepBoard(1);el('orderMain').onclick=boardAction;el('orderDrop').onclick=dropOrder;el('quickDetach').onclick=()=>quickDetach();el('quickDetachLoader').onclick=()=>quickDetach(1);
+ el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('careerCrop').onclick=()=>{if(walk&&careerHint?.pick&&!panel.open)campaignCropMenu();};el('boardVehicle').onclick=boardNearbyVehicle;el('serviceClose').onclick=closeService;el('serviceMain').onclick=finishService;window.addEventListener('keyup',e=>{if(washing&&['KeyE','Enter','Space'].includes(e.code))washing.key=false;if(servicing&&['KeyE','Enter','Space'].includes(e.code)&&servicing.pointer===null)serviceRelease();});el('vertsBuy').onclick=buyOffer;el('vertsSkip').onclick=()=>{offerDismissed=offerId;syncVertsOffer();};el('readNote').onclick=readNote;el('orderClose').onclick=closeBoard;el('keepClose').onclick=closeKeep;for(const id of KEEP_ITEMS)keepButton(id).onclick=()=>holdItem(id);el('orderPrev').onclick=()=>stepBoard(-1);el('orderNext').onclick=()=>stepBoard(1);el('orderMain').onclick=boardAction;el('orderDrop').onclick=dropOrder;el('quickDetach').onclick=()=>quickDetach();el('quickDetachLoader').onclick=()=>quickDetach(1);
  const canvas=renderer.domElement,taps=new Map();
  const mapTouch=bindMapTouch(canvas,{active:()=>mode==='map'&&orbit.enabled&&!panel.open&&document.body.dataset.menuOpen!=='true',pan:panMap,transform:transformMap,tap:mapTap});
  canvas.addEventListener('pointerdown',e=>{
   if(panel.open||e.button!==0)return;
   if(orderView){tapBoard(e);return;}
+  if(keepView){tapKeep(e);return;}
   if(servicing){tapService(e);return;}
   if(washing){if(washing.pointer===null){washing.pointer=e.pointerId;washing.px=e.clientX;washing.py=e.clientY;canvas.setPointerCapture?.(e.pointerId);}return;}
   if(mode==='walk'||mode==='plane'||hasVehicleView()){if((mode==='walk'||mode==='plane')&&lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
@@ -7314,6 +7373,7 @@ function bind(){
   if(title?.open)return;
   if(e.code==='KeyM'&&!panel.open&&!e.repeat){e.preventDefault();toggleQuickMenu();return;}
   if(orderView&&!panel.open&&boardKey(e))return;
+  if(keepView&&!panel.open&&keepKey(e))return;
   if(servicing&&!panel.open&&serviceKey(e))return;
   if(washing&&!panel.open&&washKey(e))return;
   if(mode==='map'&&buildType&&e.code==='Escape'){endLogisticsBuild();return;}
@@ -7473,7 +7533,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01228';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01229';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7714,7 +7774,7 @@ async function boot(){
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
  weather=createWeather(saveLocked?null:saveData?.weather);
  graphics=createGraphics({renderer,scene,camera,sun,ambient,settings:gfx});
- dayClock=createDayClock(isCoop||saveLocked?null:nightVisit?{hour:18.6,nights:FIGURE.first-1}:saveData?.day);graphics.setHour(dayClock.hour);nightLamp=createNightLamp(scene);
+ dayClock=createDayClock(isCoop||saveLocked?null:nightVisit?{hour:18.6,nights:FIGURE.first-1}:keepVisit?{hour:7.2,nights:FIGURE.first}:saveData?.day);graphics.setHour(dayClock.hour);nightLamp=createNightLamp(scene);
  // Em segundo plano o sistema costuma recolher o vídeo: a escolha do jogador continua valendo.
  graphics.onLost=()=>{if(!document.hidden)gfxFallback('Os gráficos voltaram à Clássica porque o aparelho ficou sem memória de vídeo.');};
  graphics.onRestored=()=>{syncGraphics();applyPerformance();graphics.configure(gfx);};
@@ -8056,7 +8116,8 @@ async function boot(){
     campHomeVisual=makeCampaignHome(scene,campHome);campHomeVisual.userData.setKit(campKit);
     nightMarks=createNightMarks(scene,{toWorld:(x,z)=>localPoint(campHome,x,z),yaw:campHome.yaw,ground:trackGround,blocked:(x,z)=>!canWalk(x,z)||houseBlocks(campHome,x,z,true)||!!demolition?.blocks?.(x,z,.1),home:campHomeVisual});
     if(!isCoop)nightFigure=createNightFigure({clear:(x,z,r)=>animalClear(x,z,r)&&!houseBlocks(campHome,x,z,true),wild:(x,z)=>animalWild(x,z)&&Math.hypot(x-campHome.x,z-campHome.z)>5,open:figureOpen,view:(a,b)=>!figureHidden(figureEye.set(a.x,earth.height(a.x,a.z)+.9,a.z),b,.85),
-     cover:(x,z)=>Math.min(12,...animalWoods().map(d=>Math.hypot(d.x-x,d.z-z)))},saveLocked||nightVisit?null:saveData?.figure);
+     cover:(x,z)=>Math.min(12,...animalWoods().map(d=>Math.hypot(d.x-x,d.z-z)))},saveLocked||nightVisit?null:keepVisit?{met:1,woke:true,last:FIGURE.first}:saveData?.figure);
+    if(!isCoop)keepsake=createKeepsake(saveLocked||nightVisit||keepVisit?null:saveData?.keepsake);
     campFilm=makeArrivalScene(scene,campHome,farmerBase??=criarFazendeiro());
     env.refreshAgriculture({x:campHome.x-8,z:campHome.z-8,width:17,depth:17});
     if(campArrival!=='cinematic')campFilm.park();else requestFarmer();
@@ -8113,7 +8174,7 @@ async function boot(){
   placeCampaignWell(field);placeOrderBoard();placeWorkshop();
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.228 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.229 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -8152,7 +8213,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.228 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.228 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.229 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.229 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -8243,10 +8304,10 @@ async function boot(){
   }
   if(walk)leave();startWalk({...shed.at(1.2,6.3),yaw:-shed.yaw-.12,pitch:-.03});
  }
- if(nightVisit&&campHome){
+ if((nightVisit||keepVisit)&&campHome){
   if(campArrival==='cinematic')finishArrival();
   if(campArrival==='house'){campKit.tools=campKit.seeds=true;campHomeVisual?.userData.setKit(campKit);campArrival='farm';setGuide(false);}
-  if(walk)leave();startWalk({...localPoint(campHome,BEDSIDE.x,BEDSIDE.z),yaw:-campHome.yaw-1.2,pitch:-.05});
+  if(walk)leave();startWalk({...localPoint(campHome,BEDSIDE.x,BEDSIDE.z),yaw:-campHome.yaw-1.2,pitch:-.05});if(keepVisit&&walk)faceKeep();
  }
  if(boardVisit&&boardView){
   if(campArrival==='cinematic')finishArrival();

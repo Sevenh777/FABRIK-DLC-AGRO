@@ -25,7 +25,7 @@ export function makeCampaignHome(scene,site){
  inside.name='Interior da cabana';inside.position.y=CABIN.floor-.038;root.add(inside);
  const finish=(o={})=>new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,...o});
  const surface={wood:finish({map:wood}),cloth:finish({map:cloth}),plain:finish({metalness:.06}),tin:finish({roughness:.72,metalness:.18,side:T.DoubleSide})};
- const room=makeCabinInterior(inside,surface);root.userData.setKit=room.setKit;
+ const room=makeCabinInterior(inside,surface);root.userData.setKit=room.setKit;root.userData.inside=inside;root.userData.grain=wood;
  // De longe não se enxerga o que há dentro: os móveis só são desenhados perto da casa.
  root.userData.setNear=near=>{inside.visible=near;};
  // Cascalho sob o caminhão, preso ao nível do terreno.

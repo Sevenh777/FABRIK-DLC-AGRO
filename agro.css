@@ -561,6 +561,11 @@ body[data-fishing] #operate :is(#handTool,#handChoose,#careerAction,#careerCrop,
 #orderDrop{font-size:13px!important;min-height:40px!important;background:none!important;border-color:#b98a72!important;color:#8d3325!important}#orderDrop[hidden]{display:none}
 body[data-order-board] #operate>:not(#orderCard):not(#vehicleQuickNotice){display:none!important}
 body[data-order-board] #quickMenu{visibility:hidden}
+#keepCard{position:absolute;z-index:7;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;width:112px;pointer-events:auto}#keepCard[hidden]{display:none}
+#keepCard button{min-height:48px;margin:0;padding:4px 8px;font-size:16px;width:100%}#keepClose{margin-top:8px!important}
+#keepText{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+body[data-keep] #operate>:not(#keepCard){display:none!important}body[data-keep] #quickMenu{visibility:hidden}
+@media (orientation:portrait){#keepCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom));flex-flow:row wrap;justify-content:center}#keepCard button{width:auto;flex:1 0 29%}#keepClose{margin-top:0!important}}
 @media (orientation:portrait){#orderCard{top:auto;transform:none;left:12px;right:12px;width:auto;bottom:max(14px,env(safe-area-inset-bottom))}}
 
 /* Revisão na oficina: a cena mostra a peça de perto; aqui ficam o passo e a barra com a faixa verde. */
@@ -602,11 +607,11 @@ body[data-service] #quickMenu{visibility:hidden}
 #panel :focus-visible,#hud :focus-visible,#operationMenu :focus-visible{outline:2px solid #ffd477;outline-offset:1px}
 #panel h2{font-size:22px;color:#ffe3a6;text-shadow:0 2px 0 #2a1509}
 .menu-group h3,#panel :is(.panel-group,h3){font-size:15px;color:#f6c878}
-:where(#panel,#hud,#operationMenu,.coop-dialog,#vertsOffer,#serviceCard,#landBar,#logisticsBar,#mapNotice,#draft,#updateNotice,#fieldMarkGuide,#walkExtras) button,#quickMenu,#arrivalSkip,#handTool,#handChoose{--tabua:url("./modelos/menu-botao-madeira.webp?v=001");border-image:var(--tabua) 26 fill/9px stretch;color:#fff0cf;text-shadow:0 1px 1px #2a1306b3}
+:where(#panel,#hud,#operationMenu,.coop-dialog,#vertsOffer,#serviceCard,#keepCard,#landBar,#logisticsBar,#mapNotice,#draft,#updateNotice,#fieldMarkGuide,#walkExtras) button,#quickMenu,#arrivalSkip,#handTool,#handChoose{--tabua:url("./modelos/menu-botao-madeira.webp?v=001");border-image:var(--tabua) 26 fill/9px stretch;color:#fff0cf;text-shadow:0 1px 1px #2a1306b3}
 /* Verde-folha: a ação principal da tela. */
 :where(#panel,#hud,#operationMenu,#vertsOffer,#serviceCard,#landBar,#logisticsBar,#mapNotice,#draft,#updateNotice) :is(.helper-primary,.menu-main,#confirm,#vertsBuy,#serviceMain,#logisticsConfirm,#updateApply,#truckLoad,#truckDrop,#compactTip,#cartUnload,#largeHitch,#compactHitch),#handTool{--tabua:url("./modelos/menu-botao-verde.webp?v=001");color:#fff6dc}
 /* Dourado: o que está escolhido ou ligado. */
-:where(#panel,#hud,#operationMenu,#logisticsBar) button:is([aria-pressed=true],.route-selected,.plane-recover),#handTool[aria-pressed=true]{--tabua:url("./modelos/menu-botao-ouro.webp?v=001");color:#3a2410;text-shadow:none}
+:where(#panel,#hud,#operationMenu,#logisticsBar,#keepCard) button:is([aria-pressed=true],.route-selected,.plane-recover),#handTool[aria-pressed=true]{--tabua:url("./modelos/menu-botao-ouro.webp?v=001");color:#3a2410;text-shadow:none}
 :where(#panel,#hud,#operationMenu) button:is([aria-pressed=true],.route-selected) :is(small,.mi){color:inherit}
 /* Vermelho: apaga, recomeça ou trava. */
 #panel .reset-confirm,#operationMenu #raptorHandbrake[aria-pressed=true]{--tabua:url("./modelos/menu-botao-vermelho.webp?v=001");color:#fff0e4;text-shadow:0 1px 1px #2a1306b3}
