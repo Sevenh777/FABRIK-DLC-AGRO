@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.232
+# FABRIK Agro · LAB 0.1.233
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.233 — um amanhecer na cabana
+
+Cena única na Carreira, para quem chegou ao fim das noites na mata. Sem prêmio e sem aviso. Detalhes técnicos, sem contar o que acontece, em [AMANHECER-0.1.233.md](AMANHECER-0.1.233.md).
 
 ## LAB 0.1.232 — gesto refeito
 

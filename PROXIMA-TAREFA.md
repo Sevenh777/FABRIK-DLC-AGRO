@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.233**: cena única ao amanhecer na Carreira, última etapa das noites. Falta conferir num celular real.
 - **LAB 0.1.232**: animação refeita nas noites na mata da Carreira. Falta conferir num celular real.
 - **LAB 0.1.231**: mais um passo da história da Carreira, à noite, e correção do teste de visão entre as árvores. Falta conferir num celular real.
 - **LAB 0.1.230**: três postes antigos com lanterna na mata da Carreira, com conserto opcional. Falta conferir num celular real.
