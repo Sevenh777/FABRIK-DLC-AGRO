@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.229
+# FABRIK Agro · LAB 0.1.230
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.230 — postes antigos na mata
+
+Três postes com lanterna, quebrados, na beira da mata da Carreira. Quem encontra pode consertar; não custa, não paga e nada avisa. Detalhes técnicos em [POSTES-0.1.230.md](POSTES-0.1.230.md).
 
 ## LAB 0.1.229 — um objeto na cabana
 

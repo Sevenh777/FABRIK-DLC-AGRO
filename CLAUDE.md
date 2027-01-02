@@ -44,6 +44,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Dia e noite: duração, horas, noites contadas e cores | `day-cycle-001.js`; bloco “Dia e noite” em `agro.js` |
 | Noites da Carreira: regras, modelo e animação | `night-figure-001.js`, `night-figure-model-001.js`, `modelos/vulto.js`; `updateNightFigure` em `agro.js` |
 | Objeto na cabana: regras, modelo e tela de perto | `keepsake-001.js`, `keepsake-view-001.js`, `modelos/caixa-antiga.js`, `modelos/foto-antiga.webp`; `updateKeep` e `holdKeep` em `agro.js` |
+| Postes com lanterna na mata: regras, modelo e luz | `lantern-post-001.js`, `lantern-post-view-001.js`, `modelos/marco-lanterna.js`; `placePosts`, `workPost` e `drawPosts` em `agro.js` |
 | Lua, estrelas e luz da noite (lanterna, farol e cômodo) | `night-sky-001.js`, `night-lamp-001.js` |
 | Material sem luz própria (MeshBasic e parecidos) | registrar com `unlit()` de `unlit-001.js`, senão brilha à noite |
 | Marcas da madrugada | `night-marks-001.js`; sem aviso, menu nem explicação em texto do jogo ou relatório |

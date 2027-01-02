@@ -209,7 +209,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   // O objeto some quando o corpo dele encosta na construção, mesmo que tenha
   // nascido na célula vizinha.
   if(p.id>=0&&p.x!==undefined&&footprintClears(p.x,p.z,p.sx&&!p.r?1.1*Math.max(p.sx,p.sz):p.r??0))return true;
-  if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||oldVillage?.clears(p.i,p.j,tree)||tree&&inGlade(p.i,p.j))return true;
+  if(agricultureClears(core,p.id,tree)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||oldVillage?.clears(p.i,p.j,tree)||tree&&inGlade(p.i,p.j))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;

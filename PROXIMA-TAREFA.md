@@ -3,6 +3,7 @@
 Atualizado em 01/01/2027. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
+- **LAB 0.1.230**: três postes antigos com lanterna na mata da Carreira, com conserto opcional. Falta conferir num celular real.
 - **LAB 0.1.229**: um objeto na cabana da Carreira, sem descrição de propósito. Falta conferir num celular real.
 - **LAB 0.1.228**: um detalhe de história nas noites da Carreira, sem descrição de propósito. Falta conferir num celular real.
 - **LAB 0.1.227**: menus de dentro do jogo em madeira. Falta conferir num celular real.

@@ -592,7 +592,7 @@ body[data-service] #quickMenu{visibility:hidden}
 #sleepFade[hidden]{display:none}
 #miniMapClock{position:absolute;right:0;top:0;padding:2px 7px;border-radius:0 0 0 8px;font-size:12px;font-weight:700;background:#291b11d1;pointer-events:none;font-variant-numeric:tabular-nums}
 #miniMapClock:empty{display:none}
-#readNote .note-bed,#readNote[data-bed] .note-page{display:none}#readNote[data-bed] .note-bed{display:block}
+#readNote .note-bed,#readNote .note-lamp,#readNote[data-bed] .note-page,#readNote[data-post] .note-page{display:none}#readNote[data-post] .note-lamp{display:block}#readNote[data-bed] .note-bed{display:block}
 
 /* Madeira dos menus: as mesmas tábuas da placa inicial, renderizadas no Blender.
    Cada botão escolhe a cor pela variável --tabua; posição e tamanho continuam nas regras de cada tela. */
