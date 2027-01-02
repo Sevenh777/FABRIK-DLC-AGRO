@@ -589,24 +589,47 @@ body[data-service] #quickMenu{visibility:hidden}
 #miniMapClock:empty{display:none}
 #readNote .note-bed,#readNote[data-bed] .note-page{display:none}#readNote[data-bed] .note-bed{display:block}
 
-/* Menu inicial: placas de madeira feitas no Blender, com o jogo ao fundo. */
-@font-face{font-family:"Placa Slab";src:url("./fontes/menu-alfa-slab-one.woff2") format("woff2");font-display:swap}
+/* Menu inicial: fazenda renderizada no Blender com os modelos do jogo, em camadas que se mexem de leve. Nada de 3D atrás. */
+@font-face{font-family:"Placa Lilita";src:url("./fontes/menu-lilita-one.woff2") format("woff2");font-display:swap}
 #titleScreen{display:none}
 body[data-title]>:not(#view,#titleScreen,#panel,#updateNotice,#fpsMeter,script){display:none!important}
-body[data-title] #titleScreen{position:fixed;inset:0;z-index:6;display:flex;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(clamp(20px,6vw,90px),env(safe-area-inset-left));color:#fff4d8;background:linear-gradient(90deg,#0b120ec9,#0b120e52 46%,#0b120e00 72%);transition:background-color .8s}
-body[data-title=loading] #titleScreen{background-color:#14201a}
-#titleSide{--w:min(330px,calc(100vw - 48px),62dvh);width:var(--w);display:flex;flex-direction:column;align-items:center;margin-top:-12px}
-#titleSide h1{margin:0;width:112%;line-height:0}#titleSide h1 img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 12px #0008)}
-#titleMain,#titleModes,#titleModeList,#titleBye{display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*.022);width:100%}#titleMain,#titleModes,#titleBye{min-height:calc(var(--w)*.66)}
+body[data-title] #titleScreen{--h:min(11.6dvh,86px);--w:calc(var(--h)*4.15);position:fixed;inset:0;z-index:6;overflow:hidden;display:flex;justify-content:center;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);color:#fff3d6;background:linear-gradient(#67aee0,#a9d2ea 32%,#e6f1ef 50%,#9fb35c 50%)}
+#titleArt{--W:max(100vw,calc(100dvh*16/9));position:absolute;left:50%;width:var(--W);aspect-ratio:16/9;top:calc((100dvh - var(--W)*9/16)*.2);margin-left:calc(var(--W)/-2);pointer-events:none}
+#titleArt i{position:absolute;display:block;background:center/100% 100% no-repeat}
+#titleArt::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 75% at 92% -6%,#fff6d8b8,#fff0c238 45%,#fff0c200 72%)}
+#titleArt .farm{inset:0;background-image:url("./modelos/tela-fazenda.webp?v=001")}
+#titleArt .mill{background-image:url("./modelos/tela-pas.webp?v=001");left:80.665%;top:6.920%;width:11.048%;height:19.643%;animation:title-mill 26s linear infinite}
+#titleArt .left{background-image:url("./modelos/tela-trigo.webp?v=001");left:-4.600%;top:78.237%;width:11.111%;height:21.763%;transform-origin:50% 100%;animation:title-sway 3.4s ease-in-out infinite alternate}
+#titleArt .right{background-image:url("./modelos/tela-canola.webp?v=001");left:89.391%;top:68.527%;width:10.609%;height:20.536%;transform-origin:50% 100%;animation:title-sway 4.3s ease-in-out infinite alternate}
+#titleArt .cloud{background-image:url("./modelos/tela-nuvem-1.webp?v=001");aspect-ratio:50/21;width:15%;left:3%;top:9%;animation:title-cloud 90s linear infinite alternate}
+#titleArt .cloud:nth-child(2){background-image:url("./modelos/tela-nuvem-2.webp?v=001");width:9.5%;left:22%;top:21%;animation-duration:70s;animation-delay:-20s}
+#titleArt .cloud:nth-child(3){background-image:url("./modelos/tela-nuvem-3.webp?v=001");width:12%;left:66%;top:10%;animation-duration:110s;animation-delay:-60s}
+@keyframes title-cloud{to{transform:translateX(75%)}}@keyframes title-mill{to{transform:rotate(360deg)}}@keyframes title-sway{from{transform:skewX(-1deg)}to{transform:skewX(1.3deg)}}
+#titleSide{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--h)*.12)}
+#titleSide h1{margin:0;line-height:0}#titleSide h1 img{height:calc(var(--h)*4.15);width:auto;display:block;filter:drop-shadow(0 6px 8px #2a160a66)}
+#titleMain,#titleModes,#titleModeList,#titleBye{display:flex;flex-direction:column;align-items:center;gap:calc(var(--h)*.16)}#titleMain,#titleModes,#titleBye{min-height:calc(var(--h)*3.32)}
 #titleScreen [hidden]{display:none}
-#titleScreen .plank{position:relative;width:82%;aspect-ratio:812/172;min-height:44px;margin:0;padding:0 8%;border:0;border-radius:0;box-shadow:none;background:url("./modelos/menu-placa-1.webp?v=001") center/100% 100% no-repeat;color:#ffeec6;font:400 calc(var(--w)*.068)/1 "Placa Slab",Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #2a1306,0 0 8px #2a1306a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;filter:drop-shadow(0 4px 5px #0007);transition:transform .12s,filter .12s}
-#titleScreen .plank:nth-child(2){background-image:url("./modelos/menu-placa-2.webp?v=001")}#titleScreen .plank:nth-child(3),#titleBack,#titleReturn{background-image:url("./modelos/menu-placa-3.webp?v=001")!important}
-#titleScreen .plank b{font-weight:400}#titleScreen .plank small{font:700 max(11px,calc(var(--w)*.037))/1.1 system-ui,sans-serif;color:#f2ddb0;letter-spacing:0;text-shadow:0 1px 2px #1c0d04}
-#titleScreen .plank:focus{outline:0}@media (hover:hover){#titleScreen .plank:hover{filter:brightness(1.2) drop-shadow(0 5px 6px #0008);transform:translateX(5px)}}#titleScreen .plank:focus-visible{filter:brightness(1.22) drop-shadow(0 0 2px #ffdb7e) drop-shadow(0 0 7px #ffc955)}
-#titleScreen .plank:active{transform:translateY(2px) scale(.985)}#titleScreen .plank:disabled{filter:saturate(.5) brightness(.62);cursor:default;transform:none}
-#titleModeList .plank{width:100%}#titleBack,#titleReturn{width:60%!important}
-#titleBye p{margin:4px 0 6px;text-align:center;font-weight:700;font-size:16px;text-shadow:0 2px 5px #000}
-#titleNote{min-height:1.3em;margin:6px 0 0;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000;text-align:center}
-#titleVersion{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font-weight:700;opacity:.8;text-shadow:0 1px 3px #000}
-@media (orientation:portrait){body[data-title] #titleScreen{justify-content:center;padding-inline:24px;background:linear-gradient(#0b120e73,#0b120e38 45%,#0b120e80)}#titleSide{--w:min(360px,calc(100vw - 48px))}}
-@media (prefers-reduced-motion:reduce){#titleScreen .plank{transition:none}}
+#titleScreen .plank{position:relative;width:var(--w);height:var(--h);min-height:0;margin:0;padding:0 7% calc(var(--h)*.04);border:0;border-radius:0;box-shadow:none;background:url("./modelos/tela-tabua-1.webp?v=001") center/100% 100% no-repeat;color:#fff0cf;font:400 calc(var(--h)*.47)/1 "Placa Lilita","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 .06em 0 #4a260f,0 .1em .2em #2a130699;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h)*.05);cursor:pointer;filter:drop-shadow(0 4px 4px #2a160a70);transition:filter .12s,transform .12s}
+#titleScreen .plank:nth-child(2){background-image:url("./modelos/tela-tabua-2.webp?v=001")}#titleScreen .plank:nth-child(3),#titleScreen :is(#titleBack,#titleReturn){background-image:url("./modelos/tela-tabua-3.webp?v=001")}
+/* Cordas que penduram uma tábua na outra. */
+#titleMain .plank+.plank::before,#titleModeList .plank+.plank::before,#titleBack::before{content:"";position:absolute;left:9%;right:9%;top:calc(var(--h)*-.38);height:calc(var(--h)*.58);background:url("./modelos/tela-corda.webp?v=001") left/auto 100% no-repeat,url("./modelos/tela-corda.webp?v=001") right/auto 100% no-repeat;pointer-events:none}
+#titleScreen .plank b{font-weight:400}#titleScreen .plank small{font:700 max(11px,calc(var(--h)*.235))/1 system-ui,sans-serif;color:#ffe7b8;text-transform:none;letter-spacing:0;text-shadow:0 1px 2px #2a1306}#titleModeList .plank{font-size:calc(var(--h)*.38)}
+#titleScreen .plank:focus{outline:0}@media (hover:hover){#titleScreen .plank:hover{filter:brightness(1.14) drop-shadow(0 5px 5px #2a160a80)}}#titleScreen .plank:focus-visible{filter:brightness(1.16) drop-shadow(0 0 2px #ffdb7e) drop-shadow(0 0 6px #ffc955)}
+#titleScreen .plank:active{transform:translateY(2px) scale(.985)}#titleScreen .plank:disabled{opacity:1;color:#d9bd90;filter:brightness(.82) drop-shadow(0 4px 4px #2a160a70);cursor:default;transform:none}
+#titleBye{justify-content:center}#titleBye p{max-width:19em;margin:0;padding:.6em 1em;border-radius:8px;background:#3a2010d9;text-align:center;font-weight:700;font-size:16px}
+#titleNote{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));max-width:60vw;margin:0;padding:4px 12px;border-radius:12px;background:#3a2010d9;font-weight:700;font-size:14px}#titleNote:empty{display:none}
+#titleVersion{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font-weight:700;text-shadow:0 1px 3px #2a160a,0 0 2px #2a160a}
+/* Opções abertas pelo menu inicial: mesma madeira das placas. */
+body[data-title] #panel{background:linear-gradient(#5b3820,#4a2c18);border:3px solid #2f1a0d;box-shadow:inset 0 0 0 2px #8a5a35,0 14px 30px #1a0d06a0;color:#fff0cf}
+body[data-title] #panel h2{font-family:"Placa Lilita",sans-serif;font-weight:400;letter-spacing:.03em}body[data-title] #panel :is(.panel-group,h3){color:#f6c878}
+body[data-title] #panel button:not(.reset-confirm,[aria-pressed=true],.danger){background:linear-gradient(#94623a,#7d4f2c);border-color:#3c2212;color:#fff0cf}
+@media (orientation:portrait){
+ body[data-title] #titleScreen{--h:min(7.4dvh,17vw,86px);--w:min(calc(var(--h)*4.15),74vw);align-items:flex-start;padding-top:max(9dvh,env(safe-area-inset-top))}
+ #titleArt{--W:max(100vw,calc(100dvh*9/16));aspect-ratio:9/16;top:calc((100dvh - var(--W)*16/9)*.5)}#titleArt .farm{background-image:url("./modelos/tela-fazenda-alta.webp?v=001")}
+ #titleSide{gap:3dvh}#titleSide h1 img{width:min(84vw,46dvh,520px);height:auto}
+ #titleArt .cloud{width:30%;top:6%;left:-4%}#titleArt .cloud:nth-child(2){width:20%;left:8%;top:22%}#titleArt .cloud:nth-child(3){width:25%;left:68%;top:12%}
+#titleArt .mill{background-image:url("./modelos/tela-pas-alta.webp?v=001");left:78.571%;top:26.868%;width:15.848%;height:8.914%}
+#titleArt .left{background-image:url("./modelos/tela-trigo-alta.webp?v=001");left:0%;top:60.389%;width:15.067%;height:10.546%}
+#titleArt .right{background-image:url("./modelos/tela-canola-alta.webp?v=001");left:90.290%;top:55.995%;width:9.710%;height:8.223%}
+}
+@media (prefers-reduced-motion:reduce){#titleArt i{animation:none!important}#titleScreen .plank{transition:none}}

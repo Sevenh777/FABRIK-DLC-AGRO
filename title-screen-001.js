@@ -5,8 +5,8 @@ export const PLAY_FLAG='fabrik.agro.play';
 export function skipTitleOnce(store=globalThis.sessionStorage){try{store.setItem(PLAY_FLAG,'1');return true;}catch{return false;}}
 export function createTitle({doc=document,modes,current,hasProgress,play,open,options,quit}){
  const el=id=>doc.getElementById(id),active=doc.body.dataset.title!==undefined;
- let shown=active,time=0,byKey=false;
- if(!active)return {get open(){return false;},ready(){},fail(){},update:()=>0,close(){}};
+ let shown=active,byKey=false;
+ if(!active)return {get open(){return false;},ready(){},fail(){},close(){}};
  const pages={main:el('titleMain'),modes:el('titleModes'),quit:el('titleBye')};
  function page(id,focus=true){for(const [k,e] of Object.entries(pages))e.hidden=k!==id;if(focus&&byKey)pages[id].querySelector('button:not([disabled])')?.focus({preventScroll:true});}
  function close(){if(!shown)return;shown=false;delete doc.body.dataset.title;}
@@ -26,7 +26,6 @@ export function createTitle({doc=document,modes,current,hasProgress,play,open,op
  el('titleQuit').onclick=()=>{page('quit');quit();};el('titleReturn').onclick=()=>page('main');
  return {get open(){return shown;},close,
   ready(){if(doc.body.dataset.title!==undefined)doc.body.dataset.title='ready';el('titleNote').textContent='';for(const id of ['titlePlay','titleOptions','titleQuit'])el(id).disabled=false;page('main');},
-  fail(text){el('titleNote').textContent=text;},
-  update(dt){time+=dt;return time;}
+  fail(text){el('titleNote').textContent=text;}
  };
 }

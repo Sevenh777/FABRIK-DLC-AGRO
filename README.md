@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.224
+# FABRIK Agro · LAB 0.1.225
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.225 — tela inicial pela referência
+
+Placa com trator, tábuas penduradas por cordas e a fazenda ao fundo, feita no Blender com os modelos do jogo. Moinho, nuvens e plantas se mexem; a cena 3D só é desenhada depois de Jogar. Detalhes em [TELA-INICIAL-0.1.225.md](TELA-INICIAL-0.1.225.md).
 
 ## LAB 0.1.224 — menu inicial e braço da pescaria
 

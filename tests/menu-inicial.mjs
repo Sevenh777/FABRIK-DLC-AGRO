@@ -50,3 +50,9 @@ test('o foco só acompanha quem usa teclado',()=>{
  const {t,on,el}=build();el('titleMain').append(el('titlePlay'));t.ready();assert.equal(el('titlePlay').focused,0);
  on.keydown();el('titleQuit').click();el('titleReturn').click();assert.equal(el('titlePlay').focused,1);on.pointerdown();el('titleQuit').click();el('titleReturn').click();assert.equal(el('titlePlay').focused,1);
 });
+test('toda imagem e fonte do menu existe, e a cena tem versão deitada e em pé',()=>{
+ const css=readFileSync(new URL('../agro.css',import.meta.url),'utf8'),menu=css.slice(css.indexOf('/* Menu inicial'));
+ const files=[...menu.matchAll(/url\("\.\/([^"?]+)/g),...html.slice(html.indexOf('id="titleScreen"'),html.indexOf('id="titleVersion"')).matchAll(/src="\.\/([^"?]+)/g)].map(m=>m[1]);
+ assert(files.length>12);for(const f of new Set(files))assert(readFileSync(new URL('../'+f,import.meta.url)).length>500,f);
+ for(const n of ['fazenda','pas','trigo','canola'])for(const s of ['','-alta'])assert(files.includes(`modelos/tela-${n}${s}.webp`),n+s);
+});
