@@ -2,11 +2,11 @@
  "id":"./",
  "name":"FABRIK Agro",
  "short_name":"Agro",
- "start_url":"./?modo=carreira&v=01226",
+ "start_url":"./?modo=carreira&v=01227",
  "orientation":"landscape",
  "scope":"./",
  "display":"fullscreen",
- "background_color":"#19281e",
- "theme_color":"#19281e",
+ "background_color":"#2b1a0e",
+ "theme_color":"#2b1a0e",
  "icons":[{"src":"./agro-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

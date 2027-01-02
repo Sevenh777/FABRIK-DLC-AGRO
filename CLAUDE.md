@@ -53,6 +53,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Pesca: regras, peixes e preço por quilo; modelos dos peixes; vara, linha, boia e poses | `pesca-001.js`, `pesca-peixes-001.js`, `pesca-visual-001.js`; `updateFishing` em `agro.js`; cesto em `campaign-001.js` |
 | Animais: rotina, alerta e fuga; modelo e animação | `animals-001.js`, `animals-model-001.js`, `modelos/animais.js`, `modelos/onca.js`; `updateAnimals` em `agro.js` |
 | Bicicleta: condução, modelo e ciclista | `bicycle-001.js`, `bicycle-model-001.js`, `modelos/bicicleta.js`; `parkBicycle` em `agro.js` |
+| Madeira dos menus | bloco "Madeira dos menus" no `agro.css` (cor do botão pela variável `--tabua`), `modelos/menu-tabuas.webp`, `menu-moldura.webp` e `menu-botao-*.webp`; não escrever `border:` nesses botões (apaga a tábua) |
 | Trigo, milho e canola: modelo, densidade, amadurecimento, vento e passagem | `crop-visual-001.js`, `modelos/trigo.js`, `modelos/milho.js`, `modelos/canola.js` |
 | Cabana: casca, porta, móveis, ferramentas e baú | `cabin-model-001.js`, `modelos/cabana-casca.js`, `modelos/cabana-interior.js`; medidas e colisões em `CABIN` e `houseBlocks` (`campaign-arrival-001.js`) |
 | Caminhão velho da chegada: modelo e quebra | `old-truck-001.js`, `modelos/caminhao-velho.js`; cena em `campaign-home-model-001.js` e tempos em `campaign-arrival-001.js` |

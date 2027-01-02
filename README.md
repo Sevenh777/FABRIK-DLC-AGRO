@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.226
+# FABRIK Agro · LAB 0.1.227
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.227 — menus de madeira
+
+Janelas, botões, cartões e avisos de dentro do jogo usam a mesma madeira da tela inicial, na Carreira e no Sandbox. Detalhes em [MENUS-MADEIRA-0.1.227.md](MENUS-MADEIRA-0.1.227.md).
 
 ## LAB 0.1.226 — veículos sem piscar
 
