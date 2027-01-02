@@ -1,6 +1,6 @@
 import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=003';
 
 // Nado do fazendeiro: regras da água a pé, duas animações montadas no esqueleto do modelo e respingos.
 // As animações têm a origem na linha da água: root.y é a altura da superfície.

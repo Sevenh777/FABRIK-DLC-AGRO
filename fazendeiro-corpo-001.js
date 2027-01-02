@@ -35,13 +35,14 @@ export function makePose(model){
  }
  // Leva a palma ao ponto e gira a mão junto com ele. O cotovelo dobra para o lado em que a animação o deixou.
  // Fora do alcance, o braço estica o que falta em vez de soltar a mão.
- function reach(side,point,handTurn=none,weight=1){
+ // elbowTo, se vier, é para onde o cotovelo deve apontar no mundo: abre o braço e o tira de dentro do tronco.
+ function reach(side,point,handTurn=none,weight=1,elbowTo=null){
   const [upper,lower,wrist,palm]=arms[side];
   wrist.getWorldPosition(W);palm.getWorldPosition(G);
   q.copy(none).slerp(handTurn,weight);
   wrist.getWorldQuaternion(hand).premultiply(q);
   goal.copy(G).lerp(point,weight).sub(G.sub(W).applyQuaternion(q));
-  bend(upper,lower,wrist);
+  bend(upper,lower,wrist,elbowTo,weight);
  }
  // Leva o tornozelo ao ponto e gira o pé. O joelho dobra para o lado em que a animação o deixou.
  function step(side,ankle,footTurn){
@@ -50,7 +51,7 @@ export function makePose(model){
   bend(upper,lower,foot);
  }
  // Dois ossos até goal, com a ponta na orientação hand.
- function bend(upper,lower,wrist){
+ function bend(upper,lower,wrist,to=null,weight=1){
   upper.getWorldPosition(S);lower.getWorldPosition(E);wrist.getWorldPosition(W);
   let m=S.distanceTo(E),n=E.distanceTo(W);
   dir.copy(goal).sub(S);const span=dir.length();dir.normalize();
@@ -61,6 +62,7 @@ export function makePose(model){
   }
   const along=(span*span+m*m-n*n)/(2*span);
   pole.copy(E).sub(S);a.copy(W).sub(S).normalize();pole.addScaledVector(a,-pole.dot(a));
+  if(to)pole.normalize().lerp(to,weight);
   pole.addScaledVector(dir,-pole.dot(dir)).setLength(Math.sqrt(Math.max(0,m*m-along*along)));
   elbow.copy(S).addScaledVector(dir,along).add(pole);
   turn(upper,q.setFromUnitVectors(a.copy(E).sub(S).normalize(),b.copy(elbow).sub(S).normalize()));

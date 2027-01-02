@@ -588,3 +588,25 @@ body[data-service] #quickMenu{visibility:hidden}
 #miniMapClock{position:absolute;right:0;top:0;padding:2px 7px;border-radius:0 0 0 8px;font-size:12px;font-weight:700;background:#14241bd1;pointer-events:none;font-variant-numeric:tabular-nums}
 #miniMapClock:empty{display:none}
 #readNote .note-bed,#readNote[data-bed] .note-page{display:none}#readNote[data-bed] .note-bed{display:block}
+
+/* Menu inicial: placas de madeira feitas no Blender, com o jogo ao fundo. */
+@font-face{font-family:"Placa Slab";src:url("./fontes/menu-alfa-slab-one.woff2") format("woff2");font-display:swap}
+#titleScreen{display:none}
+body[data-title]>:not(#view,#titleScreen,#panel,#updateNotice,#fpsMeter,script){display:none!important}
+body[data-title] #titleScreen{position:fixed;inset:0;z-index:6;display:flex;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(clamp(20px,6vw,90px),env(safe-area-inset-left));color:#fff4d8;background:linear-gradient(90deg,#0b120ec9,#0b120e52 46%,#0b120e00 72%);transition:background-color .8s}
+body[data-title=loading] #titleScreen{background-color:#14201a}
+#titleSide{--w:min(330px,calc(100vw - 48px),62dvh);width:var(--w);display:flex;flex-direction:column;align-items:center;margin-top:-12px}
+#titleSide h1{margin:0;width:112%;line-height:0}#titleSide h1 img{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 12px #0008)}
+#titleMain,#titleModes,#titleModeList,#titleBye{display:flex;flex-direction:column;align-items:center;gap:calc(var(--w)*.022);width:100%}#titleMain,#titleModes,#titleBye{min-height:calc(var(--w)*.66)}
+#titleScreen [hidden]{display:none}
+#titleScreen .plank{position:relative;width:82%;aspect-ratio:812/172;min-height:44px;margin:0;padding:0 8%;border:0;border-radius:0;box-shadow:none;background:url("./modelos/menu-placa-1.webp?v=001") center/100% 100% no-repeat;color:#ffeec6;font:400 calc(var(--w)*.068)/1 "Placa Slab",Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #2a1306,0 0 8px #2a1306a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;filter:drop-shadow(0 4px 5px #0007);transition:transform .12s,filter .12s}
+#titleScreen .plank:nth-child(2){background-image:url("./modelos/menu-placa-2.webp?v=001")}#titleScreen .plank:nth-child(3),#titleBack,#titleReturn{background-image:url("./modelos/menu-placa-3.webp?v=001")!important}
+#titleScreen .plank b{font-weight:400}#titleScreen .plank small{font:700 max(11px,calc(var(--w)*.037))/1.1 system-ui,sans-serif;color:#f2ddb0;letter-spacing:0;text-shadow:0 1px 2px #1c0d04}
+#titleScreen .plank:focus{outline:0}@media (hover:hover){#titleScreen .plank:hover{filter:brightness(1.2) drop-shadow(0 5px 6px #0008);transform:translateX(5px)}}#titleScreen .plank:focus-visible{filter:brightness(1.22) drop-shadow(0 0 2px #ffdb7e) drop-shadow(0 0 7px #ffc955)}
+#titleScreen .plank:active{transform:translateY(2px) scale(.985)}#titleScreen .plank:disabled{filter:saturate(.5) brightness(.62);cursor:default;transform:none}
+#titleModeList .plank{width:100%}#titleBack,#titleReturn{width:60%!important}
+#titleBye p{margin:4px 0 6px;text-align:center;font-weight:700;font-size:16px;text-shadow:0 2px 5px #000}
+#titleNote{min-height:1.3em;margin:6px 0 0;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000;text-align:center}
+#titleVersion{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font-weight:700;opacity:.8;text-shadow:0 1px 3px #000}
+@media (orientation:portrait){body[data-title] #titleScreen{justify-content:center;padding-inline:24px;background:linear-gradient(#0b120e73,#0b120e38 45%,#0b120e80)}#titleSide{--w:min(360px,calc(100vw - 48px))}}
+@media (prefers-reduced-motion:reduce){#titleScreen .plank{transition:none}}

@@ -11,24 +11,28 @@ function track(keys,t,out){
  const a=keys[i],b=keys[i+1],k=smooth(a[0],b[0],t);for(let j=0;j<out.length;j++)out[j]=lerp(a[j+1],b[j+1],k);return out;
 }
 // Mão direita (x: para a esquerda do corpo, y, z: para a frente), elevação e giro da vara. Elevação acima de π/2 é para trás.
-const READY=[-.085,.50,.215,.55,0];
-const CAST=[[0,...READY],[.44,-.20,.89,.13,2.15,-.10],[.54,-.20,.90,.12,2.22,-.10],[.74,-.12,.76,.32,.62,0],[.90,-.09,.58,.27,.24,0],[1.45,...READY]];
+// O cabo passa por fora do quadril direito e o ombro esquerdo vem à frente, para a mão da manivela chegar sem cruzar a barriga.
+const READY=[-.10,.56,.215,.48,.32],FIGHT=[-.08,.60,.235,1.08,.14],LIFT=[-.08,.60,.235,1.30,.08],SHOW=[-.22,.50,.19,1.25,-.75],TWIST=-.5;
+const CAST=[[0,...READY],[.44,-.20,.89,.13,2.15,-.10],[.54,-.20,.90,.12,2.22,-.10],[.74,-.12,.76,.32,.62,0],[.90,-.14,.59,.28,.24,.16],[1.45,...READY]];
+// Para onde cada cotovelo aponta (x: para a esquerda do corpo, y, z: para a frente): abertos, longe das costelas.
+export const ELBOW={D:[-.95,-.25,-.10],E:[.95,-.30,.20]};
 // s: estado da pesca. Devolve a pose da vara no corpo: [x,y,z,elevação,giro], inclinação e giro do tronco.
 export function rodPose(s,time=0,out=[0,0,0,0,0]){
  let lean=0,twist=0;
  if(s.phase==='cast'){track(CAST,s.t,out);const back=smooth(.05,.44,s.t)*(1-smooth(.5,.74,s.t));lean=-.10*back+.12*smooth(.55,.78,s.t)*(1-smooth(.95,1.4,s.t));twist=-.35*back;}
  else if(s.phase==='hook'||s.phase==='reel'){
   const up=s.phase==='hook'?smooth(0,.28,s.t):1,pull=s.phase==='reel'?s.tension:.5,sway=s.phase==='reel'?Math.sin(time*1.3)*.30*(.3+s.fish.fight):0;
-  const fight=[-.08,.55+.02*pull,.17-.03*pull,1.02+.18*pull,sway];for(let i=0;i<5;i++)out[i]=lerp(READY[i],fight[i],up);
+  const fight=[FIGHT[0]-.03*pull,FIGHT[1]+.02*pull,FIGHT[2],FIGHT[3]+.18*pull,FIGHT[4]+sway];for(let i=0;i<5;i++)out[i]=lerp(READY[i],fight[i],up);
   lean=-(.05+.13*pull)*up;twist=sway*.35;
  }else if(s.phase==='catch'){
-  const k=smooth(.55,1.1,s.t),a=smooth(0,.35,s.t),up=[-.08,.58,.16,1.30,-.10],rest=[-.20,.47,.12,1.25,-.75];for(let i=0;i<5;i++)out[i]=lerp(lerp(READY[i],up[i],a),rest[i],k);
+  const k=smooth(.55,1.1,s.t),a=smooth(0,.35,s.t),up=LIFT,rest=SHOW;for(let i=0;i<5;i++)out[i]=lerp(lerp(READY[i],up[i],a),rest[i],k);
   lean=-.06*a;
  }else{
   for(let i=0;i<5;i++)out[i]=READY[i];out[3]+=Math.sin(time*1.1)*.012;
   if(s.phase==='lost'){const k=smooth(0,.16,s.t)*(1-smooth(.35,1,s.t));out[3]+=k*.5;lean=-.08*k;}
  }
- return {pose:out,lean,twist};
+ const own=s.phase==='catch'?1-smooth(.55,1.1,s.t):s.phase==='cast'?1-smooth(.02,.3,s.t)*(1-smooth(1.0,1.4,s.t)):1;
+ return {pose:out,lean,twist:twist+TWIST*own};
 }
 
 export function createFishingView(scene){
@@ -63,6 +67,7 @@ export function createFishingView(scene){
  for(const o of [rod,bobber])o.traverse(m=>{if(m.isMesh)m.castShadow=true;});
  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3(),tip=new T.Vector3(),from=new T.Vector3(),mouth=new T.Vector3(),grip=new T.Vector3(),left=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),pull=new T.Vector3();
  const pose=[0,0,0,0,0],shown=[...READY],fishes={};let fish=null,spin=0,bend=0,time=0,bob=0,lean=0,twist=0;
+ const elbow=new T.Vector3(),toWorld=(v,[ex,ey,ez],sin,cos)=>v.set(cos*ex+sin*ez,ey,-sin*ex+cos*ez).normalize();
  const bendAt=u=>u*u*bend;
  function drawLine(end,sag,camera){
   for(let i=0;i<=N;i++){
@@ -82,7 +87,7 @@ export function createFishingView(scene){
    time+=dt;root.visible=true;
    const want=rodPose(s,time,pose),ease=s.phase==='cast'||s.phase==='hook'?1-Math.exp(-dt*26):1-Math.exp(-dt*9);
    for(let i=0;i<5;i++)shown[i]+=(pose[i]-shown[i])*ease;lean+=(want.lean-lean)*ease;twist+=(want.twist-twist)*ease;
-   let [px,py,pz,up,turn]=shown;if(!farmer){px-=.10;py+=eye-.80;pz+=.16;}
+   let [px,py,pz,up,turn]=shown;if(!farmer){px-=.085;py+=eye-.86;pz+=.16;turn-=READY[4]*.8;}
    const sin=Math.sin(heading),cos=Math.cos(heading);
    grip.set(at.x+cos*px+sin*pz,at.y+py,at.z-sin*px+cos*pz);
    // Vara: z aponta para a ponta; o molinete fica para baixo.
@@ -117,10 +122,13 @@ export function createFishingView(scene){
    bobber.position.copy(target);bobber.rotation.set(s.phase==='wait'?Math.sin(time*1.7)*.10:0,0,s.phase==='bite'?.5:Math.sin(time*1.3)*.08);
    // Mãos
    if(farmer){
-    farmer.tilt(lean,twist);farmer.grip('D',grip,q,1);
+    farmer.tilt(lean,twist);farmer.grip('D',grip,q,1,toWorld(elbow,ELBOW.D,sin,cos));
     knob.getWorldPosition(left);
     if(s.phase==='catch'){const k=smooth(.55,1.05,s.t);b.set(at.x+cos*.13+sin*.27,at.y+.70,at.z-sin*.13+cos*.27);left.lerp(b,k);}
-    farmer.grip('E',left,q,s.phase==='cast'?1-smooth(.02,.25,s.t)*(1-smooth(1.05,1.4,s.t)):1);
+    const held=s.phase==='cast'?1-smooth(.02,.25,s.t)*(1-smooth(1.05,1.4,s.t)):1,round=Math.sin(held*Math.PI);
+    // Ao soltar e voltar à manivela, a mão esquerda dá a volta por fora do corpo.
+    left.x+=(cos*.16+sin*.08)*round;left.z+=(-sin*.16+cos*.08)*round;
+    farmer.grip('E',left,q,held,toWorld(elbow,ELBOW.E,sin,cos));
    }
    // Peixe: salta da água até a mão esquerda e fica pendurado, se debatendo cada vez menos.
    if(s.phase==='catch'&&s.fish){

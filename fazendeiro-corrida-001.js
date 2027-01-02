@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=003';
 
 // Corrida do fazendeiro montada sobre o esqueleto do modelo: o pé apoia, empurra e sai do chão,
 // o joelho sobe e os braços vão dobrados, ao contrário das pernas.

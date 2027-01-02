@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {BIKE_SCALE as K} from './bike-size.js?v=001';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=003';
 
 // Piloto com esqueleto na SET7 Serra 250. A animação foi feita com o guidão reto; aqui o tronco e os
 // braços acompanham a direção. Mesma interface do piloto de peças: body, pose(compressão) e show().

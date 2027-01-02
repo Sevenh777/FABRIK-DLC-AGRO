@@ -1,7 +1,7 @@
 import {kg,impulse,glide} from './agro-mass-001.js?v=003';
 import {criarFazendeiro} from './fazendeiro.js?v=002';
-import {SWIM,deepEnough,wadeSpeed,createSplash} from './fazendeiro-nado-001.js?v=003';
-import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=011';
+import {SWIM,deepEnough,wadeSpeed,createSplash} from './fazendeiro-nado-001.js?v=004';
+import {loadFarmer,createFarmer,TOOLS as HAND_TOOLS} from './fazendeiro-animado-001.js?v=012';
 import {MINE_HAULER,mineGround,mineFits,createMineHauler} from './mine-hauler-001.js?v=002';
 import {createMineHauler as createMineHaulerModel} from './mine-hauler-model-001.js?v=003';
 import {FIRE_RING,createFireRing} from './meca-fire-001.js?v=001';
@@ -28,7 +28,7 @@ import {makeHeavyGround,HEAVY_GROUND,logTop,rubbleTop} from './heavy-ground-001.
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=006';
 import {findVerts,exhibits as vertsExhibits} from './verts-site.js?v=014';
-import {buildVerts} from './verts-model.js?v=031';
+import {buildVerts} from './verts-model.js?v=032';
 import {UTV} from './utv-001.js?v=003';
 import {createUTV} from './utv-model-001.js?v=005';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
@@ -51,7 +51,7 @@ import {createBucketWheel} from './bucketwheel-model-001.js?v=002';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=009';
 import {createMotorGrader} from './grader-model-001.js?v=008';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
-import {createTrailBike} from './trail-bike-model-001.js?v=014';
+import {createTrailBike} from './trail-bike-model-001.js?v=015';
 import {USED,usedPrice,readScrapped,saleBlock} from './used-market-001.js?v=002';
 import {buildWorkshop,findWorkshop,WASH_PAD} from './workshop-view-001.js?v=002';
 import {SERVICE,serviceNuts,createOilJob,createWheelJob,createServiceBook} from './service-job-001.js?v=002';
@@ -64,11 +64,11 @@ import {createMarketPrices} from './market-prices-001.js?v=001';
 import {createOrderBoard,BOARD} from './order-board-001.js?v=001';
 import {buildOrderBoard,BOARD_PAPERS} from './order-board-view-001.js?v=002';
 import {createFishing,castSpot,waterKind,FISHING,FISH} from './pesca-001.js?v=002';
-import {createFishingView} from './pesca-visual-001.js?v=003';
+import {createFishingView} from './pesca-visual-001.js?v=004';
 import {createAnimals} from './animals-001.js?v=003';
 import {createAnimalsView} from './animals-model-001.js?v=003';
 import {BICYCLE,bicycleClear,createBicycleDrive} from './bicycle-001.js?v=001';
-import {createBicycle} from './bicycle-model-001.js?v=005';
+import {createBicycle} from './bicycle-model-001.js?v=006';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
 import {findVehicleExit,vehicleCovers as physicalVehicleCovers,vehicleDistance,nearbyBoardable,bodyOf,VEHICLE_BODY} from './vehicle-exit-001.js?v=029';
 import {createWeather} from './weather-agro-001.js?v=002';
@@ -78,6 +78,7 @@ import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {villageSite,RESERVE} from './old-village-001.js?v=002';
+import {createTitle,skipTitleOnce} from './title-screen-001.js?v=001';
 import {createDayClock,clockText as hourText,DAY} from './day-cycle-001.js?v=001';
 import {createNightLamp} from './night-lamp-001.js?v=001';
 import {createNightMarks} from './night-marks-001.js?v=001';
@@ -107,7 +108,7 @@ import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {beforeUpdate} from './update-001.js?v=001';
 import {IMPLEMENT_SHOP,IMPLEMENT_IDS,readImplements,implementRows,nextImplementId} from './implement-stock-001.js?v=001';
 import {createFleetSpares,readSpares,kindOf} from './fleet-spares-001.js?v=001';
-import {showroomModel} from './verts-stock.js?v=029';
+import {showroomModel} from './verts-stock.js?v=030';
 import {createFabHitch,createFabPool,covers as fabCovers,footprint as fabFootprint,pinAt} from './fabse7-hitch-001.js?v=012';
 import {BOREAL} from './boreal-size.js?v=001';
 import {createBoreal,BOREAL_BASE} from './boreal-001.js?v=003';
@@ -196,7 +197,7 @@ function setQuickMenu(open){
 // Resumo lido do estado real sempre que o menu abre; nada aqui é persistido.
 function syncMenu(){
  if(aux?.fab)syncAux();
- el('operationMode').hidden=isCoop;
+ el('operationMode').hidden=isCoop;el('homeMenu').hidden=isCoop;
  el('farmLinks').hidden=isCoop||mode!=='walk'||campArrival==='house';
  if(isCoop||mode!=='map'||!farm)return;
  const s=isCampaign?campaign.state():millTrial.state(),sum=o=>Object.values(o??{}).reduce((n,v)=>n+v,0);
@@ -455,7 +456,7 @@ function changeGraphics(next){
 function showGraphics(){
  showPanel('Gráficos');panel.dataset.graphics='true';
  buildGraphicsPanel(panelBody,{get:()=>gfx,change:changeGraphics,note:gfxNote||(graphics&&!graphics.full?'Este aparelho não oferece os efeitos avançados. Sombras e cenário continuam disponíveis.':'')});
- panelBody.append(button('Desempenho e temperatura',showPerformance),button('Voltar',mode==='map'?showGameMenu:closePanel));
+ panelBody.append(button('Desempenho e temperatura',showPerformance),button('Voltar',mode==='map'||title?.open?showGameMenu:closePanel));
 }
 function graphicsFrame(now,dt){
  if(gfxTrial>0&&(gfxTrial-=dt)<=0)gfxGuard.end();
@@ -469,7 +470,7 @@ function showPerformance(){
  for(const [id,p] of Object.entries(AGRO_PERFORMANCE)){
   const b=button(p.name+(perfMode===id?' · ativo':''),()=>{perfMode=id;try{localStorage.setItem(AGRO_PERFORMANCE_KEY,id);}catch{}applyPerformance();showPerformance();});b.setAttribute('aria-pressed',String(perfMode===id));panelBody.append(b);
  }
- panelBody.append(button('Voltar',mode==='map'?showGameMenu:closePanel));
+ panelBody.append(button('Voltar',mode==='map'||title?.open?showGameMenu:closePanel));
 }
 
 function compatibleProgress(s){
@@ -539,7 +540,7 @@ function changeProgress(restore,notice){
    else localStorage.setItem(AGRO_PREVIOUS_KEY,oldBackup);
    throw error;
   }
-  restarting=true;
+  restarting=true;skipTitleOnce();
  }catch{
   uiText(notice,'O navegador não conseguiu gravar a cópia. A partida não foi trocada. Libere espaço e tente de novo.');
   return;
@@ -563,8 +564,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01223',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01223',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01224',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01224',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -580,7 +581,7 @@ function openMode(target,force=false){
   cancel.setAttribute('autofocus','');go.className='reset-confirm';row.append(cancel,go);
   return;
  }
- restarting=true;
+ restarting=true;if(target.id)skipTitleOnce();
  showPanel('Abrindo '+target.name+'…');
  // replace: o "voltar" do navegador não pode reabrir esta partida antiga e gravar por cima.
  location.replace(target.url);
@@ -594,6 +595,32 @@ function showModes(){
   vehicleCard(list,m.name+(current?' · jogando agora':''),m.about+(current?'':hasProgress(m.id)?' Continua de onde você parou.':' Começa uma partida nova.'),current?null:()=>openMode(m));
  }
  lines('Cada modo tem a sua própria partida. A atual é salva antes da troca.');
+}
+// ---- Menu inicial ----
+// O jogo fica parado atrás dele: nem relógio, nem plantação, nem contas andam.
+let title=null,titleEye=null;
+// Partida que ainda nem passou da abertura conta como nova.
+function started(id){try{return hasProgress(id)&&JSON.parse(localStorage.getItem(LAB_SAVE_KEY+'.'+id)).arrival!=='cinematic';}catch{return hasProgress(id);}}
+function startTitle(){
+ const here=isCampaign?'career':'sandbox';
+ title=createTitle({modes:GAME_MODES,current:here,hasProgress:started,
+  play(){if(titleEye){camera.position.copy(titleEye.p);camera.quaternion.copy(titleEye.q);titleEye=null;}keys.clear();last=0;},
+  // Nada mudou na partida enquanto o menu está aberto, então não há o que salvar antes de trocar.
+  open(m){restarting=true;skipTitleOnce();location.replace(m.url);},
+  options:showGameMenu,
+  quit(){if(document.fullscreenElement)document.exitFullscreen?.().catch?.(()=>{});setTimeout(()=>window.close(),60);}});
+}
+const titleLook=new T.Vector3();
+function titleCamera(dt){
+ titleEye??={p:camera.position.clone(),q:camera.quaternion.clone()};
+ const t=title.update(dt)*(quietWeather?0:1),sway=Math.sin(t*.11),tall=camera.aspect<1;
+ if(campHome){
+  const at=localPoint(campHome,(tall?.2:-.9)+1.5*sway,tall?10.4:7.4),to=localPoint(campHome,tall?-.3:-1.7+.5*sway,0);
+  camera.position.set(at.x,1.75+.14*Math.sin(t*.17),at.z);titleLook.set(to.x,tall?1.9:1.45,to.z);
+ }else{
+  const a=.55+.28*sway,d=tall?17:13;titleLook.copy(orbit.target);camera.position.set(titleLook.x+Math.sin(a)*d,titleLook.y+5.2,titleLook.z+Math.cos(a)*d);
+ }
+ camera.lookAt(titleLook);camera.updateMatrixWorld();
 }
 function showGameMenu(){
  endLogisticsBuild();
@@ -4924,7 +4951,7 @@ let dayClock=null,nightLamp=null,nightMarks=null,sleeping=null,litVehicle=null,l
 const COOP_DAY=(DAY.light+DAY.dark)*1000;
 function tickDay(dt){
  if(!dayClock)return;
- if(campArrival!=='cinematic'){
+ if(campArrival!=='cinematic'&&!title?.open){
   const before=dayClock.hour;
   // Na sala de dois jogadores a hora sai do relógio do aparelho: os dois veem o mesmo céu sem trocar mensagem.
   if(isCoop){dayClock=createDayClock({hour:DAY.dawn});for(let left=Date.now()%COOP_DAY/1000;left>0;left-=60)dayClock.tick(Math.min(60,left));}
@@ -7253,6 +7280,7 @@ function bind(){
  });
  canvas.addEventListener('pointercancel',e=>{if(servicing?.pointer===e.pointerId)serviceRelease();if(washing?.pointer===e.pointerId)washing.pointer=null;taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
  window.addEventListener('keydown',e=>{
+  if(title?.open)return;
   if(e.code==='KeyM'&&!panel.open&&!e.repeat){e.preventDefault();toggleQuickMenu();return;}
   if(orderView&&!panel.open&&boardKey(e))return;
   if(servicing&&!panel.open&&serviceKey(e))return;
@@ -7358,7 +7386,7 @@ function bind(){
  largeHitch.onclick=applyLargeHitch;largeWork.onclick=applyLargeWork;yardGuide.onclick=()=>showToolsYard(isCompact()?compactYard:largeYard);
  truckLoad.onclick=()=>truckAction('load');truckDrop.onclick=()=>truckAction('drop');truckRoute.onclick=switchTruckRoute;truckItem.onclick=()=>{if(isTruck()&&haul.nextGood())syncTruckCab();};
  el('inventory').onclick=el('linkStock').onclick=()=>{setMark(false);if(isCampaign)campaignStock();else trialBag();};
- el('modeMenu').onclick=el('operationMode').onclick=()=>{routeMark=null;showModes();};
+ el('modeMenu').onclick=el('operationMode').onclick=()=>{routeMark=null;showModes();};el('homeMenu').onclick=()=>{routeMark=null;openMode({name:'menu inicial',url:GAME_MODES[isCampaign?0:1].url});};
  el('landsMenu').onclick=openLands;el('landBuy').onclick=buyLand;el('landClose').onclick=closeLands;
  el('linkFields').onclick=()=>{if(isCampaign)campaignFields();else showSandboxFields();};
  el('trialAccess').onclick=()=>{if(nearTrialFocus())showTrial(trialFocus.kind);};
@@ -7414,7 +7442,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01223';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01224';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7584,6 +7612,7 @@ function loop(now){
   if(walk&&!panel.open)moveWalk(dt,new Set(keys.values()));
   coopTick(now,dt);drawFrame(now,dt);return;
  }
+ if(title?.open){titleCamera(Math.min(.055,elapsed));drawFrame(now,dt);return;}
  // While the film is on screen, only update the scene and renderer; no farm ticks or control polling.
  if(campArrival==='cinematic'){
   if(!document.hidden)updateArrival(Math.max(0,Math.min(.11,elapsed)));
@@ -8049,7 +8078,7 @@ async function boot(){
   placeCampaignWell(field);placeOrderBoard();placeWorkshop();
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.223 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.224 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -8088,7 +8117,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.223 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.223 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.224 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.224 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -8209,7 +8238,8 @@ async function boot(){
   orbit.target.set(16.7,0,26);camera.position.set(19,4,31);
   orbit.update();uiText(hint,'Estrada de chão · Arraste para explorar ou escolha Caminhar no menu.');
  }
- world.releaseRetired();env.releaseGlade();document.body.dataset.ready='true';requestAnimationFrame(loop);
+ world.releaseRetired();env.releaseGlade();document.body.dataset.ready='true';title?.ready();requestAnimationFrame(loop);
 }
 bindAgroFullscreen(document,el('fullscreen'));
-boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});
+startTitle();
+boot().catch(e=>{console.error(e);title.fail('Não foi possível abrir o FABRIK Agro. '+e.message);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});

@@ -1,8 +1,8 @@
 import {unlit} from './unlit-001.js?v=001';
 import * as T from 'three';
-import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=002';
-import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=001';
-import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=003';
+import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=003';
+import {runClip,RUNS} from './fazendeiro-corrida-001.js?v=002';
+import {swimClip,SWIM,SWIM_CLIPS} from './fazendeiro-nado-001.js?v=004';
 
 // Fazendeiro com esqueleto e ferramentas na mão. Mesma interface de fazendeiro.js:
 // root e update(dt,distância,ângulo,noAr,impacto). O jogo move e levanta; aqui só se anima.
@@ -107,9 +107,9 @@ export function createFarmer(assets){
  function hold(points,turn,weight){root.updateMatrixWorld(true);for(const [side,point] of Object.entries(points))pose.reach(side,point,turn,weight);}
  // Objeto comprido nas mãos, como a vara de pesca: point é onde a palma segura e want, a orientação do cabo (z ao longo dele).
  const wrists={D:bindD,E:bindE},wish=new T.Quaternion(),own=new T.Quaternion();
- function grip(side,point,want,weight=1){
+ function grip(side,point,want,weight=1,elbowTo=null){
   root.updateMatrixWorld(true);bone('pega_'+side).getWorldQuaternion(own).multiply(wrists[side]);
-  pose.reach(side,point,wish.copy(want).multiply(own.invert()),weight);
+  pose.reach(side,point,wish.copy(want).multiply(own.invert()),weight,elbowTo);
  }
  // Inclina para a frente e gira o tronco. Antes das mãos.
  function tilt(forward,twist){

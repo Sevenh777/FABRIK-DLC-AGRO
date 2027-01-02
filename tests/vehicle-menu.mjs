@@ -23,7 +23,7 @@ function setup({fields=[],mill=null,depot=null,pose=null,plane=false}={}){
  return {events,panel,body,cards,by,groups};
 }
 test('mapa aponta para uma tela dedicada, sem quatro atalhos de veículos nem referências antigas',()=>{
- const nav=html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+ const nav=html.slice(html.indexOf('<header id="hud">')).match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
  assert.match(nav,/id="vehicles" aria-haspopup="dialog"/);
  assert.match(source,/el\('vehicles'\)\.onclick=.+showVehicles\(\)/);
  for(const id of ['compact','tractor','plane','truck']){
@@ -57,7 +57,7 @@ test('menu principal agrupa cada ação uma única vez e mantém as entradas da 
   .map(([,name,body])=>[name,[...body.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1])]);
  assert.deepEqual(groups,[
   ['Fazenda',['homePlot','mark','landsMenu','inventory','helpersMenu']],['Frota e comércio',['vehicles','companies']],
-  ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu','modeMenu','checkUpdate']]
+  ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu','modeMenu','homeMenu','checkUpdate']]
  ]);
  for(const id of ['flourOrder','walk','quickMenu','operationMode','operationUpdate','linkFields','linkStock','linkFleet','linkTrade',...groups.flatMap(g=>g[1])])
   assert.equal(html.split('id="'+id+'"').length,2,id);

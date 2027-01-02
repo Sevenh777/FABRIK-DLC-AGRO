@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.223
+# FABRIK Agro · LAB 0.1.224
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.224 — menu inicial e braço da pescaria
+
+O jogo abre em um menu com Jogar, Opções e Sair, em placas de madeira sobre a cabana na hora da partida. Na pescaria, braços e vara não entram mais no corpo do fazendeiro. Detalhes em [MENU-INICIAL-0.1.224.md](MENU-INICIAL-0.1.224.md).
 
 ## LAB 0.1.223 — Dia e noite
 
