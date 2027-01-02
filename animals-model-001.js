@@ -28,6 +28,9 @@ function shape(kind,antlers){
 const PIVOT=Object.fromEntries(Object.entries(MODEL).map(([k,M])=>[k,Object.fromEntries(M.bones.map(b=>[b[0],b[2]]))]));
 const sin=Math.sin,cos=Math.cos,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=t=>{t=clamp(t);return t*t*(3-2*t);},angle=(z,y)=>Math.atan2(z,y),near=a=>Math.atan2(sin(a),cos(a));
 
+// Outro corpo no mesmo formato, fora do bando de animais. Devolve os pivôs.
+export function registerAnimal(kind,model,size){MODEL[kind]??=model;SIZE[kind]??=size;return PIVOT[kind]??=Object.fromEntries(model.bones.map(b=>[b[0],b[2]]));}
+export {rig as animalRig,legSolver};
 function rig(kind,material,antlers){
  const M=MODEL[kind],root=new T.Group(),bones=M.bones.map(([name,parent,p])=>{const b=new T.Bone(),q=parent<0?[0,0,0]:M.bones[parent][2];b.name=name;b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);b.userData.rest=b.position.clone();return b;});
  M.bones.forEach(([,parent],i)=>parent<0?root.add(bones[i]):bones[parent].add(bones[i]));

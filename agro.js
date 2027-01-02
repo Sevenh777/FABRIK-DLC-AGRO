@@ -17,7 +17,7 @@ import {MECA_SAW,sawContact} from './meca-saw-001.js?v=001';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=007';
 import {SET7_NAMES} from './set7-identity-001.js?v=005';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
-import {createGraphics} from './graphics-001.js?v=006';
+import {createGraphics} from './graphics-001.js?v=007';
 import {buildGraphicsPanel} from './graphics-panel-001.js?v=002';
 import {readGraphics,writeGraphics,createTrialGuard,GRAPHICS_PRESETS,PLANTS} from './graphics-settings-001.js?v=002';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
@@ -66,7 +66,7 @@ import {buildOrderBoard,BOARD_PAPERS} from './order-board-view-001.js?v=002';
 import {createFishing,castSpot,waterKind,FISHING,FISH} from './pesca-001.js?v=002';
 import {createFishingView} from './pesca-visual-001.js?v=004';
 import {createAnimals} from './animals-001.js?v=003';
-import {createAnimalsView} from './animals-model-001.js?v=003';
+import {createAnimalsView} from './animals-model-001.js?v=004';
 import {BICYCLE,bicycleClear,createBicycleDrive} from './bicycle-001.js?v=001';
 import {createBicycle} from './bicycle-model-001.js?v=007';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=007';
@@ -79,9 +79,11 @@ import {createSandboxTrees} from './sandbox-trees-001.js?v=010';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {villageSite,RESERVE} from './old-village-001.js?v=002';
 import {createTitle,skipTitleOnce} from './title-screen-001.js?v=002';
-import {createDayClock,clockText as hourText,DAY} from './day-cycle-001.js?v=001';
+import {createDayClock,clockText as hourText,DAY} from './day-cycle-001.js?v=002';
 import {createNightLamp} from './night-lamp-001.js?v=001';
 import {createNightMarks} from './night-marks-001.js?v=001';
+import {createNightFigure,FIGURE} from './night-figure-001.js?v=002';
+import {createNightFigureView} from './night-figure-model-001.js?v=002';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=033';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=021';
@@ -273,6 +275,7 @@ const raptorVisit=isSandbox&&launch.get('visita')==='raptor';
 const trackedVisit=isSandbox&&launch.get('visita')==='esteira';
 // Abre a Carreira na frente do mural de encomendas, numa partida própria.
 const boardVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='mural',workshopVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='oficina';
+const nightVisit=isCampaign&&launch.get('visita')==='noite';
 const filmVisit=isCampaign&&new URLSearchParams(location.search).get('visita')==='chegada';
 const vertsVisit=isSandbox&&launch.get('visita')==='verts';
 const roadVisit=isSandbox&&launch.get('visita')==='estrada';
@@ -283,7 +286,7 @@ const swimVisit=isSandbox&&launch.get('visita')==='nado';
 const animalVisit=isSandbox&&launch.get('visita')==='animais';
 const jaguarVisit=isSandbox&&launch.get('visita')==='onca';
 const fishVisit=isSandbox&&launch.get('visita')==='pesca';
-const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':boardVisit?LAB_SAVE_KEY+'.career.mural':workshopVisit?LAB_SAVE_KEY+'.career.oficina':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':canolaVisit?LAB_SAVE_KEY+'.sandbox.canola':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
+const AGRO_SAVE_KEY=fishVisit?LAB_SAVE_KEY+'.sandbox.pesca':jaguarVisit?LAB_SAVE_KEY+'.sandbox.onca':animalVisit?LAB_SAVE_KEY+'.sandbox.animais':bicycleVisit?LAB_SAVE_KEY+'.sandbox.bicicleta':swimVisit?LAB_SAVE_KEY+'.sandbox.nado':handVisit?LAB_SAVE_KEY+'.sandbox.fazendeiro':roadVisit?LAB_SAVE_KEY+'.sandbox.estrada':vertsVisit?LAB_SAVE_KEY+'.sandbox.verts':bikeVisit?LAB_SAVE_KEY+'.sandbox.moto':utvVisit?LAB_SAVE_KEY+'.sandbox.utv':raptorVisit?LAB_SAVE_KEY+'.sandbox.raptor':trackedVisit?LAB_SAVE_KEY+'.sandbox.esteira':filmVisit?LAB_SAVE_KEY+'.career.chegada':nightVisit?LAB_SAVE_KEY+'.career.noite':boardVisit?LAB_SAVE_KEY+'.career.mural':workshopVisit?LAB_SAVE_KEY+'.career.oficina':wetVisit?LAB_SAVE_KEY+'.sandbox.umido':soilVisit?LAB_SAVE_KEY+'.sandbox.arado':compactVisit?LAB_SAVE_KEY+'.sandbox.pequeno':q4Visit?LAB_SAVE_KEY+'.sandbox.q4':borealVisit?LAB_SAVE_KEY+'.sandbox.boreal':brasaVisit?LAB_SAVE_KEY+'.sandbox.brasa':canolaVisit?LAB_SAVE_KEY+'.sandbox.canola':cornVisit?LAB_SAVE_KEY+'.sandbox.m8':isCampaign?LAB_SAVE_KEY+'.career':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
 let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -490,7 +493,7 @@ function loadProgress(){
 }
 function snapshotProgress(){
  const p=tractorDrive?.pose??tractorPose;
- return JSON.stringify({version:1,...(dayClock&&!isCoop?{day:dayClock.snapshot()}:{}),...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(grime.size?{grime:grime.snapshot()}:{}),...(grime.paidList.length?{washPaid:grime.paidList}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+ return JSON.stringify({version:1,...(dayClock&&!isCoop?{day:dayClock.snapshot()}:{}),...(nightFigure?.snapshot()?{figure:nightFigure.snapshot()}:{}),...(board?{board:board.snapshot()}:{}),...(upkeep?{upkeep:upkeep.snapshot()}:{}),...(scrapped.size?{scrapped:[...scrapped]}:{}),...(serviceBook.size?{serviced:serviceBook.snapshot()}:{}),...(grime.size?{grime:grime.snapshot()}:{}),...(grime.paidList.length?{washPaid:grime.paidList}:{}),...(prices&&campaign?.state().tractor?{prices:prices.snapshot()}:{}),run:activeRun,seed:map.seed,clock:world.getClock(),growth:GROWTH_PACE,starterId,marketHall:!!marketView,oldVillage:env?.villageSnapshot(),farm:farm.snapshot(),logistics:logistics?.snapshot(),weather:weather?.snapshot(),verts:verts?.site,combineTransit,fleetPos:Object.fromEntries(Object.entries(campAux).map(([id,v])=>[id,{...(v.controller?.parkPose?.()??{x:v.pose.x,z:v.pose.z,yaw:v.pose.yaw}),tool:v.tool,...v.fab?.snapshot(),...(v.id==='mineHauler'?{process:v.process.snapshot()}:v.id==='bucketwheel'?{arm:v.arm,process:v.process.snapshot()}:v.id==='excavator'?{arm:v.arm}:v.id==='backhoe'?{joints:v.joints}:v.id==='meca'?{grip:v.grip?.snapshot()}:{})}])),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival,introKit:campKit,tractorTaught:campTractorTaught,guide:{...campGuide},campSites,campHome,lands:lands?.snapshot(),...(fabPool?{implements:implementRows(fabPool)}:{}),...(spares?.list.length?{spares:spares.snapshot()}:{})}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),shopOrders:shopOrders?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:ownsRaptor()?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),combineHeader:selectedHead.id,looseGrain,lastManualCombine:mode==='combine'?{id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw}:lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState,isSandbox):null,planeInvert,earth:earth?.snapshot(),...(holiday?{holiday:holiday.snapshot()}:{}),...(isSandbox?{fallenTrees:sandboxTrees?.snapshot()??[],removedTrees:sandboxTrees?.removedSnapshot()??[],vortexCleared:env?.vortexSnapshot()??[],roadsBuilt:sandboxRoads?.snapshot()??[],roadsRemoved:sandboxSurfaces?.snapshot()??[],course:raptorCircuit,sandboxRocks:raptorTrail?.rocks,movedStones:env?.stoneSnapshot(),demolition:demolition?.snapshot()??[],fleetDamage:fleetDamage?.snapshot()??[],runwayRemoved}:{}),...(isWaterMap?{irrigation:irrigation?.snapshot(farm)??[]}:{}),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 // Devolve se a partida ficou mesmo gravada.
@@ -564,8 +567,8 @@ function panelGroup(title){
  panelBody.append(head,row);return row;
 }
 const GAME_MODES=[
- {id:'career',name:'Carreira',url:'./?modo=carreira&v=01227',about:'Plante, venda a produção e compre suas máquinas.'},
- {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01227',about:'Todas as máquinas liberadas para experimentar.'}
+ {id:'career',name:'Carreira',url:'./?modo=carreira&v=01228',about:'Plante, venda a produção e compre suas máquinas.'},
+ {id:'sandbox',name:'Sandbox',url:'./?modo=sandbox&v=01228',about:'Todas as máquinas liberadas para experimentar.'}
 ];
 // Só lê a outra partida, para dizer se ela existe; quem abre e grava é o próprio modo.
 function hasProgress(id){
@@ -4935,7 +4938,7 @@ function syncFishing(){
  const alert=s.phase==='bite'?'puxe':danger?'solte':'';if(alert)box.dataset.alert=alert;else delete box.dataset.alert;
 }
 // ---- Dia e noite ----
-let dayClock=null,nightLamp=null,nightMarks=null,sleeping=null,litVehicle=null,litSeen=null,lampReady=false,duskTold=false;
+let dayClock=null,nightLamp=null,nightMarks=null,nightFigure=null,figureView=null,sleeping=null,litVehicle=null,litSeen=null,lampReady=false,duskTold=false;
 const COOP_DAY=(DAY.light+DAY.dark)*1000;
 function tickDay(dt){
  if(!dayClock)return;
@@ -4981,6 +4984,7 @@ function drawNight(dt){
  autoLights();nightLamp?.update(dt,night,night>.3?lampSpot():null);
  const near=!!campHome&&Math.hypot(camera.position.x-campHome.x,camera.position.z-campHome.z)<MARK_QUIET,inside=!!(campHome&&insideHouse(campHome,camera.position.x,camera.position.z));
  campHomeVisual?.userData.setNight?.(night,inside);boardView?.setNight?.(night);
+ updateNightFigure(dt);
  if(nightMarks&&campArrival==='farm')nightMarks.update(dayClock.hour,dayClock.nights,!near||inside||!!sleeping);
 }
 const MARK_QUIET=11,BED={x:-.72,z:-.72,r:.62};
@@ -4992,12 +4996,51 @@ function startSleep(){
  if(sleeping||!nearBed())return false;
  sleeping={t:0,done:false};keys.clear();walkingTouch.reset();lookDrag=null;el('sleepFade').hidden=false;return true;
 }
+// Uma única noite o jogador acorda de madrugada, virado para a janela ao lado da cama. Pode voltar a dormir em seguida.
+const BEDSIDE={x:-.34,z:-.42},SILL={x:-.92,z:.40},WINDOW={x:-1.89,z:.53};
+function stirAwake(){
+ if(!nightFigure||!campHome||!walk||!darkNights()||!nightFigure.wakes(dayClock.nights))return false;
+ const at=localPoint(campHome,SILL.x,SILL.z),places=[],base=Math.atan2(WINDOW.x-SILL.x,WINDOW.z-SILL.z);
+ // Só lugares vistos pelo vidro, do mais indicado ao mais distante do centro.
+ for(const d of [5.8,6.6,7.5,8.5])for(const turn of [0,.05,-.05,.10,-.10,.15,-.15,.20,-.20])places.push(localPoint(campHome,SILL.x+Math.sin(base+turn)*d,SILL.z+Math.cos(base+turn)*d));
+ const eye=new T.Vector3(at.x,houseFloor(campHome,at.x,at.z)+.9,at.z),spot=places.find(q=>animalClear(q.x,q.z,FIGURE.radius)&&!houseBlocks(campHome,q.x,q.z,true)&&figureOpen(at,q)&&[1.05,.7,.35].every(y=>!figureHidden(eye,q,y,true)));
+ if(!spot||!nightFigure.stir(at,[spot],dayClock.nights))return false;
+ dayClock.stir(FIGURE.stir);const f=nightFigure.figure;walk.x=at.x;walk.z=at.z;walk.yaw=Math.atan2(f.x-at.x,-(f.z-at.z));walk.pitch=-.05;return true;
+}
+// Com a hora do dia travada no claro, a noite não escurece a tela e nada disso aparece.
+const darkNights=()=>['auto','night'].includes(gfx.time);
+// Nada sólido entre os dois. A parede da própria cabana não conta: quem decide é a janela.
+function figureOpen(a,b){
+ const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/.4);
+ for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(campHome&&Math.hypot(x-campHome.x,z-campHome.z)<2.9)continue;if(footSolid(x,z))return false;}
+ return true;
+}
+// Copa, pedra ou construção na frente: um raio até o corpo dele. house: conta também a parede, menos o vidro.
+const figureEye=new T.Vector3(),figureRay=new T.Raycaster(),figureAim=new T.Vector3();
+function figureHidden(eye,q,y,house=false){
+ figureAim.set(q.x,earth.height(q.x,q.z)+y,q.z).sub(eye);figureRay.far=figureAim.length()-.3;figureRay.set(eye,figureAim.normalize());figureRay.camera=camera;
+ const solid=scene.children.filter(o=>o.visible&&['decorative_environment','jazidas cenográficas','caminhao-velho'].includes(o.name));if(house)solid.push(campHomeVisual);
+ return figureRay.intersectObjects(solid,true).some(h=>h.object.visible&&h.object.name!=='Vidros'&&!h.object.isSprite);
+}
+let figureLook=0,figureShown=false;
+function figureSeen(x,z){
+ if(!animalSight.containsPoint(animalPoint.set(x,earth.height(x,z)+1,z)))return false;
+ const f=nightFigure.figure;if(!f||f.x!==x||f.z!==z)return true;
+ if(last>=figureLook){figureLook=last+400;figureShown=!figureHidden(camera.position,f,.85)||!figureHidden(camera.position,f,1.05);}
+ return figureShown;
+}
+function updateNightFigure(dt){
+ if(!nightFigure||campArrival!=='farm')return;
+ const me=mapPlayer(),p=me&&mode!=='plane'&&darkNights()?{x:me.x,z:me.z,vehicle:mode!=='walk',inside:mode==='walk'&&(insideHouse(campHome,me.x,me.z)||!!marketView?.service(me.x,me.z)||!!verts?.inside(me.x,me.z)||!!shed?.yard(me.x,me.z))}:null;
+ const f=nightFigure.update(dt,dayClock.hour,dayClock.nights,p,figureSeen);
+ if(f||figureView)(figureView??=createNightFigureView(scene,{ground:(x,z)=>footGround(x,z)+surfaceLift(x,z)})).update(dt,f,camera);
+}
 function tickSleep(dt){
  if(!sleeping)return;
  const s=sleeping,veil=el('sleepFade');s.t+=dt;keys.clear();walkingTouch.reset();
- if(!s.done&&s.t>=1.25){s.done=true;dayClock.sleep();save();}
+ if(!s.done&&s.t>=1.25){s.done=true;if(!stirAwake())dayClock.sleep();save();}
  veil.style.opacity=String(Math.max(0,Math.min(1,s.t<1.25?s.t/1:(3.3-s.t)/1.2)));
- if(s.t>=3.3){sleeping=null;veil.hidden=true;vehicleQuickNotice('Bom dia. São '+hourText(dayClock.hour)+'.');}
+ if(s.t>=3.3){sleeping=null;veil.hidden=true;vehicleQuickNotice((dayClock.hour<DAY.dawn?'São ':'Bom dia. São ')+hourText(dayClock.hour)+'.');}
 }
 // Objetos com texto nas ruínas: de perto, surge o botão Ler. Sem aviso, registro nem marcador.
 function noteNear(){
@@ -7430,7 +7473,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01227';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?modo=sandbox&v=01228';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -7557,6 +7600,7 @@ function updateAnimals(now,dt){
   if(mode==='walk')threats.push({...animalFocus,vehicle:false});
   else if(mode!=='plane'||planeState?.ground)threats.push({...animalFocus,vehicle:true});
  }
+ const figure=nightFigure?.figure;if(figure)threats.push({x:figure.x,z:figure.z,speed:Math.max(3,figure.speed),vehicle:false}); // bicho nenhum fica perto dele
  animals.update(dt,focus,threats,perfMode==='economy'?{rabbit:3,deer:1}:undefined);
  animalView.update(dt,animals.list,camera);
 }
@@ -7670,7 +7714,7 @@ async function boot(){
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
  weather=createWeather(saveLocked?null:saveData?.weather);
  graphics=createGraphics({renderer,scene,camera,sun,ambient,settings:gfx});
- dayClock=createDayClock(isCoop||saveLocked?null:saveData?.day);graphics.setHour(dayClock.hour);nightLamp=createNightLamp(scene);
+ dayClock=createDayClock(isCoop||saveLocked?null:nightVisit?{hour:18.6,nights:FIGURE.first-1}:saveData?.day);graphics.setHour(dayClock.hour);nightLamp=createNightLamp(scene);
  // Em segundo plano o sistema costuma recolher o vídeo: a escolha do jogador continua valendo.
  graphics.onLost=()=>{if(!document.hidden)gfxFallback('Os gráficos voltaram à Clássica porque o aparelho ficou sem memória de vídeo.');};
  graphics.onRestored=()=>{syncGraphics();applyPerformance();graphics.configure(gfx);};
@@ -8011,6 +8055,8 @@ async function boot(){
    if(campHome){
     campHomeVisual=makeCampaignHome(scene,campHome);campHomeVisual.userData.setKit(campKit);
     nightMarks=createNightMarks(scene,{toWorld:(x,z)=>localPoint(campHome,x,z),yaw:campHome.yaw,ground:trackGround,blocked:(x,z)=>!canWalk(x,z)||houseBlocks(campHome,x,z,true)||!!demolition?.blocks?.(x,z,.1),home:campHomeVisual});
+    if(!isCoop)nightFigure=createNightFigure({clear:(x,z,r)=>animalClear(x,z,r)&&!houseBlocks(campHome,x,z,true),wild:(x,z)=>animalWild(x,z)&&Math.hypot(x-campHome.x,z-campHome.z)>5,open:figureOpen,view:(a,b)=>!figureHidden(figureEye.set(a.x,earth.height(a.x,a.z)+.9,a.z),b,.85),
+     cover:(x,z)=>Math.min(12,...animalWoods().map(d=>Math.hypot(d.x-x,d.z-z)))},saveLocked||nightVisit?null:saveData?.figure);
     campFilm=makeArrivalScene(scene,campHome,farmerBase??=criarFazendeiro());
     env.refreshAgriculture({x:campHome.x-8,z:campHome.z-8,width:17,depth:17});
     if(campArrival!=='cinematic')campFilm.park();else requestFarmer();
@@ -8067,7 +8113,7 @@ async function boot(){
   placeCampaignWell(field);placeOrderBoard();placeWorkshop();
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.227 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.228 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -8106,7 +8152,7 @@ async function boot(){
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
  if(isSandbox){uiText(el('gameModeName'),'AGRO SANDBOX');document.title='FABRIK Agro Sandbox';}
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.227 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.227 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.228 · '+(q4Visit?'TESTE Q4':borealVisit?'TESTE BOREAL':brasaVisit?'TESTE BRASA X6':cornVisit?'TESTE M8':handVisit?'TESTE FAZENDEIRO':'SANDBOX'):'LAB 0.1.228 · RIOS E IRRIGAÇÃO');
  // Both driveways and any saved excavations must be known before tracing the roads.
  env.finishPublicRoads(verts?{x:verts.site.x-3,z:verts.site.z+23.5}:null,sandboxSurfaces);
  syncFleetDamage();goHome();bind();save();beforeUpdate(saveForUpdate);
@@ -8196,6 +8242,11 @@ async function boot(){
    save();
   }
   if(walk)leave();startWalk({...shed.at(1.2,6.3),yaw:-shed.yaw-.12,pitch:-.03});
+ }
+ if(nightVisit&&campHome){
+  if(campArrival==='cinematic')finishArrival();
+  if(campArrival==='house'){campKit.tools=campKit.seeds=true;campHomeVisual?.userData.setKit(campKit);campArrival='farm';setGuide(false);}
+  if(walk)leave();startWalk({...localPoint(campHome,BEDSIDE.x,BEDSIDE.z),yaw:-campHome.yaw-1.2,pitch:-.05});
  }
  if(boardVisit&&boardView){
   if(campArrival==='cinematic')finishArrival();

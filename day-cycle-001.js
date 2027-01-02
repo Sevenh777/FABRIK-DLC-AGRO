@@ -29,6 +29,8 @@ export function createDayClock(old){
   },
   get canSleep(){return hour>=DAY.bedtime||hour<DAY.wake-1;},
   sleep(){if(!(hour>=DAY.bedtime||hour<DAY.wake-1))return false;nights++;hour=DAY.wake;return true;},
+  // Acordar no meio da noite: a mesma noite continua.
+  stir(h){if(!validHour(h)||h>=DAY.dawn)return false;hour=h;return true;},
   snapshot:()=>({hour:Math.round(hour*1000)/1000%24,nights})
  };
 }

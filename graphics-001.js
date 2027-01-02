@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {createVehicleRenderBatches} from './render-batches-001.js?v=002';
 import {usesEffects} from './graphics-settings-001.js?v=002';
-import {dayLook} from './day-cycle-001.js?v=001';
+import {dayLook} from './day-cycle-001.js?v=002';
 import {createNightSky} from './night-sky-001.js?v=001';
 import {dimUnlit} from './unlit-001.js?v=001';
 

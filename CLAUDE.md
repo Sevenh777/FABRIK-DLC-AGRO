@@ -42,6 +42,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Faces coladas que piscam (z-fight) nos modelos | `tools/coplanar-faces.mjs`, teste `tests/veiculos-sem-piscar.mjs`; incluir ali todo veículo novo |
 | Pescaria: pose das mãos, cotovelos e vara | `pesca-visual-001.js` (`READY`, `FIGHT`, `LIFT`, `SHOW`, `ELBOW`) |
 | Dia e noite: duração, horas, noites contadas e cores | `day-cycle-001.js`; bloco “Dia e noite” em `agro.js` |
+| Noites da Carreira: regras, modelo e animação | `night-figure-001.js`, `night-figure-model-001.js`, `modelos/vulto.js`; `updateNightFigure` em `agro.js` |
 | Lua, estrelas e luz da noite (lanterna, farol e cômodo) | `night-sky-001.js`, `night-lamp-001.js` |
 | Material sem luz própria (MeshBasic e parecidos) | registrar com `unlit()` de `unlit-001.js`, senão brilha à noite |
 | Marcas da madrugada | `night-marks-001.js`; sem aviso, menu nem explicação em texto do jogo ou relatório |
