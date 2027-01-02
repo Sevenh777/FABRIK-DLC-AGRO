@@ -82,7 +82,7 @@ export function createMotorGrader(scene){
   // Raised gooseneck and the paired rear tandem drives.
   g.bar('yellow',[side*.124,.97,2.43],[side*.124,1.26,1.87],.164,boxGeometry,.27);
   g.bar('yellow',[side*.124,1.26,1.87],[side*.124,1.26,.17],.164,boxGeometry,.27);
-  g.bar('dark',[side*.124,1.26,1.87],[side*.124,1.25,.11],.173,boxGeometry,.33);
+  g.bar('dark',[side*.124,1.26,1.85],[side*.124,1.25,.11],.173,boxGeometry,.33);
   g.bar('yellow',[side*.124,1.25,.17],[side*.31,.82,-.62],.20,boxGeometry,.32);
   g.box('dark',side*.54,.54,-1.58,.29,.21,1.47);
   g.box('yellow',side*.555,.97,-1.68,.09,.55,1.31);

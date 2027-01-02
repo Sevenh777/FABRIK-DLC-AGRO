@@ -164,7 +164,7 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
  }
  loft(frame,IRON,[-54,11,20,44,3],[-30,12,19,44,3],[-2,10,22,42,3],[20,9.5,24,42,3]);
  box(frame,DARK,0,32,-55,24,22,3);
- for(let i=0;i<5;i++)box(frame,STEEL,-9+i*4.5,43.6,-40,1,.8,20);
+ for(let i=0;i<5;i++)box(frame,STEEL,-9+i*4.5,43.8,-40,1,.8,20);
  // Suporte dianteiro, eixo oscilante e direção.
  box(frame,DARK,0,27,82,17,17,22);
  box(frame,IRON,0,22,62,14,6,22);
@@ -200,7 +200,7 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
   const latch=group(lift,'trava do engate',s*10,1,-20);latches.push(latch);
   box(latch,IRON,0,1.45,0,3,3.1,1.5);box(latch,STEEL,0,3,.75,2.6,1,2.8);
   const link=group(rear3p,'cilindro hidráulico',s*10,42,-67),piston=group(link,'haste cromada');
-  cyl(link,DARK,0,4,0,1.7,8,'y',10);cyl(link,STEEL,0,7.5,0,1.9,1,'y',10);
+  cyl(link,DARK,0,4,0,1.7,8,'y',10);cyl(link,STEEL,0,7.6,0,1.9,1.1,'y',10);
   shiny(piston,0,.5,0,.9,1);
   cyl(lift,STEEL,s*10,0,-13,1.4,4,'x',8);
   links.push({link,piston});
@@ -294,7 +294,7 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
   box(cabin,PAINT,s*31,71,-42,23,2,57);
   box(cabin,PAINT,s*31,63.5,-9.4,23,2,17.5,1.05);
   box(cabin,PAINT,s*31,61.8,-75.4,23,2,22,-1.12);
-  box(cabin,PAINT_SHADE,s*20,57,-42,1.2,30,61);
+  box(cabin,PAINT_SHADE,s*20,56.85,-42,1.2,29.7,61);
   box(cabin,PAINT_DARK,s*42.4,68.6,-42,1,4.6,57);
   box(cabin,BLACK,s*37,71.4,-14.2,6,3.6,3);
   box(cabin,lamps.work,s*37,71.4,-12.6,4.4,2.4,.4);
@@ -319,7 +319,7 @@ export function createOldTractor(scene,scale=1.03,{smoke:smokeOn=true}={}){
  box(roof,PAINT_DARK,0,-.6,30,66.4,2.6,1.2);
  box(roof,PAINT_DARK,0,-.6,-12.6,66.4,2.6,1.2);
  box(roof,PAINT_DARK,0,-.6,72.6,66.4,2.6,1.2);
- for(const s of [-1,1])box(roof,PAINT_DARK,s*33,-.6,30,1.2,2.6,86);
+ for(const s of [-1,1])box(roof,PAINT_DARK,s*33,-.6,30,1.2,2.6,85.6);
  for(const z of [8,30,52])box(roof,PAINT_SHADE,0,.1,z,64,.9,1.6);
  box(roof,PAINT_SHADE,0,-.2,0,50,1,3);
  // ---------- Malhas: uma por grupo e material ----------

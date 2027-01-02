@@ -39,6 +39,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 | Revisão na oficina: regras, desconto e validade | `service-job-001.js`; bloco “Revisão na oficina” em `agro.js` |
 | Revisão: bancada, câmera e modelo | `service-view-001.js`, `modelos/revisao.js` |
 | Menu inicial: telas, botões e quando aparece | `title-screen-001.js`, script curto no começo do `index.html`, bloco "Menu inicial" do `agro.js` e do `agro.css`, imagens `modelos/tela-*.webp` |
+| Faces coladas que piscam (z-fight) nos modelos | `tools/coplanar-faces.mjs`, teste `tests/veiculos-sem-piscar.mjs`; incluir ali todo veículo novo |
 | Pescaria: pose das mãos, cotovelos e vara | `pesca-visual-001.js` (`READY`, `FIGHT`, `LIFT`, `SHOW`, `ELBOW`) |
 | Dia e noite: duração, horas, noites contadas e cores | `day-cycle-001.js`; bloco “Dia e noite” em `agro.js` |
 | Lua, estrelas e luz da noite (lanterna, farol e cômodo) | `night-sky-001.js`, `night-lamp-001.js` |

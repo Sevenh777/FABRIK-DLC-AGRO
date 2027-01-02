@@ -103,8 +103,10 @@ export function createBrasa(scene){
   for(let i=1;i<path.length;i++){
    const a=new T.Vector3(...path[i-1]),b=new T.Vector3(...path[i]);
    beam(p,NEON,path[i-1],path[i],w,w,neon);
-   beam(p,CORE,path[i-1],path[i],w*1.12,w*.42,neon);
    const dir=b.clone().sub(a).normalize();
+   // O miolo passa das pontas e dos lados do tubo: no mesmo plano, os dois vermelhos piscavam.
+   const tip=dir.clone().multiplyScalar(.16);
+   beam(p,CORE,a.clone().sub(tip).toArray(),b.clone().add(tip).toArray(),w+Math.min(.24,w*.6),w*.42,neon);
    const n1=new T.Vector3(1,0,0).cross(dir);if(n1.lengthSq()<.02)n1.set(0,1,0).cross(dir);n1.normalize();
    const n2=dir.clone().cross(n1),pos=[],col=[],inset=dir.clone().multiplyScalar(Math.min(spread*.7,a.distanceTo(b)*.3));
    for(const n of [n1,n2])for(const s of [-1,1]){
@@ -137,7 +139,7 @@ export function createBrasa(scene){
  // Chassi: longarina, túnel central e mesa traseira do engate.
  B(black,0,27,42,17,13,196);
  B(coal,0,24,-4,30,12,96);
- B(coal,0,38,-12,40,12,84);
+ B(coal,0,38,-11.8,40,12,83.6);
  shell(root,carbon,[[34,0,42,60,19,17,3],[12,0,42,56,19,16,3],[-20,0,42,50,18,15,2],[-54,0,40,47,16,13,2]]);
  for(let j=0;j<6;j++)B(black,0,56.6-j*1.35,8-j*5,20,1.4,2.4);
  B(slate,0,53,-28,17,5,16);B(black,0,55.8,-28,12,1,11);
@@ -184,7 +186,7 @@ export function createBrasa(scene){
  })));
  // Queixo com contrapeso, gancho e dois filetes de posição.
  shell(root,black,[[150,0,28,38,11,10,2],[165,0,25,38,15,13,3],[172,0,27,36,12,10,2]]);
- B(slate,0,27.6,169.5,17,2.6,5);D(steel,0,24.5,169,2,5,'x',8);
+ B(slate,0,27.6,169.5,17,2.6,5.4);D(steel,0,24.5,169,2,5,'x',8);
  for(const s of [-1,1])N([[s*13.8,33.2,169.6],[s*15.6,31.4,164.4]],1.3,2.6,.35);
 
  // Cabine: banheira facetada, vidros inclinados e teto em lâmina.
@@ -275,7 +277,7 @@ export function createBrasa(scene){
   shell(root,coal,[[88,s*37,20,37,10,10,3],[84,s*37,16,40,12,12,3],[60,s*37,16,40,12,12,3],[54,s*37,20,37,10,10,3]]);
   B(black,s*49,28,75,1,17,17);
   for(let j=0;j<3;j++)D(silver,s*49.8,34-j*6,75,1.5,16,'z',8);
-  put(root,NEON,new T.BoxGeometry(.8,9,3.4),s*49.6,28,60.5,0,0,0,neon);
+  put(root,NEON,new T.BoxGeometry(.8,9,3.4),s*49.4,28,60.5,0,0,0,neon);
   N([[s*50,24,60.5],[s*50,32,60.5]],1.2,4,.34);
   B(coal,s*22,32,70,20,8,26);
   // Paralama central alto, descendo em cunha até o módulo lateral.

@@ -167,7 +167,7 @@ export function createQ4(scene){
   shell(root,red,[f(-61,41,46,9),f(-53,48,54,10),f(-35,48.5,56,10.5),f(-25,40,52,10),f(-14.8,31,36,8.7)]);
   shell(root,red,[[-64,s*31,41,48,10,9,1.6],[-56,s*31,42,52,10,10,2]]);
   B(coal,s*31,44.8,-64.3,15,4.7,1.3);
-  shell(root,grey,[[-66,s*31,35,41,10,10,1],[-59,s*31,36,44,10,10,1]]);
+  shell(root,grey,[[-66,s*31,35,41,9.8,9.8,1],[-59,s*31,36,44,9.8,9.8,1]]);
   L(iron,[s*16,38,-48],[s*28,43,-48],4);
   B('tail',s*32.8,44.8,-65.2,5.7,2.9,1);
   B('reverse',s*27.4,44.8,-65.2,3.4,2.6,1);
@@ -213,7 +213,7 @@ export function createQ4(scene){
  L(black,[-13,83,11.7],[2,67,10.7],.56);L(coal,[-2,71,11],[10,59,10],.72);
  L(black,[15,83,-28],[-4,65,-30],.62);
  B(black,0,55,-14,9,17,9);B(iron,0,63,-15,14,4,13);
- B(coal,0,69,-21,14,15,4,.1);B(iron,0,76,-22,9,4,4);
+ B(coal,0,69,-21,13.7,15,4,.1);B(iron,0,76,-22,9,4,4);
  for(const s of [-1,1])B(coal,8*s,66,-14,2,2,13);
  L(coal,[0,48,6],[0,66,0],2.5);
  const wheel=group(root,'q4_volante',0,66,0);wheel.rotation.x=.73;
@@ -315,7 +315,7 @@ export function createQ4(scene){
   faces(p,rubber,shellFaces);
   side(p,black,0,10,[[-21,11],[-4,27],[21,11],[19,6],[-19,6]]);
   box(p,blood,0,12,0,15,4,34);
-  box(p,red,s*7.7,12,0,.6,2.8,31);
+  box(p,red,s*7.85,12,0,.6,2.8,31);
   for(const [a,b] of [[-13,-7],[10,5]])beam(p,iron,[s*7,12,a],[s*7,17,b],3);
   for(const [v,h,r] of wheels){
    const n=r<5?10:16;
@@ -326,7 +326,7 @@ export function createQ4(scene){
    cyl(p,grey,s*9.1,h,v,r*.31,.34,'x',8);
   }
   beam(p,iron,[s*9.6,23,-5],[s*9.6,17,7],2.4);
-  beam(p,blood,[s*10,23,-5],[s*10,17,7],.9);
+  beam(p,blood,[s*10,23.1,-5.2],[s*10,16.9,7.2],.9);
   const pads=instances(p,'q4_tread',padCount,tmp=>{
    for(const sign of [-1,1])box(tmp,0x2b2c30,sign*5.16,.15,0,10.2,.86,1.52,0,sign*.242);
   });

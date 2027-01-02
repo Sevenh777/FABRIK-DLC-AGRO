@@ -40,7 +40,7 @@ export function implementParts(root){
    }
    link(root,paint,[x,0,-4],[3*s,16,0],2.6,3);
    link(root,light,[3*s,16,0],[10*s,2,-14],1.8);
-   box(root,paint,x,0,-10,3,4,13);
+   box(root,paint,x,0,-10,3,4.3,13);
    box(root,paint,3*s,16,0,1.5,5,5);
    hub(root,amber,x,0,-14,2.2,5.5);
   }

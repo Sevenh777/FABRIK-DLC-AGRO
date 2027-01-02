@@ -4,7 +4,7 @@ import {parts as MODEL,colors as COLORS} from './modelos/bicicleta.js?v=001';
 import {copyFarmer,farmerClip,makePose} from './fazendeiro-corpo-001.js?v=003';
 import {armsOf} from './fazendeiro-moto-001.js?v=005';
 import {loadFarmer,FARMER_SCALE} from './fazendeiro-animado-001.js?v=012';
-import {mountFarmer} from './trail-bike-model-001.js?v=015';
+import {mountFarmer} from './trail-bike-model-001.js?v=016';
 
 const GRIP=Object.freeze([.172,.607,.078]); // palma na manopla, na posição reta do guidão
 const decoded=new Map();

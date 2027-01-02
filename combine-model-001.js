@@ -87,7 +87,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
   panel(shell,'leaf',x,2,[[-79,215],[-263,215],[-263,188],[-79,181]]);
   panel(shell,'deep',x,2.3,[[104,151],[-67,174],[-248,184],[-251,169],[-67,161],[104,147]]);
   panel(shell,'gold',x,3,[[102,150],[-70,171],[-248,181],[-249,172],[-70,164],[102,148]]);
-  B('deep',x,164,-77,3,108,1.6);
+  B('deep',x,164,-77,3.8,108,1.6);
   for(const z of [-68,-86])D('metal',s*99,122,z,1.7,2,5,0,PI/2);
   B('deep',s*70,70,-39,9,52,78);
   B('green',s*75,70,-37,3,43,66);
@@ -127,7 +127,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  for(const s of [-1,1])for(const t of [-1,1])L('metal',[s*12,264,t*11],[s*64,259,t*62],2.5);
  for(const s of [-1,1]){
   B('green',s*88,237,0,16,44,186);
-  B('leaf',s*95,257,0,5,4,194);
+  B('leaf',s*95,257.4,0,5,4,194);
   B('green',0,250,s*88,173,23,9);
   L('deep',[s*46,225,-268],[s*46,242,-194],5);
   quad('deep',[s*62,242,-58],[s*62,242,58],[s*88,265,87],[s*88,265,-87]);
@@ -148,7 +148,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  const base=[[-52,107],[52,107],[62,127],[62,173],[51,186],[-51,186],[-62,173],[-62,127]];
  const roof=[[-54,99],[54,99],[64,114],[64,192],[53,207],[-53,207],[-64,192],[-64,114]];
  B('forest',0,118,131,104,36,81);
- deck('forest',132,8,base);deck('green',139,12,base);
+ deck('forest',132,7,base);deck('green',139,12,base);
  deck('dark',245,8,roof);deck('green',253,8,roof.map(([x,z])=>[x*1.12,z+3]));
  deck('leaf',261,4,roof.map(([x,z])=>[x*.91,z*.77+37]));
  for(const s of [-1,1]){
@@ -201,7 +201,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  steering.position.set(0,195,161);steering.rotation.x=.47;shell.add(steering);
  add(steering,'dark',new T.TorusGeometry(13,1.6,4,14),0,0,0,PI/2);
  for(let i=0;i<3;i++)beam(steering,'metal',[0,0,0],[12*Math.cos(i*2.094),0,12*Math.sin(i*2.094)],2);
- B('dark',-32,173,145,19,37,41);B('seat',-32,193,144,19,4,41);
+ B('dark',-32,173,145,19,37,41);B('seat',-32,193,144,19.8,4,41.8);
  L('black',[-32,194,152],[-30,207,154],3);
  B('dark',-39,207,170,19,14,4);B('edge',-39,207,167,15,10,1);
  // Outboard boarding ladder sits in front of the dual tires.
@@ -214,7 +214,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
   L('green',[188,83,z],[176,80,z],3);
   L('deep',[168,136,z],[183,27,z],5);
  }
- for(let i=0;i<6;i++)B(i<2?'dark':'green',181-i*2.5,28+19*i,133,13,3,39);
+ for(let i=0;i<6;i++)B(i<2?'dark':'green',181-i*2.5,28+19*i,133,13,3,38.2);
  L('green',[169,153,116],[169,153,151],3);
  D('red',181,129,154,5,27,8);D('steel',181,129,154,5.2,5,8);B('dark',181,145,154,6,4,8);
  // Integrated feederhouse, bare quick coupler and visible drive roller.
@@ -251,7 +251,7 @@ export function createAgroCombine(scene,dock=null,headerFactory=null){
  box(coupler,'dark',0,72,242,100,38,6);
  box(coupler,'leaf',0,97,241,116,8,9);box(coupler,'deep',0,48,243,116,8,10);
  box(coupler,'forest',0,48,149,99,13,13);
- cyl(coupler,'metal',0,71,248,9,87,10,0,PI/2);
+ cyl(coupler,'metal',0,71,248,9,88,10,0,PI/2);
  for(const x of [-42,-16,16,42])cyl(coupler,'black',x,71,248,10,3,8,0,PI/2);
  // Paired front tires share an axle. Only the rear knuckles steer.
  const wheels=[];

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {implementParts,shell} from './fabse7-parts-001.js?v=002';
+import {implementParts,shell} from './fabse7-parts-001.js?v=003';
 
 // Row coordinates in CAD units, measured from the lower hitch pins.
 export const ROWS=[-50,0,50], DROP=54;
@@ -23,7 +23,7 @@ export function buildSeeder(){
  // Welded frame and saddle brackets.
  for(const z of [-16,-28]){
   box(root,red,0,0,z,144,5,5);box(root,coral,0,2.55,z,144,.24,4.8);
-  for(const s of [-1,1])box(root,wine,72*s,0,z,1,5,5);
+  for(const s of [-1,1])box(root,wine,72.5*s,0,z,1,5,5);
  }
  for(const x of [-69,-50,-10,10,50,69]){
   box(root,red,x,0,-22,4.8,5,13);
@@ -39,13 +39,13 @@ export function buildSeeder(){
   const shape=new T.Shape(profile.map(([u,y])=>new T.Vector2(u,y)));
   add(root,col,new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false}).rotateY(pi/2),x-width/2,0,-20);
  }
- tank(0,134,silver);
+ tank(0,132.2,silver);
  for(const s of [-1,1]){
   tank(68*s,3.8,red);
   for(const y of [23,34])hub(root,silver,70*s,y,-20,1.05,1.5,6);
   box(root,wine,67*s,.6,-30.8,9,4,1);
   box(root,ivory,67*s,.6,-31.39,8,3,.3);
-  box(root,coral,67*s,.6,-31.61,4,3,.18);
+  box(root,coral,67*s,.6,-31.61,4,2.6,.18);
   hub(root,red,68*s,12,-22,3.4,6);hub(root,ivory,72*s,12,-22,2,4);
  }
  box(root,steel,0,25.6,-31.2,134,.85,.65);
@@ -69,7 +69,7 @@ export function buildSeeder(){
   // Coordinates below are relative to this row's transverse pivot.
   box(arm,red,0,0,-9,8,6,21);
   link(arm,red,[0,0,-2],[0,-9,-15],5);
-  box(arm,graphite,0,3.6,-17,12,2,12);
+  box(arm,graphite,0,3.6,-17,12.4,2,12);
   add(arm,ivory,shell([[4,11,9,1.6],[13,27,19,3],[15,27,19,3]]),0,0,-17);
   add(arm,honey,shell([[14,29,21,3],[15.7,29.4,21.4,3]]),0,0,-17);
   add(arm,gold,shell([[15.6,28,20,3],[21,25,17,3],[22,23,16,2]]),0,0,-17);

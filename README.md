@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.225
+# FABRIK Agro · LAB 0.1.226
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.226 — veículos sem piscar
+
+Peças de cores diferentes que dividiam o mesmo plano foram separadas em 14 modelos, e um teste novo reprova faces coladas. Detalhes em [VEICULOS-SEM-PISCAR-0.1.226.md](VEICULOS-SEM-PISCAR-0.1.226.md).
 
 ## LAB 0.1.225 — tela inicial pela referência
 

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {implementParts,shell} from './fabse7-parts-001.js?v=002';
+import {implementParts,shell} from './fabse7-parts-001.js?v=003';
 
 const red=0xa52b25,edge=0xd74332,dark=0x642123,white=0xf1f1e6,steel=0x98a1a4,
  black=0x20242a,rubber=0x303236,gold=0xffab23,pi=Math.PI;
@@ -28,7 +28,7 @@ export function buildFertilizer(){
  for(const s of [-1,1]){
   link(body,red,[0,-1,-20],[s*28,-1,-56],4);
   box(body,red,s*27,1,-78,4,5,79);
-  box(body,dark,s*27,3.8,-78,4,1,73);
+  box(body,dark,s*27,3.8,-78,4.3,1,73);
   link(body,red,[s*26,1,-110],[s*9,6,-123],3);
   const w=group(body,'Roda de apoio',s*41,-4.7,-AXLE);wheels.push(w);
   hub(w,black,0,0,0,14,11,20);
@@ -63,13 +63,13 @@ export function buildFertilizer(){
  hub(body,red,-14,63,-96,3.5,4);cylinder(body,edge,-10,69,-96,2.4,4);
  hose(body,black,1.2,[[9,63,-96],[17,62,-100],[19,54,-111],[18,39,-120],[13,16,-123],[1,12,-125]]);
  hose(body,steel,.86,[[-13,63,-96],[-21,72,-96],[-29,70,-96],[-30,54,-96],[-36,38,-97],[-36,34,-100]]);
- box(bar,red,0,0,0,240,3,3);box(bar,edge,0,1.55,0,240,.4,3);
+ box(bar,red,0,0,0,240,3,3);box(bar,edge,0,1.55,0,239.6,.4,3.3);
  box(bar,black,0,-1.5,-1.5,237,1.2,1.2);
  box(bar,red,0,6,0,2.4,11,2.4);
  for(const s of [-1,1]){
   link(bar,red,[0,11,0],[s*47,1,0],1.7);
   for(const x of [37,79,117])box(bar,steel,s*x,0,0,2,4,4);
-  box(bar,edge,119*s,3,0,2,6,3);
+  box(bar,edge,119.2*s,3,0,2,6,3.6);
   box(bar,white,s*107,0,-1.6,12,2,.35);
  }
  for(const x of NOZZLES){

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {rustTextures} from './old-tractor-model-001.js?v=003';
+import {rustTextures} from './old-tractor-model-001.js?v=004';
 
 // Arado velho de três discos, do trator da cabana. Unidades do engate FABSE7:
 // pinos inferiores em x=±10, y=0, z=0; terceiro ponto em y=16. +Z aponta para o trator.

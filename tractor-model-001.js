@@ -78,7 +78,7 @@ export function createAgroTractor(scene,{accent,scale=1,tracked=false}={}){
  const wheels=[],crawler=tracked?createCrawlerTracks(root,{box,cyl,beam}):null;
  let steering,weights=null,mount=null;
  if(tracked){
- box(root,'dark',0,.34,-.04,.77,.27,1.67);box(root,'steel',0,.31,.82,.73,.13,.18);
+ box(root,'dark',0,.34,-.04,.77,.27,1.67);box(root,'steel',0,.31,.82,.74,.13,.18);
  buildTrackedBody(root,{box,cyl,prism,beam,geom});
  // Cab frame, tinted individual panes, roof and lights.
  const base=[[-.319,.637,-.87],[.319,.637,-.87],[.319,.637,.119],[-.319,.637,.119]];

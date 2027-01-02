@@ -71,7 +71,7 @@ export function createAgroPlane(scene,r){
  }
  box(root,'glass',0,1.27,-.34,.569,.446,.029,0,0,-.34);
  box(root,'glass',0,1.28,-1.00,.52,.431,.025);
- box(root,'black',0,1.13,-.253,.57,.119,.18,0,0,-.20);
+ box(root,'black',0,1.13,-.253,.58,.119,.18,0,0,-.20);
  for(let i=-2;i<3;i++)cyl(root,'white',i*.09,1.176,-.35,.026,.026,.012,8);
  box(root,'black',0,1.13,-.84,.34,.245,.22);
  beam(root,'steel',[0,1.016,-.62],[0,1.18,-.505],.022);
@@ -81,7 +81,7 @@ export function createAgroPlane(scene,r){
  for(let i=0;i<3;i++){
   const a=i*Math.PI*2/3;
   for(const [k,x,y,w,h] of [['black',.031,.284,.089,.51],['yellow',.063,.557,.080,.10]])
-   keep(prop,k,new T.BoxGeometry(w,h,.047).rotateZ(-.13).translate(x,y,0).rotateZ(a));
+   keep(prop,k,new T.BoxGeometry(w,h,k==='yellow'?.052:.047).rotateZ(-.13).translate(x,y,0).rotateZ(a));
  }
  const draw=[];
  for(const [p,b] of groups)for(const [key,gs] of b){

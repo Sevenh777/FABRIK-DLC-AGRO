@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {rustTextures} from './old-tractor-model-001.js?v=003';
+import {rustTextures} from './old-tractor-model-001.js?v=004';
 
 // Colheitadeira velha de arrasto, do trator da cabana. Unidades do engate FABSE7:
 // pinos inferiores em x=±10, y=0, z=0; terceiro ponto em y=16. +Z aponta para o trator.
@@ -53,7 +53,7 @@ export function buildOldHarvester(){
   rod(deck,IRON,[46*s,-12,-20],[47*s,-14,-10],2.2);
   rod(deck,RED_DARK,[46*s,-4,-34],[46*s,4,-22],1.8);
  }
- box(deck,DARK,0,-13.6,-21,92,1.2,2);
+ box(deck,DARK,0,-13.6,-21,91,1.2,2);
  for(let x=-42;x<=42;x+=7)put(deck,IRON,new T.ConeGeometry(1.4,4,4),x,-13.6,-19,pi/2,0,0);
  pin(deck,TIN_DARK,0,-9,-30,2.6,88,8);
  for(let k=0;k<11;k++)put(deck,TIN,new T.TorusGeometry(4,.5,4,10),-40+k*8,-9,-30,0,pi/2+(k<5?.22:-.22),0);

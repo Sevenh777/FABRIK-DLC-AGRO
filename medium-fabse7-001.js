@@ -54,8 +54,8 @@ export function createMedium(scene,scale=1.03){
  function arch(p,x,y,z,r,w,length){
   for(let i=-6;i<=6;i++){
    const a=i*length/13;
-   for(const [offset,c,h] of [[0,edge,2.2],[1.6,green,1.3]]){
-    box(p,c,x,y+Math.cos(a)*(r+offset),z+Math.sin(a)*(r+offset),w,h,2*(r+offset+1)*Math.tan(length/26)+.06,a);
+   for(const [offset,c,h,lip] of [[0,edge,2.2,0],[1.6,green,1.3,.3]]){
+    box(p,c,x,y+Math.cos(a)*(r+offset),z+Math.sin(a)*(r+offset),w+lip,h,2*(r+offset+1)*Math.tan(length/26)+.06,a);
    }
   }
  }
@@ -138,14 +138,14 @@ export function createMedium(scene,scale=1.03){
  rod(frame,black,[19,91,3],[19,95,6],2);
  for(const h of [46,71])cyl(frame,steel,19,h,3,3.2,1.3);
  box(cabin,edge,0,50,-29,37,4,53);
- loft(cabin,glass,[-55,15,53,70,1],[-52,16,52,91,1],[-7,16,52,91,1],[-4,15,53,70,1]);
+ loft(cabin,glass,[-55,15,53,70,1],[-52,16,52.2,91,1],[-7,16,52.2,91,1],[-4.2,15,53,70,1]);
  loft(cabin,edge,[-59,18,90,94,1],[-54,21,90,94,1],[-4,21,90,94,1],[0,18,90,94,1]);
  loft(cabin,top,[-60,18,93,95,1],[-53,21.5,93,97,1],[-6,21.5,93,97,1],[1,18,93,95,1]);
  for(const s of [-1,1]){
   for(const z of [-54,-5])rod(cabin,edge,[16*s,51,z],[16*s,92,z===-54?-52:-7],1.85);
   box(cabin,black,16*s,70,-36,1.6,40,1.8);
   box(cabin,edge,16*s,61,-29,2,1.9,48);
-  box(cabin,steel,17*s,65,-31,2,1.1,6);
+  box(cabin,steel,17*s,65,-31,2.3,1.1,6);
   rod(cabin,black,[s*16,87,-8],[s*31,89,-3],1);
   box(cabin,edge,s*31,84,-3,6,10,3);
   box(cabin,chrome,s*31,84,-4.6,5,8,.35);
@@ -211,7 +211,7 @@ export function createMedium(scene,scale=1.03){
   box(latch,steel,0,3,.75,2.6,1,2.8);
   const link=group(frame,'cilindro hidráulico',s*10,42,-67);
   const piston=group(link,'haste cromada');
-  cyl(link,shade,0,4,0,1.65,8);cyl(link,steel,0,7.5,0,1.86,1);
+  cyl(link,shade,0,4,0,1.65,8);cyl(link,steel,0,7.6,0,1.86,1.1);
   cyl(piston,chrome,0,.5,0,.89,1);
   cyl(lift,steel,s*10,0,-13,1.4,4,'x');
   links.push({link,piston});

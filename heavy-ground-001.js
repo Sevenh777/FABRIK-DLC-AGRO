@@ -1,6 +1,6 @@
 import {BOREAL} from './boreal-size.js?v=001';
 import {combinePlane,runningGear} from './combine-running-001.js?v=002';
-import {BRASA_WHEELS} from './brasa-x6-001.js?v=002';
+import {BRASA_WHEELS} from './brasa-x6-001.js?v=003';
 import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=006';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
 // real settled trunks and rubble supply a separate, finite support surface.

@@ -77,7 +77,7 @@ export function createBackhoe(scene){
  bodyShell.profile('yellow',[[.20,.74],[1.23,.72],[1.34,.95],[1.18,1.25],[.4,1.38],[.31,1.31]],1.05,0,.045);
  bodyShell.profile('shade',[[1.25,.77],[1.30,.94],[1.19,1.23],[1.11,1.23],[1.18,.79]],1.03,0,.018);
  bodyShell.profile('black',[[1.38,.88],[1.38,.99],[1.233,1.268],[1.185,1.265],[1.32,.87]],.91,0,.009);
- for(let i=0;i<6;i++)bodyShell.bevel('steel',0,.895+i*.062,1.404-i*.029,.82,.025,.028,.006);
+ for(let i=0;i<6;i++)bodyShell.bevel('steel',0,.895+i*.062,1.408-i*.029,.82,.025,.028,.006);
  for(const x of [-.27,.27])bodyShell.bevel('shade',x,1.405,.64,.035,.026,.48,.005);
  for(const s of [-1,1]){
   bodyShell.bevel('light',s*.40,1.223,1.273,.18,.093,.054,.015);
@@ -103,7 +103,7 @@ export function createBackhoe(scene){
  body.bevel('black',0,1.18,.03,1.05,.22,.24,.04);
  const steering=group(root,0,1.42,-.02);steering.rotation.x=-.53;
  const wheel=new T.Mesh(new T.TorusGeometry(.145,.022,6,16),mats.black);wheel.rotation.x=Math.PI/2;steering.add(wheel);
- const steeringTrim=builder(steering);steeringTrim.box('black',0,0,0,.28,.032,.035);steeringTrim.box('steel',0,0,0,.034,.032,.27);steeringTrim.finish();
+ const steeringTrim=builder(steering);steeringTrim.box('black',0,0,0,.28,.032,.035);steeringTrim.box('steel',0,0,0,.034,.038,.25);steeringTrim.finish();
  body.link('black',[.33,1.30,1.00],[.33,1.87,1.00],.095);body.link('steel',[.33,1.87,1],[.33,1.94,.93],.068);
  body.put(cylinder,'black',-.32,1.42,.58,.14,.07,.14);
  for(const x of [-.47,.47])body.bevel('shade',x,2.241,-.42,.025,.019,.88,.004);

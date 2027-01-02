@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {implementParts} from './fabse7-parts-001.js?v=002';
+import {implementParts} from './fabse7-parts-001.js?v=003';
 
 export function buildPlow(){
  const root=new T.Group(),deck=new T.Group(),rollers=[];
@@ -16,7 +16,7 @@ export function buildPlow(){
   for(const s of [-1,1])box(deck,dark,75*s,0,z,1.2,5.6,5.8);
  }
  for(const x of [-65,-32,-10,10,32,65]){
-  box(deck,green,x,0,-13,3.3,4,30);
+  box(deck,green,x,0,-13,3.3,4,29.6);
   for(const z of [-3,-24]){
    box(deck,dark,x,2.85,z,5,.48,5);
    for(const s of [-1,1])add(deck,bright,new T.CylinderGeometry(.65,.65,.8,6),x+1.35*s,3.4,z);
