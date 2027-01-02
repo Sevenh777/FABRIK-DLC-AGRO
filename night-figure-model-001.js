@@ -9,7 +9,7 @@ export function createFigureRig(material){
  const legs=['E','D'].map((s,i)=>({solve:legSolver(P,B,['coxa'+s,'canela'+s,'pe'+s],false),hock:P['pe'+s],toe:P['dedos'+s],tip:B['dedos'+s],shift:i*.5}));
  let phase=0,stride=0,run=0,look=0,bare=0;
  return {...R,pose(a,dt,t){
-  const ease=r=>1-Math.exp(-dt*r);stride+=(clamp(a.speed/.45)-stride)*ease(6);run+=(smooth((a.speed-1.6)/2.6)-run)*ease(5);look+=((a.state==='watch'?a.gaze:0)-look)*ease(2.2);
+  const ease=r=>1-Math.exp(-dt*r);stride+=(clamp(a.speed/.45)-stride)*ease(6);run+=(smooth((a.speed-1.6)/2.6)-run)*ease(5);look+=((a.state==='watch'||a.state==='guard'?a.gaze:0)-look)*ease(2.2);
   const length=.72+(2.5-.72)*run;phase=(phase+a.speed*dt/length)%1;
   const duty=.62+(.36-.62)*run,half=length*duty*.5,beat=cos(phase*4*PI),breath=sin(t*1.5+a.seed),still=1-stride;
   const pitch=.05*stride+.30*run,lift=-.012*still-.022*stride-.045*run+stride*(.010+.028*run)*-beat+.0035*breath*still,sway=.03*still*sin(t*.55+a.seed);

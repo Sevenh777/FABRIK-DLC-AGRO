@@ -1,8 +1,12 @@
-# FABRIK Agro · LAB 0.1.230
+# FABRIK Agro · LAB 0.1.231
 
 DLC do FABRIK em repositório próprio, com o histórico desde a LAB 0.1.0. Roda sozinha: nada do repositório FABRIK é necessário. Não ativa nenhuma função no jogo oficial.
 
 Os arquivos em `base-3d/` são cópias do FABRIK 3D. Nas versões antigas do histórico, o jogo ainda importava a pasta `laboratorio-3d/` do repositório FABRIK e não abre sozinho.
+
+## LAB 0.1.231 — noites na mata
+
+Mais um passo da história da Carreira, à noite e longe de casa. O que acontece não está descrito aqui de propósito. Também corrige o teste de visão entre as árvores. Detalhes técnicos em [NOITES-NA-MATA-0.1.231.md](NOITES-NA-MATA-0.1.231.md).
 
 ## LAB 0.1.230 — postes antigos na mata
 

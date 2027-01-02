@@ -1,7 +1,7 @@
 // Caixa antiga no interior da cabana: tampa, fecho e alças móveis; foto, carta, medalha e corda sobem até a câmera.
 import * as T from 'three';
 import {keepsake} from './modelos/caixa-antiga.js?v=001';
-import {KEEP,KEEP_ITEMS,LETTER} from './keepsake-001.js?v=001';
+import {KEEP,KEEP_ITEMS,LETTER} from './keepsake-001.js?v=002';
 
 const M=1/1.86,PI=Math.PI,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),ease=n=>{const t=clamp(n);return t*t*(3-2*t);};
 const PHOTO={w:.184*M,h:.138*M},PAPER={w:.182*M,h:.140*M},OPEN=1.86;

@@ -753,7 +753,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    }
   }
   for(const m of pools)if(m.count){
-   m.instanceMatrix.clearUpdateRanges?.();m.instanceMatrix.addUpdateRange?.(0,m.count*16);m.instanceMatrix.needsUpdate=true;
+   m.instanceMatrix.clearUpdateRanges?.();m.instanceMatrix.addUpdateRange?.(0,m.count*16);m.instanceMatrix.needsUpdate=true;m.boundingSphere=null; // refeito na próxima consulta de visão
    if(m.instanceColor){m.instanceColor.clearUpdateRanges?.();m.instanceColor.addUpdateRange?.(0,m.count*3);m.instanceColor.needsUpdate=true;}
   }
   dirty=false;
@@ -846,7 +846,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     dummy.rotation.set(Math.min(Math.PI/2+.3,a-slope*Math.sin(a)),q.yaw,0,'YXZ');
     dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,shade.setHex(q.tint));
    }
-   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+   mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
   }
  }
  function update(distance,tool,focus,frustum,camera,villageFrame){

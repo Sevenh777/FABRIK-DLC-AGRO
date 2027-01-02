@@ -1,5 +1,5 @@
 // Um objeto que aparece na cabana. Regras, sem Three.js. Ninguém avisa: quem entra, encontra.
-import {figureNight} from './night-figure-001.js?v=002';
+import {figureNight} from './night-figure-001.js?v=003';
 export const KEEP=Object.freeze({
  first:7,latest:13,          // noites contadas: depois do primeiro encontro, ou de qualquer jeito na décima terceira
  away:5,                     // distância da casa em que o jogador não vê o objeto surgir
