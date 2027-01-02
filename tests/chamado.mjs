@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {CALLER,callerDue,createNightCaller} from '../night-caller-001.js';
 import {createNightFigure,guardSpot,FIGURE} from '../night-figure-001.js';
-import {createCallerRig} from '../night-caller-model-001.js';
+import {beckon,createCallerRig} from '../night-caller-model-001.js';
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,ctx=(o={})=>({opened:true,lamps:[],home:{x:60,z:60},...o});
 const make=(o={},old)=>createNightCaller({clear:()=>true,random:rng(7),...o},old);
 const go=(f,s,{hour=22,nights=9,p={x:0,z:0},seen=()=>!!f.figure,c=ctx(),guard,each}={})=>{for(let i=0;i<s*20;i++){const a=f.update(.05,hour,nights,p,seen,c,guard);each?.(a);}return f.figure;};
@@ -65,7 +65,16 @@ test('o corpo tem 2 m, peças móveis próprias e juntas no sentido certo',()=>{
  const pose=(o,k=90)=>{for(let i=0;i<k;i++)r.pose({...a,...o},.033,i*.033);r.root.updateMatrixWorld(true);};
  pose({});const box=new T.Box3().setFromObject(r.root,true),h=(box.max.y-box.min.y)*1.86;assert(h>1.88&&h<2.08,h);assert(Math.abs(box.min.y)<.03,box.min.y);
  for(const n of ['cabeca','bracoE','bracoD','antebracoE','antebracoD','maoE','maoD','coxaE','coxaD','canelaE','canelaD','peE','peD'])assert(r.B[n],n);
- const low=P('maoD').y;pose({call:1});assert(P('maoD').y>low+.3,'mão sobe');assert(P('maoD').z>P('bracoD').z+.2,'para a frente');assert(r.B.antebracoD.rotation.x<0,'cotovelo dobra para a frente');
+ // O gesto: a mão vai longe para o lado, volta ao peito, e isso se repete; depois há uma pausa.
+ const rest=P('maoD');let wide=0,near=9,turns=0,was=false,low=9;
+ for(let i=0;i<300;i++){r.pose({...a,call:1},.033,i*.033);r.root.updateMatrixWorld(true);if(i<10)continue;const q=P('maoD'),s=P('bracoD'),x=Math.abs(q.x);
+  wide=Math.max(wide,x);if(q.y>.72)near=Math.min(near,x);low=Math.min(low,q.y);assert(r.B.antebracoD.rotation.x<0,'cotovelo dobra para a frente');assert(q.z>s.z-.12,'nunca para trás');
+  const out=x>.42;if(was&&x<.24){turns++;was=false;}else if(out)was=true;}
+ assert(wide>.45&&near<.24,`${wide} ${near}`);assert(turns>=5,`${turns} puxões`);assert(low<.74&&low>rest.y,'pausa com o braço meio abaixado');
+ pose({call:0});assert(P('maoD').distanceTo(rest)<.03,'volta ao lado do corpo');
  let y=9;for(let i=0;i<120;i++){r.pose({...a,speed:3.7},.033,i*.033);r.root.updateMatrixWorld(true);for(const s of ['E','D']){const q=P('coxa'+s),k=P('canela'+s),f=P('pe'+s),t=(k.y-f.y)/(q.y-f.y);assert(k.z>=f.z+(q.z-f.z)*t-.02,'joelho à frente');y=Math.min(y,P('dedos'+s).y);}}
  assert(y>-.04,y);
+});
+test('o gesto é contínuo, sem trancos',()=>{
+ let old=beckon(0);for(let t=0;t<30;t+=1/60){const g=beckon(t);for(const k of ['pull','hand','rest']){assert(g[k]>=0&&g[k]<=1);assert(Math.abs(g[k]-old[k])<.11,`${k} em ${t}`);}old=g;}
 });
